@@ -401,5 +401,4 @@ export class MinAdventCalendarRepository {
       return updated;
     });
   }
-
 }

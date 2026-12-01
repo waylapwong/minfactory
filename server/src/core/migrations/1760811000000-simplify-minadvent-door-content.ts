@@ -96,6 +96,10 @@ export class SimplifyMinAdventDoorContent1760811000000 implements MigrationInter
       { decodeEntities: true },
     );
     parser.end(html);
-    return text.replaceAll('\u00a0', ' ').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '');
+    return text
+      .replaceAll('\u00a0', ' ')
+      .replace(/\r\n?/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/\n+$/, '');
   }
 }

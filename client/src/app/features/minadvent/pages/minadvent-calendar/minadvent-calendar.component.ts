@@ -252,7 +252,7 @@ export class MinAdventCalendarComponent implements OnInit {
 
   public hasUnsavedDoorChanges(): boolean {
     this.doorDraftRevision();
-    return this.doorText.value !== this.originalDoorText;
+    return this.getDoorText() !== this.originalDoorText;
   }
 
   public isDoorFormValid(): boolean {
@@ -337,7 +337,7 @@ export class MinAdventCalendarComponent implements OnInit {
       this.doorText.markAsTouched();
       return;
     }
-    const text = this.doorText.value;
+    const text = this.getDoorText();
     if (this.shouldCancelDoorSave(door, text)) {
       return;
     }
@@ -447,6 +447,10 @@ export class MinAdventCalendarComponent implements OnInit {
     return Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date()));
   }
 
+  private getDoorText(): string {
+    return this.doorText.value.trim().length === 0 ? '' : this.doorText.value;
+  }
+
   private handleDoorSaveError(reason: unknown): void {
     const error = reason as HttpErrorResponse;
     const code = error.error?.code;
@@ -504,7 +508,9 @@ export class MinAdventCalendarComponent implements OnInit {
   }
 
   private shouldCancelDoorSave(door: MinAdventDoor, text: string): boolean {
-    return this.willCompleteCalendar(door, text) && !window.confirm('Dieses Türchen leeren und den Kalender abschließen?');
+    return (
+      this.willCompleteCalendar(door, text) && !window.confirm('Dieses Türchen leeren und den Kalender abschließen?')
+    );
   }
 
   private showSnackbar(message: string): void {

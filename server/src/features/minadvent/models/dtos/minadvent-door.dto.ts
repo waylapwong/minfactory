@@ -8,6 +8,6 @@ export class MinAdventDoorDto {
   @ApiProperty({ enum: MinAdventDoorStatus, enumName: 'MinAdventDoorStatus' })
   public status!: MinAdventDoorStatus;
 
-  @ApiProperty({ maxLength: 512 })
+  @ApiProperty()
   public text!: string;
 }

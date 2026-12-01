@@ -510,7 +510,7 @@ describe('MinAdventCalendarService', () => {
       const saved = captureText();
 
       const empty = await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 4, text: '' });
-      const text = `First line\n\n${'a'.repeat(498)}`;
+      const text = `First line\n\n${'a'.repeat(500)}`;
       await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 5, text });
 
       expect(empty).toEqual({ day: 3, status: MinAdventDoorStatus.Empty, version: 5, completed: false });

@@ -100,7 +100,7 @@ describe('MinAdventCalendarRepository', () => {
 
   describe('getSharedDoor()', () => {
     it('gets content through the generated API service', async () => {
-      const response = { day: 2, status: 'OPENED', blocks: [] } as never;
+      const response = { day: 2, status: 'OPENED', text: '' } as never;
       MINADVENT_API_SERVICE_MOCK.getMinAdventSharedDoor.and.returnValue(of(response));
 
       await expectAsync(repository.getSharedDoor('shared-token', 2)).toBeResolvedTo(response);
@@ -116,7 +116,7 @@ describe('MinAdventCalendarRepository', () => {
         version: 3,
         completed: false,
         firstOpened: true,
-        blocks: [],
+        text: '',
       } as never;
       MINADVENT_API_SERVICE_MOCK.openMinAdventSharedDoor.and.returnValue(of(response));
 

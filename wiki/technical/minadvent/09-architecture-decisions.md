@@ -2,13 +2,13 @@
 
 ## minAdvent | Technische Spezifikation v1.0.0
 
-> **Geplanter Soll-Zustand, nicht implementiert.** Verbindliche Fachanforderungen: [minAdvent fachlich](../../business/minadvent/README.md), [#175](https://github.com/waylapwong/minfactory/issues/175). Auftrag: [#176](https://github.com/waylapwong/minfactory/issues/176). Der technische Entwurf ist Ausgangspunkt für spätere, getrennte Implementierungstickets.
+> **Technischer Zielzustand** · Verbindliche Fachanforderungen: [minAdvent fachlich](../../business/minadvent/README.md), [#175](https://github.com/waylapwong/minfactory/issues/175). Auftrag: [#176](https://github.com/waylapwong/minfactory/issues/176).
 
 #### Architekturentscheidungen
 
 1. Eigenständiges Angular-Standalone-Feature und NestJS-Featuremodul, integriert in die vorhandene minFactory-Architektur.
 2. Firebase/minFactory-Authentifizierung nur für Erstelleraktionen; öffentliche Empfänger-Routen werden ausschließlich durch den aktiven geheimen Link geschützt.
-3. Genau 24 Türchen pro Kalender, `EMPTY`, `FILLED`, `OPENED`; höchstens zehn typübergreifende, 1-basiert geordnete Blöcke pro Türchen.
+3. Genau 24 Türchen pro Kalender, `EMPTY`, `FILLED`, `OPENED`; jedes Türchen speichert direkt einen Klartext mit maximal 512 Zeichen, ohne Blockrelation oder Sortierung.
 4. Ein beim Anlegen frei gewähltes, danach unveränderliches Kalenderjahr (Default aktuelles Jahr).
 5. MySQL/TypeORM mit versionierten Migrationen; Entitäten und Repositories nach bestehenden Feature-Konventionen.
 6. **Eine** globale Kalender-Version für alle Mutationen, keine zusätzlichen Türchen- oder Freigabeversionen.

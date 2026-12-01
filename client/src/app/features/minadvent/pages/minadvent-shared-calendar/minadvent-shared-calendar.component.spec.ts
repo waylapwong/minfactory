@@ -168,7 +168,7 @@ describe('MinAdventSharedCalendarComponent', () => {
         'Türcheninhalt wird geladen',
       );
 
-      resolveOpening({ day: 1, status: 'OPENED', version: 2, completed: false, firstOpened: true, blocks: [] });
+      resolveOpening({ day: 1, status: 'OPENED', version: 2, completed: false, firstOpened: true, text: '' });
       await opening;
     });
 
@@ -180,7 +180,7 @@ describe('MinAdventSharedCalendarComponent', () => {
         version: 2,
         completed: false,
         firstOpened: true,
-        blocks: [],
+        text: 'Surprise\n\nSecond line',
       });
       fixture.detectChanges();
       await fixture.whenStable();
@@ -204,7 +204,11 @@ describe('MinAdventSharedCalendarComponent', () => {
         doors: Array.from({ length: 24 }, (_, index) => ({ day: index + 1, status: index === 0 ? 'OPENED' : 'EMPTY' })),
       });
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(calendar);
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({ day: 1, status: 'OPENED', blocks: [] });
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+        day: 1,
+        status: 'OPENED',
+        text: 'Previously opened text',
+      });
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 1, 0, 0));
@@ -238,7 +242,7 @@ describe('MinAdventSharedCalendarComponent', () => {
       );
     });
 
-    it('converts stored text block HTML and entities to plain text while preserving paragraphs', async () => {
+    it('shows text as plain text and preserves line breaks', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
       MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.resolveTo({
         day: 1,
@@ -246,13 +250,7 @@ describe('MinAdventSharedCalendarComponent', () => {
         version: 2,
         completed: false,
         firstOpened: true,
-        blocks: [
-          {
-            type: 'TEXT',
-            position: 0,
-            text: '<p>First &amp; paragraph</p><p>Second <strong>formatted</strong> &lt;literal&gt;</p>',
-          },
-        ],
+        text: '<script>literal text</script>\n\nSecond line',
       });
       fixture.detectChanges();
       await fixture.whenStable();
@@ -261,10 +259,11 @@ describe('MinAdventSharedCalendarComponent', () => {
       await component.selectDoor(1);
       fixture.detectChanges();
 
-      const textBlock: HTMLElement = fixture.nativeElement.querySelector('section');
-      expect(textBlock.textContent).toBe('First & paragraph\nSecond formatted <literal>');
-      expect(textBlock.classList).toContain('whitespace-pre-wrap');
-      expect(textBlock.children).toHaveSize(0);
+      const textContent: HTMLElement = fixture.nativeElement.querySelector('section');
+      expect(textContent.textContent).toBe('<script>literal text</script>\n\nSecond line');
+      expect(textContent.classList).toContain('whitespace-pre-wrap');
+      expect(textContent.children).toHaveSize(0);
+      expect(fixture.nativeElement.querySelector('script')).toBeNull();
     });
 
     it('shows correctly encoded German error messages when opening a door fails', async () => {

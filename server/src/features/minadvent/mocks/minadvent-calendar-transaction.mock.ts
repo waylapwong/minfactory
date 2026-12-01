@@ -46,14 +46,12 @@ export class MinAdventCalendarTransactionMock {
     createQueryBuilder: jest.fn(() => this.doorQueryBuilder),
   };
   public readonly manager = {
-    getRepository: jest.fn(
-      (entity: typeof MinAdventCalendarEntity | typeof MinAdventDoorEntity) => {
-        if (entity === MinAdventCalendarEntity) {
-          return this.calendarRepository;
-        }
-        return this.doorRepository;
-      },
-    ),
+    getRepository: jest.fn((entity: typeof MinAdventCalendarEntity | typeof MinAdventDoorEntity) => {
+      if (entity === MinAdventCalendarEntity) {
+        return this.calendarRepository;
+      }
+      return this.doorRepository;
+    }),
   };
   public readonly dataSource = {
     transaction: jest.fn((action: (manager: EntityManager) => Promise<MinAdventCalendarEntity | null>) =>

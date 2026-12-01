@@ -17,6 +17,6 @@ export class MinAdventSharedDoorOpenResponseDto {
   @ApiProperty()
   public firstOpened!: boolean;
 
-  @ApiProperty({ maxLength: 512 })
+  @ApiProperty()
   public text!: string;
 }
