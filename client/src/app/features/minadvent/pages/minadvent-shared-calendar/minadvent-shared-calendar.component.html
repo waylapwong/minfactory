@@ -50,13 +50,11 @@
             [class.bg-red-100]="selectedDoor()?.day === door.day"
             [attr.aria-pressed]="selectedDoor()?.day === door.day"
             [attr.aria-label]="'T&#252;rchen ' + door.day + ', Status ' + getDoorStatusLabel(door.status)"
-            [disabled]="door.status === 'EMPTY' || !isDoorAvailable(door.day) || isDoorLoading()"
+            [disabled]="!isDoorAvailable(door.day) || isDoorLoading()"
             (click)="selectDoor(door.day)"
           >
             <span class="text-2xl font-bold">{{ door.day }}</span>
-            <min-badge
-              [color]="door.status === 'EMPTY' ? Color.Gray : door.status === 'FILLED' ? Color.Green : Color.Blue"
-            >
+            <min-badge [color]="door.status === 'OPENED' ? Color.Blue : Color.Gray">
               {{ getDoorStatusLabel(door.status) }}
             </min-badge>
           </button>
