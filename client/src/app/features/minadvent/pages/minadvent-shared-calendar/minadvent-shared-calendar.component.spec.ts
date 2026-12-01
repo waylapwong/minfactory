@@ -175,6 +175,35 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(fixture.nativeElement.querySelector('.minadvent-first-open')).toBeNull();
     });
 
+    it('converts stored text block HTML and entities to plain text while preserving paragraphs', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.resolveTo({
+        day: 1,
+        status: 'OPENED',
+        version: 2,
+        completed: false,
+        firstOpened: true,
+        blocks: [
+          {
+            type: 'TEXT',
+            position: 0,
+            text: '<p>First &amp; paragraph</p><p>Second <strong>formatted</strong> &lt;literal&gt;</p>',
+          },
+        ],
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 1, 0, 0));
+
+      await component.selectDoor(1);
+      fixture.detectChanges();
+
+      const textBlock: HTMLElement = fixture.nativeElement.querySelector('section');
+      expect(textBlock.textContent).toBe('First & paragraph\nSecond formatted <literal>');
+      expect(textBlock.classList).toContain('whitespace-pre-wrap');
+      expect(textBlock.children).toHaveSize(0);
+    });
+
     it('shows correctly encoded German error messages when opening a door fails', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
       MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.rejectWith(new HttpErrorResponse({ status: 500 }));
