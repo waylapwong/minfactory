@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateMinAdventCalendars1760811000000 implements MigrationInterface {
-  name = 'CreateMinAdventCalendars1760811000000';
+export class CreateMinAdventSchema1760810000000 implements MigrationInterface {
+  name = 'CreateMinAdventSchema1760810000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
@@ -9,8 +9,8 @@ export class CreateMinAdventCalendars1760811000000 implements MigrationInterface
         id varchar(36) NOT NULL,
         owner_id varchar(36) NOT NULL,
         year int NOT NULL,
-        title varchar(100) NOT NULL,
-        recipient_name varchar(100) NOT NULL,
+        title varchar(50) NOT NULL,
+        recipient_name varchar(50) NOT NULL,
         version int NOT NULL DEFAULT 1,
         is_published tinyint NOT NULL DEFAULT 0,
         active_token varchar(64) NULL,
@@ -37,9 +37,28 @@ export class CreateMinAdventCalendars1760811000000 implements MigrationInterface
           REFERENCES minadvent_calendars(id) ON DELETE CASCADE
       ) ENGINE=InnoDB
     `);
+
+    await queryRunner.query(`
+      CREATE TABLE minadvent_blocks (
+        id varchar(36) NOT NULL,
+        door_id varchar(36) NOT NULL,
+        position int NOT NULL,
+        type varchar(10) NOT NULL,
+        text longtext NULL,
+        title varchar(50) NULL,
+        url varchar(50) NULL,
+        description varchar(200) NULL,
+        PRIMARY KEY (id),
+        UNIQUE KEY UQ_minadvent_blocks_door_position (door_id, position),
+        CONSTRAINT CHK_minadvent_blocks_position CHECK (position BETWEEN 1 AND 10),
+        CONSTRAINT FK_minadvent_blocks_door FOREIGN KEY (door_id)
+          REFERENCES minadvent_doors(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB
+    `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query('DROP TABLE minadvent_blocks');
     await queryRunner.query('DROP TABLE minadvent_doors');
     await queryRunner.query('DROP TABLE minadvent_calendars');
   }
