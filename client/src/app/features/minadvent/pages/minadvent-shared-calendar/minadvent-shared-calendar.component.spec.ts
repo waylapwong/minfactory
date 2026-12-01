@@ -77,9 +77,52 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(fixture.nativeElement.querySelector('button[aria-label^="T\u00fcrchen 1"]')?.className).toContain(
         'hover:translate-y-0.5',
       );
-      expect(fixture.nativeElement.textContent).toContain('Befüllt');
-      expect(fixture.nativeElement.textContent).toContain('Leer');
+      expect(fixture.nativeElement.textContent).toContain('Ungeöffnet');
+      expect(fixture.nativeElement.textContent).not.toContain('Geschlossen');
+      expect(fixture.nativeElement.textContent).not.toContain('Befüllt');
+      expect(fixture.nativeElement.textContent).not.toContain('Leer');
       expect(fixture.nativeElement.textContent).not.toContain('Alex');
+    });
+
+    it('renders EMPTY and FILLED doors identically as unopened when both are available', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 24, 0, 0));
+      fixture.detectChanges();
+
+      const filledDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 1, Status Ungeöffnet"]',
+      ) as HTMLButtonElement;
+      const emptyDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 2, Status Ungeöffnet"]',
+      ) as HTMLButtonElement;
+
+      expect(filledDoor.disabled).toBeFalse();
+      expect(emptyDoor.disabled).toBeFalse();
+      expect(filledDoor.className).toBe(emptyDoor.className);
+      expect(filledDoor.querySelector('min-badge span')?.className).toBe(
+        emptyDoor.querySelector('min-badge span')?.className,
+      );
+      expect(filledDoor.textContent).toContain('Ungeöffnet');
+      expect(emptyDoor.textContent).toContain('Ungeöffnet');
+    });
+
+    it('keeps doors locked until their calendar day', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 1, 0, 0));
+      fixture.detectChanges();
+
+      const lockedDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 2, Status Ungeöffnet"]',
+      ) as HTMLButtonElement;
+      await component.selectDoor(2);
+
+      expect(lockedDoor.disabled).toBeTrue();
+      expect(component.doorError()).toBe('');
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
     });
   });
 
@@ -172,7 +215,27 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
       expect(component.animateDoor()).toBeFalse();
       fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 1, Status Geöffnet"]')).toBeTruthy();
       expect(fixture.nativeElement.querySelector('.minadvent-first-open')).toBeNull();
+    });
+
+    it('shows a neutral message when an available empty door is selected', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 24, 0, 0));
+
+      await component.selectDoor(2);
+      fixture.detectChanges();
+
+      expect(component.calendar()?.doors[1].status).toBe('EMPTY');
+      expect(component.doorError()).toBe('Dieses Türchen kann nicht geöffnet werden.');
+      expect(component.doorError()).not.toContain('leer');
+      expect(component.doorError()).not.toContain('unbefüllt');
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+        'Dieses Türchen kann nicht geöffnet werden.',
+      );
     });
 
     it('converts stored text block HTML and entities to plain text while preserving paragraphs', async () => {

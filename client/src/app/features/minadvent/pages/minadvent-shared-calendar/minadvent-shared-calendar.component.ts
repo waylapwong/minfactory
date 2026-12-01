@@ -113,12 +113,13 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
 
   public getDoorStatusLabel(status: string): string {
     switch (status) {
+      case 'EMPTY':
       case 'FILLED':
-        return 'Befüllt';
+        return 'Ungeöffnet';
       case 'OPENED':
         return 'Geöffnet';
       default:
-        return 'Leer';
+        return 'Ungeöffnet';
     }
   }
 
@@ -165,13 +166,17 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
   public async selectDoor(day: number): Promise<void> {
     const calendar = this.calendar();
     const door = calendar?.doors.find((item) => item.day === day);
-    if (!calendar || !door || !this.isDoorAvailable(day) || door.status === 'EMPTY' || this.isDoorLoading()) {
+    if (!calendar || !door || !this.isDoorAvailable(day) || this.isDoorLoading()) {
       return;
     }
     this.doorError.set('');
     this.reloadRequired.set(false);
-    this.isDoorLoading.set(true);
     this.reloadDialogOpen.set(false);
+    if (door.status === 'EMPTY') {
+      this.doorError.set('Dieses Türchen kann nicht geöffnet werden.');
+      return;
+    }
+    this.isDoorLoading.set(true);
     try {
       if (door.status === 'OPENED') {
         this.showDoor(await this.calendarService.getSharedDoor(this.token, day), false);
