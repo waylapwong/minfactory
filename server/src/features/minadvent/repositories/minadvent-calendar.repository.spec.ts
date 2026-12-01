@@ -1,9 +1,7 @@
 import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { MinAdventCalendarTransactionMock } from '../mocks/minadvent-calendar-transaction.mock';
 import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
-import { MinAdventBlock } from '../models/domains/minadvent-block';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventBlockEntity } from '../models/entities/minadvent-block.entity';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
 import { MinAdventCalendarRepository } from './minadvent-calendar.repository';
 
@@ -138,8 +136,8 @@ describe('MinAdventCalendarRepository', () => {
     expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
   });
 
-  describe('replaceDoorBlocks()', () => {
-    it('checks the expected global version before applying any block changes', async () => {
+  describe('replaceDoorText()', () => {
+    it('checks the expected global version before changing door content', async () => {
       transaction.calendar.version = 2;
       transaction.doors.push(
         Object.assign(new MinAdventDoorEntity(), {
@@ -150,12 +148,9 @@ describe('MinAdventCalendarRepository', () => {
         }),
       );
 
-      await expect(repository.replaceDoorBlocks('owner-1', 'calendar-1', 3, 1, () => [])).rejects.toBeInstanceOf(
+      await expect(repository.replaceDoorText('owner-1', 'calendar-1', 3, 1, 'content')).rejects.toBeInstanceOf(
         ConflictException,
       );
-
-      expect(transaction.blockRepository.find).not.toHaveBeenCalled();
-      expect(transaction.blockRepository.delete).not.toHaveBeenCalled();
       expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
     });
 
@@ -169,53 +164,39 @@ describe('MinAdventCalendarRepository', () => {
         }),
       );
 
-      await expect(repository.replaceDoorBlocks('owner-1', 'calendar-1', 3, 1, () => [])).rejects.toMatchObject({
+      await expect(repository.replaceDoorText('owner-1', 'calendar-1', 3, 1, '')).rejects.toMatchObject({
         response: expect.objectContaining({ code: 'DOOR_OPENED' }),
       });
-      expect(transaction.blockRepository.delete).not.toHaveBeenCalled();
 
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
-      await expect(repository.replaceDoorBlocks('owner-1', 'calendar-1', 3, 1, () => [])).rejects.toMatchObject({
+      await expect(repository.replaceDoorText('owner-1', 'calendar-1', 3, 1, '')).rejects.toMatchObject({
         response: expect.objectContaining({ code: 'CALENDAR_COMPLETED' }),
       });
-      expect(transaction.blockRepository.delete).not.toHaveBeenCalled();
     });
 
-    it('replaces all blocks and increments the calendar version once', async () => {
+    it('updates the text and derives the status while incrementing the calendar version once', async () => {
       const door = Object.assign(new MinAdventDoorEntity(), {
         id: 'door-3',
         calendarId: 'calendar-1',
         day: 3,
         status: MinAdventDoorStatus.Empty,
+        text: '',
       });
       transaction.doors.push(door);
-      const block = Object.assign(new MinAdventBlockEntity(), {
-        position: 1,
-        type: 'TEXT',
-        text: '<p>Surprise</p>',
-        title: null,
-        url: null,
-        description: null,
-      });
-      transaction.blockRepository.find.mockResolvedValue([]);
       transaction.calendarRepository.findOne.mockResolvedValue({
         ...transaction.calendar,
         version: 2,
-        doors: [{ ...door, status: MinAdventDoorStatus.Filled, blocks: [block] }],
+        doors: [{ ...door, text: 'Surprise', status: MinAdventDoorStatus.Filled }],
       });
 
-      const result = await repository.replaceDoorBlocks('owner-1', 'calendar-1', 3, 1, () => [
-        Object.assign(new MinAdventBlock(), block),
-      ]);
+      const result = await repository.replaceDoorText('owner-1', 'calendar-1', 3, 1, 'Surprise');
 
       expect(transaction.calendarQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
       expect(transaction.doorQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
-      expect(transaction.blockRepository.delete).toHaveBeenCalledWith({ doorId: 'door-3' });
-      expect(transaction.blockRepository.save).toHaveBeenCalledTimes(1);
       expect(transaction.doorRepository.update).toHaveBeenCalledWith(
         { id: 'door-3' },
-        { status: MinAdventDoorStatus.Filled },
+        { text: 'Surprise', status: MinAdventDoorStatus.Filled },
       );
       expect(transaction.calendarRepository.update).toHaveBeenCalledWith(
         { id: 'calendar-1', ownerId: 'owner-1', version: 1 },
@@ -224,29 +205,19 @@ describe('MinAdventCalendarRepository', () => {
       expect(result.version).toBe(2);
     });
 
-    it('does not increment the version when blocks are unchanged', async () => {
-      const existing = Object.assign(new MinAdventBlockEntity(), {
-        position: 1,
-        type: 'TEXT',
-        text: '<p>Same</p>',
-        title: null,
-        url: null,
-        description: null,
-      });
+    it('does not increment the version when text and status are unchanged', async () => {
       const door = Object.assign(new MinAdventDoorEntity(), {
         id: 'door-3',
         calendarId: 'calendar-1',
         day: 3,
         status: MinAdventDoorStatus.Filled,
+        text: 'Same',
       });
       transaction.doors.push(door);
-      transaction.blockRepository.find.mockResolvedValue([existing]);
 
-      await repository.replaceDoorBlocks('owner-1', 'calendar-1', 3, 1, () => [
-        Object.assign(new MinAdventBlock(), existing),
-      ]);
+      await repository.replaceDoorText('owner-1', 'calendar-1', 3, 1, 'Same');
 
-      expect(transaction.blockRepository.delete).not.toHaveBeenCalled();
+      expect(transaction.doorRepository.update).not.toHaveBeenCalled();
       expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
     });
   });
@@ -271,21 +242,14 @@ describe('MinAdventCalendarRepository', () => {
         calendarId: 'calendar-1',
         day: 1,
         status: MinAdventDoorStatus.Filled,
+        text: 'Surprise',
       });
       transaction.calendar.activeToken = 'a'.repeat(64);
       transaction.doors.push(door);
-      const block = Object.assign(new MinAdventBlockEntity(), {
-        id: 'block-1',
-        doorId: door.id,
-        position: 1,
-        type: 'TEXT',
-        text: '<p>Surprise</p>',
-      });
-      transaction.blockRepository.find.mockResolvedValue([block]);
       transaction.calendarRepository.findOne.mockResolvedValue({
         ...transaction.calendar,
         version: 2,
-        doors: [{ ...door, status: MinAdventDoorStatus.Opened, blocks: [block] }],
+        doors: [{ ...door, status: MinAdventDoorStatus.Opened }],
       });
 
       const result = await repository.openSharedDoor('a'.repeat(64), 1, 1, { year: 2026, month: 12, day: 1 });
@@ -365,7 +329,7 @@ describe('MinAdventCalendarRepository', () => {
       transaction.calendarRepository.findOne.mockResolvedValue({
         ...transaction.calendar,
         version: 2,
-        doors: [{ ...door, status: MinAdventDoorStatus.Filled, blocks: [] }],
+        doors: [{ ...door, status: MinAdventDoorStatus.Filled }],
       });
       return door;
     }

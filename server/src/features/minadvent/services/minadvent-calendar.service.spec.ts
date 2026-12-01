@@ -1,10 +1,8 @@
 import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user';
 import { MinAdventCalendarRepositoryMock } from '../mocks/minadvent-calendar.repository.mock';
-import { MinAdventBlock } from '../models/domains/minadvent-block';
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventBlockType } from '../models/enums/minadvent-block-type.enum';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
 import { MinAdventCalendarService } from './minadvent-calendar.service';
 
@@ -255,7 +253,7 @@ describe('MinAdventCalendarService', () => {
         version: 3,
         isPublished: true,
         activeToken: 'c'.repeat(64),
-        doors: [{ day: 1, status: MinAdventDoorStatus.Filled, blocks: [{ text: 'private' }] }],
+        doors: [{ day: 1, status: MinAdventDoorStatus.Filled, text: 'private' }],
       });
       repository.findByActiveToken.mockResolvedValue(calendar);
 
@@ -270,7 +268,7 @@ describe('MinAdventCalendarService', () => {
         completed: false,
         doors: [{ day: 1, status: MinAdventDoorStatus.Filled }],
       });
-      expect(result?.doors[0]).not.toHaveProperty('blocks');
+      expect(result?.doors[0]).not.toHaveProperty('text');
     });
 
     it('returns unavailable for malformed or inactive tokens', async () => {
@@ -282,7 +280,7 @@ describe('MinAdventCalendarService', () => {
   });
 
   describe('getSharedDoor()', () => {
-    it('returns blocks only for a currently opened door', async () => {
+    it('returns text only for a currently opened door', async () => {
       repository.getSharedDoor.mockResolvedValue(
         Object.assign(new MinAdventCalendarEntity(), {
           id: 'calendar-1',
@@ -293,7 +291,7 @@ describe('MinAdventCalendarService', () => {
             Object.assign(new MinAdventDoorEntity(), {
               day: 2,
               status: MinAdventDoorStatus.Opened,
-              blocks: [{ position: 1, type: MinAdventBlockType.Text, text: '<p>Surprise</p>' }],
+              text: 'Surprise\n\nSecond line',
             }),
           ],
         }),
@@ -302,16 +300,7 @@ describe('MinAdventCalendarService', () => {
       await expect(service.getSharedDoor('e'.repeat(64), 2)).resolves.toEqual({
         day: 2,
         status: MinAdventDoorStatus.Opened,
-        blocks: [
-          {
-            position: 1,
-            type: MinAdventBlockType.Text,
-            text: '<p>Surprise</p>',
-            title: undefined,
-            url: undefined,
-            description: undefined,
-          },
-        ],
+        text: 'Surprise\n\nSecond line',
       });
     });
 
@@ -324,7 +313,7 @@ describe('MinAdventCalendarService', () => {
             Object.assign(new MinAdventDoorEntity(), {
               day: 2,
               status: MinAdventDoorStatus.Filled,
-              blocks: [{ text: 'private' }],
+              text: 'private',
             }),
           ],
         }),
@@ -347,7 +336,7 @@ describe('MinAdventCalendarService', () => {
             Object.assign(new MinAdventDoorEntity(), {
               day: 2,
               status: MinAdventDoorStatus.Opened,
-              blocks: [{ position: 1, type: MinAdventBlockType.Text, text: '<p>Surprise</p>' }],
+              text: '<script>literal text</script>',
             }),
           ],
         }),
@@ -369,7 +358,7 @@ describe('MinAdventCalendarService', () => {
         firstOpened: true,
         completed: false,
       });
-      expect(result?.blocks[0].text).toBe('<p>Surprise</p>');
+      expect(result?.text).toBe('<script>literal text</script>');
     });
 
     it('completes when the last filled door is opened after the deadline', async () => {
@@ -384,7 +373,7 @@ describe('MinAdventCalendarService', () => {
             Object.assign(new MinAdventDoorEntity(), {
               day: index + 1,
               status: index === 0 ? MinAdventDoorStatus.Opened : MinAdventDoorStatus.Empty,
-              blocks: [],
+              text: '',
             }),
           ),
         }),
@@ -492,137 +481,65 @@ describe('MinAdventCalendarService', () => {
         title: 'December',
         recipientName: 'Alex',
         version: 4,
-        doors: [Object.assign(new MinAdventDoorEntity(), { id: 'door-3', day: 3, status: MinAdventDoorStatus.Empty })],
+        doors: [
+          Object.assign(new MinAdventDoorEntity(), {
+            id: 'door-3',
+            day: 3,
+            status: MinAdventDoorStatus.Empty,
+            text: '',
+          }),
+        ],
       });
 
-    const captureBlocks = (): MinAdventBlock[][] => {
-      const saved: MinAdventBlock[][] = [];
-      repository.replaceDoorBlocks.mockImplementation((_ownerId, _id, day, expectedVersion, createBlocks) => {
-        const blocks = createBlocks();
-        saved.push(blocks);
+    const captureText = (): string[] => {
+      const saved: string[] = [];
+      repository.replaceDoorText.mockImplementation((_ownerId, _id, day, expectedVersion, text) => {
+        saved.push(text);
         const calendar = currentCalendar();
         calendar.version = expectedVersion + 1;
         calendar.doors[0].day = day;
-        calendar.doors[0].blocks = blocks;
-        calendar.doors[0].status = blocks.length ? MinAdventDoorStatus.Filled : MinAdventDoorStatus.Empty;
+        calendar.doors[0].text = text;
+        calendar.doors[0].status = text.trim() ? MinAdventDoorStatus.Filled : MinAdventDoorStatus.Empty;
         return Promise.resolve(calendar);
       });
       return saved;
     };
 
-    it('accepts an empty door and exactly ten ordered blocks', async () => {
+    it('accepts empty text and exactly 512 characters with line breaks unchanged', async () => {
       repository.findById.mockResolvedValue(currentCalendar());
-      const saved = captureBlocks();
+      const saved = captureText();
 
-      const empty = await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 4, blocks: [] });
-      const tenBlocks = Array.from({ length: 10 }, (_, index) => ({
-        position: index + 1,
-        type: MinAdventBlockType.Text,
-        text: `<p>${index}</p>`,
-      }));
-      await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 5, blocks: tenBlocks });
+      const empty = await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 4, text: '' });
+      const text = `First line\n\n${'a'.repeat(498)}`;
+      await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 5, text });
 
       expect(empty).toEqual({ day: 3, status: MinAdventDoorStatus.Empty, version: 5, completed: false });
-      expect(saved[0]).toEqual([]);
-      expect(saved[1]).toHaveLength(10);
-      expect(repository.replaceDoorBlocks).toHaveBeenCalledTimes(2);
+      expect(saved).toEqual(['', text]);
+      expect(repository.replaceDoorText).toHaveBeenCalledTimes(2);
     });
 
-    it('rejects eleven blocks and position gaps as invalid content', async () => {
+    it('treats whitespace-only text as empty and rejects text beyond 512 characters', async () => {
       repository.findById.mockResolvedValue(currentCalendar());
-      captureBlocks();
-      const elevenBlocks = Array.from({ length: 11 }, (_, index) => ({
-        position: index + 1,
-        type: MinAdventBlockType.Text,
-        text: '<p>Text</p>',
-      }));
-
+      const saved = captureText();
+      const empty = await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 4, text: ' \n\t ' });
       await expect(
-        service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 4, blocks: elevenBlocks }),
-      ).rejects.toMatchObject({
-        response: expect.objectContaining({ code: 'INVALID_CONTENT' }),
-      });
-      await expect(
-        service.updateDoor(owner, 'calendar-1', 3, {
-          expectedVersion: 4,
-          blocks: [{ position: 2, type: MinAdventBlockType.Text, text: '<p>Text</p>' }],
-        }),
+        service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 4, text: 'x'.repeat(513) }),
       ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'INVALID_CONTENT' }) });
+      expect(empty.status).toBe(MinAdventDoorStatus.Empty);
+      expect(saved).toEqual(['']);
+      expect(repository.replaceDoorText).toHaveBeenCalledTimes(1);
     });
 
-    it('sanitizes text and validates visible text, link and voucher content', async () => {
+    it('preserves HTML-looking content as plain text and counts Unicode characters', async () => {
       repository.findById.mockResolvedValue(currentCalendar());
-      const saved = captureBlocks();
+      const saved = captureText();
+      const text = '<script>alert(1)</script> 😀';
 
-      await service.updateDoor(owner, 'calendar-1', 3, {
-        expectedVersion: 4,
-        blocks: [
-          {
-            position: 1,
-            type: MinAdventBlockType.Text,
-            text: '<p><strong>Hello</strong><script>alert(1)</script></p>',
-          },
-          { position: 2, type: MinAdventBlockType.Link, title: ' Song ', url: 'https://example.org/song' },
-          { position: 3, type: MinAdventBlockType.Voucher, title: ' Coffee ', description: ' A coffee together ' },
-        ],
-      });
+      await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 4, text });
 
-      expect(saved[0][0].text).toBe('<p><strong>Hello</strong></p>');
-      expect(saved[0][1]).toMatchObject({ title: 'Song', url: 'https://example.org/song' });
-      expect(saved[0][2]).toMatchObject({ title: 'Coffee', description: 'A coffee together' });
+      expect(saved).toEqual([text]);
       await expect(
-        service.updateDoor(owner, 'calendar-1', 3, {
-          expectedVersion: 4,
-          blocks: [{ position: 1, type: MinAdventBlockType.Text, text: '<p><br></p>' }],
-        }),
-      ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'INVALID_CONTENT' }) });
-      await expect(
-        service.updateDoor(owner, 'calendar-1', 3, {
-          expectedVersion: 4,
-          blocks: [{ position: 1, type: MinAdventBlockType.Link, title: 'Link', url: 'javascript:alert(1)' }],
-        }),
-      ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'INVALID_CONTENT' }) });
-    });
-
-    it('rejects links whose serialized URL exceeds the database column length', async () => {
-      repository.findById.mockResolvedValue(currentCalendar());
-      captureBlocks();
-
-      await expect(
-        service.updateDoor(owner, 'calendar-1', 3, {
-          expectedVersion: 4,
-          blocks: [
-            {
-              position: 1,
-              type: MinAdventBlockType.Link,
-              title: 'Unicode URL',
-              url: `https://example.org/${'ü'.repeat(400)}`,
-            },
-          ],
-        }),
-      ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'INVALID_CONTENT' }) });
-    });
-
-    it('rejects content exceeding the updated text, title and voucher description limits', async () => {
-      repository.findById.mockResolvedValue(currentCalendar());
-      captureBlocks();
-      await expect(
-        service.updateDoor(owner, 'calendar-1', 3, {
-          expectedVersion: 4,
-          blocks: [{ position: 1, type: MinAdventBlockType.Text, text: `<p>${'a'.repeat(501)}</p>` }],
-        }),
-      ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'INVALID_CONTENT' }) });
-      await expect(
-        service.updateDoor(owner, 'calendar-1', 3, {
-          expectedVersion: 4,
-          blocks: [{ position: 1, type: MinAdventBlockType.Link, title: 'T'.repeat(51), url: 'https://a.co' }],
-        }),
-      ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'INVALID_CONTENT' }) });
-      await expect(
-        service.updateDoor(owner, 'calendar-1', 3, {
-          expectedVersion: 4,
-          blocks: [{ position: 1, type: MinAdventBlockType.Voucher, title: 'Voucher', description: 'D'.repeat(201) }],
-        }),
+        service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 4, text: '😀'.repeat(513) }),
       ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'INVALID_CONTENT' }) });
     });
   });

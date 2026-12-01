@@ -1,9 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, HostListener, OnInit, computed, signal } from '@angular/core';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { MinAdventBlockDto } from '../../../../core/generated/model/min-advent-block-dto';
-import { MinAdventBlockType } from '../../../../core/generated/model/min-advent-block-type';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
@@ -11,13 +9,10 @@ import { DialogComponent } from '../../../../shared/components/dialog/dialog.com
 import { H1Component } from '../../../../shared/components/h1/h1.component';
 import { H2Component } from '../../../../shared/components/h2/h2.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
-import { MinAdventSelectComponent } from '../../../../shared/components/select/min-advent-select.component';
-import { SelectOption } from '../../../../shared/components/select/select.component';
 import { SnackbarComponent } from '../../../../shared/components/snackbar/snackbar.component';
 import { TextareaComponent } from '../../../../shared/components/textarea/textarea.component';
 import { Color } from '../../../../shared/enums/color.enum';
 import { MinAdventDoor } from '../../models/minadvent-calendar.model';
-import { MinAdventTextMapper } from '../../mapper/minadvent-text.mapper';
 import { MinAdventCalendarService } from '../../services/minadvent-calendar.service';
 
 @Component({
@@ -31,7 +26,6 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
     H1Component,
     H2Component,
     InputComponent,
-    MinAdventSelectComponent,
     SnackbarComponent,
     TextareaComponent,
     ReactiveFormsModule,
@@ -39,17 +33,11 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
 })
 export class MinAdventCalendarComponent implements OnInit {
   public readonly Color: typeof Color = Color;
-  public readonly MinAdventBlockType = MinAdventBlockType;
   public readonly calendar = signal<Awaited<ReturnType<MinAdventCalendarService['getCalendar']>> | null>(null);
   public readonly closeDoorError = signal('');
-  public readonly doorBlockTypeOptions: readonly SelectOption[] = [
-    { label: 'Text', value: MinAdventBlockType.Text },
-    { label: 'Link', value: MinAdventBlockType.Link },
-    { label: 'Gutschein', value: MinAdventBlockType.Voucher },
-  ];
   public readonly doorConflictError = signal('');
   public readonly doorDraftRevision = signal(0);
-  public readonly doorForm = new FormArray<DoorBlockForm>([]);
+  public readonly doorText = new FormControl('', { nonNullable: true });
   public readonly emptyDoorCount = computed(
     () => this.calendar()?.doors.filter((door) => door.status === 'EMPTY').length ?? 0,
   );
@@ -89,9 +77,7 @@ export class MinAdventCalendarComponent implements OnInit {
   public readonly sharingError = signal('');
   public readonly snackbarMessage = signal('');
 
-  private readonly originalTextByForm = new WeakMap<DoorBlockForm, string>();
-
-  private originalDoorBlocks: MinAdventBlockDto[] = [];
+  private originalDoorText = '';
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -111,14 +97,6 @@ export class MinAdventCalendarComponent implements OnInit {
     if (this.hasUnsavedDoorChanges()) {
       event.preventDefault();
     }
-  }
-
-  public addBlock(type: MinAdventBlockType): void {
-    if (this.doorForm.length >= 10 || this.isSelectedDoorReadOnly()) {
-      return;
-    }
-    this.doorForm.push(this.createBlockForm({ position: this.doorForm.length + 1, type }));
-    this.onDoorDraftChanged();
   }
 
   public canCloseDoor(door: MinAdventDoor): boolean {
@@ -152,7 +130,7 @@ export class MinAdventCalendarComponent implements OnInit {
       });
       this.syncMetadataReadOnlyState();
       this.syncDoorFormReadOnlyState();
-      this.originalDoorBlocks = this.normalizeBlocks(door.blocks);
+      this.originalDoorText = door.text;
       this.showSnackbar('Türchen geschlossen. Du kannst den Inhalt jetzt bearbeiten.');
     } catch (error) {
       const code = (error as HttpErrorResponse).error?.code;
@@ -173,8 +151,8 @@ export class MinAdventCalendarComponent implements OnInit {
     this.selectedDoorDay.set(null);
     this.doorConflictError.set('');
     this.closeDoorError.set('');
-    this.doorForm.clear();
-    this.originalDoorBlocks = [];
+    this.doorText.reset('');
+    this.originalDoorText = '';
     this.doorDraftRevision.update((revision) => revision + 1);
   }
 
@@ -235,27 +213,6 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 
-  public countVisibleCharacters(text: string): number {
-    return [...MinAdventTextMapper.toPlainText(text).trim()].length;
-  }
-
-  public getDoorFieldError(index: number, field: 'text' | 'title' | 'url' | 'description'): string | null {
-    const block = this.doorForm.at(index);
-    if (!block) {
-      return null;
-    }
-    switch (field) {
-      case 'text':
-        return this.getTextFieldError(block.controls.text.value);
-      case 'title':
-        return this.getTitleFieldError(block.controls.title.value);
-      case 'url':
-        return this.getUrlFieldError(block.controls.url.value);
-      case 'description':
-        return this.getDescriptionFieldError(block.controls.description.value);
-    }
-  }
-
   public getDoorStatusLabel(status: MinAdventDoor['status']): string {
     switch (status) {
       case 'EMPTY':
@@ -295,36 +252,11 @@ export class MinAdventCalendarComponent implements OnInit {
 
   public hasUnsavedDoorChanges(): boolean {
     this.doorDraftRevision();
-    return JSON.stringify(this.toBlocks()) !== JSON.stringify(this.originalDoorBlocks);
-  }
-
-  public isDoorFieldInvalid(index: number, field: 'text' | 'title' | 'url' | 'description'): boolean {
-    return this.doorForm.at(index).controls[field].touched && Boolean(this.getDoorFieldError(index, field));
+    return this.doorText.value !== this.originalDoorText;
   }
 
   public isDoorFormValid(): boolean {
-    if (this.doorForm.length > 10) {
-      return false;
-    }
-    return this.doorForm.controls.every((block) => {
-      const value = block.getRawValue();
-      if (value.type === MinAdventBlockType.Text) {
-        const visibleText = this.visibleText(value.text);
-        return visibleText.length > 0 && [...visibleText].length <= 500;
-      }
-      if (!value.title.trim() || value.title.trim().length > 50) {
-        return false;
-      }
-      if (value.type === MinAdventBlockType.Link) {
-        try {
-          const url = new URL(value.url.trim());
-          return ['http:', 'https:'].includes(url.protocol) && Boolean(url.hostname) && value.url.length <= 50;
-        } catch {
-          return false;
-        }
-      }
-      return value.description.trim().length > 0 && value.description.trim().length <= 200;
-    });
+    return [...this.doorText.value].length <= 512;
   }
 
   public isDoorSaveDisabled(): boolean {
@@ -356,17 +288,6 @@ export class MinAdventCalendarComponent implements OnInit {
       this.isSavingTitle() ||
       this.form.controls.title.value === calendar.title
     );
-  }
-
-  public moveBlock(index: number, offset: number): void {
-    const target = index + offset;
-    if (target < 0 || target >= this.doorForm.length) {
-      return;
-    }
-    const block = this.doorForm.at(index);
-    this.doorForm.removeAt(index, { emitEvent: false });
-    this.doorForm.insert(target, block, { emitEvent: false });
-    this.onDoorDraftChanged();
   }
 
   public navigateBack(): void {
@@ -403,11 +324,6 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 
-  public removeBlock(index: number): void {
-    this.doorForm.removeAt(index);
-    this.onDoorDraftChanged();
-  }
-
   public async saveDoor(): Promise<void> {
     const calendar = this.calendar();
     const door = this.selectedDoor();
@@ -418,20 +334,20 @@ export class MinAdventCalendarComponent implements OnInit {
       return;
     }
     if (!this.isDoorFormValid()) {
-      this.doorForm.markAllAsTouched();
+      this.doorText.markAsTouched();
       return;
     }
-    const blocks = this.toBlocks();
-    if (this.shouldCancelDoorSave(door, blocks)) {
+    const text = this.doorText.value;
+    if (this.shouldCancelDoorSave(door, text)) {
       return;
     }
     this.isSavingDoor.set(true);
     try {
       const result = await this.calendarService.updateDoor(calendar.id, door.day, {
         expectedVersion: calendar.version,
-        blocks,
+        text,
       });
-      const updatedDoor: MinAdventDoor = { ...door, blocks, status: result.status };
+      const updatedDoor: MinAdventDoor = { ...door, text, status: result.status };
       this.calendar.set({
         ...calendar,
         completed: result.completed,
@@ -440,8 +356,8 @@ export class MinAdventCalendarComponent implements OnInit {
       });
       this.syncMetadataReadOnlyState();
       this.doorConflictError.set('');
-      this.originalDoorBlocks = blocks.map((block) => ({ ...block }));
-      this.doorForm.markAsPristine();
+      this.originalDoorText = text;
+      this.doorText.markAsPristine();
       this.doorDraftRevision.update((revision) => revision + 1);
       this.closeDoorDialog();
       this.showSnackbar('Türchen gespeichert.');
@@ -527,74 +443,8 @@ export class MinAdventCalendarComponent implements OnInit {
     this.onDoorDraftChanged();
   }
 
-  public updateTextBlock(index: number, text: string): void {
-    const control = this.doorForm.at(index).controls.text;
-    control.setValue(MinAdventTextMapper.toPlainText(text));
-    control.markAsDirty();
-    this.onDoorDraftChanged();
-  }
-
-  private createBlockForm(block?: Partial<MinAdventBlockDto>): DoorBlockForm {
-    return new FormGroup({
-      description: new FormControl(block?.description ?? '', { nonNullable: true }),
-      text: new FormControl(block?.text ?? '', { nonNullable: true }),
-      title: new FormControl(block?.title ?? '', { nonNullable: true }),
-      type: new FormControl(block?.type ?? MinAdventBlockType.Text, { nonNullable: true }),
-      url: new FormControl(block?.url ?? '', { nonNullable: true }),
-    });
-  }
-
-  private getDescriptionFieldError(value: string): string | null {
-    if (!value.trim()) {
-      return 'Die Beschreibung ist erforderlich.';
-    }
-    if (value.trim().length > 200) {
-      return 'Maximal 200 Zeichen.';
-    }
-    return null;
-  }
-
   private getCurrentBerlinYear(): number {
     return Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date()));
-  }
-
-  private getTextFieldError(value: string): string | null {
-    const count = this.countVisibleCharacters(value);
-    if (count === 0) {
-      return 'Der Text darf nicht leer sein.';
-    }
-    if (count > 500) {
-      return 'Der Text darf maximal 500 Zeichen enthalten.';
-    }
-    return null;
-  }
-
-  private getTitleFieldError(value: string): string | null {
-    if (!value.trim()) {
-      return 'Der Titel ist erforderlich.';
-    }
-    if (value.trim().length > 50) {
-      return 'Maximal 50 Zeichen.';
-    }
-    return null;
-  }
-
-  private getUrlFieldError(value: string): string | null {
-    if (!value.trim()) {
-      return 'Die Adresse ist erforderlich.';
-    }
-    if (value.length > 50) {
-      return 'Die Adresse darf maximal 50 Zeichen enthalten.';
-    }
-    try {
-      const url = new URL(value.trim());
-      if (!['http:', 'https:'].includes(url.protocol) || !url.hostname) {
-        return 'Bitte gib eine gültige HTTP(S)-Adresse ein.';
-      }
-    } catch {
-      return 'Bitte gib eine gültige HTTP(S)-Adresse ein.';
-    }
-    return null;
   }
 
   private handleDoorSaveError(reason: unknown): void {
@@ -642,54 +492,19 @@ export class MinAdventCalendarComponent implements OnInit {
 
   private loadDoorDraft(door: MinAdventDoor): void {
     this.selectedDoorDay.set(door.day);
-    this.originalDoorBlocks = this.normalizeBlocks(door.blocks);
-    this.doorForm.clear({ emitEvent: false });
-    for (const block of this.originalDoorBlocks) {
-      const form = this.createBlockForm(
-        block.type === MinAdventBlockType.Text
-          ? { ...block, text: MinAdventTextMapper.toPlainText(block.text ?? '') }
-          : block,
-      );
-      if (block.type === MinAdventBlockType.Text) {
-        this.originalTextByForm.set(form, block.text ?? '');
-      }
-      this.doorForm.push(form, { emitEvent: false });
-    }
+    this.originalDoorText = door.text;
+    this.doorText.setValue(door.text, { emitEvent: false });
     this.syncDoorFormReadOnlyState();
-    this.doorForm.markAsPristine();
+    this.doorText.markAsPristine();
     this.doorDraftRevision.update((revision) => revision + 1);
-  }
-
-  private normalizeBlocks(blocks: MinAdventBlockDto[]): MinAdventBlockDto[] {
-    return blocks.map((block, index) => {
-      if (block.type === MinAdventBlockType.Text) {
-        return { position: index + 1, text: block.text ?? '', type: block.type };
-      }
-      if (block.type === MinAdventBlockType.Link) {
-        return {
-          position: index + 1,
-          title: block.title ?? '',
-          type: block.type,
-          url: block.url ?? '',
-        };
-      }
-      return {
-        description: block.description ?? '',
-        position: index + 1,
-        title: block.title ?? '',
-        type: block.type,
-      };
-    });
   }
 
   private onDoorDraftChanged(): void {
     this.doorDraftRevision.update((revision) => revision + 1);
   }
 
-  private shouldCancelDoorSave(door: MinAdventDoor, blocks: MinAdventBlockDto[]): boolean {
-    return (
-      this.willCompleteCalendar(door, blocks) && !window.confirm('Dieses Türchen leeren und den Kalender abschließen?')
-    );
+  private shouldCancelDoorSave(door: MinAdventDoor, text: string): boolean {
+    return this.willCompleteCalendar(door, text) && !window.confirm('Dieses Türchen leeren und den Kalender abschließen?');
   }
 
   private showSnackbar(message: string): void {
@@ -699,9 +514,9 @@ export class MinAdventCalendarComponent implements OnInit {
 
   private syncDoorFormReadOnlyState(): void {
     if (this.isSelectedDoorReadOnly()) {
-      this.doorForm.disable({ emitEvent: false });
+      this.doorText.disable({ emitEvent: false });
     } else {
-      this.doorForm.enable({ emitEvent: false });
+      this.doorText.enable({ emitEvent: false });
     }
   }
 
@@ -716,31 +531,9 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 
-  private toBlocks(): MinAdventBlockDto[] {
-    return this.normalizeBlocks(
-      this.doorForm.controls.map((block, index) => {
-        const value = block.getRawValue();
-        let text = value.text;
-        if (value.type === MinAdventBlockType.Text) {
-          const originalText = this.originalTextByForm.get(block);
-          if (originalText !== undefined && value.text === MinAdventTextMapper.toPlainText(originalText)) {
-            text = originalText;
-          } else {
-            text = MinAdventTextMapper.toPlainText(value.text);
-          }
-        }
-        return { ...value, position: index + 1, text };
-      }),
-    );
-  }
-
-  private visibleText(html: string): string {
-    return MinAdventTextMapper.toPlainText(html).trim();
-  }
-
-  private willCompleteCalendar(door: MinAdventDoor, blocks: MinAdventBlockDto[]): boolean {
+  private willCompleteCalendar(door: MinAdventDoor, text: string): boolean {
     if (
-      blocks.length > 0 ||
+      text.trim().length > 0 ||
       door.status !== 'FILLED' ||
       !this.calendar()?.doors.some((item) => item.status === 'OPENED')
     ) {
@@ -762,11 +555,3 @@ export class MinAdventCalendarComponent implements OnInit {
     );
   }
 }
-
-type DoorBlockForm = FormGroup<{
-  description: FormControl<string>;
-  text: FormControl<string>;
-  title: FormControl<string>;
-  type: FormControl<MinAdventBlockType>;
-  url: FormControl<string>;
-}>;

@@ -216,142 +216,21 @@
                   }}
                 </output>
               }
-              @if (!isSelectedDoorReadOnly()) {
-                <div class="mb-4 flex flex-wrap gap-2" aria-label="Inhaltsblock hinzufügen">
-                  <min-button
-                    [color]="Color.White"
-                    [isDisabled]="doorForm.length >= 10"
-                    (clicked)="addBlock(MinAdventBlockType.Text)"
-                  >
-                    + Text
-                  </min-button>
-                  <min-button
-                    [color]="Color.White"
-                    [isDisabled]="doorForm.length >= 10"
-                    (clicked)="addBlock(MinAdventBlockType.Link)"
-                  >
-                    + Link
-                  </min-button>
-                  <min-button
-                    [color]="Color.White"
-                    [isDisabled]="doorForm.length >= 10"
-                    (clicked)="addBlock(MinAdventBlockType.Voucher)"
-                  >
-                    + Gutschein
-                  </min-button>
-                </div>
+              <min-textarea
+                id="door-text"
+                label="Inhalt"
+                [formControlInput]="doorText"
+                [maxLength]="512"
+                [rows]="8"
+                [showCharacterCount]="true"
+                [isInvalid]="doorText.touched && !isDoorFormValid()"
+                (valueChanged)="updateDoorField()"
+              />
+              @if (doorText.touched && !isDoorFormValid()) {
+                <p class="text-sm text-red-600" role="alert">Der Text darf maximal 512 Zeichen enthalten.</p>
               }
-              <div class="flex flex-col gap-4">
-                @for (block of doorForm.controls; track block; let index = $index) {
-                  <fieldset [formGroup]="block" class="min-w-0 rounded-lg border-4 border-gray-300 bg-white p-3">
-                    <legend class="px-1 font-bold">Block {{ index + 1 }}</legend>
-                    @if (!isSelectedDoorReadOnly()) {
-                      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <min-advent-select
-                          [id]="'block-type-' + index"
-                          label="Typ"
-                          [formControlInput]="block.controls.type"
-                          [options]="doorBlockTypeOptions"
-                          (valueChanged)="updateDoorField()"
-                        />
-                        <div class="flex gap-1">
-                          <min-button
-                            class="w-10"
-                            [ariaLabel]="'Block ' + (index + 1) + ' nach oben verschieben'"
-                            [title]="'Block ' + (index + 1) + ' nach oben verschieben'"
-                            [color]="Color.White"
-                            [isDisabled]="index === 0"
-                            (clicked)="moveBlock(index, -1)"
-                          >
-                            ↑
-                          </min-button>
-                          <min-button
-                            class="w-10"
-                            [ariaLabel]="'Block ' + (index + 1) + ' nach unten verschieben'"
-                            [title]="'Block ' + (index + 1) + ' nach unten verschieben'"
-                            [color]="Color.White"
-                            [isDisabled]="index === doorForm.length - 1"
-                            (clicked)="moveBlock(index, 1)"
-                          >
-                            ↓
-                          </min-button>
-                          <min-button
-                            [ariaLabel]="'Block ' + (index + 1) + ' entfernen'"
-                            [title]="'Block ' + (index + 1) + ' entfernen'"
-                            [color]="Color.Red"
-                            (clicked)="removeBlock(index)"
-                          >
-                            <img src="assets/svgs/minfactory/ui/close.svg" alt="" class="h-4 w-4" />
-                          </min-button>
-                        </div>
-                      </div>
-                    }
-                    @if (block.controls.type.value === MinAdventBlockType.Text) {
-                      <min-textarea
-                        [id]="'door-text-' + index"
-                        label="Text"
-                        [formControlInput]="block.controls.text"
-                        [maxLength]="500"
-                        [rows]="3"
-                        [showCharacterCount]="true"
-                        [isInvalid]="isDoorFieldInvalid(index, 'text')"
-                        (valueChanged)="updateDoorField()"
-                      />
-                      @if (block.controls.text.touched && getDoorFieldError(index, 'text'); as textError) {
-                        <p class="text-sm text-red-600" role="alert">{{ textError }}</p>
-                      }
-                    } @else {
-                      <min-input
-                        [id]="'block-title-' + index"
-                        [label]="block.controls.type.value === MinAdventBlockType.Link ? 'Linktitel' : 'Gutscheintitel'"
-                        [formControlInput]="block.controls.title"
-                        [maxLength]="50"
-                        [showCharacterCount]="true"
-                        [isInvalid]="isDoorFieldInvalid(index, 'title')"
-                        (valueChanged)="updateDoorField()"
-                      />
-                      @if (block.controls.title.touched && getDoorFieldError(index, 'title'); as titleError) {
-                        <p class="text-sm text-red-600" role="alert">{{ titleError }}</p>
-                      }
-                      @if (block.controls.type.value === MinAdventBlockType.Link) {
-                        <min-input
-                          [id]="'block-url-' + index"
-                          label="HTTP(S)-Adresse"
-                          type="url"
-                          [formControlInput]="block.controls.url"
-                          [maxLength]="50"
-                          [showCharacterCount]="true"
-                          [isInvalid]="isDoorFieldInvalid(index, 'url')"
-                          (valueChanged)="updateDoorField()"
-                        />
-                        @if (block.controls.url.touched && getDoorFieldError(index, 'url'); as urlError) {
-                          <p class="text-sm text-red-600" role="alert">{{ urlError }}</p>
-                        }
-                      } @else {
-                        <min-textarea
-                          [id]="'block-description-' + index"
-                          label="Beschreibung"
-                          [formControlInput]="block.controls.description"
-                          [maxLength]="200"
-                          [rows]="3"
-                          [showCharacterCount]="true"
-                          [isInvalid]="isDoorFieldInvalid(index, 'description')"
-                          (valueChanged)="updateDoorField()"
-                        />
-                        @if (
-                          block.controls.description.touched && getDoorFieldError(index, 'description');
-                          as descriptionError
-                        ) {
-                          <p class="text-sm text-red-600" role="alert">{{ descriptionError }}</p>
-                        }
-                      }
-                    }
-                  </fieldset>
-                }
-              </div>
               @if (!isSelectedDoorReadOnly()) {
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <p class="text-sm text-gray-600">{{ doorForm.length }} / 10 Blöcke</p>
                   <min-button [color]="Color.Green" [isDisabled]="isDoorSaveDisabled()" (clicked)="saveDoor()">
                     {{ isSavingDoor() ? 'Speichert …' : 'Speichern' }}
                   </min-button>

@@ -5,14 +5,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Parser } from 'htmlparser2';
 import { randomBytes } from 'node:crypto';
-import sanitizeHtml from 'sanitize-html';
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user';
 import { MinAdventDomainMapper } from '../mapper/minadvent-domain.mapper';
 import { MinAdventDtoMapper } from '../mapper/minadvent-dto.mapper';
 import { MinAdventEntityMapper } from '../mapper/minadvent-entity.mapper';
-import { MinAdventBlock } from '../models/domains/minadvent-block';
 import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
 import { MinAdventCalendarCreateDto } from '../models/dtos/minadvent-calendar-create.dto';
 import { MinAdventCalendarDeleteDto } from '../models/dtos/minadvent-calendar-delete.dto';
@@ -28,7 +25,6 @@ import { MinAdventSharedDoorOpenDto } from '../models/dtos/minadvent-shared-door
 import { MinAdventSharingResponseDto } from '../models/dtos/minadvent-sharing-response.dto';
 import { MinAdventSharingUpdateDto } from '../models/dtos/minadvent-sharing-update.dto';
 import { MinAdventTokenRotationDto } from '../models/dtos/minadvent-token-rotation.dto';
-import { MinAdventBlockType } from '../models/enums/minadvent-block-type.enum';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
 import { MinAdventCalendarRepository } from '../repositories/minadvent-calendar.repository';
 
@@ -88,7 +84,7 @@ export class MinAdventCalendarService {
     const response = new MinAdventSharedDoorContentDto();
     response.day = door.day;
     response.status = door.status;
-    response.blocks = door.blocks.map(MinAdventDomainMapper.toBlockDto);
+    response.text = door.text;
     return response;
   }
 
@@ -144,7 +140,7 @@ export class MinAdventCalendarService {
       response.version = calendar.version;
       response.completed = calendar.completed;
       response.firstOpened = result.firstOpened;
-      response.blocks = door.blocks.map(MinAdventDomainMapper.toBlockDto);
+      response.text = door.text;
       return response;
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -215,9 +211,8 @@ export class MinAdventCalendarService {
       throw new BadRequestException('Day must be an integer between 1 and 24.');
     }
     await this.requireOwnedCalendar(user, id);
-    const updatedEntity = await this.calendarRepository.replaceDoorBlocks(user.id, id, day, input.expectedVersion, () =>
-      this.validateAndMapBlocks(input.blocks),
-    );
+    const text = this.validateDoorText(input.text);
+    const updatedEntity = await this.calendarRepository.replaceDoorText(user.id, id, day, input.expectedVersion, text);
     const updatedCalendar = MinAdventEntityMapper.toDomain(updatedEntity);
     const updatedDoor = updatedCalendar.doors.find((door) => door.day === day);
     if (!updatedDoor) {
@@ -267,48 +262,12 @@ export class MinAdventCalendarService {
     return this.toSharingResponse(updated);
   }
 
-  private countVisibleCharacters(html: string): number {
-    let visibleText = '';
-    const parser = new Parser({ ontext: (text) => (visibleText += text) }, { decodeEntities: true });
-    parser.end(html);
-    return [...visibleText.replaceAll('\u00a0', ' ').trim()].length;
-  }
-
   private createToken(): string {
     return randomBytes(32).toString('hex');
   }
 
   private getCurrentBerlinYear(): number {
     return Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date()));
-  }
-
-  private mapLink(input: MinAdventDoorUpdateDto['blocks'][number], block: MinAdventBlock): void {
-    if (typeof input.url !== 'string' || input.url.length > 50) {
-      this.throwInvalidContent();
-    }
-    let parsedUrl: URL;
-    try {
-      parsedUrl = new URL(input.url.trim());
-    } catch {
-      this.throwInvalidContent();
-    }
-    if (!['http:', 'https:'].includes(parsedUrl.protocol) || !parsedUrl.hostname) {
-      this.throwInvalidContent();
-    }
-    const serializedUrl = parsedUrl.toString();
-    if (serializedUrl.length > 50) {
-      this.throwInvalidContent();
-    }
-    block.title = this.validateTitleAndTrim(input.title);
-    block.url = serializedUrl;
-  }
-
-  private mapVoucher(input: MinAdventDoorUpdateDto['blocks'][number], block: MinAdventBlock): void {
-    if (typeof input.description !== 'string' || !input.description.trim() || input.description.length > 200) {
-      this.throwInvalidContent();
-    }
-    block.title = this.validateTitleAndTrim(input.title);
-    block.description = input.description.trim();
   }
 
   private async requireOwnedCalendar(user: MinFactoryUser, id: string): Promise<MinAdventCalendar> {
@@ -323,25 +282,11 @@ export class MinAdventCalendarService {
     return domain;
   }
 
-  private sanitizeText(text: string | null | undefined): string {
-    if (typeof text !== 'string') {
+  private validateDoorText(text: string): string {
+    if (typeof text !== 'string' || [...text].length > 512) {
       this.throwInvalidContent();
     }
-    const sanitized = sanitizeHtml(text, {
-      allowedTags: ['p', 'br', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li'],
-      allowedAttributes: {},
-      disallowedTagsMode: 'discard',
-      nonTextTags: ['script', 'style', 'textarea', 'option'],
-    });
-    const visibleCharacters = this.countVisibleCharacters(sanitized);
-    if (visibleCharacters < 1 || visibleCharacters > 500) {
-      this.throwInvalidContent();
-    }
-    return sanitized;
-  }
-
-  private throwInvalidContent(): never {
-    throw new ConflictException({ code: 'INVALID_CONTENT', message: 'Die Türcheninhalte sind ungültig.' });
+    return text.trim().length === 0 ? '' : text;
   }
 
   private toSharingResponse(calendar: MinAdventCalendar): MinAdventSharingResponseDto {
@@ -355,28 +300,8 @@ export class MinAdventCalendarService {
     return response;
   }
 
-  private validateAndMapBlock(input: MinAdventDoorUpdateDto['blocks'][number], index: number): MinAdventBlock {
-    if (input?.position !== index + 1 || !Object.values(MinAdventBlockType).includes(input.type)) {
-      this.throwInvalidContent();
-    }
-    const block = new MinAdventBlock();
-    block.position = input.position;
-    block.type = input.type;
-    if (input.type === MinAdventBlockType.Text) {
-      block.text = this.sanitizeText(input.text);
-    } else if (input.type === MinAdventBlockType.Link) {
-      this.mapLink(input, block);
-    } else {
-      this.mapVoucher(input, block);
-    }
-    return block;
-  }
-
-  private validateAndMapBlocks(inputs: MinAdventDoorUpdateDto['blocks']): MinAdventBlock[] {
-    if (!Array.isArray(inputs) || inputs.length > 10) {
-      this.throwInvalidContent();
-    }
-    return inputs.map((input, index) => this.validateAndMapBlock(input, index));
+  private throwInvalidContent(): never {
+    throw new ConflictException({ code: 'INVALID_CONTENT', message: 'Der Türcheninhalt ist ungültig.' });
   }
 
   private validateCreate(input: MinAdventCalendarCreateDto): void {
@@ -389,12 +314,5 @@ export class MinAdventCalendarService {
     if (!Number.isInteger(input.year) || input.year < 1 || input.year > 9999) {
       throw new BadRequestException('Year must be an integer between 1 and 9999.');
     }
-  }
-
-  private validateTitleAndTrim(title: string | null | undefined): string {
-    if (typeof title !== 'string' || !title.trim() || title.trim().length > 50) {
-      this.throwInvalidContent();
-    }
-    return title.trim();
   }
 }

@@ -3,9 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { MinAdventDomainMapper } from '../mapper/minadvent-domain.mapper';
 import { MinAdventEntityMapper } from '../mapper/minadvent-entity.mapper';
-import { MinAdventBlock } from '../models/domains/minadvent-block';
 import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
-import { MinAdventBlockEntity } from '../models/entities/minadvent-block.entity';
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
@@ -141,24 +139,24 @@ export class MinAdventCalendarRepository {
   public async findById(id: string, repository = this.calendars): Promise<MinAdventCalendarEntity | null> {
     return repository.findOne({
       where: { id },
-      relations: { doors: { blocks: true } },
-      order: { doors: { day: 'ASC', blocks: { position: 'ASC' } } },
+      relations: { doors: true },
+      order: { doors: { day: 'ASC' } },
     });
   }
 
   public async findByOwner(ownerId: string): Promise<MinAdventCalendarEntity[]> {
     return this.calendars.find({
       where: { ownerId },
-      relations: { doors: { blocks: true } },
-      order: { year: 'DESC', createdAt: 'DESC', doors: { day: 'ASC', blocks: { position: 'ASC' } } },
+      relations: { doors: true },
+      order: { year: 'DESC', createdAt: 'DESC', doors: { day: 'ASC' } },
     });
   }
 
   public async getSharedDoor(token: string, day: number): Promise<MinAdventCalendarEntity | null> {
     const calendar = await this.calendars.findOne({
       where: { activeToken: token, isPublished: true },
-      relations: { doors: { blocks: true } },
-      order: { doors: { day: 'ASC', blocks: { position: 'ASC' } } },
+      relations: { doors: true },
+      order: { doors: { day: 'ASC' } },
     });
     if (!calendar) {
       return null;
@@ -176,7 +174,6 @@ export class MinAdventCalendarRepository {
     return this.dataSource.transaction(async (manager) => {
       const calendarRepository = manager.getRepository(MinAdventCalendarEntity);
       const doorRepository = manager.getRepository(MinAdventDoorEntity);
-      const blockRepository = manager.getRepository(MinAdventBlockEntity);
       const calendar = await calendarRepository
         .createQueryBuilder('calendar')
         .setLock('pessimistic_write')
@@ -197,8 +194,7 @@ export class MinAdventCalendarRepository {
         throw new NotFoundException('Door not found.');
       }
       if (door.status === MinAdventDoorStatus.Opened) {
-        const blocks = await blockRepository.find({ where: { doorId: door.id }, order: { position: 'ASC' } });
-        calendar.doors = doors.map((item) => Object.assign(item, { blocks: item.id === door.id ? blocks : [] }));
+        calendar.doors = doors;
         return { calendar, firstOpened: false };
       }
       if (door.status !== MinAdventDoorStatus.Filled) {
@@ -225,11 +221,10 @@ export class MinAdventCalendarRepository {
           message: 'Der Kalender wurde zwischenzeitlich geändert.',
         });
       }
-      const blocks = await blockRepository.find({ where: { doorId: door.id }, order: { position: 'ASC' } });
       const refreshed = await calendarRepository.findOne({
         where: { id: calendar.id },
-        relations: { doors: { blocks: true } },
-        order: { doors: { day: 'ASC', blocks: { position: 'ASC' } } },
+        relations: { doors: true },
+        order: { doors: { day: 'ASC' } },
       });
       if (!refreshed) {
         throw new NotFoundException('Calendar not found.');
@@ -238,17 +233,16 @@ export class MinAdventCalendarRepository {
     });
   }
 
-  public async replaceDoorBlocks(
+  public async replaceDoorText(
     ownerId: string,
     calendarId: string,
     day: number,
     expectedVersion: number,
-    createBlocks: () => MinAdventBlock[],
+    text: string,
   ): Promise<MinAdventCalendarEntity> {
     return this.dataSource.transaction(async (manager) => {
       const calendarRepository = manager.getRepository(MinAdventCalendarEntity);
       const doorRepository = manager.getRepository(MinAdventDoorEntity);
-      const blockRepository = manager.getRepository(MinAdventBlockEntity);
       const currentCalendar = await calendarRepository
         .createQueryBuilder('calendar')
         .setLock('pessimistic_write')
@@ -287,24 +281,15 @@ export class MinAdventCalendarRepository {
         });
       }
 
-      const blocks = createBlocks();
-      const currentBlocks = await blockRepository.find({ where: { doorId: door.id }, order: { position: 'ASC' } });
-      if (
-        this.blocksEqual(currentBlocks, blocks) &&
-        door.status === (blocks.length ? MinAdventDoorStatus.Filled : MinAdventDoorStatus.Empty)
-      ) {
+      const nextStatus = text.trim().length > 0 ? MinAdventDoorStatus.Filled : MinAdventDoorStatus.Empty;
+      if (door.text === text && door.status === nextStatus) {
         const unchanged = await this.findById(calendarId, calendarRepository);
         if (!unchanged) {
           throw new NotFoundException('Calendar not found.');
         }
         return unchanged;
       }
-      await blockRepository.delete({ doorId: door.id });
-      if (blocks.length > 0) {
-        await blockRepository.save(blocks.map((block) => blockRepository.create({ ...block, doorId: door.id })));
-      }
-      const nextStatus = blocks.length > 0 ? MinAdventDoorStatus.Filled : MinAdventDoorStatus.Empty;
-      await doorRepository.update({ id: door.id }, { status: nextStatus });
+      await doorRepository.update({ id: door.id }, { text, status: nextStatus });
       const result = await calendarRepository.update(
         { id: calendarId, ownerId, version: expectedVersion },
         { version: expectedVersion + 1 },
@@ -417,20 +402,4 @@ export class MinAdventCalendarRepository {
     });
   }
 
-  private blocksEqual(current: MinAdventBlockEntity[], requested: MinAdventBlock[]): boolean {
-    return (
-      current.length === requested.length &&
-      current.every((block, index) => {
-        const next = requested[index];
-        return (
-          block.position === next.position &&
-          block.type === next.type &&
-          block.text === next.text &&
-          block.title === next.title &&
-          block.url === next.url &&
-          block.description === next.description
-        );
-      })
-    );
-  }
 }

@@ -105,7 +105,7 @@ export class MinAdventCalendarService {
               completed: result.completed,
               doors: calendar.doors.map((door) =>
                 door.day === result.day
-                  ? { ...door, blocks: input.blocks.map((block) => ({ ...block })), status: result.status }
+                  ? { ...door, text: input.text, status: result.status }
                   : door,
               ),
               version: result.version,
