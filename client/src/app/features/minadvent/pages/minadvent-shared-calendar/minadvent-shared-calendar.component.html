@@ -102,8 +102,8 @@
           @for (block of content.blocks; track block.position) {
             @if (block.type === 'TEXT') {
               <section
-                class="min-w-0 rounded-lg border-4 border-gray-300 bg-white p-3 break-words"
-                [innerHTML]="block.text"
+                class="min-w-0 rounded-lg border-4 border-gray-300 bg-white p-3 break-words whitespace-pre-wrap"
+                [textContent]="block.text"
               ></section>
             } @else if (block.type === 'LINK') {
               <section class="min-w-0 rounded-lg border-4 border-gray-300 bg-white p-3 break-words">
