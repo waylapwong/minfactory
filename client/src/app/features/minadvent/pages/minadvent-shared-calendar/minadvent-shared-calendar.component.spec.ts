@@ -175,7 +175,7 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(fixture.nativeElement.querySelector('.minadvent-first-open')).toBeNull();
     });
 
-    it('preserves text block paragraphs and renders HTML-like content as plain text', async () => {
+    it('converts stored text block HTML and entities to plain text while preserving paragraphs', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
       MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.resolveTo({
         day: 1,
@@ -183,7 +183,13 @@ describe('MinAdventSharedCalendarComponent', () => {
         version: 2,
         completed: false,
         firstOpened: true,
-        blocks: [{ type: 'TEXT', position: 0, text: 'First paragraph\n\nSecond paragraph with <b>literal text</b>' }],
+        blocks: [
+          {
+            type: 'TEXT',
+            position: 0,
+            text: '<p>First &amp; paragraph</p><p>Second <strong>formatted</strong> &lt;literal&gt;</p>',
+          },
+        ],
       });
       fixture.detectChanges();
       await fixture.whenStable();
@@ -193,7 +199,7 @@ describe('MinAdventSharedCalendarComponent', () => {
       fixture.detectChanges();
 
       const textBlock: HTMLElement = fixture.nativeElement.querySelector('section');
-      expect(textBlock.textContent).toBe('First paragraph\n\nSecond paragraph with <b>literal text</b>');
+      expect(textBlock.textContent).toBe('First & paragraph\nSecond formatted <literal>');
       expect(textBlock.classList).toContain('whitespace-pre-wrap');
       expect(textBlock.children).toHaveSize(0);
     });

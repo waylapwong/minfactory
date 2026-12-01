@@ -17,6 +17,7 @@ import { SnackbarComponent } from '../../../../shared/components/snackbar/snackb
 import { TextareaComponent } from '../../../../shared/components/textarea/textarea.component';
 import { Color } from '../../../../shared/enums/color.enum';
 import { MinAdventDoor } from '../../models/minadvent-calendar.model';
+import { MinAdventTextMapper } from '../../mapper/minadvent-text.mapper';
 import { MinAdventCalendarService } from '../../services/minadvent-calendar.service';
 
 @Component({
@@ -235,7 +236,7 @@ export class MinAdventCalendarComponent implements OnInit {
   }
 
   public countVisibleCharacters(text: string): number {
-    return [...this.normalizeText(text).trim()].length;
+    return [...MinAdventTextMapper.toPlainText(text).trim()].length;
   }
 
   public getDoorFieldError(index: number, field: 'text' | 'title' | 'url' | 'description'): string | null {
@@ -528,7 +529,7 @@ export class MinAdventCalendarComponent implements OnInit {
 
   public updateTextBlock(index: number, text: string): void {
     const control = this.doorForm.at(index).controls.text;
-    control.setValue(this.normalizeText(text));
+    control.setValue(MinAdventTextMapper.toPlainText(text));
     control.markAsDirty();
     this.onDoorDraftChanged();
   }
@@ -645,7 +646,9 @@ export class MinAdventCalendarComponent implements OnInit {
     this.doorForm.clear({ emitEvent: false });
     for (const block of this.originalDoorBlocks) {
       const form = this.createBlockForm(
-        block.type === MinAdventBlockType.Text ? { ...block, text: this.normalizeText(block.text ?? '') } : block,
+        block.type === MinAdventBlockType.Text
+          ? { ...block, text: MinAdventTextMapper.toPlainText(block.text ?? '') }
+          : block,
       );
       if (block.type === MinAdventBlockType.Text) {
         this.originalTextByForm.set(form, block.text ?? '');
@@ -677,26 +680,6 @@ export class MinAdventCalendarComponent implements OnInit {
         type: block.type,
       };
     });
-  }
-
-  private normalizeText(value: string): string {
-    if (!/<[a-z][^>]*>/i.test(value)) {
-      return value.replace(/\r\n?/g, '\n');
-    }
-
-    const container = document.createElement('div');
-    container.innerHTML = value;
-    let text = Array.from(container.childNodes)
-      .map((node) => this.textFromNode(node))
-      .join('')
-      .replaceAll(String.fromCodePoint(160), ' ')
-      .replace(/\r\n?/g, '\n')
-      .replace(/\n{3,}/g, '\n\n');
-
-    while (text.endsWith('\n')) {
-      text = text.slice(0, -1);
-    }
-    return text;
   }
 
   private onDoorDraftChanged(): void {
@@ -733,20 +716,6 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 
-  private textFromNode(node: Node): string {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return node.textContent ?? '';
-    }
-    if (node instanceof HTMLBRElement) {
-      return '\n';
-    }
-
-    const text = Array.from(node.childNodes)
-      .map((child) => this.textFromNode(child))
-      .join('');
-    return node instanceof HTMLElement && ['DIV', 'LI', 'P'].includes(node.tagName) ? `${text}\n` : text;
-  }
-
   private toBlocks(): MinAdventBlockDto[] {
     return this.normalizeBlocks(
       this.doorForm.controls.map((block, index) => {
@@ -754,10 +723,10 @@ export class MinAdventCalendarComponent implements OnInit {
         let text = value.text;
         if (value.type === MinAdventBlockType.Text) {
           const originalText = this.originalTextByForm.get(block);
-          if (originalText !== undefined && value.text === this.normalizeText(originalText)) {
+          if (originalText !== undefined && value.text === MinAdventTextMapper.toPlainText(originalText)) {
             text = originalText;
           } else {
-            text = this.normalizeText(value.text);
+            text = MinAdventTextMapper.toPlainText(value.text);
           }
         }
         return { ...value, position: index + 1, text };
@@ -766,7 +735,7 @@ export class MinAdventCalendarComponent implements OnInit {
   }
 
   private visibleText(html: string): string {
-    return this.normalizeText(html).trim();
+    return MinAdventTextMapper.toPlainText(html).trim();
   }
 
   private willCompleteCalendar(door: MinAdventDoor, blocks: MinAdventBlockDto[]): boolean {
