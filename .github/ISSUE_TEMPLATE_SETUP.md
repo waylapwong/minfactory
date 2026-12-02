@@ -1,4 +1,4 @@
-# GitHub Issue Templates
+# GitHub Issue Template Setup
 
 The Task, Feature, Epic, and Bug forms assign their matching native GitHub issue type. Investigation work should use the Task form; there is no separate Spike form or type.
 
