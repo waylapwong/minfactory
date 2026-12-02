@@ -5,5 +5,6 @@ Hier werden wiederverwendbare Shared Components dokumentiert. Vorerst ist nur de
 ## Themen
 
 - [Button](button.md)
+- [Collapsible](collapsible.md)
 
 [Zurück zur minDesign-Übersicht](../README.md)
