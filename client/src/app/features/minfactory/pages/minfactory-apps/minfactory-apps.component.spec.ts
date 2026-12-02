@@ -64,6 +64,39 @@ describe('MinFactoryAppsComponent', () => {
     expect(component.isMinPokerAccessible()).toBeTrue();
   });
 
+  it('should disable protected app cards when the Admin profile is cleared', () => {
+    MINFACTORY_USER_SERVICE_MOCK.setProfile({
+      createdAt: '19.03.2026, 11:00',
+      email: 'admin@example.com',
+      role: MinFactoryRole.Admin,
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeFalse();
+
+    MINFACTORY_USER_SERVICE_MOCK.clearUserCache();
+    fixture.detectChanges();
+
+    expect(component.isMinPokerAccessible()).toBeFalse();
+    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeTrue();
+
+    component.selectedTab.set(2);
+    MINFACTORY_USER_SERVICE_MOCK.setProfile({
+      createdAt: '19.03.2026, 11:00',
+      email: 'admin@example.com',
+      role: MinFactoryRole.Admin,
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeFalse();
+
+    MINFACTORY_USER_SERVICE_MOCK.clearUserCache();
+    fixture.detectChanges();
+
+    expect(component.isMinAdventAccessible()).toBeFalse();
+    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeTrue();
+  });
+
   it('should keep minAdvent disabled for visitors and regular users', () => {
     component.selectedTab.set(2);
     fixture.detectChanges();
