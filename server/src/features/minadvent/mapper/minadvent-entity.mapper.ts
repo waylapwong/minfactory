@@ -2,7 +2,7 @@ import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
 import { MinAdventDoor } from '../models/domains/minadvent-door';
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 
 export class MinAdventEntityMapper {
   public static toDomain(entity: MinAdventCalendarEntity): MinAdventCalendar {
@@ -13,7 +13,7 @@ export class MinAdventEntityMapper {
     domain.title = entity.title;
     domain.recipientName = entity.recipientName;
     domain.version = entity.version;
-    domain.isPublished = entity.isPublished;
+    domain.status = entity.status ?? MinAdventCalendarStatus.Draft;
     domain.activeToken = entity.activeToken;
     domain.createdAt = entity.createdAt;
     domain.updatedAt = entity.updatedAt;
@@ -26,7 +26,6 @@ export class MinAdventEntityMapper {
         door.text = entityDoor.text;
         return door;
       });
-    domain.completed = MinAdventEntityMapper.isCompleted(domain);
     return domain;
   }
 
@@ -37,24 +36,5 @@ export class MinAdventEntityMapper {
     entity.status = domain.status;
     entity.text = domain.text;
     return entity;
-  }
-
-  private static isCompleted(calendar: MinAdventCalendar): boolean {
-    const dateParts = new Intl.DateTimeFormat('en', {
-      timeZone: 'Europe/Berlin',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    }).formatToParts(new Date());
-    const berlinDate = Object.fromEntries(dateParts.map((part) => [part.type, Number(part.value)]));
-    const currentYear = berlinDate['year'];
-    const currentMonth = berlinDate['month'];
-    const currentDay = berlinDate['day'];
-    const deadlinePassed =
-      currentYear > calendar.year || (currentYear === calendar.year && currentMonth === 12 && currentDay >= 25);
-    const hasOpenedDoor = calendar.doors.some((door) => door.status === MinAdventDoorStatus.Opened);
-    const hasFilledDoor = calendar.doors.some((door) => door.status === MinAdventDoorStatus.Filled);
-
-    return deadlinePassed && hasOpenedDoor && !hasFilledDoor;
   }
 }

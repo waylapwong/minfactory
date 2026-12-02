@@ -20,6 +20,7 @@ describe('MinAdventCalendarComponent', () => {
     MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.calls.reset();
     MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.calls.reset();
     MINADVENT_CALENDAR_SERVICE_MOCK.updateSharing.calls.reset();
+    MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.calls.reset();
     MINADVENT_CALENDAR_SERVICE_MOCK.rotateSharingToken.calls.reset();
 
     await TestBed.configureTestingModule({
@@ -51,8 +52,8 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.isLoading()).toBeFalse();
     });
 
-    it('disables metadata fields for a completed calendar', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.and.resolveTo(createMinAdventCalendar({ completed: true }));
+    it('disables metadata fields for a closed calendar', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.and.resolveTo(createMinAdventCalendar({ status: 'CLOSED' }));
       MINADVENT_ACTIVATED_ROUTE_MOCK.snapshot.paramMap = convertToParamMap({ id: 'calendar-id' });
 
       component.ngOnInit();
@@ -74,6 +75,7 @@ describe('MinAdventCalendarComponent', () => {
   describe('closeDoor()', () => {
     it('closes an opened door and keeps its text available for editing', async () => {
       const calendar = createMinAdventCalendar({
+        status: 'PUBLISHED',
         doors: [
           { day: 1, status: 'FILLED', text: 'Existing text' },
           { day: 2, status: 'OPENED', text: 'Opened text' },
@@ -85,7 +87,6 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.doorText.disabled).toBeTrue();
       expect((fixture.nativeElement.querySelector('textarea#door-text') as HTMLTextAreaElement).disabled).toBeTrue();
       MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.and.resolveTo({
-        completed: false,
         day: 2,
         status: 'FILLED',
         version: 2,
@@ -98,11 +99,10 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.doorText.value).toBe('Opened text');
       expect(component.doorText.enabled).toBeTrue();
       expect(component.calendar()?.version).toBe(2);
-      expect(component.calendar()?.completed).toBeFalse();
     });
 
-    it('does not allow closing an opened door after the calendar is completed', async () => {
-      const calendar = createMinAdventCalendar({ completed: true });
+    it('does not allow closing an opened door after the calendar is closed', async () => {
+      const calendar = createMinAdventCalendar({ status: 'CLOSED' });
       component.calendar.set(calendar);
       component.selectDoor(calendar.doors[1]);
 
@@ -120,9 +120,9 @@ describe('MinAdventCalendarComponent', () => {
       component.openSharingDialog('publish');
       MINADVENT_CALENDAR_SERVICE_MOCK.updateSharing.and.resolveTo({
         published: true,
+        status: 'PUBLISHED',
         sharedUrl: '/minadvent/shared/secret-token',
         version: 2,
-        completed: false,
       });
 
       await component.confirmSharingAction();
@@ -131,6 +131,39 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.calendar()?.published).toBeTrue();
       expect(component.calendar()?.version).toBe(2);
       expect(component.sharedUrl()).toBe(`${window.location.origin}/minadvent/shared/secret-token`);
+    });
+
+    it('closes a published calendar with its current version', async () => {
+      const calendar = createMinAdventCalendar({ published: true, status: 'PUBLISHED', version: 5 });
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.and.resolveTo({
+        ...calendar,
+        status: 'CLOSED',
+        version: 6,
+      });
+      component.calendar.set(calendar);
+      component.openSharingDialog('close');
+
+      await component.confirmSharingAction();
+
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus).toHaveBeenCalledWith(calendar.id, 'CLOSED', 5);
+      expect(component.calendar()?.status).toBe('CLOSED');
+      expect(component.calendar()?.version).toBe(6);
+    });
+
+    it('reopens a closed calendar as published without replacing its link', async () => {
+      const calendar = createMinAdventCalendar({ published: true, status: 'CLOSED', version: 5 });
+      component.calendar.set(calendar);
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.and.resolveTo({
+        ...calendar,
+        status: 'PUBLISHED',
+        version: 6,
+      });
+      component.openSharingDialog('reopen');
+
+      await component.confirmSharingAction();
+
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus).toHaveBeenCalledWith(calendar.id, 'PUBLISHED', 5);
+      expect(component.calendar()?.status).toBe('PUBLISHED');
     });
   });
 
@@ -228,7 +261,6 @@ describe('MinAdventCalendarComponent', () => {
       component.doorText.setValue('First line\n\nSecond line');
       component.updateDoorField();
       MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.and.resolveTo({
-        completed: false,
         day: 1,
         status: 'FILLED',
         version: 2,
@@ -244,8 +276,9 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.calendar()?.doors[0].status).toBe('FILLED');
     });
 
-    it('asks before clearing the last filled door and preserves the draft if cancelled', async () => {
+    it('does not auto-close a past-year calendar when the last filled door is cleared', async () => {
       const calendar = createMinAdventCalendar({
+        status: 'PUBLISHED',
         year: 1,
         doors: [
           { day: 1, status: 'FILLED', text: 'Surprise' },
@@ -257,13 +290,18 @@ describe('MinAdventCalendarComponent', () => {
       component.selectDoor(calendar.doors[0]);
       component.doorText.setValue('');
       component.updateDoorField();
-      const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+      const confirmSpy = spyOn(window, 'confirm');
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.and.resolveTo({
+        day: 1,
+        status: 'EMPTY',
+        version: 2,
+      });
 
       await component.saveDoor();
 
-      expect(confirmSpy).toHaveBeenCalledWith('Dieses Türchen leeren und den Kalender abschließen?');
-      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor).not.toHaveBeenCalled();
-      expect(component.hasUnsavedDoorChanges()).toBeTrue();
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor).toHaveBeenCalled();
+      expect(component.calendar()?.doors[0].status).toBe('EMPTY');
     });
 
     it('preserves the local draft after a version conflict and reloads current content on request', async () => {

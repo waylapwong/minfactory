@@ -13,6 +13,7 @@ import { MinAdventEntityMapper } from '../mapper/minadvent-entity.mapper';
 import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
 import { MinAdventCalendarCreateDto } from '../models/dtos/minadvent-calendar-create.dto';
 import { MinAdventCalendarDeleteDto } from '../models/dtos/minadvent-calendar-delete.dto';
+import { MinAdventCalendarStatusUpdateDto } from '../models/dtos/minadvent-calendar-status-update.dto';
 import { MinAdventCalendarUpdateDto } from '../models/dtos/minadvent-calendar-update.dto';
 import { MinAdventCalendarDto } from '../models/dtos/minadvent-calendar.dto';
 import { MinAdventDoorStatusUpdateDto } from '../models/dtos/minadvent-door-status-update.dto';
@@ -26,6 +27,7 @@ import { MinAdventSharingResponseDto } from '../models/dtos/minadvent-sharing-re
 import { MinAdventSharingUpdateDto } from '../models/dtos/minadvent-sharing-update.dto';
 import { MinAdventTokenRotationDto } from '../models/dtos/minadvent-token-rotation.dto';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 import { MinAdventCalendarRepository } from '../repositories/minadvent-calendar.repository';
 
 @Injectable()
@@ -60,7 +62,7 @@ export class MinAdventCalendarService {
     response.recipientName = calendar.recipientName;
     response.year = calendar.year;
     response.version = calendar.version;
-    response.completed = calendar.completed;
+    response.status = calendar.status;
     response.doors = calendar.doors.map((door) => ({ day: door.day, status: door.status }));
     return response;
   }
@@ -138,7 +140,6 @@ export class MinAdventCalendarService {
       response.day = door.day;
       response.status = door.status;
       response.version = calendar.version;
-      response.completed = calendar.completed;
       response.firstOpened = result.firstOpened;
       response.text = door.text;
       return response;
@@ -162,7 +163,7 @@ export class MinAdventCalendarService {
         message: 'Der Kalender wurde zwischenzeitlich geändert.',
       });
     }
-    if (!current.isPublished) {
+    if (current.status !== MinAdventCalendarStatus.Published) {
       throw new ConflictException({ code: 'CALENDAR_NOT_PUBLISHED', message: 'Der Kalender ist nicht freigegeben.' });
     }
     const updated = MinAdventEntityMapper.toDomain(
@@ -252,14 +253,31 @@ export class MinAdventCalendarService {
         message: 'Der Kalender wurde zwischenzeitlich geändert.',
       });
     }
-    if (current.isPublished === input.published) {
+    if (current.status === MinAdventCalendarStatus.Closed) {
+      throw new ConflictException({
+        code: 'CALENDAR_CLOSED',
+        message: 'Die Freigabe geschlossener Kalender kann nicht geändert werden.',
+      });
+    }
+    if ((current.status === MinAdventCalendarStatus.Published) === input.published) {
       return this.toSharingResponse(current);
     }
+
     const token = input.published ? this.createToken() : null;
     const updated = MinAdventEntityMapper.toDomain(
       await this.calendarRepository.updateSharing(user.id, id, input.expectedVersion, input.published, token),
     );
     return this.toSharingResponse(updated);
+  }
+
+  public async updateStatus(
+    user: MinFactoryUser,
+    id: string,
+    input: MinAdventCalendarStatusUpdateDto,
+  ): Promise<MinAdventCalendarDto> {
+    await this.requireOwnedCalendar(user, id);
+    const updated = await this.calendarRepository.updateStatus(user.id, id, input.expectedVersion, input.status);
+    return MinAdventDomainMapper.toDto(MinAdventEntityMapper.toDomain(updated));
   }
 
   private createToken(): string {
@@ -291,9 +309,9 @@ export class MinAdventCalendarService {
 
   private toSharingResponse(calendar: MinAdventCalendar): MinAdventSharingResponseDto {
     const response = new MinAdventSharingResponseDto();
-    response.published = calendar.isPublished;
+    response.status = calendar.status;
+    response.published = calendar.status !== MinAdventCalendarStatus.Draft;
     response.version = calendar.version;
-    response.completed = calendar.completed;
     if (calendar.activeToken) {
       response.sharedUrl = `/minadvent/shared/${calendar.activeToken}`;
     }

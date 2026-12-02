@@ -10,7 +10,4 @@ export class MinAdventDoorUpdateResponseDto {
 
   @ApiProperty()
   public version!: number;
-
-  @ApiProperty()
-  public completed!: boolean;
 }

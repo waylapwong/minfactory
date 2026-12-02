@@ -10,7 +10,7 @@ export class MinAdventDomainMapper {
       year: dto.year,
       version: dto.version,
       published: dto.published,
-      completed: dto.completed,
+      status: dto.status,
       doors: dto.doors.map((door) => ({
         day: door.day,
         status: door.status,

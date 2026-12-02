@@ -1,63 +1,17 @@
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
-import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 import { MinAdventEntityMapper } from './minadvent-entity.mapper';
 
 describe('MinAdventEntityMapper', () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
-
   describe('toDomain()', () => {
-    it('calculates completion at midnight on December 25 in Europe/Berlin', () => {
+    it.each(Object.values(MinAdventCalendarStatus))('preserves the persisted %s status for old calendars', (status) => {
       const calendar = Object.assign(new MinAdventCalendarEntity(), {
-        year: 2026,
-        doors: [
-          Object.assign(new MinAdventDoorEntity(), {
-            day: 1,
-            status: MinAdventDoorStatus.Opened,
-            text: 'surprise',
-          }),
-        ],
-      });
-      jest.setSystemTime(new Date('2026-12-24T22:59:59.999Z'));
-
-      expect(MinAdventEntityMapper.toDomain(calendar).completed).toBe(false);
-
-      jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
-
-      expect(MinAdventEntityMapper.toDomain(calendar).completed).toBe(true);
-    });
-
-    it('keeps a calendar with 24 empty doors editable after the deadline', () => {
-      jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
-      const calendar = Object.assign(new MinAdventCalendarEntity(), {
-        year: 2026,
-        doors: Array.from({ length: 24 }, (_, index) =>
-          Object.assign(new MinAdventDoorEntity(), {
-            day: index + 1,
-            status: MinAdventDoorStatus.Empty,
-            text: '',
-          }),
-        ),
+        year: 1901,
+        status,
+        doors: [],
       });
 
-      expect(MinAdventEntityMapper.toDomain(calendar).completed).toBe(false);
-    });
-
-    it('completes with one opened door and 23 empty doors after the deadline', () => {
-      jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
-      const calendar = Object.assign(new MinAdventCalendarEntity(), {
-        year: 2026,
-        doors: Array.from({ length: 24 }, (_, index) =>
-          Object.assign(new MinAdventDoorEntity(), {
-            day: index + 1,
-            status: index === 0 ? MinAdventDoorStatus.Opened : MinAdventDoorStatus.Empty,
-            text: '',
-          }),
-        ),
-      });
-
-      expect(MinAdventEntityMapper.toDomain(calendar).completed).toBe(true);
+      expect(MinAdventEntityMapper.toDomain(calendar).status).toBe(status);
     });
   });
 });

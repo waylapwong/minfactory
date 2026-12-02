@@ -17,6 +17,7 @@ describe('MinAdventCalendarService', () => {
     MINADVENT_CALENDAR_REPOSITORY_MOCK.update.calls.reset();
     MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoor.calls.reset();
     MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoorStatus.calls.reset();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus.calls.reset();
 
     TestBed.configureTestingModule({
       providers: [
@@ -126,9 +127,29 @@ describe('MinAdventCalendarService', () => {
         expectedVersion: 1,
         title: 'Aktualisiert',
       });
+
       expect(result.title).toBe('Aktualisiert');
       expect(service.calendars()).toHaveSize(1);
       expect(service.calendars()[0].title).toBe('Aktualisiert');
+    });
+  });
+
+  describe('updateStatus()', () => {
+    it('updates the calendar status and version in the cache', async () => {
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto()]);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus.and.resolveTo(
+        createMinAdventCalendarDto({ status: 'CLOSED', published: true, version: 2 }),
+      );
+      await service.loadCalendars();
+
+      await service.updateStatus('calendar-id', 'CLOSED', 1);
+
+      expect(MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus).toHaveBeenCalledWith('calendar-id', {
+        status: 'CLOSED',
+        expectedVersion: 1,
+      });
+      expect(service.calendars()[0].status).toBe('CLOSED');
+      expect(service.calendars()[0].version).toBe(2);
     });
   });
 
@@ -136,7 +157,6 @@ describe('MinAdventCalendarService', () => {
     it('adopts the door status and global version in the calendar cache', async () => {
       MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto()]);
       MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoor.and.resolveTo({
-        completed: false,
         day: 1,
         status: 'FILLED',
         version: 2,
@@ -162,7 +182,6 @@ describe('MinAdventCalendarService', () => {
     it('sets the door back to FILLED and updates the cached version', async () => {
       MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto()]);
       MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoorStatus.and.resolveTo({
-        completed: false,
         day: 2,
         status: 'FILLED',
         version: 2,

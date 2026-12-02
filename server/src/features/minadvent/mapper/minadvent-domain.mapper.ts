@@ -5,6 +5,7 @@ import { MinAdventDoorDto } from '../models/dtos/minadvent-door.dto';
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
 import { MinAdventDoorUpdateResponseDto } from '../models/dtos/minadvent-door-update-response.dto';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 
 export class MinAdventDomainMapper {
   public static toDoorEntities(domain: MinAdventCalendar, calendarId: string): MinAdventDoorEntity[] {
@@ -25,8 +26,8 @@ export class MinAdventDomainMapper {
     dto.recipientName = domain.recipientName;
     dto.year = domain.year;
     dto.version = domain.version;
-    dto.published = domain.isPublished;
-    dto.completed = domain.completed;
+    dto.status = domain.status;
+    dto.published = domain.status !== MinAdventCalendarStatus.Draft;
     dto.doors = domain.doors.map((door) => {
       const doorDto = new MinAdventDoorDto();
       doorDto.day = door.day;
@@ -42,7 +43,6 @@ export class MinAdventDomainMapper {
     dto.day = day.day;
     dto.status = day.status;
     dto.version = calendar.version;
-    dto.completed = calendar.completed;
     return dto;
   }
 
@@ -56,7 +56,7 @@ export class MinAdventDomainMapper {
     entity.title = domain.title;
     entity.recipientName = domain.recipientName;
     entity.version = domain.version;
-    entity.isPublished = domain.isPublished;
+    entity.status = domain.status;
     entity.activeToken = domain.activeToken;
     entity.createdAt = domain.createdAt;
     entity.updatedAt = domain.updatedAt;

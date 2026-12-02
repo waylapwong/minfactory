@@ -12,15 +12,15 @@
 4. Ein beim Anlegen frei gewähltes, danach unveränderliches Kalenderjahr (Default aktuelles Jahr).
 5. MySQL/TypeORM mit versionierten Migrationen; Entitäten und Repositories nach bestehenden Feature-Konventionen.
 6. **Eine** globale Kalender-Version für alle Mutationen, keine zusätzlichen Türchen- oder Freigabeversionen.
-7. Versionskontrolle und berechnete Abschlussbedingung werden atomar innerhalb derselben synchronisierten Transaktion geprüft.
-8. `ABGESCHLOSSEN` ab 25.12. 00:00 Europe/Berlin, mindestens einem `OPENED`, keinem `FILLED`; ohne gespeichertes Abschlussfeld oder Cron.
-9. Abschluss sperrt direkte Inhalts- und Metadatenänderungen, aber der Ersteller kann geöffnete Türchen jederzeit schließen; dadurch wird der abgeleitete Abschluss aufgehoben. Linkverwaltung, lesender Empfängerzugriff und Löschen bleiben ebenfalls erlaubt.
-10. Shared Token frühestens bei ausdrücklicher Veröffentlichung, mindestens 256 Bit Zufall; Widerruf, Rotation und Wiederveröffentlichung sind atomar.
-11. Ressourcenorientierte REST-Schnittstellen: `PUT` für Erstöffnung, `GET` ausschließlich für bereits geöffnete Inhalte; kein `/open` oder `/close`-Action-Endpunkt.
+7. Versionskontrolle und Statusübergänge werden atomar innerhalb derselben synchronisierten Transaktion geprüft.
+8. Kalenderstatus `DRAFT`, `PUBLISHED` oder `CLOSED` wird persistent gespeichert und ausschließlich manuell geändert; keine automatische Abschlussregel.
+9. `CLOSED` sperrt direkte Inhalts-, Metadaten- und Freigabeänderungen sowie Erstöffnungen. Erlaubt sind nur Wiederöffnen nach `PUBLISHED` und Löschen; vorhandener Link und bereits geöffnete Inhalte bleiben erhalten.
+10. Shared Token frühestens bei ausdrücklicher Veröffentlichung, mindestens 256 Bit Zufall; er bleibt beim Statuswechsel `PUBLISHED ↔ CLOSED` identisch. Widerruf, Rotation und Wiederveröffentlichung sind atomar und im Zustand `CLOSED` gesperrt.
+11. Ressourcenorientierte REST-Schnittstellen: `PUT` für Erstöffnung und Kalenderstatuswechsel, `GET` ausschließlich für bereits geöffnete Inhalte; kein `/open` oder `/close`-Action-Endpunkt.
 12. Strikte Version **für jeden PUT**, auch bereits `OPENED`: veraltet stets `409 VERSION_CONFLICT`; bei aktueller Version bleibt wiederholtes Öffnen idempotent.
 13. `409` auch für fachliche Regelverletzungen, `403` für Berechtigungen, `400` für strukturelle Fehler, `404` neutral für ungültige Links; stabile maschinenlesbare Fehlercodes.
 14. Angular Signals/Reactive Forms und aus Swagger generierter Client; kein NgRx, kein gesonderter Testmodus oder Erstellervorschau, keine automatischen PUT-Retries.
-15. Zeitregeln über einen austauschbaren serverseitigen Zeitgeber mit `Europe/Berlin`, persistierte Zeitstempel in UTC.
+15. Türchen-Datumsregeln verwenden `Europe/Berlin`; Kalenderjahr und Datum beeinflussen niemals den Kalenderstatus.
 
 #### Kapitel
 
@@ -31,4 +31,4 @@
 - [Sicherheit und Datenschutz](08-crosscutting-concepts.md)
 - [Teststrategie und Architektur-Review](08-crosscutting-concepts.md)
 
-**Nicht Gegenstand dieses Tickets:** Änderungen an Produktivcode, Datenbank oder generiertem Client. Die konkreten Bezeichner im technischen Entwurf sind Vorschläge, keine zwingend vorgegebenen Klassennamen.
+Die konkreten Bezeichner im technischen Entwurf sind Vorschläge, keine zwingend vorgegebenen Klassennamen.

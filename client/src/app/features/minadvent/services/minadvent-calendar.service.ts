@@ -27,7 +27,6 @@ export class MinAdventCalendarService {
           ? calendar
           : {
               ...calendar,
-              completed: result.completed,
               doors: calendar.doors.map((door) =>
                 door.day === result.day ? { ...door, status: result.status } : door,
               ),
@@ -90,6 +89,18 @@ export class MinAdventCalendarService {
     return calendar;
   }
 
+  public async updateStatus(
+    id: string,
+    status: 'PUBLISHED' | 'CLOSED',
+    expectedVersion: number,
+  ): Promise<MinAdventCalendar> {
+    const calendar = MinAdventDomainMapper.toCalendar(
+      await this.repository.updateStatus(id, { status, expectedVersion }),
+    );
+    this.cachedCalendars.update((calendars) => calendars.map((item) => (item.id === id ? calendar : item)));
+    return calendar;
+  }
+
   public async updateDoor(
     id: string,
     day: number,
@@ -102,7 +113,6 @@ export class MinAdventCalendarService {
           ? calendar
           : {
               ...calendar,
-              completed: result.completed,
               doors: calendar.doors.map((door) =>
                 door.day === result.day ? { ...door, text: input.text, status: result.status } : door,
               ),
@@ -127,7 +137,12 @@ export class MinAdventCalendarService {
     this.cachedCalendars.update((calendars) =>
       calendars.map((calendar) =>
         calendar.id === id
-          ? { ...calendar, completed: response.completed, published: response.published, version: response.version }
+          ? {
+              ...calendar,
+              published: response.published,
+              status: response.status,
+              version: response.version,
+            }
           : calendar,
       ),
     );

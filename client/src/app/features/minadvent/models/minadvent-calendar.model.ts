@@ -1,8 +1,8 @@
 export interface MinAdventCalendar {
-  completed: boolean;
   doors: MinAdventDoor[];
   id: string;
   published: boolean;
+  status: 'DRAFT' | 'PUBLISHED' | 'CLOSED';
   recipientName: string;
   title: string;
   version: number;
