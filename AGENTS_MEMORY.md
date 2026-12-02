@@ -122,6 +122,10 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 - Gezielte Assertions für fachliche Ergebnisse sind gegenüber bloßen Existenzprüfungen zu bevorzugen.
 - `jest.clearAllMocks()` beziehungsweise passende Mock-Reset-Mechanismen verwenden, wenn gemeinsame Mocks zwischen Tests wiederverwendet werden.
 
+### Datenbankmigrationen
+
+- Für Datenbankmigrationen keine Tests ergänzen; insbesondere keine `*.spec.ts`-Dateien im Migrationsverzeichnis ablegen, da TypeORM sie über die Migrations-Discovery laden kann.
+
 ## Bekannte Stolperfallen
 
 - Angular-Test-Doubles müssen dieselbe reaktive API wie ihre echten Services bereitstellen; ein gewöhnlicher Wert ersetzt kein Signal.
@@ -136,6 +140,7 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 ## Pflegehinweise
 
 - Neue Einträge nur bei bestätigtem und langfristig nützlichem Erkenntnisgewinn ergänzen.
+- Projektbezogene, langfristig nützliche Erkenntnisse zusätzlich in dieser gemeinsamen Datei festhalten; internes Repository-Gedächtnis ersetzt sie nicht, da andere Agents diese Datei ebenfalls nutzen.
 - Konkrete Referenzimplementierungen bevorzugen.
 - Allgemeine verbindliche Regeln gehören in `AGENTS.md`.
 - Bereits dokumentierte Regeln hier nicht erneut formulieren.
