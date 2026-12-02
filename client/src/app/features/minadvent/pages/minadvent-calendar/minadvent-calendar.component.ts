@@ -1,0 +1,563 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, HostListener, OnInit, computed, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { RoutingService } from '../../../../core/routing/services/routing.service';
+import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
+import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
+import { H1Component } from '../../../../shared/components/h1/h1.component';
+import { H2Component } from '../../../../shared/components/h2/h2.component';
+import { InputComponent } from '../../../../shared/components/input/input.component';
+import { SnackbarComponent } from '../../../../shared/components/snackbar/snackbar.component';
+import { TextareaComponent } from '../../../../shared/components/textarea/textarea.component';
+import { Color } from '../../../../shared/enums/color.enum';
+import { MinAdventDoor } from '../../models/minadvent-calendar.model';
+import { MinAdventCalendarService } from '../../services/minadvent-calendar.service';
+
+@Component({
+  selector: 'min-advent-calendar',
+  templateUrl: './minadvent-calendar.component.html',
+  host: { class: 'block min-h-full w-full' },
+  imports: [
+    BadgeComponent,
+    ButtonComponent,
+    DialogComponent,
+    H1Component,
+    H2Component,
+    InputComponent,
+    SnackbarComponent,
+    TextareaComponent,
+    ReactiveFormsModule,
+  ],
+})
+export class MinAdventCalendarComponent implements OnInit {
+  public readonly Color: typeof Color = Color;
+  public readonly calendar = signal<Awaited<ReturnType<MinAdventCalendarService['getCalendar']>> | null>(null);
+  public readonly closeDoorError = signal('');
+  public readonly doorConflictError = signal('');
+  public readonly doorDraftRevision = signal(0);
+  public readonly doorText = new FormControl('', { nonNullable: true });
+  public readonly emptyDoorCount = computed(
+    () => this.calendar()?.doors.filter((door) => door.status === 'EMPTY').length ?? 0,
+  );
+  public readonly error = signal('');
+  public readonly filledDoorCount = computed(
+    () => this.calendar()?.doors.filter((door) => door.status === 'FILLED').length ?? 0,
+  );
+  public readonly form = new FormGroup({
+    title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(50)] }),
+    recipientName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(50)],
+    }),
+    year: new FormControl(new Date().getFullYear(), {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(1), Validators.max(9999), Validators.pattern(/^\d+$/)],
+    }),
+  });
+  public readonly isClosingDoor = signal(false);
+  public readonly isLoading = signal(false);
+  public readonly isRefreshingDoor = signal(false);
+  public readonly isSavingDoor = signal(false);
+  public readonly isSavingRecipient = signal(false);
+  public readonly isSavingTitle = signal(false);
+  public readonly isSharing = signal(false);
+  public readonly isSnackbarOpen = signal(false);
+  public readonly openedDoorCount = computed(
+    () => this.calendar()?.doors.filter((door) => door.status === 'OPENED').length ?? 0,
+  );
+  public readonly selectedDoorDay = signal<number | null>(null);
+  public readonly selectedDoor = computed(() => {
+    const day = this.selectedDoorDay();
+    return this.calendar()?.doors.find((door) => door.day === day) ?? null;
+  });
+  public readonly sharedUrl = signal('');
+  public readonly sharingDialogAction = signal<'publish' | 'revoke' | 'rotate' | null>(null);
+  public readonly sharingError = signal('');
+  public readonly snackbarMessage = signal('');
+
+  private originalDoorText = '';
+
+  constructor(
+    private readonly route: ActivatedRoute,
+    private readonly calendarService: MinAdventCalendarService,
+    public readonly routingService: RoutingService,
+  ) {}
+
+  public ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      void this.loadCalendar(id);
+    }
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  public warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedDoorChanges()) {
+      event.preventDefault();
+    }
+  }
+
+  public canCloseDoor(door: MinAdventDoor): boolean {
+    return Boolean(this.calendar()) && !this.calendar()?.completed && door.status === 'OPENED';
+  }
+
+  public isPastCalendarYear(): boolean {
+    const calendar = this.calendar();
+    return calendar !== null && calendar.year < this.getCurrentBerlinYear();
+  }
+
+  public canDeactivate(): boolean {
+    return this.confirmDiscardDoorDraft();
+  }
+
+  public async closeDoor(): Promise<void> {
+    const calendar = this.calendar();
+    const door = this.selectedDoor();
+    if (!calendar || !door || !this.canCloseDoor(door) || this.isClosingDoor()) {
+      return;
+    }
+    this.isClosingDoor.set(true);
+    this.closeDoorError.set('');
+    try {
+      const result = await this.calendarService.closeDoor(calendar.id, door.day, calendar.version);
+      this.calendar.set({
+        ...calendar,
+        completed: result.completed,
+        doors: calendar.doors.map((item) => (item.day === door.day ? { ...item, status: 'FILLED' } : item)),
+        version: result.version,
+      });
+      this.syncMetadataReadOnlyState();
+      this.syncDoorFormReadOnlyState();
+      this.originalDoorText = door.text;
+      this.showSnackbar('Türchen geschlossen. Du kannst den Inhalt jetzt bearbeiten.');
+    } catch (error) {
+      const code = (error as HttpErrorResponse).error?.code;
+      if (code === 'VERSION_CONFLICT') {
+        this.closeDoorError.set('Der Kalender wurde zwischenzeitlich geändert. Lade ihn neu und versuche es erneut.');
+      } else {
+        this.closeDoorError.set('Das Türchen konnte nicht geschlossen werden. Bitte versuche es erneut.');
+      }
+    } finally {
+      this.isClosingDoor.set(false);
+    }
+  }
+
+  public closeDoorDialog(): void {
+    if (!this.confirmDiscardDoorDraft()) {
+      return;
+    }
+    this.selectedDoorDay.set(null);
+    this.doorConflictError.set('');
+    this.closeDoorError.set('');
+    this.doorText.reset('');
+    this.originalDoorText = '';
+    this.doorDraftRevision.update((revision) => revision + 1);
+  }
+
+  public closeSharingDialog(): void {
+    if (!this.isSharing()) {
+      this.sharingDialogAction.set(null);
+      this.sharingError.set('');
+    }
+  }
+
+  public closeSnackbar(): void {
+    this.isSnackbarOpen.set(false);
+    this.snackbarMessage.set('');
+  }
+
+  public confirmDiscardDoorDraft(): boolean {
+    return !this.hasUnsavedDoorChanges() || window.confirm('Ungespeicherte Türchenänderungen verwerfen?');
+  }
+
+  public async confirmSharingAction(): Promise<void> {
+    const calendar = this.calendar();
+    const action = this.sharingDialogAction();
+    if (!calendar || !action || this.isSharing()) {
+      return;
+    }
+    this.isSharing.set(true);
+    this.sharingError.set('');
+    try {
+      const response =
+        action === 'rotate'
+          ? await this.calendarService.rotateSharingToken(calendar.id, calendar.version)
+          : await this.calendarService.updateSharing(calendar.id, action === 'publish', calendar.version);
+      this.calendar.update((current) =>
+        current
+          ? { ...current, completed: response.completed, published: response.published, version: response.version }
+          : current,
+      );
+      this.syncMetadataReadOnlyState();
+      this.sharedUrl.set(response.sharedUrl ? new URL(response.sharedUrl, window.location.origin).toString() : '');
+      this.sharingDialogAction.set(null);
+    } catch (error) {
+      this.sharingError.set(
+        error instanceof HttpErrorResponse && error.status === 409
+          ? 'Der Kalender wurde zwischenzeitlich geändert. Lade ihn neu und versuche es erneut.'
+          : 'Die Freigabe konnte nicht geändert werden. Bitte versuche es erneut.',
+      );
+    } finally {
+      this.isSharing.set(false);
+    }
+  }
+
+  public async copySharedUrl(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.sharedUrl());
+      this.showSnackbar('Freigabelink kopiert.');
+    } catch {
+      this.sharingError.set('Der Link konnte nicht kopiert werden. Markiere ihn und kopiere ihn manuell.');
+    }
+  }
+
+  public getDoorStatusLabel(status: MinAdventDoor['status']): string {
+    switch (status) {
+      case 'EMPTY':
+        return 'Leer';
+      case 'FILLED':
+        return 'Befüllt';
+      case 'OPENED':
+        return 'Geöffnet';
+    }
+  }
+
+  public getSharingDialogMessage(): string {
+    switch (this.sharingDialogAction()) {
+      case 'publish':
+        return 'Jede Person mit dem geheimen Link kann den Kalender ansehen und verfügbare Türchen öffnen.';
+      case 'revoke':
+        return 'Der aktuelle Link wird sofort ungültig. Inhalte und Türchenstatus bleiben erhalten.';
+      case 'rotate':
+        return 'Der bisherige Link wird sofort ungültig und durch einen neuen Link ersetzt.';
+      default:
+        return '';
+    }
+  }
+
+  public getSharingDialogTitle(): string {
+    switch (this.sharingDialogAction()) {
+      case 'publish':
+        return 'Kalender veröffentlichen?';
+      case 'revoke':
+        return 'Freigabe widerrufen?';
+      case 'rotate':
+        return 'Freigabelink erneuern?';
+      default:
+        return '';
+    }
+  }
+
+  public hasUnsavedDoorChanges(): boolean {
+    this.doorDraftRevision();
+    return this.getDoorText() !== this.originalDoorText;
+  }
+
+  public isDoorFormValid(): boolean {
+    return [...this.doorText.value].length <= 512;
+  }
+
+  public isDoorSaveDisabled(): boolean {
+    return !this.hasUnsavedDoorChanges() || !this.isDoorFormValid() || this.isSavingDoor();
+  }
+
+  public isRecipientSaveDisabled(): boolean {
+    const calendar = this.calendar();
+    return (
+      !calendar ||
+      calendar.completed ||
+      this.form.controls.recipientName.invalid ||
+      this.isSavingRecipient() ||
+      this.form.controls.recipientName.value === calendar.recipientName
+    );
+  }
+
+  public isSelectedDoorReadOnly(): boolean {
+    const door = this.selectedDoor();
+    return !door || door.status === 'OPENED' || Boolean(this.calendar()?.completed);
+  }
+
+  public isTitleSaveDisabled(): boolean {
+    const calendar = this.calendar();
+    return (
+      !calendar ||
+      calendar.completed ||
+      this.form.controls.title.invalid ||
+      this.isSavingTitle() ||
+      this.form.controls.title.value === calendar.title
+    );
+  }
+
+  public navigateBack(): void {
+    this.routingService.navigateToMinAdvent();
+  }
+
+  public openSharingDialog(action: 'publish' | 'revoke' | 'rotate'): void {
+    this.sharingError.set('');
+    this.sharingDialogAction.set(action);
+  }
+
+  public async reloadDoorAfterConflict(): Promise<void> {
+    const calendar = this.calendar();
+    const door = this.selectedDoor();
+    if (!calendar || !door || this.isRefreshingDoor()) {
+      return;
+    }
+    this.isRefreshingDoor.set(true);
+    try {
+      const refreshedCalendar = await this.calendarService.getCalendar(calendar.id);
+      const refreshedDoor = refreshedCalendar.doors.find((item) => item.day === door.day);
+      this.calendar.set(refreshedCalendar);
+      this.syncMetadataReadOnlyState();
+      if (!refreshedDoor) {
+        this.doorConflictError.set('Das Türchen konnte nicht aktualisiert werden. Bitte lade den Kalender neu.');
+        return;
+      }
+      this.loadDoorDraft(refreshedDoor);
+      this.doorConflictError.set('');
+    } catch {
+      this.doorConflictError.set('Der Kalender konnte nicht aktualisiert werden. Bitte versuche es erneut.');
+    } finally {
+      this.isRefreshingDoor.set(false);
+    }
+  }
+
+  public async saveDoor(): Promise<void> {
+    const calendar = this.calendar();
+    const door = this.selectedDoor();
+    if (!calendar || !door || this.isSelectedDoorReadOnly()) {
+      return;
+    }
+    if (!this.hasUnsavedDoorChanges()) {
+      return;
+    }
+    if (!this.isDoorFormValid()) {
+      this.doorText.markAsTouched();
+      return;
+    }
+    const text = this.getDoorText();
+    if (this.shouldCancelDoorSave(door, text)) {
+      return;
+    }
+    this.isSavingDoor.set(true);
+    try {
+      const result = await this.calendarService.updateDoor(calendar.id, door.day, {
+        expectedVersion: calendar.version,
+        text,
+      });
+      const updatedDoor: MinAdventDoor = { ...door, text, status: result.status };
+      this.calendar.set({
+        ...calendar,
+        completed: result.completed,
+        doors: calendar.doors.map((item) => (item.day === result.day ? updatedDoor : item)),
+        version: result.version,
+      });
+      this.syncMetadataReadOnlyState();
+      this.doorConflictError.set('');
+      this.originalDoorText = text;
+      this.doorText.markAsPristine();
+      this.doorDraftRevision.update((revision) => revision + 1);
+      this.closeDoorDialog();
+      this.showSnackbar('Türchen gespeichert.');
+    } catch (reason) {
+      this.handleDoorSaveError(reason);
+    } finally {
+      this.isSavingDoor.set(false);
+    }
+  }
+
+  public async saveRecipient(): Promise<void> {
+    const calendar = this.calendar();
+    const control = this.form.controls.recipientName;
+    control.markAsTouched();
+    if (!calendar || calendar.completed || control.invalid || control.value === calendar.recipientName) {
+      return;
+    }
+    this.isSavingRecipient.set(true);
+    this.error.set('');
+    try {
+      this.calendar.set(
+        await this.calendarService.updateCalendar(calendar.id, {
+          recipientName: control.value,
+          expectedVersion: calendar.version,
+        }),
+      );
+      this.syncMetadataReadOnlyState();
+    } catch {
+      this.error.set('Der Empfängername konnte nicht gespeichert werden. Bitte lade den Kalender neu.');
+    } finally {
+      this.isSavingRecipient.set(false);
+    }
+  }
+
+  public async saveTitle(): Promise<void> {
+    const calendar = this.calendar();
+    const control = this.form.controls.title;
+    control.markAsTouched();
+    if (!calendar || calendar.completed || control.invalid || control.value === calendar.title) {
+      return;
+    }
+    this.isSavingTitle.set(true);
+    this.error.set('');
+    try {
+      this.calendar.set(
+        await this.calendarService.updateCalendar(calendar.id, {
+          title: control.value,
+          expectedVersion: calendar.version,
+        }),
+      );
+      this.syncMetadataReadOnlyState();
+    } catch {
+      this.error.set('Der Titel konnte nicht gespeichert werden. Bitte lade den Kalender neu.');
+    } finally {
+      this.isSavingTitle.set(false);
+    }
+  }
+
+  public selectDoor(door: MinAdventDoor): void {
+    if (this.hasUnsavedDoorChanges() && !this.confirmDiscardDoorDraft()) {
+      return;
+    }
+    this.doorConflictError.set('');
+    this.closeDoorError.set('');
+    this.loadDoorDraft(door);
+  }
+
+  public async shareCalendar(): Promise<void> {
+    if (!navigator.share) {
+      await this.copySharedUrl();
+      return;
+    }
+    try {
+      await navigator.share({ title: 'Adventskalender', url: this.sharedUrl() });
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) {
+        this.sharingError.set('Der Kalender konnte nicht geteilt werden.');
+      }
+    }
+  }
+
+  public updateDoorField(): void {
+    this.onDoorDraftChanged();
+  }
+
+  private getCurrentBerlinYear(): number {
+    return Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date()));
+  }
+
+  private getDoorText(): string {
+    return this.doorText.value.trim().length === 0 ? '' : this.doorText.value;
+  }
+
+  private handleDoorSaveError(reason: unknown): void {
+    const error = reason as HttpErrorResponse;
+    const code = error.error?.code;
+    const isConflict = error.status === 409 && ['VERSION_CONFLICT', 'CALENDAR_COMPLETED', 'DOOR_OPENED'].includes(code);
+
+    if (error.status === 409 && code === 'VERSION_CONFLICT') {
+      this.doorConflictError.set(
+        'Der Kalender wurde geändert. Aktualisiere das Türchen, um den aktuellen Stand zu laden.',
+      );
+      return;
+    }
+
+    this.showSnackbar(
+      isConflict
+        ? 'Das Türchen konnte wegen einer Kalenderänderung nicht gespeichert werden. Bitte lade den Kalender neu.'
+        : 'Das Türchen konnte nicht gespeichert werden. Bitte versuche es erneut.',
+    );
+  }
+
+  private async loadCalendar(id: string): Promise<void> {
+    this.isLoading.set(true);
+    try {
+      const calendar = await this.calendarService.getCalendar(id);
+      this.calendar.set(calendar);
+      this.syncMetadataReadOnlyState();
+      this.form.controls.title.setValue(calendar.title);
+      this.form.controls.recipientName.setValue(calendar.recipientName);
+      this.form.controls.year.setValue(calendar.year);
+      if (calendar.published) {
+        try {
+          const sharing = await this.calendarService.getSharing(id);
+          this.sharedUrl.set(sharing.sharedUrl ? new URL(sharing.sharedUrl, window.location.origin).toString() : '');
+        } catch {
+          this.sharingError.set('Der Freigabelink konnte nicht geladen werden.');
+        }
+      }
+    } catch {
+      this.error.set('Der Kalender konnte nicht geladen werden.');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  private loadDoorDraft(door: MinAdventDoor): void {
+    this.selectedDoorDay.set(door.day);
+    this.originalDoorText = door.text;
+    this.doorText.setValue(door.text, { emitEvent: false });
+    this.syncDoorFormReadOnlyState();
+    this.doorText.markAsPristine();
+    this.doorDraftRevision.update((revision) => revision + 1);
+  }
+
+  private onDoorDraftChanged(): void {
+    this.doorDraftRevision.update((revision) => revision + 1);
+  }
+
+  private shouldCancelDoorSave(door: MinAdventDoor, text: string): boolean {
+    return (
+      this.willCompleteCalendar(door, text) && !window.confirm('Dieses Türchen leeren und den Kalender abschließen?')
+    );
+  }
+
+  private showSnackbar(message: string): void {
+    this.snackbarMessage.set(message);
+    this.isSnackbarOpen.set(true);
+  }
+
+  private syncDoorFormReadOnlyState(): void {
+    if (this.isSelectedDoorReadOnly()) {
+      this.doorText.disable({ emitEvent: false });
+    } else {
+      this.doorText.enable({ emitEvent: false });
+    }
+  }
+
+  private syncMetadataReadOnlyState(): void {
+    const controls = [this.form.controls.title, this.form.controls.recipientName];
+    for (const control of controls) {
+      if (this.calendar()?.completed) {
+        control.disable({ emitEvent: false });
+      } else {
+        control.enable({ emitEvent: false });
+      }
+    }
+  }
+
+  private willCompleteCalendar(door: MinAdventDoor, text: string): boolean {
+    if (
+      text.trim().length > 0 ||
+      door.status !== 'FILLED' ||
+      !this.calendar()?.doors.some((item) => item.status === 'OPENED')
+    ) {
+      return false;
+    }
+    const calendar = this.calendar();
+    if (!calendar || calendar.doors.some((item) => item.day !== door.day && item.status === 'FILLED')) {
+      return false;
+    }
+    const berlinDate = new Intl.DateTimeFormat('en', {
+      timeZone: 'Europe/Berlin',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    }).formatToParts(new Date());
+    const parts = Object.fromEntries(berlinDate.map((part) => [part.type, Number(part.value)]));
+    return (
+      parts['year'] > calendar.year || (parts['year'] === calendar.year && parts['month'] === 12 && parts['day'] >= 25)
+    );
+  }
+}

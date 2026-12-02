@@ -1,0 +1,107 @@
+<main class="mx-auto flex min-h-full w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
+  @if (isLoading()) {
+    <output aria-live="polite" class="py-8 text-center text-gray-600">Adventskalender wird geladen …</output>
+  } @else if (error()) {
+    <section role="alert" class="mx-auto flex w-full max-w-lg flex-col items-center gap-4 py-12 text-center">
+      <h1 class="text-2xl font-bold text-gray-900">Adventskalender</h1>
+      <p class="text-gray-700">{{ error() }}</p>
+      @if (calendar() === null && error() !== 'Dieser Adventskalender ist nicht verfügbar.') {
+        <button
+          type="button"
+          class="rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 hover:bg-gray-100 focus-visible:outline-4 focus-visible:outline-blue-700"
+          (click)="retry()"
+        >
+          Erneut laden
+        </button>
+      }
+    </section>
+  } @else if (calendar(); as current) {
+    <header>
+      <h1 class="text-center text-3xl font-bold break-words text-gray-950">{{ current.title }}</h1>
+    </header>
+
+    @if (isBeforeDecember()) {
+      <section aria-label="Countdown bis zum 1. Dezember" class="mx-auto w-full max-w-xl py-8">
+        <dl class="grid grid-cols-4 gap-2 text-center sm:gap-4">
+          <div class="border-b-4 border-rose-500 pb-3">
+            <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().days }}</dd>
+            <dt class="text-sm text-gray-700">Tage</dt>
+          </div>
+          <div class="border-b-4 border-amber-500 pb-3">
+            <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().hours }}</dd>
+            <dt class="text-sm text-gray-700">Stunden</dt>
+          </div>
+          <div class="border-b-4 border-emerald-600 pb-3">
+            <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().minutes }}</dd>
+            <dt class="text-sm text-gray-700">Minuten</dt>
+          </div>
+          <div class="border-b-4 border-sky-600 pb-3">
+            <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().seconds }}</dd>
+            <dt class="text-sm text-gray-700">Sekunden</dt>
+          </div>
+        </dl>
+      </section>
+    } @else {
+      <div role="group" aria-label="T&#252;rchen&#252;bersicht" class="grid grid-cols-4 gap-2 sm:grid-cols-6">
+        @for (door of current.doors; track door.day) {
+          <button
+            type="button"
+            class="flex aspect-square transform cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-4 border-black bg-white p-2 shadow-2xl transition-all duration-100 hover:translate-y-0.5 hover:bg-gray-100 hover:shadow-xl focus:bg-gray-100 focus-visible:ring-4 focus-visible:ring-blue-600 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+            [class.bg-red-100]="selectedDoor()?.day === door.day"
+            [attr.aria-pressed]="selectedDoor()?.day === door.day"
+            [attr.aria-label]="'T&#252;rchen ' + door.day + ', Status ' + getDoorStatusLabel(door.status)"
+            [disabled]="!isDoorAvailable(door.day) || isDoorLoading()"
+            (click)="selectDoor(door.day)"
+          >
+            <span class="text-2xl font-bold">{{ door.day }}</span>
+            <min-badge [color]="door.status === 'OPENED' ? Color.Blue : Color.Gray">
+              {{ getDoorStatusLabel(door.status) }}
+            </min-badge>
+          </button>
+        }
+      </div>
+    }
+
+    @if (isDoorLoading()) {
+      <output role="status" aria-live="polite" class="text-center text-gray-700">Türcheninhalt wird geladen …</output>
+    }
+
+    @if (doorError() && !reloadDialogOpen()) {
+      <section role="alert" class="flex flex-col items-center gap-3 text-center">
+        <p class="text-gray-800">{{ doorError() }}</p>
+        @if (reloadRequired()) {
+          <button
+            type="button"
+            class="rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 focus-visible:outline-4 focus-visible:outline-blue-700"
+            (click)="openReloadDialog()"
+          >
+            Übersicht neu laden
+          </button>
+        }
+      </section>
+    }
+
+    @if (reloadDialogOpen()) {
+      <min-dialog title="Übersicht neu laden?" [isOpen]="true" (closed)="cancelReloadDialog()">
+        <p class="mb-4 text-gray-800">{{ doorError() }}</p>
+        <div class="flex flex-wrap justify-end gap-2">
+          <min-button [color]="Color.Gray" (clicked)="cancelReloadDialog()">Abbrechen</min-button>
+          <min-button [color]="Color.Blue" (clicked)="reloadAfterConflict()">Übersicht neu laden</min-button>
+        </div>
+      </min-dialog>
+    }
+
+    @if (selectedDoor(); as content) {
+      <min-dialog [title]="'T&#252;rchen ' + content.day" [isOpen]="true" (closed)="closeDoor()">
+        <div dialog-subtitle class="mb-3">
+          <min-badge [color]="Color.Blue">{{ getDoorStatusLabel(content.status) }}</min-badge>
+        </div>
+        <section
+          class="min-w-0 rounded-lg border-4 border-gray-300 bg-white p-3 break-words whitespace-pre-wrap"
+          [class.minadvent-first-open]="animateDoor()"
+          [textContent]="content.text"
+        ></section>
+      </min-dialog>
+    }
+  }
+</main>
