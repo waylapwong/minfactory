@@ -16,6 +16,15 @@
               <dd>{{ userProfile?.email }}</dd>
             }
           </div>
+          <!-- ROLE -->
+          <div>
+            <dt class="font-bold tracking-wide text-gray-500 uppercase">Rolle:</dt>
+            @if (profileRequestState() === RequestState.Loading) {
+              <div class="h-6 w-20 animate-pulse rounded-lg bg-gray-300"></div>
+            } @else {
+              <dd>{{ userProfile?.role === MinFactoryRole.Admin ? 'Admin' : 'User' }}</dd>
+            }
+          </div>
           <!-- MEMBERSHIP DATE -->
           <div>
             <dt class="font-bold tracking-wide text-gray-500 uppercase">Mitglied seit:</dt>
@@ -60,9 +69,9 @@
 
   <!-- CARD: DANGER ZONE -->
   @if (profileRequestState() === RequestState.Success) {
-    <min-card>
-      <min-h2><span class="text-red-500">Gefahrenzone</span> </min-h2>
-      <p class="text-red-500">
+    <min-collapsible [backgroundColor]="Color.Red">
+      <span collapsible-title class="text-red-500">Gefahrenzone</span>
+      <p class="text-red-700">
         In diesem Bereich kannst du deinen Account löschen. Bitte sei dir bewusst, dass diese Aktion unwiderruflich ist
         und alle deine Daten gelöscht werden.
       </p>
@@ -70,7 +79,7 @@
       <div class="mt-4 flex flex-col gap-2 sm:flex-row">
         <min-button [color]="Color.Red" (clicked)="openDeleteDialog()"> Account löschen </min-button>
       </div>
-    </min-card>
+    </min-collapsible>
   }
 
   <!-- DIALOG: DELETE ACCOUNT -->

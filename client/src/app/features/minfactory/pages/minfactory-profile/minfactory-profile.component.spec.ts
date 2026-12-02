@@ -3,6 +3,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ROUTING_SERVICE_MOCK } from '../../../../core/routing/mocks/routing.service.mock';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
+import { MinFactoryRole } from '../../../../shared/enums/minfactory-role.enum';
 import { RequestState } from '../../../../shared/enums/request-state.enum';
 import { MINFACTORY_AUTHENTICATION_SERVICE_MOCK } from '../../mocks/minfactory-authentication.service.mock';
 import { MINFACTORY_USER_SERVICE_MOCK } from '../../mocks/minfactory-user.service.mock';
@@ -39,8 +40,9 @@ describe('MinFactoryProfileComponent', () => {
     MINFACTORY_USER_SERVICE_MOCK.loadProfile.calls.reset();
     MINFACTORY_USER_SERVICE_MOCK.loadProfile.and.callFake(async (): Promise<void> => {
       MINFACTORY_USER_SERVICE_MOCK.setProfile({
-        createdAt: '19.03.2026, 11:00',
+        createdAt: '19. März 2026',
         email: 'user@example.com',
+        role: MinFactoryRole.User,
       });
     });
     MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount.calls.reset();
@@ -76,6 +78,67 @@ describe('MinFactoryProfileComponent', () => {
     expect(MINFACTORY_USER_SERVICE_MOCK.loadProfile).toHaveBeenCalled();
     expect(component.profileRequestState()).toBe(RequestState.Success);
     expect(component.profileRequestError()).toBe('');
+  });
+
+  it('should show the account role and date without a time', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    let values: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('dl dd');
+
+    expect(values[1].textContent?.trim()).toBe('User');
+    expect(values[2].textContent?.trim()).toBe('19. März 2026');
+
+    MINFACTORY_USER_SERVICE_MOCK.setProfile({
+      createdAt: '19. März 2026',
+      email: 'admin@example.com',
+      role: MinFactoryRole.Admin,
+    });
+    fixture.detectChanges();
+
+    values = fixture.nativeElement.querySelectorAll('dl dd');
+    expect(values[1].textContent?.trim()).toBe('Admin');
+    expect(values[2].textContent?.trim()).toBe('19. März 2026');
+  });
+
+  it('should keep the danger zone collapsed until expanded without opening the delete dialog', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const details: HTMLDetailsElement = fixture.nativeElement.querySelector('min-collapsible details');
+    const summary: HTMLElement = fixture.nativeElement.querySelector('min-collapsible summary');
+    const card: HTMLDivElement = fixture.nativeElement.querySelector('min-collapsible min-card > div');
+
+    expect(details.open).toBeFalse();
+    expect(summary.textContent).toContain('Gefahrenzone');
+    expect(card.classList.contains('bg-red-100')).toBeTrue();
+    expect(component.isDeleteDialogOpen()).toBeFalse();
+
+    summary.click();
+    fixture.detectChanges();
+
+    expect(details.open).toBeTrue();
+    expect(component.isDeleteDialogOpen()).toBeFalse();
+    expect(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it('should open the existing confirmation dialog when the delete button is selected', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const summary: HTMLElement = fixture.nativeElement.querySelector('min-collapsible summary');
+    summary.click();
+    fixture.detectChanges();
+
+    const deleteButton: HTMLButtonElement = fixture.nativeElement.querySelector('min-collapsible min-button button');
+    deleteButton.click();
+    fixture.detectChanges();
+
+    expect(component.isDeleteDialogOpen()).toBeTrue();
+    expect(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount).not.toHaveBeenCalled();
   });
 
   it('should navigate to login when profile loading fails with unauthorized error', async () => {

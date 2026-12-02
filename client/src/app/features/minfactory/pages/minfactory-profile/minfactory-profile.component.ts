@@ -3,9 +3,11 @@ import { Component, OnInit, Signal, WritableSignal, computed, signal } from '@an
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { CardComponent } from '../../../../shared/components/card/card.component';
+import { CollapsibleComponent } from '../../../../shared/components/collapsible/collapsible.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
 import { H2Component } from '../../../../shared/components/h2/h2.component';
 import { Color } from '../../../../shared/enums/color.enum';
+import { MinFactoryRole } from '../../../../shared/enums/minfactory-role.enum';
 import { RequestState } from '../../../../shared/enums/request-state.enum';
 import { MinFactoryAuthenticationService } from '../../services/minfactory-authentication.service';
 import { MinFactoryUserService } from '../../services/minfactory-user.service';
@@ -15,10 +17,11 @@ import { MinFactoryUserService } from '../../services/minfactory-user.service';
   templateUrl: './minfactory-profile.component.html',
   styleUrls: ['./minfactory-profile.component.scss'],
   host: { class: 'block h-full w-full' },
-  imports: [CardComponent, ButtonComponent, DialogComponent, H2Component],
+  imports: [CardComponent, CollapsibleComponent, ButtonComponent, DialogComponent, H2Component],
 })
 export class MinFactoryProfileComponent implements OnInit {
   public readonly Color: typeof Color = Color;
+  public readonly MinFactoryRole: typeof MinFactoryRole = MinFactoryRole;
   public readonly RequestState: typeof RequestState = RequestState;
   public readonly deleteRequestState: WritableSignal<RequestState> = signal(RequestState.Idle);
   public readonly deleteRequestError: Signal<string> = computed(() =>

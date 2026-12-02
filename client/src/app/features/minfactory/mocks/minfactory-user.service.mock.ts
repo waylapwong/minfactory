@@ -11,7 +11,7 @@ export const MINFACTORY_USER_SERVICE_MOCK = {
     .and.callFake((profile: MinFactoryProfileViewModel | null) => cachedProfile.set(profile)),
   loadProfile: jasmine.createSpy('loadProfile').and.callFake(async (): Promise<void> => {
     MINFACTORY_USER_SERVICE_MOCK.setProfile({
-      createdAt: '19.03.2026, 11:00',
+      createdAt: '19. März 2026',
       email: 'user@example.com',
       role: MinFactoryRole.User,
     } as MinFactoryProfileViewModel);
