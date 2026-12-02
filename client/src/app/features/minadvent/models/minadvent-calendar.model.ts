@@ -1,5 +1,3 @@
-import { MinAdventBlockDto } from '../../../core/generated/model/min-advent-block-dto';
-
 export interface MinAdventCalendar {
   completed: boolean;
   doors: MinAdventDoor[];
@@ -17,7 +15,7 @@ export interface MinAdventCalendarGroup {
 }
 
 export interface MinAdventDoor {
-  blocks: MinAdventBlockDto[];
   day: number;
   status: 'EMPTY' | 'FILLED' | 'OPENED';
+  text: string;
 }

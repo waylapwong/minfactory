@@ -144,17 +144,17 @@ describe('MinAdventCalendarService', () => {
       await service.loadCalendars();
 
       const result = await service.updateDoor('calendar-id', 1, {
-        blocks: [{ position: 1, text: '<p>Surprise</p>', type: 'TEXT' }],
+        text: 'Surprise\n\nSecond line',
         expectedVersion: 1,
       });
 
       expect(MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoor).toHaveBeenCalledWith('calendar-id', 1, {
-        blocks: [{ position: 1, text: '<p>Surprise</p>', type: 'TEXT' }],
+        text: 'Surprise\n\nSecond line',
         expectedVersion: 1,
       });
       expect(result.version).toBe(2);
       expect(service.calendars()[0].version).toBe(2);
-      expect(service.calendars()[0].doors[0].blocks).toEqual([{ position: 1, text: '<p>Surprise</p>', type: 'TEXT' }]);
+      expect(service.calendars()[0].doors[0].text).toBe('Surprise\n\nSecond line');
     });
   });
 

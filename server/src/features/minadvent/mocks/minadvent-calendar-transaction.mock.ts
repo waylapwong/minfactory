@@ -1,7 +1,6 @@
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventBlockEntity } from '../models/entities/minadvent-block.entity';
 
 export class MinAdventCalendarTransactionMock {
   public readonly calendar = Object.assign(new MinAdventCalendarEntity(), {
@@ -46,24 +45,13 @@ export class MinAdventCalendarTransactionMock {
     update: jest.fn().mockResolvedValue({ affected: 1 }),
     createQueryBuilder: jest.fn(() => this.doorQueryBuilder),
   };
-  public readonly blockRepository = {
-    create: jest.fn((value: Partial<MinAdventBlockEntity>) => value),
-    find: jest.fn().mockResolvedValue([]),
-    save: jest.fn().mockResolvedValue([]),
-    delete: jest.fn().mockResolvedValue({ affected: 0 }),
-  };
   public readonly manager = {
-    getRepository: jest.fn(
-      (entity: typeof MinAdventCalendarEntity | typeof MinAdventDoorEntity | typeof MinAdventBlockEntity) => {
-        if (entity === MinAdventCalendarEntity) {
-          return this.calendarRepository;
-        }
-        if (entity === MinAdventBlockEntity) {
-          return this.blockRepository;
-        }
-        return this.doorRepository;
-      },
-    ),
+    getRepository: jest.fn((entity: typeof MinAdventCalendarEntity | typeof MinAdventDoorEntity) => {
+      if (entity === MinAdventCalendarEntity) {
+        return this.calendarRepository;
+      }
+      return this.doorRepository;
+    }),
   };
   public readonly dataSource = {
     transaction: jest.fn((action: (manager: EntityManager) => Promise<MinAdventCalendarEntity | null>) =>

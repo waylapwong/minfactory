@@ -11,7 +11,13 @@ describe('MinAdventEntityMapper', () => {
     it('calculates completion at midnight on December 25 in Europe/Berlin', () => {
       const calendar = Object.assign(new MinAdventCalendarEntity(), {
         year: 2026,
-        doors: [Object.assign(new MinAdventDoorEntity(), { day: 1, status: MinAdventDoorStatus.Opened, blocks: [] })],
+        doors: [
+          Object.assign(new MinAdventDoorEntity(), {
+            day: 1,
+            status: MinAdventDoorStatus.Opened,
+            text: 'surprise',
+          }),
+        ],
       });
       jest.setSystemTime(new Date('2026-12-24T22:59:59.999Z'));
 
@@ -27,7 +33,11 @@ describe('MinAdventEntityMapper', () => {
       const calendar = Object.assign(new MinAdventCalendarEntity(), {
         year: 2026,
         doors: Array.from({ length: 24 }, (_, index) =>
-          Object.assign(new MinAdventDoorEntity(), { day: index + 1, status: MinAdventDoorStatus.Empty, blocks: [] }),
+          Object.assign(new MinAdventDoorEntity(), {
+            day: index + 1,
+            status: MinAdventDoorStatus.Empty,
+            text: '',
+          }),
         ),
       });
 
@@ -42,7 +52,7 @@ describe('MinAdventEntityMapper', () => {
           Object.assign(new MinAdventDoorEntity(), {
             day: index + 1,
             status: index === 0 ? MinAdventDoorStatus.Opened : MinAdventDoorStatus.Empty,
-            blocks: [],
+            text: '',
           }),
         ),
       });

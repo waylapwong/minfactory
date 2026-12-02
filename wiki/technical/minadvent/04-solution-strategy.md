@@ -14,9 +14,9 @@ Die Angular-Seite ergänzt die bestehenden `APP_ROUTES` mit lazy geladenem Stand
 
 | Von | Nach | Akteur, Voraussetzung |
 | --- | --- | --- |
-| EMPTY | FILLED | Ersteller speichert ≥1 gültigen Block, Kalender nicht abgeschlossen |
-| FILLED | EMPTY | Ersteller speichert null Blöcke, Kalender nicht abgeschlossen |
-| FILLED | FILLED | Ersteller ersetzt/reordnet Blöcke, Kalender nicht abgeschlossen |
+| EMPTY | FILLED | Ersteller speichert nicht-leeren Türchentext, Kalender nicht abgeschlossen |
+| FILLED | EMPTY | Ersteller leert den Türchentext oder speichert nur Whitespace, Kalender nicht abgeschlossen |
+| FILLED | FILLED | Ersteller ändert den Türchentext, Kalender nicht abgeschlossen |
 | FILLED | OPENED | Empfänger, gültiger aktiver Link, freigegebener Dezembertag, aktuelle globale Version |
 | OPENED | FILLED | Ersteller jederzeit, aktuelle Version |
 | OPENED | OPENED | GET immer lesend; PUT nur mit aktueller Version idempotent ohne neue Mutation |
@@ -48,7 +48,7 @@ sequenceDiagram
     A->>D: OPENED setzen; calendar.version=9
     A->>D: Abschluss erneut ableiten (>=25.12, kein FILLED, >=1 OPENED)
     D-->>A: COMMIT
-    A-->>U: 200, firstOpened=true, version=9, completed=true, blocks
+    A-->>U: 200, firstOpened=true, version=9, completed=true, text
 ```
 
 ```mermaid
@@ -77,7 +77,7 @@ sequenceDiagram
     participant E as Ersteller
     participant A as API
     participant D as MySQL
-    E->>A: PUT Türchen 8 mit 0 Blöcken, version=20
+    E->>A: PUT Türchen 8 mit leerem Text, version=20
     A->>D: BEGIN; Kalender sperren, Version und Abschluss prüfen
     Note over A,D: Zuletzt FILLED, bereits anderes OPENED, Datum nach 24.12.
     A->>D: FILLED -> EMPTY; version=21

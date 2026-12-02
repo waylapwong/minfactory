@@ -4,12 +4,10 @@ import { ActivatedRoute } from '@angular/router';
 import { MinAdventSharedCalendarDto } from '../../../../core/generated/model/min-advent-shared-calendar-dto';
 import { MinAdventSharedDoorContentDto } from '../../../../core/generated/model/min-advent-shared-door-content-dto';
 import { MinAdventSharedDoorOpenResponseDto } from '../../../../core/generated/model/min-advent-shared-door-open-response-dto';
-import { MinAdventBlockType } from '../../../../core/generated/model/min-advent-block-type';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
 import { Color } from '../../../../shared/enums/color.enum';
-import { MinAdventTextMapper } from '../../mapper/minadvent-text.mapper';
 import { MinAdventCalendarService } from '../../services/minadvent-calendar.service';
 
 @Component({
@@ -258,14 +256,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
   }
 
   private showDoor(door: MinAdventSharedDoorContentDto, animate: boolean): void {
-    this.selectedDoor.set({
-      ...door,
-      blocks: door.blocks.map((block) =>
-        block.type === MinAdventBlockType.Text
-          ? { ...block, text: MinAdventTextMapper.toPlainText(block.text ?? '') }
-          : block,
-      ),
-    });
+    this.selectedDoor.set(door);
     this.animateDoor.set(animate);
   }
 }

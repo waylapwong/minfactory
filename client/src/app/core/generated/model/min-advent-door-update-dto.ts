@@ -9,11 +9,10 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { MinAdventBlockDto } from './min-advent-block-dto';
 
 
 export interface MinAdventDoorUpdateDto { 
-    blocks: Array<MinAdventBlockDto>;
+    text: string;
     expectedVersion: number;
 }
 

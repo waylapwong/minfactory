@@ -5,8 +5,8 @@ import { MinAdventCalendar } from '../models/minadvent-calendar.model';
 export const MINADVENT_CALENDAR_DTO_MOCK: MinAdventCalendarDto = {
   completed: false,
   doors: [
-    { blocks: [], day: 1, status: 'FILLED' },
-    { blocks: [], day: 2, status: 'OPENED' },
+    { day: 1, status: 'FILLED', text: 'Advent surprise' },
+    { day: 2, status: 'OPENED', text: 'Opened surprise' },
   ],
   id: 'calendar-id',
   published: false,

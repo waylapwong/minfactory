@@ -1,11 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsInt, Min } from 'class-validator';
-import { MinAdventBlockDto } from './minadvent-block.dto';
+import { IsInt, IsString, Min } from 'class-validator';
 
 export class MinAdventDoorUpdateDto {
-  @ApiProperty({ type: [MinAdventBlockDto], maxItems: 10 })
-  @IsArray()
-  public blocks!: MinAdventBlockDto[];
+  @ApiProperty({ maxLength: 512 })
+  @IsString()
+  public text!: string;
 
   @ApiProperty({ minimum: 1 })
   @IsInt()

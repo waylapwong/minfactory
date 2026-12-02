@@ -1,5 +1,4 @@
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
-import { MinAdventBlock } from '../models/domains/minadvent-block';
 
 export class MinAdventCalendarRepositoryMock {
   public create = jest
@@ -21,8 +20,8 @@ export class MinAdventCalendarRepositoryMock {
   public closeDoor = jest
     .fn<Promise<MinAdventCalendarEntity>, [string, string, number, number]>()
     .mockResolvedValue(new MinAdventCalendarEntity());
-  public replaceDoorBlocks = jest
-    .fn<Promise<MinAdventCalendarEntity>, [string, string, number, number, () => MinAdventBlock[]]>()
+  public replaceDoorText = jest
+    .fn<Promise<MinAdventCalendarEntity>, [string, string, number, number, string]>()
     .mockResolvedValue(new MinAdventCalendarEntity());
   public updateSharing = jest
     .fn<Promise<MinAdventCalendarEntity>, [string, string, number, boolean, string | null]>()

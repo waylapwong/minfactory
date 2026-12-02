@@ -23,8 +23,8 @@ Alle Regeln für Dezember und Türchen beziehen sich auf das **gewählte Kalende
 
 | Zustand | Bedeutung | Zulässiger nächster Zustand |
 | --- | --- | --- |
-| `EMPTY` | Keine Inhaltsblöcke | Der Ersteller speichert mindestens einen gültigen Block → `FILLED`, solange nicht abgeschlossen. |
-| `FILLED` | Inhalt vorhanden, noch nie seit dem letzten Schließen geöffnet | Empfänger öffnet ab dem jeweiligen Dezembertag → `OPENED`; Ersteller entfernt alle Blöcke → `EMPTY`, solange nicht abgeschlossen. |
+| `EMPTY` | Kein gültiger Türchentext | Der Ersteller speichert nicht-leeren Text → `FILLED`, solange nicht abgeschlossen. |
+| `FILLED` | Text vorhanden, noch nie seit dem letzten Schließen geöffnet | Empfänger öffnet ab dem jeweiligen Dezembertag → `OPENED`; Ersteller leert den Text → `EMPTY`, solange nicht abgeschlossen. |
 | `OPENED` | Durch Empfänger geöffnet | Der Ersteller darf das Türchen jederzeit wieder auf `FILLED` schließen. |
 
 `OPENED`-Türchen sind nicht editierbar. Schließen stellt `FILLED` wieder her; danach kann der Ersteller die Inhalte bearbeiten. Das gilt auch für abgeschlossene Kalender: Durch das Schließen wird der abgeleitete Abschluss aufgehoben. Die nächste erfolgreiche Erstöffnung zeigt erneut die kurze Animation. Nur eine Öffnung über den Shared Link setzt `OPENED`. Der Öffnungsstatus wird aufbewahrt, **keine Öffnungszeitpunkte**.
@@ -51,7 +51,7 @@ Ein Kalender ist genau dann `ABGESCHLOSSEN`, wenn **alle** Bedingungen zutreffen
 
 Sobald die Bedingungen erfüllt sind, tritt der Abschluss **sofort** ein – beispielsweise beim Übergang zum 25. Dezember, bei der **letzten erfolgreichen Empfängeröffnung** oder beim **Leeren des letzten `FILLED`-Türchens**, wenn bereits ein `OPENED` vorhanden ist. Vor dem Speichern, das durch Leeren den Abschluss auslöst, erhält der Ersteller einen ausdrücklichen Warnhinweis auf die Schreibsperre. Bei Wahl eines vergangenen Kalenderjahres und in dessen Bearbeitungsansicht erscheint ebenfalls eine deutliche Warnung vor einem möglichen sofortigen Abschluss durch letzte Öffnung oder Leeren. Der Abschluss kann durch Schließen eines `OPENED`-Türchens zurückgesetzt werden.
 
-**Nach dem Abschluss gesperrt:** Titel, Empfängername und Inhaltsblöcke. Der Ersteller kann `OPENED` jederzeit auf `FILLED` zurücksetzen; dadurch wird der abgeleitete Abschluss aufgehoben und Bearbeitung wieder möglich. **Weiter erlaubt:** aktiven Shared Link ansehen, bereits geöffnete Inhalte beliebig oft ohne Animation lesen, veröffentlichen, Freigabe widerrufen, Link erneuern, neu veröffentlichen und Kalender endgültig löschen.
+**Nach dem Abschluss gesperrt:** Titel, Empfängername und Türchentexte. Der Ersteller kann `OPENED` jederzeit auf `FILLED` zurücksetzen; dadurch wird der abgeleitete Abschluss aufgehoben und Bearbeitung wieder möglich. **Weiter erlaubt:** aktiven Shared Link ansehen, bereits geöffnete Inhalte beliebig oft ohne Animation lesen, veröffentlichen, Freigabe widerrufen, Link erneuern, neu veröffentlichen und Kalender endgültig löschen.
 
 **Beispiele (Kalenderjahr 2022, betrachtet am 25.12.2022 oder später):**
 
@@ -80,19 +80,15 @@ Eigene Kalender können unabhängig von Veröffentlichung, Kalenderjahr und Absc
 
 Die Erstelleransicht enthält genau 24 nummerierte Türchen mit sichtbar unterschiedlichen Zuständen `EMPTY`, `FILLED`, `OPENED` sowie „X von 24 Türchen befüllt“. Der Ersteller bearbeitet nur eigene, **noch nicht geöffnete** Türchen, solange der Kalender nicht `ABGESCHLOSSEN` ist. Ein geöffnetes Türchen kann jederzeit vom Ersteller geschlossen und danach neu bearbeitet werden; das gilt auch für abgeschlossene Kalender, deren abgeleiteter Abschluss durch das Schließen aufgehoben wird.
 
-**Manuelles Speichern:** Der Ersteller speichert **jeweils ein ganzes Türchen** einschließlich aller Blöcke durch eine einzige ausdrückliche Aktion. Es gibt weder automatisches Speichern noch ein kalenderweites Sammelspeichern. Kalendertitel und Empfängername werden getrennt davon gespeichert. Werden ungespeicherte Änderungen verlassen, erscheint eine Warnung; insbesondere bei Versionskonflikten bleiben Eingaben zunächst lokal erhalten. Verwerfen und Neuladen benötigen eine ausdrückliche Bestätigung.
+**Manuelles Speichern:** Der Ersteller speichert den Türchentext durch eine einzige ausdrückliche Aktion. Es gibt weder automatisches Speichern noch ein kalenderweites Sammelspeichern. Kalendertitel und Empfängername werden getrennt davon gespeichert. Werden ungespeicherte Änderungen verlassen, erscheint eine Warnung; insbesondere bei Versionskonflikten bleiben Eingaben zunächst lokal erhalten. Verwerfen und Neuladen benötigen eine ausdrückliche Bestätigung.
 
-#### 2. Blöcke und Reihenfolge
+#### 2. Türcheninhalt
 
-Pro Türchen sind **0 bis maximal 10 Inhaltsblöcke insgesamt** zulässig, frei gemischt und sortierbar; die Grenze gilt nicht separat je Typ.
+Jedes Türchen besitzt genau **ein mehrzeiliges Textfeld**. Die bisherigen Inhaltstypen Link und Gutschein sowie das Hinzufügen, Entfernen und Sortieren einzelner Bausteine entfallen. Links und Gutscheine werden als lesbarer Klartext eingetragen; es gibt keine separate Verlinkung oder digitale Gutscheineinlösung.
 
-| Blocktyp | Felder | Zweck |
-| --- | --- | --- |
-| Text | Einfacher Text | Normales mehrzeiliges Textfeld ohne WYSIWYG-Formatierung. |
-| Link | Titel, HTTP(S)-URL | Anklickbarer externer Inhalt. |
-| Gutschein | Titel, Beschreibung | Titel und Beschreibung als normale Formularfelder; die Beschreibung ist wie beim Textblock ein mehrzeiliges Textfeld. Anzeige eines Gutscheins, **keine digitale Einlösung**. |
+Der Text kann leer sein oder bis zu **512 Zeichen** enthalten. Reiner Whitespace gilt als leer und setzt das Türchen auf `EMPTY`; nicht-leerer Text setzt es auf `FILLED`. Zeilenumbrüche und Leerzeilen bleiben erhalten. Inhalte werden in der Empfängeransicht sicher als Klartext und nicht als HTML dargestellt.
 
-Blöcke werden innerhalb eines Türchens mit **fortlaufenden Positionen 1, 2, 3, …** gespeichert und in dieser Reihenfolge angezeigt. Es gibt keine Position 0, doppelte Positionen oder Lücken. Blöcke dürfen ohne zusätzliche Rückfrage entfernt werden. Wenn alle Blöcke entfernt und gespeichert sind, ist das Türchen `EMPTY` (gegebenenfalls führt genau das nach Weihnachten zum Abschluss; ein späteres Schließen eines geöffneten Türchens hebt ihn wieder auf).
+Bei der Datenmigration werden bisherige Blöcke in ihrer bestehenden Reihenfolge mit Absatztrennung zusammengeführt. Textformatierung wird in Klartext mit erhaltenen Zeilenumbrüchen überführt; Links enthalten Titel und URL, Gutscheine Titel und Beschreibung. Migrationsinhalte über 512 Zeichen bleiben vollständig erhalten und müssen vom Ersteller bei der nächsten Bearbeitung manuell gekürzt werden, bevor sie gespeichert werden können.
 
 #### 3. Pflichtfelder und Grenzen
 
@@ -101,15 +97,9 @@ Blöcke werden innerhalb eines Türchens mit **fortlaufenden Positionen 1, 2, 3,
 | Kalendertitel | Erforderlich, höchstens **50 Zeichen** |
 | Empfängername | Erforderlich, höchstens **50 Zeichen** |
 | Kalenderjahr | Erforderlich, vorbelegt mit aktuellem Jahr; nach Erstellung unveränderlich |
-| Textblock | Nicht leerer einfacher Text; höchstens **500 sichtbare Zeichen** |
-| Linktitel | Erforderlich, höchstens **50 Zeichen** |
-| Linkadresse | Erforderliche gültige **HTTP(S)-URL**, höchstens **50 Zeichen** |
-| Gutscheintitel | Erforderlich, höchstens **50 Zeichen** |
-| Gutscheinbeschreibung | Erforderlich, höchstens **200 Zeichen** |
-| Blockanzahl | **0–10** insgesamt pro Türchen |
-| Position | Lückenlose Ganzzahlen ab **1** |
+| Türchentext | Leer oder höchstens **512 Zeichen** |
 
-Ein Inhalt, der nur aus Leerzeichen besteht, zählt als leer. Unvollständige Blöcke können nicht gespeichert werden; ein Türchen mit **null** Blöcken ist hingegen gültig. Das Frontend informiert verständlich über verletzte Grenzen; die fachliche Validierung wird serverseitig erneut durchgesetzt. Textinhalte werden als einfacher Text dargestellt und nicht als HTML interpretiert.
+Ein Inhalt, der nur aus Leerzeichen besteht, zählt als leer. Das Frontend und Backend prüfen die 512-Zeichen-Grenze. Überlange Migrationsinhalte bleiben vollständig les- und speicherbar, aber ein Ersteller muss sie vor dem nächsten Speichern kürzen. Textinhalte werden als einfacher Text dargestellt und nicht als HTML interpretiert.
 
 #### 4. Version und gleichzeitige Bearbeitung
 

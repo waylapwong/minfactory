@@ -13,7 +13,7 @@ Die geplante technische Umsetzung ist unter [minAdvent – Technische Spezifikat
 #### 2. Dokumentationsübersicht
 
 - [Kalender, Lebenszyklus und Freigabe](03-specific-requirements.md): Kalenderjahr, Veröffentlichung, Türchenzustände, Abschluss, Löschen.
-- [Inhalte und Validierung](03-specific-requirements.md): Blöcke, Editor, Stammdaten, Speichern, Versionierung.
+- [Inhalte und Validierung](03-specific-requirements.md): Türchentext, Editor, Stammdaten, Speichern, Versionierung.
 - [Benutzerabläufe und Fehlerfälle](03-specific-requirements.md): Ersteller-/Empfängeransichten, Countdown, Öffnung, Konflikte, Tests und Grenzfälle.
 
 Alle Regeln der drei Detailseiten gelten gemeinsam. Im Zweifel sind Datum und Zustand serverseitig maßgeblich; zeitbezogene Entscheidungen folgen **Europe/Berlin**.
