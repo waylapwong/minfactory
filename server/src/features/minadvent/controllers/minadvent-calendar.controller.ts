@@ -40,6 +40,7 @@ import { MinAdventSharingResponseDto } from '../models/dtos/minadvent-sharing-re
 import { MinAdventTokenRotationDto } from '../models/dtos/minadvent-token-rotation.dto';
 import { MinAdventDoorStatusUpdateDto } from '../models/dtos/minadvent-door-status-update.dto';
 import { MinAdventCalendarDeleteDto } from '../models/dtos/minadvent-calendar-delete.dto';
+import { MinAdventCalendarStatusUpdateDto } from '../models/dtos/minadvent-calendar-status-update.dto';
 
 @Controller('minadvent/calendars')
 @ApiTags(MinApp.MinAdvent)
@@ -104,6 +105,25 @@ export class MinAdventCalendarController {
     @Body() input: MinAdventCalendarUpdateDto,
   ): Promise<MinAdventCalendarDto> {
     return this.calendarService.update(user, id, input);
+  }
+
+  @Put(':id/status')
+  @HttpCode(200)
+  @ApiOperation({ operationId: 'updateMinAdventCalendarStatus' })
+  @API_PARAM_ID()
+  @API_200({ type: MinAdventCalendarDto })
+  @API_400()
+  @API_401()
+  @API_403()
+  @API_404()
+  @API_409()
+  @API_500()
+  public updateStatus(
+    @User() user: MinFactoryUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() input: MinAdventCalendarStatusUpdateDto,
+  ): Promise<MinAdventCalendarDto> {
+    return this.calendarService.updateStatus(user, id, input);
   }
 
   @Delete(':id')

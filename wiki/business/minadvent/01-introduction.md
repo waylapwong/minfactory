@@ -12,7 +12,7 @@ Die geplante technische Umsetzung ist unter [minAdvent – Technische Spezifikat
 
 #### 2. Dokumentationsübersicht
 
-- [Kalender, Lebenszyklus und Freigabe](03-specific-requirements.md): Kalenderjahr, Veröffentlichung, Türchenzustände, Abschluss, Löschen.
+- [Kalender, Lebenszyklus und Freigabe](03-specific-requirements.md): Kalenderjahr, manuelle Statuswechsel, Türchenzustände, Löschen.
 - [Inhalte und Validierung](03-specific-requirements.md): Türchentext, Editor, Stammdaten, Speichern, Versionierung.
 - [Benutzerabläufe und Fehlerfälle](03-specific-requirements.md): Ersteller-/Empfängeransichten, Countdown, Öffnung, Konflikte, Tests und Grenzfälle.
 
@@ -22,11 +22,11 @@ Die Verifikation für v1.0.0 verwendet ausschließlich Unit-Tests mit Mocks; die
 
 #### 3. Rollen und Ansichten
 
-| Rolle | Zugang | Berechtigungen |
-| --- | --- | --- |
-| Ersteller | Angemeldeter minFactory-Nutzer | Eigene Kalender anlegen, Titel und Empfängername ändern, ungeöffnete Türchen bearbeiten, geöffnete Türchen jederzeit schließen und danach bearbeiten, Freigabe verwalten und löschen; jeweils nur soweit der Kalenderzustand es erlaubt. |
-| Empfänger | Aktiver Shared Link, ohne Anmeldung | Kalender anzeigen, datumsbedingt verfügbare befüllte Türchen erstmals öffnen und bereits geöffnete Türchen lesen. |
-| Andere angemeldete Nutzer | Kein Eigentümerzugriff | Dürfen fremde Kalender nicht verwalten. Linkbesitz berechtigt nur zum Empfängerzugriff. |
+| Rolle                     | Zugang                              | Berechtigungen                                                                                                                                                                                                                           |
+| ------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ersteller                 | Angemeldeter minFactory-Nutzer      | Eigene Kalender anlegen, Titel und Empfängername ändern, ungeöffnete Türchen bearbeiten, geöffnete Türchen jederzeit schließen und danach bearbeiten, Freigabe verwalten und löschen; jeweils nur soweit der Kalenderzustand es erlaubt. |
+| Empfänger                 | Aktiver Shared Link, ohne Anmeldung | Kalender anzeigen, datumsbedingt verfügbare befüllte Türchen erstmals öffnen und bereits geöffnete Türchen lesen.                                                                                                                        |
+| Andere angemeldete Nutzer | Kein Eigentümerzugriff              | Dürfen fremde Kalender nicht verwalten. Linkbesitz berechtigt nur zum Empfängerzugriff.                                                                                                                                                  |
 
 Es gibt **keine separate Erstellervorschau**, keine Reaktionen, keinen Testmodus und keine Duplizierungsfunktion. Ein Testkalender ist ein gewöhnlicher Kalender mit denselben Regeln.
 

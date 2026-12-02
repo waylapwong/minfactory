@@ -1,12 +1,13 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { MinAdventDomainMapper } from '../mapper/minadvent-domain.mapper';
 import { MinAdventEntityMapper } from '../mapper/minadvent-entity.mapper';
 import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 
 @Injectable()
 export class MinAdventCalendarRepository {
@@ -44,10 +45,10 @@ export class MinAdventCalendarRepository {
         .setLock('pessimistic_write')
         .where('door.calendarId = :calendarId', { calendarId })
         .getMany();
-      if (MinAdventEntityMapper.toDomain({ ...calendar, doors }).completed) {
+      if (calendar.status === MinAdventCalendarStatus.Closed) {
         throw new ConflictException({
-          code: 'CALENDAR_COMPLETED',
-          message: 'Abgeschlossene Kalender können nicht mehr bearbeitet werden.',
+          code: 'CALENDAR_CLOSED',
+          message: 'Geschlossene Kalender können nicht bearbeitet werden.',
         });
       }
       const door = doors.find((candidate) => candidate.day === day);
@@ -130,7 +131,10 @@ export class MinAdventCalendarRepository {
 
   public async findByActiveToken(token: string): Promise<MinAdventCalendarEntity | null> {
     return this.calendars.findOne({
-      where: { activeToken: token, isPublished: true },
+      where: {
+        activeToken: token,
+        status: In([MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Closed]),
+      },
       relations: { doors: true },
       order: { doors: { day: 'ASC' } },
     });
@@ -154,7 +158,10 @@ export class MinAdventCalendarRepository {
 
   public async getSharedDoor(token: string, day: number): Promise<MinAdventCalendarEntity | null> {
     const calendar = await this.calendars.findOne({
-      where: { activeToken: token, isPublished: true },
+      where: {
+        activeToken: token,
+        status: In([MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Closed]),
+      },
       relations: { doors: true },
       order: { doors: { day: 'ASC' } },
     });
@@ -177,7 +184,7 @@ export class MinAdventCalendarRepository {
       const calendar = await calendarRepository
         .createQueryBuilder('calendar')
         .setLock('pessimistic_write')
-        .where('calendar.activeToken = :token AND calendar.isPublished = :published', { token, published: true })
+        .where('calendar.activeToken = :token', { token })
         .getOne();
       if (!calendar) {
         throw new NotFoundException('Shared calendar is unavailable.');
@@ -187,6 +194,15 @@ export class MinAdventCalendarRepository {
           code: 'VERSION_CONFLICT',
           message: 'Der Kalender wurde zwischenzeitlich geändert.',
         });
+      }
+      if (calendar.status === MinAdventCalendarStatus.Closed) {
+        throw new ConflictException({
+          code: 'CALENDAR_CLOSED',
+          message: 'Geschlossene Kalender können nicht geöffnet werden.',
+        });
+      }
+      if (calendar.status !== MinAdventCalendarStatus.Published) {
+        throw new NotFoundException('Shared calendar is unavailable.');
       }
       const doors = await doorRepository.find({ where: { calendarId: calendar.id } });
       const door = doors.find((candidate) => candidate.day === day);
@@ -263,11 +279,10 @@ export class MinAdventCalendarRepository {
         .setLock('pessimistic_write')
         .where('door.calendarId = :calendarId', { calendarId })
         .getMany();
-      const currentDomain = MinAdventEntityMapper.toDomain({ ...currentCalendar, doors });
-      if (currentDomain.completed) {
+      if (currentCalendar.status === MinAdventCalendarStatus.Closed) {
         throw new ConflictException({
-          code: 'CALENDAR_COMPLETED',
-          message: 'Abgeschlossene Kalender können nicht mehr bearbeitet werden.',
+          code: 'CALENDAR_CLOSED',
+          message: 'Geschlossene Kalender können nicht bearbeitet werden.',
         });
       }
       const door = doors.find((candidate) => candidate.day === day);
@@ -335,11 +350,10 @@ export class MinAdventCalendarRepository {
         .setLock('pessimistic_write')
         .where('door.calendarId = :calendarId', { calendarId: currentCalendar.id })
         .getMany();
-      const currentDomain = MinAdventEntityMapper.toDomain({ ...currentCalendar, doors: currentDoors });
-      if (currentDomain.completed) {
+      if (currentCalendar.status === MinAdventCalendarStatus.Closed) {
         throw new ConflictException({
-          code: 'CALENDAR_COMPLETED',
-          message: 'Abgeschlossene Kalender können nicht mehr bearbeitet werden.',
+          code: 'CALENDAR_CLOSED',
+          message: 'Geschlossene Kalender können nicht bearbeitet werden.',
         });
       }
 
@@ -384,9 +398,68 @@ export class MinAdventCalendarRepository {
           message: 'Der Kalender wurde zwischenzeitlich geändert.',
         });
       }
+      if (calendar.status === MinAdventCalendarStatus.Closed) {
+        throw new ConflictException({
+          code: 'CALENDAR_CLOSED',
+          message: 'Die Freigabe geschlossener Kalender kann nicht geändert werden.',
+        });
+      }
       const result = await repository.update(
         { id: calendarId, ownerId, version: expectedVersion },
-        { isPublished: published, activeToken, version: expectedVersion + 1 },
+        {
+          status: published ? MinAdventCalendarStatus.Published : MinAdventCalendarStatus.Draft,
+          activeToken,
+          version: expectedVersion + 1,
+        },
+      );
+      if (!result.affected) {
+        throw new ConflictException({
+          code: 'VERSION_CONFLICT',
+          message: 'Der Kalender wurde zwischenzeitlich geändert.',
+        });
+      }
+      const updated = await this.findById(calendarId, repository);
+      if (!updated) {
+        throw new NotFoundException('Calendar not found.');
+      }
+      return updated;
+    });
+  }
+
+  public async updateStatus(
+    ownerId: string,
+    calendarId: string,
+    expectedVersion: number,
+    status: MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Closed,
+  ): Promise<MinAdventCalendarEntity> {
+    return this.dataSource.transaction(async (manager) => {
+      const repository = manager.getRepository(MinAdventCalendarEntity);
+      const calendar = await repository
+        .createQueryBuilder('calendar')
+        .setLock('pessimistic_write')
+        .where('calendar.id = :calendarId AND calendar.ownerId = :ownerId', { calendarId, ownerId })
+        .getOne();
+      if (!calendar) {
+        throw new NotFoundException('Calendar not found.');
+      }
+      if (calendar.version !== expectedVersion) {
+        throw new ConflictException({
+          code: 'VERSION_CONFLICT',
+          message: 'Der Kalender wurde zwischenzeitlich geändert.',
+        });
+      }
+      const allowedTransition =
+        (calendar.status === MinAdventCalendarStatus.Published && status === MinAdventCalendarStatus.Closed) ||
+        (calendar.status === MinAdventCalendarStatus.Closed && status === MinAdventCalendarStatus.Published);
+      if (!allowedTransition) {
+        throw new ConflictException({
+          code: 'INVALID_STATUS_TRANSITION',
+          message: 'Dieser Statuswechsel ist nicht zulässig.',
+        });
+      }
+      const result = await repository.update(
+        { id: calendarId, ownerId, version: expectedVersion },
+        { status, version: expectedVersion + 1 },
       );
       if (!result.affected) {
         throw new ConflictException({

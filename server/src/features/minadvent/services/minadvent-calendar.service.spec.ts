@@ -3,6 +3,7 @@ import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user'
 import { MinAdventCalendarRepositoryMock } from '../mocks/minadvent-calendar.repository.mock';
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
 import { MinAdventCalendarService } from './minadvent-calendar.service';
 
@@ -16,10 +17,6 @@ describe('MinAdventCalendarService', () => {
     service = new MinAdventCalendarService(repository as never);
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
   it('creates a calendar with exactly 24 empty doors', async () => {
     const calendar = new MinAdventCalendarEntity();
     calendar.id = 'calendar-1';
@@ -27,7 +24,7 @@ describe('MinAdventCalendarService', () => {
     calendar.recipientName = 'Alex';
     calendar.year = 1901;
     calendar.version = 1;
-    calendar.isPublished = false;
+    calendar.status = MinAdventCalendarStatus.Draft;
     calendar.doors = Array.from({ length: 24 }, (_, index) => ({
       day: 24 - index,
       status: MinAdventDoorStatus.Empty,
@@ -64,35 +61,20 @@ describe('MinAdventCalendarService', () => {
     expect(repository.create).toHaveBeenNthCalledWith(2, expect.objectContaining({ year: 9999 }));
   });
 
-  it.each([
-    { currentTime: '2026-12-24T22:59:59.000Z', year: 2026, statuses: [MinAdventDoorStatus.Opened], completed: false },
-    { currentTime: '2026-12-24T23:00:00.000Z', year: 2026, statuses: [MinAdventDoorStatus.Opened], completed: true },
-    { currentTime: '2026-12-24T23:00:00.000Z', year: 2026, statuses: [], completed: false },
-    { currentTime: '2026-12-24T23:00:00.000Z', year: 2027, statuses: [MinAdventDoorStatus.Opened], completed: false },
-    {
-      currentTime: '2026-12-24T23:00:00.000Z',
-      year: 2026,
-      statuses: [MinAdventDoorStatus.Opened, MinAdventDoorStatus.Filled],
-      completed: false,
-    },
-  ])(
-    'derives completed from Berlin time, calendar year and door states',
-    async ({ currentTime, year, statuses, completed }) => {
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date(currentTime));
-      const calendar = Object.assign(new MinAdventCalendarEntity(), {
-        id: 'calendar-1',
-        ownerId: owner.id,
-        year,
-        doors: statuses.map((status, index) => Object.assign(new MinAdventDoorEntity(), { day: index + 1, status })),
-      });
-      repository.findById.mockResolvedValue(calendar);
+  it('preserves an explicit status regardless of calendar year or door state', async () => {
+    const calendar = Object.assign(new MinAdventCalendarEntity(), {
+      id: 'calendar-1',
+      ownerId: owner.id,
+      year: 1901,
+      status: MinAdventCalendarStatus.Published,
+      doors: [Object.assign(new MinAdventDoorEntity(), { day: 1, status: MinAdventDoorStatus.Opened })],
+    });
+    repository.findById.mockResolvedValue(calendar);
 
-      const result = await service.get(owner, calendar.id);
+    const result = await service.get(owner, calendar.id);
 
-      expect(result.completed).toBe(completed);
-    },
-  );
+    expect(result.status).toBe(MinAdventCalendarStatus.Published);
+  });
 
   it('does not expose another owner calendar', async () => {
     const calendar = new MinAdventCalendarEntity();
@@ -139,11 +121,13 @@ describe('MinAdventCalendarService', () => {
         recipientName: 'Alex',
         year: 2026,
         version: 2,
-        isPublished: true,
+        status: MinAdventCalendarStatus.Published,
         activeToken: 'a'.repeat(64),
         doors: [],
       });
-      repository.findById.mockResolvedValue(Object.assign({}, calendar, { isPublished: false, activeToken: null }));
+      repository.findById.mockResolvedValue(
+        Object.assign({}, calendar, { status: MinAdventCalendarStatus.Draft, activeToken: null }),
+      );
       repository.updateSharing.mockResolvedValue(calendar);
 
       const result = await service.updateSharing(owner, calendar.id, { published: true, expectedVersion: 2 });
@@ -157,9 +141,9 @@ describe('MinAdventCalendarService', () => {
       );
       expect(result).toEqual({
         published: true,
+        status: MinAdventCalendarStatus.Published,
         sharedUrl: `/minadvent/shared/${calendar.activeToken}`,
         version: 2,
-        completed: false,
       });
     });
 
@@ -168,7 +152,7 @@ describe('MinAdventCalendarService', () => {
         id: 'calendar-1',
         ownerId: owner.id,
         version: 4,
-        isPublished: false,
+        status: MinAdventCalendarStatus.Draft,
         activeToken: null,
         doors: [],
       });
@@ -186,13 +170,29 @@ describe('MinAdventCalendarService', () => {
         id: 'calendar-1',
         ownerId: owner.id,
         version: 5,
-        isPublished: false,
+        status: MinAdventCalendarStatus.Draft,
         activeToken: null,
         doors: [],
       });
       repository.findById.mockResolvedValue(calendar);
 
       await expect(service.updateSharing(owner, calendar.id, { published: true, expectedVersion: 4 })).rejects.toThrow(
+        ConflictException,
+      );
+      expect(repository.updateSharing).not.toHaveBeenCalled();
+    });
+
+    it('does not allow changing sharing for a closed calendar', async () => {
+      const calendar = Object.assign(new MinAdventCalendarEntity(), {
+        id: 'calendar-1',
+        ownerId: owner.id,
+        version: 5,
+        status: MinAdventCalendarStatus.Closed,
+        activeToken: 'a'.repeat(64),
+      });
+      repository.findById.mockResolvedValue(calendar);
+
+      await expect(service.updateSharing(owner, calendar.id, { published: false, expectedVersion: 5 })).rejects.toThrow(
         ConflictException,
       );
       expect(repository.updateSharing).not.toHaveBeenCalled();
@@ -208,10 +208,11 @@ describe('MinAdventCalendarService', () => {
         recipientName: 'Alex',
         year: 2026,
         version: 4,
-        isPublished: true,
+        status: MinAdventCalendarStatus.Published,
         activeToken: 'b'.repeat(64),
         doors: [],
       });
+
       repository.findById.mockResolvedValue(calendar);
       repository.updateSharing.mockResolvedValue(calendar);
 
@@ -231,7 +232,7 @@ describe('MinAdventCalendarService', () => {
         id: 'calendar-1',
         ownerId: owner.id,
         version: 4,
-        isPublished: false,
+        status: MinAdventCalendarStatus.Draft,
         activeToken: null,
         doors: [],
       });
@@ -239,6 +240,34 @@ describe('MinAdventCalendarService', () => {
 
       await expect(service.rotateSharingToken(owner, calendar.id, { expectedVersion: 4 })).rejects.toThrow();
       expect(repository.updateSharing).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateStatus()', () => {
+    it('returns the updated calendar when the repository closes it', async () => {
+      const calendar = Object.assign(new MinAdventCalendarEntity(), {
+        id: 'calendar-1',
+        ownerId: owner.id,
+        version: 4,
+        status: MinAdventCalendarStatus.Published,
+      });
+      const updated = Object.assign(new MinAdventCalendarEntity(), {
+        ...calendar,
+        version: 5,
+        status: MinAdventCalendarStatus.Closed,
+        doors: [],
+      });
+      repository.findById.mockResolvedValue(calendar);
+      repository.updateStatus.mockResolvedValue(updated);
+
+      const result = await service.updateStatus(owner, calendar.id, {
+        expectedVersion: 4,
+        status: MinAdventCalendarStatus.Closed,
+      });
+
+      expect(repository.updateStatus).toHaveBeenCalledWith(owner.id, calendar.id, 4, MinAdventCalendarStatus.Closed);
+      expect(result.status).toBe(MinAdventCalendarStatus.Closed);
+      expect(result.version).toBe(5);
     });
   });
 
@@ -251,7 +280,7 @@ describe('MinAdventCalendarService', () => {
         recipientName: 'Alex',
         year: 2026,
         version: 3,
-        isPublished: true,
+        status: MinAdventCalendarStatus.Published,
         activeToken: 'c'.repeat(64),
         doors: [{ day: 1, status: MinAdventDoorStatus.Filled, text: 'private' }],
       });
@@ -265,7 +294,7 @@ describe('MinAdventCalendarService', () => {
         recipientName: 'Alex',
         year: 2026,
         version: 3,
-        completed: false,
+        status: MinAdventCalendarStatus.Published,
         doors: [{ day: 1, status: MinAdventDoorStatus.Filled }],
       });
       expect(result?.doors[0]).not.toHaveProperty('text');
@@ -356,39 +385,8 @@ describe('MinAdventCalendarService', () => {
         status: MinAdventDoorStatus.Opened,
         version: 6,
         firstOpened: true,
-        completed: false,
       });
       expect(result?.text).toBe('<script>literal text</script>');
-    });
-
-    it('completes when the last filled door is opened after the deadline', async () => {
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
-      repository.openSharedDoor.mockResolvedValue({
-        calendar: Object.assign(new MinAdventCalendarEntity(), {
-          id: 'calendar-1',
-          year: 2026,
-          version: 6,
-          doors: Array.from({ length: 24 }, (_, index) =>
-            Object.assign(new MinAdventDoorEntity(), {
-              day: index + 1,
-              status: index === 0 ? MinAdventDoorStatus.Opened : MinAdventDoorStatus.Empty,
-              text: '',
-            }),
-          ),
-        }),
-        firstOpened: true,
-      });
-
-      const result = await service.openSharedDoor('a'.repeat(64), 1, { expectedVersion: 5 });
-
-      expect(result).toMatchObject({
-        day: 1,
-        status: MinAdventDoorStatus.Opened,
-        version: 6,
-        firstOpened: true,
-        completed: true,
-      });
     });
 
     it('does not retry a stale open request', async () => {
@@ -427,7 +425,7 @@ describe('MinAdventCalendarService', () => {
       });
 
       expect(repository.closeDoor).toHaveBeenCalledWith(owner.id, calendar.id, day, 8);
-      expect(result).toEqual({ day, status: MinAdventDoorStatus.Filled, version: 9, completed: false });
+      expect(result).toEqual({ day, status: MinAdventDoorStatus.Filled, version: 9 });
     });
 
     it.each([0, 25, 1.5])('rejects invalid day %s before accessing the repository', async (day) => {
@@ -513,7 +511,7 @@ describe('MinAdventCalendarService', () => {
       const text = `First line\n\n${'a'.repeat(500)}`;
       await service.updateDoor(owner, 'calendar-1', 3, { expectedVersion: 5, text });
 
-      expect(empty).toEqual({ day: 3, status: MinAdventDoorStatus.Empty, version: 5, completed: false });
+      expect(empty).toEqual({ day: 3, status: MinAdventDoorStatus.Empty, version: 5 });
       expect(saved).toEqual(['', text]);
       expect(repository.replaceDoorText).toHaveBeenCalledTimes(2);
     });

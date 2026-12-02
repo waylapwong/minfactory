@@ -1,14 +1,14 @@
 import { MinAdventDoor } from './minadvent-door';
+import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum';
 
 export class MinAdventCalendar {
   public activeToken: string | null = null;
-  public completed: boolean = false;
   public createdAt: Date = new Date();
   public doors: MinAdventDoor[] = [];
   public id: string = '';
-  public isPublished: boolean = false;
   public ownerId: string = '';
   public recipientName: string = '';
+  public status: MinAdventCalendarStatus = MinAdventCalendarStatus.Draft;
   public title: string = '';
   public updatedAt: Date = new Date();
   public version: number = 1;

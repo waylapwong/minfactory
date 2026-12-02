@@ -2,6 +2,8 @@ export * from './get-min-advent-shared-door429-response';
 export * from './min-advent-calendar-create-dto';
 export * from './min-advent-calendar-delete-dto';
 export * from './min-advent-calendar-dto';
+export * from './min-advent-calendar-status';
+export * from './min-advent-calendar-status-update-dto';
 export * from './min-advent-calendar-update-dto';
 export * from './min-advent-door-dto';
 export * from './min-advent-door-status';

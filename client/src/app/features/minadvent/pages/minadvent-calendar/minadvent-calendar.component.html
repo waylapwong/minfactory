@@ -26,21 +26,24 @@
     @if (calendar(); as current) {
       <section class="flex flex-col gap-5">
         <div class="flex items-center gap-3">
-          <min-badge [color]="current.published ? Color.Green : Color.Gray">
-            {{ current.published ? 'Freigegeben' : 'Entwurf' }}
+          <min-badge [color]="current.status === 'PUBLISHED' ? Color.Green : Color.Gray">
+            {{
+              current.status === 'PUBLISHED' ? 'Freigegeben' : current.status === 'CLOSED' ? 'Geschlossen' : 'Entwurf'
+            }}
           </min-badge>
           <span class="text-sm text-gray-500"
             >Kalenderjahr <strong class="text-black">{{ current.year }}</strong></span
           >
-          @if (current.completed) {
-            <min-badge [color]="Color.Gray">Abgeschlossen</min-badge>
-          }
         </div>
-        @if (isPastCalendarYear()) {
-          <output aria-live="polite" class="block border-l-4 border-amber-600 bg-amber-50 p-3 text-sm">
-            Bei einem vergangenen Kalenderjahr kann der Kalender sofort endgültig abgeschlossen werden, sobald
-            mindestens ein Türchen geöffnet und kein Türchen mehr befüllt ist.
-          </output>
+        @if (current.status === 'PUBLISHED') {
+          <min-button [color]="Color.White" (clicked)="openSharingDialog('close')">Kalender schließen</min-button>
+        } @else if (current.status === 'CLOSED') {
+          <div class="flex flex-col gap-2">
+            <p class="text-sm">Der Kalender ist geschlossen. Bereits geöffnete Türchen bleiben über den Link lesbar.</p>
+            <min-button [color]="Color.Green" (clicked)="openSharingDialog('reopen')"
+              >Kalender wieder öffnen</min-button
+            >
+          </div>
         }
         <section aria-labelledby="sharing-heading" class="rounded-lg border-4 border-gray-300 bg-white p-4">
           <min-h2 id="sharing-heading" class="mb-3">Freigabe</min-h2>
@@ -62,10 +65,14 @@
             } @else {
               <output aria-live="polite" class="block text-sm text-gray-600">Freigabelink wird geladen …</output>
             }
-            <div class="mt-3 flex flex-wrap gap-2">
-              <min-button [color]="Color.White" (clicked)="openSharingDialog('rotate')">Link erneuern</min-button>
-              <min-button [color]="Color.Red" (clicked)="openSharingDialog('revoke')">Freigabe widerrufen</min-button>
-            </div>
+            @if (current.status === 'PUBLISHED') {
+              <div class="mt-3 flex flex-wrap gap-2">
+                <min-button [color]="Color.White" (clicked)="openSharingDialog('rotate')">Link erneuern</min-button>
+                <min-button [color]="Color.Red" (clicked)="openSharingDialog('revoke')">Freigabe widerrufen</min-button>
+              </div>
+            } @else {
+              <p class="mt-3 text-sm">Freigabe und Link können erst nach dem Wiederöffnen geändert werden.</p>
+            }
           } @else {
             <p class="mb-3 text-sm">Der Kalender ist privat. Du kannst ihn auch mit leeren Türchen veröffentlichen.</p>
             <min-button [color]="Color.Green" (clicked)="openSharingDialog('publish')"
@@ -207,11 +214,11 @@
                   </min-button>
                 </div>
               }
-              @if (door.status === 'OPENED' || current.completed) {
+              @if (door.status === 'OPENED' || current.status === 'CLOSED') {
                 <output aria-live="polite" class="mb-4 block border-l-4 border-gray-500 bg-gray-100 p-3 text-sm">
                   {{
-                    current.completed
-                      ? 'Der Kalender ist abgeschlossen.'
+                    current.status === 'CLOSED'
+                      ? 'Der Kalender ist geschlossen und kann nur durch den Ersteller wieder geöffnet werden.'
                       : 'Geöffnete Türchen können nicht bearbeitet werden.'
                   }}
                 </output>

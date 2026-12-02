@@ -16,7 +16,6 @@ export interface MinAdventDoorUpdateResponseDto {
     day: number;
     status: MinAdventDoorStatus;
     version: number;
-    completed: boolean;
 }
 export namespace MinAdventDoorUpdateResponseDto {
 }

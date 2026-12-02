@@ -2,6 +2,7 @@ import { ConflictException, ForbiddenException, NotFoundException } from '@nestj
 import { MinAdventCalendarTransactionMock } from '../mocks/minadvent-calendar-transaction.mock';
 import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
 import { MinAdventCalendarRepository } from './minadvent-calendar.repository';
 
@@ -14,16 +15,16 @@ describe('MinAdventCalendarRepository', () => {
     repository = new MinAdventCalendarRepository(transaction.calendarTypeOrmRepository, transaction.dataSource);
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
   it('persists the calendar and exactly 24 empty doors in one transaction', async () => {
     const calendar = new MinAdventCalendar();
     calendar.title = 'December';
     calendar.ownerId = 'owner-1';
     calendar.year = 2026;
-    calendar.doors = Array.from({ length: 24 }, (_, index) => ({ day: index + 1, status: MinAdventDoorStatus.Empty }));
+    calendar.doors = Array.from({ length: 24 }, (_, index) => ({
+      day: index + 1,
+      status: MinAdventDoorStatus.Empty,
+      text: '',
+    }));
     const created = await repository.create(calendar);
 
     expect(transaction.calendarRepository.create.mock.calls[0][0].id).toBeUndefined();
@@ -43,7 +44,7 @@ describe('MinAdventCalendarRepository', () => {
 
   describe('delete()', () => {
     it('deletes published calendars with the expected version so foreign-key cascades remove all content', async () => {
-      transaction.calendar.isPublished = true;
+      transaction.calendar.status = MinAdventCalendarStatus.Published;
       transaction.calendar.activeToken = 'a'.repeat(64);
 
       await repository.delete('owner-1', 'calendar-1', 1);
@@ -76,7 +77,7 @@ describe('MinAdventCalendarRepository', () => {
 
     it('rejects stale versions without deleting the calendar or its shared token', async () => {
       transaction.calendar.version = 2;
-      transaction.calendar.isPublished = true;
+      transaction.calendar.status = MinAdventCalendarStatus.Published;
       transaction.calendar.activeToken = 'a'.repeat(64);
 
       await expect(repository.delete('owner-1', 'calendar-1', 1)).rejects.toMatchObject({
@@ -118,10 +119,8 @@ describe('MinAdventCalendarRepository', () => {
     expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
   });
 
-  it('rejects completed calendars inside the locked update transaction', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
-    transaction.doors.push(Object.assign(new MinAdventDoorEntity(), { day: 1, status: MinAdventDoorStatus.Opened }));
+  it('rejects closed calendars inside the locked update transaction', async () => {
+    transaction.calendar.status = MinAdventCalendarStatus.Closed;
     const calendar = Object.assign(new MinAdventCalendar(), {
       id: 'calendar-1',
       ownerId: 'owner-1',
@@ -131,7 +130,7 @@ describe('MinAdventCalendarRepository', () => {
     const error = await repository.update(calendar, 1).catch((reason: unknown) => reason);
 
     expect(error).toBeInstanceOf(ConflictException);
-    expect((error as ConflictException).getResponse()).toEqual(expect.objectContaining({ code: 'CALENDAR_COMPLETED' }));
+    expect((error as ConflictException).getResponse()).toEqual(expect.objectContaining({ code: 'CALENDAR_CLOSED' }));
     expect(transaction.dataSource.transaction).toHaveBeenCalledTimes(1);
     expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
   });
@@ -154,7 +153,7 @@ describe('MinAdventCalendarRepository', () => {
       expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
     });
 
-    it('rejects edits to opened doors and completed calendars without writing', async () => {
+    it('rejects edits to opened doors and closed calendars without writing', async () => {
       transaction.doors.push(
         Object.assign(new MinAdventDoorEntity(), {
           id: 'door-3',
@@ -168,10 +167,9 @@ describe('MinAdventCalendarRepository', () => {
         response: expect.objectContaining({ code: 'DOOR_OPENED' }),
       });
 
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
+      transaction.calendar.status = MinAdventCalendarStatus.Closed;
       await expect(repository.replaceDoorText('owner-1', 'calendar-1', 3, 1, '')).rejects.toMatchObject({
-        response: expect.objectContaining({ code: 'CALENDAR_COMPLETED' }),
+        response: expect.objectContaining({ code: 'CALENDAR_CLOSED' }),
       });
     });
 
@@ -245,6 +243,7 @@ describe('MinAdventCalendarRepository', () => {
         text: 'Surprise',
       });
       transaction.calendar.activeToken = 'a'.repeat(64);
+      transaction.calendar.status = MinAdventCalendarStatus.Published;
       transaction.doors.push(door);
       transaction.calendarRepository.findOne.mockResolvedValue({
         ...transaction.calendar,
@@ -255,10 +254,9 @@ describe('MinAdventCalendarRepository', () => {
       const result = await repository.openSharedDoor('a'.repeat(64), 1, 1, { year: 2026, month: 12, day: 1 });
 
       expect(transaction.calendarQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
-      expect(transaction.calendarQueryBuilder.where).toHaveBeenCalledWith(
-        'calendar.activeToken = :token AND calendar.isPublished = :published',
-        { token: 'a'.repeat(64), published: true },
-      );
+      expect(transaction.calendarQueryBuilder.where).toHaveBeenCalledWith('calendar.activeToken = :token', {
+        token: 'a'.repeat(64),
+      });
       expect(transaction.doorRepository.update).toHaveBeenCalledWith(
         { id: door.id },
         { status: MinAdventDoorStatus.Opened },
@@ -271,7 +269,30 @@ describe('MinAdventCalendarRepository', () => {
       expect(result.calendar.version).toBe(2);
     });
 
+    it('does not allow first-opening a door after the calendar is closed', async () => {
+      transaction.calendar.status = MinAdventCalendarStatus.Closed;
+      transaction.calendar.activeToken = 'a'.repeat(64);
+      transaction.doors.push(
+        Object.assign(new MinAdventDoorEntity(), {
+          id: 'door-1',
+          day: 1,
+          status: MinAdventDoorStatus.Filled,
+        }),
+      );
+
+      await expect(
+        repository.openSharedDoor('a'.repeat(64), 1, 1, { year: 2026, month: 12, day: 1 }),
+      ).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'CALENDAR_CLOSED' }),
+      });
+
+      expect(transaction.doorRepository.update).not.toHaveBeenCalled();
+      expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
+    });
+
     it('rejects empty doors and doors before their December day', async () => {
+      transaction.calendar.status = MinAdventCalendarStatus.Published;
+      transaction.calendar.activeToken = 'a'.repeat(64);
       transaction.doors.push(
         Object.assign(new MinAdventDoorEntity(), { id: 'door-1', day: 1, status: MinAdventDoorStatus.Empty }),
         Object.assign(new MinAdventDoorEntity(), { id: 'door-2', day: 2, status: MinAdventDoorStatus.Filled }),
@@ -293,6 +314,8 @@ describe('MinAdventCalendarRepository', () => {
     });
 
     it('returns already opened content without a mutation when the expected version is current', async () => {
+      transaction.calendar.status = MinAdventCalendarStatus.Published;
+      transaction.calendar.activeToken = 'a'.repeat(64);
       const door = Object.assign(new MinAdventDoorEntity(), {
         id: 'door-1',
         calendarId: 'calendar-1',
@@ -345,9 +368,8 @@ describe('MinAdventCalendarRepository', () => {
       expect(transaction.doorRepository.update).not.toHaveBeenCalled();
     });
 
-    it('returns a version conflict before checking an already completed calendar', async () => {
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
+    it('returns a version conflict before checking a closed calendar', async () => {
+      transaction.calendar.status = MinAdventCalendarStatus.Closed;
       transaction.calendar.version = 2;
       transaction.doors.push(Object.assign(new MinAdventDoorEntity(), { day: 1, status: MinAdventDoorStatus.Opened }));
 
@@ -359,9 +381,8 @@ describe('MinAdventCalendarRepository', () => {
       expect(transaction.doorRepository.update).not.toHaveBeenCalled();
     });
 
-    it('rejects status changes after completion without writing', async () => {
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date('2026-12-24T23:00:00.000Z'));
+    it('rejects status changes after closure without writing', async () => {
+      transaction.calendar.status = MinAdventCalendarStatus.Closed;
       transaction.doors.push(
         Object.assign(new MinAdventDoorEntity(), { id: 'door-1', day: 1, status: MinAdventDoorStatus.Opened }),
         ...Array.from({ length: 23 }, (_, index) =>
@@ -370,7 +391,7 @@ describe('MinAdventCalendarRepository', () => {
       );
 
       await expect(repository.closeDoor('owner-1', 'calendar-1', 1, 1)).rejects.toMatchObject({
-        response: expect.objectContaining({ code: 'CALENDAR_COMPLETED' }),
+        response: expect.objectContaining({ code: 'CALENDAR_CLOSED' }),
       });
 
       expect(transaction.doorQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
@@ -378,9 +399,7 @@ describe('MinAdventCalendarRepository', () => {
       expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
     });
 
-    it('closes an opened door after the Advent period and increments the global version once', async () => {
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date('2028-01-01T00:00:00.000Z'));
+    it('closes an opened door independently of the date and increments the global version once', async () => {
       const door = addOpenedDoor();
       transaction.doors.push(Object.assign(new MinAdventDoorEntity(), { day: 2, status: MinAdventDoorStatus.Filled }));
 
@@ -415,6 +434,40 @@ describe('MinAdventCalendarRepository', () => {
 
       expect(transaction.doorRepository.update).not.toHaveBeenCalled();
       expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
+    });
+
+    describe('updateStatus()', () => {
+      it('atomically closes a published calendar without changing its active token', async () => {
+        transaction.calendar.status = MinAdventCalendarStatus.Published;
+        transaction.calendar.activeToken = 'a'.repeat(64);
+        transaction.calendarRepository.findOne.mockResolvedValue({
+          ...transaction.calendar,
+          status: MinAdventCalendarStatus.Closed,
+          version: 2,
+          doors: [],
+        });
+
+        const result = await repository.updateStatus('owner-1', 'calendar-1', 1, MinAdventCalendarStatus.Closed);
+
+        expect(transaction.calendarQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
+        expect(transaction.calendarRepository.update).toHaveBeenCalledWith(
+          { id: 'calendar-1', ownerId: 'owner-1', version: 1 },
+          { status: MinAdventCalendarStatus.Closed, version: 2 },
+        );
+        expect(result.activeToken).toBe('a'.repeat(64));
+      });
+
+      it('rejects closing a draft after checking the expected version', async () => {
+        transaction.calendar.status = MinAdventCalendarStatus.Draft;
+
+        await expect(
+          repository.updateStatus('owner-1', 'calendar-1', 1, MinAdventCalendarStatus.Closed),
+        ).rejects.toMatchObject({
+          response: expect.objectContaining({ code: 'INVALID_STATUS_TRANSITION' }),
+        });
+
+        expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
+      });
     });
   });
 });

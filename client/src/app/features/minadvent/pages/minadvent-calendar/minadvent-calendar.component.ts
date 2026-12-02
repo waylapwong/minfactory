@@ -73,7 +73,7 @@ export class MinAdventCalendarComponent implements OnInit {
     return this.calendar()?.doors.find((door) => door.day === day) ?? null;
   });
   public readonly sharedUrl = signal('');
-  public readonly sharingDialogAction = signal<'publish' | 'revoke' | 'rotate' | null>(null);
+  public readonly sharingDialogAction = signal<'publish' | 'revoke' | 'rotate' | 'close' | 'reopen' | null>(null);
   public readonly sharingError = signal('');
   public readonly snackbarMessage = signal('');
 
@@ -100,12 +100,7 @@ export class MinAdventCalendarComponent implements OnInit {
   }
 
   public canCloseDoor(door: MinAdventDoor): boolean {
-    return Boolean(this.calendar()) && !this.calendar()?.completed && door.status === 'OPENED';
-  }
-
-  public isPastCalendarYear(): boolean {
-    const calendar = this.calendar();
-    return calendar !== null && calendar.year < this.getCurrentBerlinYear();
+    return this.calendar()?.status === 'PUBLISHED' && door.status === 'OPENED';
   }
 
   public canDeactivate(): boolean {
@@ -124,7 +119,6 @@ export class MinAdventCalendarComponent implements OnInit {
       const result = await this.calendarService.closeDoor(calendar.id, door.day, calendar.version);
       this.calendar.set({
         ...calendar,
-        completed: result.completed,
         doors: calendar.doors.map((item) => (item.day === door.day ? { ...item, status: 'FILLED' } : item)),
         version: result.version,
       });
@@ -181,17 +175,27 @@ export class MinAdventCalendarComponent implements OnInit {
     this.isSharing.set(true);
     this.sharingError.set('');
     try {
-      const response =
-        action === 'rotate'
-          ? await this.calendarService.rotateSharingToken(calendar.id, calendar.version)
-          : await this.calendarService.updateSharing(calendar.id, action === 'publish', calendar.version);
-      this.calendar.update((current) =>
-        current
-          ? { ...current, completed: response.completed, published: response.published, version: response.version }
-          : current,
-      );
+      if (action === 'close' || action === 'reopen') {
+        this.calendar.set(
+          await this.calendarService.updateStatus(
+            calendar.id,
+            action === 'close' ? 'CLOSED' : 'PUBLISHED',
+            calendar.version,
+          ),
+        );
+      } else {
+        const response =
+          action === 'rotate'
+            ? await this.calendarService.rotateSharingToken(calendar.id, calendar.version)
+            : await this.calendarService.updateSharing(calendar.id, action === 'publish', calendar.version);
+        this.calendar.update((current) =>
+          current
+            ? { ...current, published: response.published, status: response.status, version: response.version }
+            : current,
+        );
+        this.sharedUrl.set(response.sharedUrl ? new URL(response.sharedUrl, window.location.origin).toString() : '');
+      }
       this.syncMetadataReadOnlyState();
-      this.sharedUrl.set(response.sharedUrl ? new URL(response.sharedUrl, window.location.origin).toString() : '');
       this.sharingDialogAction.set(null);
     } catch (error) {
       this.sharingError.set(
@@ -232,6 +236,10 @@ export class MinAdventCalendarComponent implements OnInit {
         return 'Der aktuelle Link wird sofort ungültig. Inhalte und Türchenstatus bleiben erhalten.';
       case 'rotate':
         return 'Der bisherige Link wird sofort ungültig und durch einen neuen Link ersetzt.';
+      case 'close':
+        return 'Der Kalender bleibt über denselben Link erreichbar. Empfänger können nur bereits geöffnete Türchen erneut ansehen.';
+      case 'reopen':
+        return 'Der Kalender wird wieder veröffentlicht. Der bisherige Link und alle Türchenzustände bleiben erhalten.';
       default:
         return '';
     }
@@ -245,6 +253,10 @@ export class MinAdventCalendarComponent implements OnInit {
         return 'Freigabe widerrufen?';
       case 'rotate':
         return 'Freigabelink erneuern?';
+      case 'close':
+        return 'Kalender schließen?';
+      case 'reopen':
+        return 'Kalender wieder öffnen?';
       default:
         return '';
     }
@@ -267,7 +279,7 @@ export class MinAdventCalendarComponent implements OnInit {
     const calendar = this.calendar();
     return (
       !calendar ||
-      calendar.completed ||
+      calendar.status === 'CLOSED' ||
       this.form.controls.recipientName.invalid ||
       this.isSavingRecipient() ||
       this.form.controls.recipientName.value === calendar.recipientName
@@ -276,14 +288,14 @@ export class MinAdventCalendarComponent implements OnInit {
 
   public isSelectedDoorReadOnly(): boolean {
     const door = this.selectedDoor();
-    return !door || door.status === 'OPENED' || Boolean(this.calendar()?.completed);
+    return !door || door.status === 'OPENED' || this.calendar()?.status === 'CLOSED';
   }
 
   public isTitleSaveDisabled(): boolean {
     const calendar = this.calendar();
     return (
       !calendar ||
-      calendar.completed ||
+      calendar.status === 'CLOSED' ||
       this.form.controls.title.invalid ||
       this.isSavingTitle() ||
       this.form.controls.title.value === calendar.title
@@ -294,7 +306,7 @@ export class MinAdventCalendarComponent implements OnInit {
     this.routingService.navigateToMinAdvent();
   }
 
-  public openSharingDialog(action: 'publish' | 'revoke' | 'rotate'): void {
+  public openSharingDialog(action: 'publish' | 'revoke' | 'rotate' | 'close' | 'reopen'): void {
     this.sharingError.set('');
     this.sharingDialogAction.set(action);
   }
@@ -338,9 +350,6 @@ export class MinAdventCalendarComponent implements OnInit {
       return;
     }
     const text = this.getDoorText();
-    if (this.shouldCancelDoorSave(door, text)) {
-      return;
-    }
     this.isSavingDoor.set(true);
     try {
       const result = await this.calendarService.updateDoor(calendar.id, door.day, {
@@ -350,7 +359,6 @@ export class MinAdventCalendarComponent implements OnInit {
       const updatedDoor: MinAdventDoor = { ...door, text, status: result.status };
       this.calendar.set({
         ...calendar,
-        completed: result.completed,
         doors: calendar.doors.map((item) => (item.day === result.day ? updatedDoor : item)),
         version: result.version,
       });
@@ -372,7 +380,7 @@ export class MinAdventCalendarComponent implements OnInit {
     const calendar = this.calendar();
     const control = this.form.controls.recipientName;
     control.markAsTouched();
-    if (!calendar || calendar.completed || control.invalid || control.value === calendar.recipientName) {
+    if (!calendar || calendar.status === 'CLOSED' || control.invalid || control.value === calendar.recipientName) {
       return;
     }
     this.isSavingRecipient.set(true);
@@ -396,7 +404,7 @@ export class MinAdventCalendarComponent implements OnInit {
     const calendar = this.calendar();
     const control = this.form.controls.title;
     control.markAsTouched();
-    if (!calendar || calendar.completed || control.invalid || control.value === calendar.title) {
+    if (!calendar || calendar.status === 'CLOSED' || control.invalid || control.value === calendar.title) {
       return;
     }
     this.isSavingTitle.set(true);
@@ -443,10 +451,6 @@ export class MinAdventCalendarComponent implements OnInit {
     this.onDoorDraftChanged();
   }
 
-  private getCurrentBerlinYear(): number {
-    return Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date()));
-  }
-
   private getDoorText(): string {
     return this.doorText.value.trim().length === 0 ? '' : this.doorText.value;
   }
@@ -454,7 +458,7 @@ export class MinAdventCalendarComponent implements OnInit {
   private handleDoorSaveError(reason: unknown): void {
     const error = reason as HttpErrorResponse;
     const code = error.error?.code;
-    const isConflict = error.status === 409 && ['VERSION_CONFLICT', 'CALENDAR_COMPLETED', 'DOOR_OPENED'].includes(code);
+    const isConflict = error.status === 409 && ['VERSION_CONFLICT', 'CALENDAR_CLOSED', 'DOOR_OPENED'].includes(code);
 
     if (error.status === 409 && code === 'VERSION_CONFLICT') {
       this.doorConflictError.set(
@@ -479,7 +483,7 @@ export class MinAdventCalendarComponent implements OnInit {
       this.form.controls.title.setValue(calendar.title);
       this.form.controls.recipientName.setValue(calendar.recipientName);
       this.form.controls.year.setValue(calendar.year);
-      if (calendar.published) {
+      if (calendar.status !== 'DRAFT') {
         try {
           const sharing = await this.calendarService.getSharing(id);
           this.sharedUrl.set(sharing.sharedUrl ? new URL(sharing.sharedUrl, window.location.origin).toString() : '');
@@ -507,12 +511,6 @@ export class MinAdventCalendarComponent implements OnInit {
     this.doorDraftRevision.update((revision) => revision + 1);
   }
 
-  private shouldCancelDoorSave(door: MinAdventDoor, text: string): boolean {
-    return (
-      this.willCompleteCalendar(door, text) && !window.confirm('Dieses Türchen leeren und den Kalender abschließen?')
-    );
-  }
-
   private showSnackbar(message: string): void {
     this.snackbarMessage.set(message);
     this.isSnackbarOpen.set(true);
@@ -529,35 +527,11 @@ export class MinAdventCalendarComponent implements OnInit {
   private syncMetadataReadOnlyState(): void {
     const controls = [this.form.controls.title, this.form.controls.recipientName];
     for (const control of controls) {
-      if (this.calendar()?.completed) {
+      if (this.calendar()?.status === 'CLOSED') {
         control.disable({ emitEvent: false });
       } else {
         control.enable({ emitEvent: false });
       }
     }
-  }
-
-  private willCompleteCalendar(door: MinAdventDoor, text: string): boolean {
-    if (
-      text.trim().length > 0 ||
-      door.status !== 'FILLED' ||
-      !this.calendar()?.doors.some((item) => item.status === 'OPENED')
-    ) {
-      return false;
-    }
-    const calendar = this.calendar();
-    if (!calendar || calendar.doors.some((item) => item.day !== door.day && item.status === 'FILLED')) {
-      return false;
-    }
-    const berlinDate = new Intl.DateTimeFormat('en', {
-      timeZone: 'Europe/Berlin',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    }).formatToParts(new Date());
-    const parts = Object.fromEntries(berlinDate.map((part) => [part.type, Number(part.value)]));
-    return (
-      parts['year'] > calendar.year || (parts['year'] === calendar.year && parts['month'] === 12 && parts['day'] >= 25)
-    );
   }
 }

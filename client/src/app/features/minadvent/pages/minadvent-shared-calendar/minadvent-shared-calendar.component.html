@@ -18,9 +18,14 @@
   } @else if (calendar(); as current) {
     <header>
       <h1 class="text-center text-3xl font-bold break-words text-gray-950">{{ current.title }}</h1>
+      @if (current.status === 'CLOSED') {
+        <p class="mt-2 text-center text-sm text-gray-700">
+          Dieser Kalender ist geschlossen. Bereits geöffnete Türchen können erneut angesehen werden.
+        </p>
+      }
     </header>
 
-    @if (isBeforeDecember()) {
+    @if (isBeforeDecember() && current.status !== 'CLOSED') {
       <section aria-label="Countdown bis zum 1. Dezember" class="mx-auto w-full max-w-xl py-8">
         <dl class="grid grid-cols-4 gap-2 text-center sm:gap-4">
           <div class="border-b-4 border-rose-500 pb-3">

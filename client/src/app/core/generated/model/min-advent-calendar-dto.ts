@@ -9,6 +9,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { MinAdventCalendarStatus } from './min-advent-calendar-status';
 import { MinAdventDoorDto } from './min-advent-door-dto';
 
 
@@ -18,8 +19,11 @@ export interface MinAdventCalendarDto {
     recipientName: string;
     year: number;
     version: number;
+    status: MinAdventCalendarStatus;
     published: boolean;
-    completed: boolean;
     doors: Array<MinAdventDoorDto>;
 }
+export namespace MinAdventCalendarDto {
+}
+
 

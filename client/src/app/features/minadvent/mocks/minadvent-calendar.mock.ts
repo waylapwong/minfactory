@@ -3,13 +3,13 @@ import { MinAdventSharedCalendarDto } from '../../../core/generated/model/min-ad
 import { MinAdventCalendar } from '../models/minadvent-calendar.model';
 
 export const MINADVENT_CALENDAR_DTO_MOCK: MinAdventCalendarDto = {
-  completed: false,
   doors: [
     { day: 1, status: 'FILLED', text: 'Advent surprise' },
     { day: 2, status: 'OPENED', text: 'Opened surprise' },
   ],
   id: 'calendar-id',
   published: false,
+  status: 'DRAFT',
   recipientName: 'Alex',
   title: 'Adventskalender',
   version: 1,
@@ -26,7 +26,7 @@ export const MINADVENT_SHARED_CALENDAR_DTO_MOCK: MinAdventSharedCalendarDto = {
   recipientName: 'Alex',
   year: 2026,
   version: 1,
-  completed: false,
+  status: 'PUBLISHED',
   doors: Array.from({ length: 24 }, (_, index) => ({
     day: index + 1,
     status: index === 0 ? 'FILLED' : 'EMPTY',
