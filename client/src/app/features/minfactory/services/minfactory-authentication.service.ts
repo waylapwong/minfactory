@@ -4,6 +4,7 @@ import { MinFactoryUserDto } from '../../../core/generated';
 import { MinFactoryDtoMapper } from '../mapper/minfactory-dto.mapper';
 import { MinFactoryUser } from '../models/domains/minfactory-user';
 import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository';
+import { MinFactoryUserService } from './minfactory-user.service';
 
 @Injectable({
   providedIn: 'root',
@@ -14,11 +15,13 @@ export class MinFactoryAuthenticationService {
   constructor(
     private readonly authenticationService: AuthenticationService,
     private readonly userRepository: MinFactoryUserRepository,
+    private readonly userService: MinFactoryUserService,
   ) {}
 
   public async deleteAccount(): Promise<void> {
     await this.userRepository.delete();
     await this.authenticationService.signOut();
+    this.userService.clearUserCache();
   }
 
   public async loginUser(email: string, password: string): Promise<MinFactoryUser> {
@@ -29,6 +32,7 @@ export class MinFactoryAuthenticationService {
 
   public async logoutUser(): Promise<void> {
     await this.authenticationService.signOut();
+    this.userService.clearUserCache();
   }
 
   public async registerUser(email: string, password: string): Promise<MinFactoryUser> {

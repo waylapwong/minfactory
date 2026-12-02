@@ -1,5 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MinFactoryUserDto } from '../../../core/generated';
 import { MINFACTORY_USER_REPOSITORY_MOCK } from '../mocks/minfactory-user.repository.mock';
 import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository';
 import { MinFactoryUserService } from './minfactory-user.service';
@@ -81,6 +82,36 @@ describe('MinFactoryUserService', () => {
       await service.ensureProfileLoaded();
 
       expect(MINFACTORY_USER_REPOSITORY_MOCK.get).not.toHaveBeenCalled();
+    });
+
+    it('should discard a stale profile request and load the current profile after the cache is cleared', async () => {
+      let resolveStaleProfile!: (profile: MinFactoryUserDto) => void;
+      MINFACTORY_USER_REPOSITORY_MOCK.get.and.returnValue(
+        new Promise<MinFactoryUserDto>((resolve) => {
+          resolveStaleProfile = resolve;
+        }),
+      );
+      const staleProfileRequest = service.ensureProfileLoaded();
+
+      service.clearUserCache();
+      MINFACTORY_USER_REPOSITORY_MOCK.get.and.resolveTo({
+        id: 'current',
+        createdAt: '2026-03-19T10:00:00.000Z',
+        email: 'current@example.com',
+        role: MinFactoryUserDto.RoleEnum.Admin,
+      });
+      await service.ensureProfileLoaded();
+
+      resolveStaleProfile({
+        id: 'stale',
+        createdAt: '2026-03-19T10:00:00.000Z',
+        email: 'stale@example.com',
+        role: MinFactoryUserDto.RoleEnum.Admin,
+      });
+      await staleProfileRequest;
+
+      expect(MINFACTORY_USER_REPOSITORY_MOCK.get).toHaveBeenCalledTimes(2);
+      expect(service.profileViewModel()?.email).toBe('current@example.com');
     });
   });
 });

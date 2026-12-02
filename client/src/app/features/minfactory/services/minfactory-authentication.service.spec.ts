@@ -4,6 +4,7 @@ import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/
 import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
 import { MINFACTORY_USER_REPOSITORY_MOCK } from '../mocks/minfactory-user.repository.mock';
 import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository';
+import { MinFactoryUserService } from './minfactory-user.service';
 import { MinFactoryAuthenticationService } from './minfactory-authentication.service';
 
 describe('MinFactoryAuthenticationService', () => {
@@ -39,6 +40,7 @@ describe('MinFactoryAuthenticationService', () => {
         MinFactoryAuthenticationService,
         { provide: AuthenticationService, useValue: AUTHENTICATION_SERVICE_MOCK },
         { provide: MinFactoryUserRepository, useValue: MINFACTORY_USER_REPOSITORY_MOCK },
+        MinFactoryUserService,
       ],
     });
 
@@ -143,9 +145,13 @@ describe('MinFactoryAuthenticationService', () => {
 
   describe('logoutUser()', () => {
     it('should sign out via firebase', async () => {
+      const userService = TestBed.inject(MinFactoryUserService);
+      await userService.loadProfile();
+
       await service.logoutUser();
 
       expect(AUTHENTICATION_SERVICE_MOCK.signOut).toHaveBeenCalled();
+      expect(userService.profileViewModel()).toBeNull();
     });
 
     it('should throw error when firebase sign out fails', async () => {
@@ -157,10 +163,14 @@ describe('MinFactoryAuthenticationService', () => {
 
   describe('deleteAccount()', () => {
     it('should delete user from repository and then sign out', async () => {
+      const userService = TestBed.inject(MinFactoryUserService);
+      await userService.loadProfile();
+
       await service.deleteAccount();
 
       expect(MINFACTORY_USER_REPOSITORY_MOCK.delete).toHaveBeenCalled();
       expect(AUTHENTICATION_SERVICE_MOCK.signOut).toHaveBeenCalled();
+      expect(userService.profileViewModel()).toBeNull();
     });
   });
 });
