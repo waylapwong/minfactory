@@ -9,12 +9,16 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { MinAdventCalendarStatus } from './min-advent-calendar-status';
 
 
 export interface MinAdventSharingResponseDto { 
     published: boolean;
+    status: MinAdventCalendarStatus;
     sharedUrl?: string;
     version: number;
-    completed: boolean;
 }
+export namespace MinAdventSharingResponseDto {
+}
+
 

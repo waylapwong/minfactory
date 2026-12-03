@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { MinAdventSharedDoorDto } from './minadvent-shared-door.dto';
+import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum';
 
 export class MinAdventSharedCalendarDto {
   @ApiProperty()
@@ -14,8 +15,8 @@ export class MinAdventSharedCalendarDto {
   @ApiProperty()
   public version!: number;
 
-  @ApiProperty()
-  public completed!: boolean;
+  @ApiProperty({ enum: MinAdventCalendarStatus, enumName: 'MinAdventCalendarStatus' })
+  public status!: MinAdventCalendarStatus;
 
   @ApiProperty({ type: MinAdventSharedDoorDto, isArray: true })
   public doors!: MinAdventSharedDoorDto[];

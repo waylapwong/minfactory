@@ -12,9 +12,6 @@ export class MinAdventSharedDoorOpenResponseDto {
   public version!: number;
 
   @ApiProperty()
-  public completed!: boolean;
-
-  @ApiProperty()
   public firstOpened!: boolean;
 
   @ApiProperty()

@@ -23,10 +23,10 @@ npm --prefix server run migration:run
 npm --prefix server run migration:revert
 ```
 
-The non-production migration scripts load `server/.env` automatically, so there is no need to source it in each terminal. The `:prod` scripts use the compiled files and expect database variables to be provided by the deployment environment.
+The non-production migration scripts load `server/.env` automatically, so there is no need to source it in each terminal. The `:dist` scripts use the compiled files and expect database variables to be provided by the deployment environment.
 
 There is exactly one initial migration per feature: minFactory users, minRPS games, minPoker games, and the complete minAdvent schema. The minAdvent migration creates its three tables with the current entity column lengths. Migration timestamps order the user table before minPoker and minAdvent, which reference it.
 
 For a new database, create an empty database and its application user first, then configure the environment variables to point to that database. Before deploying this change, update the Heroku config vars as well: the CD release phase runs migrations against its currently configured database. Check the target database name before running migrations. Run `migration:show` and `migration:run` explicitly; verify the tables and migration history before importing data. Import referenced user records before dependent minPoker and minAdvent records. Keep the old database unchanged until the export and import have both been verified. This initial migration set is intended for an empty database and must not be run against the old database or any database containing the former MinAdvent migration history.
 
-Heroku runs the compiled migration command in its release phase after the server build. The release fails if a migration fails. To inspect or run the compiled migration set manually, use `migration:show:prod` or `migration:run:prod` after building the server.
+Heroku runs the compiled migration command in its release phase after the server build. The release fails if a migration fails. To inspect or run the compiled migration set manually, use `migration:show:dist` or `migration:run:dist` after building the server.

@@ -124,6 +124,43 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(component.doorError()).toBe('');
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
     });
+
+    it('shows only already opened doors for a closed calendar regardless of year or date', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+        createMinAdventSharedCalendarDto({
+          status: 'CLOSED',
+          year: 1901,
+          doors: Array.from({ length: 24 }, (_, index) => ({
+            day: index + 1,
+            status: index === 0 ? 'OPENED' : 'FILLED',
+          })),
+        }),
+      );
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+        day: 1,
+        status: 'OPENED',
+        text: 'Previously opened text',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 10, 1, 0, 0));
+      fixture.detectChanges();
+
+      const openedDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 1, Status Geöffnet"]',
+      ) as HTMLButtonElement;
+      const unopenedDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 2, Status Ungeöffnet"]',
+      ) as HTMLButtonElement;
+      await component.selectDoor(1);
+
+      expect(component.isBeforeDecember()).toBeFalse();
+      expect(openedDoor.disabled).toBeFalse();
+      expect(unopenedDoor.disabled).toBeTrue();
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor).toHaveBeenCalledWith('shared-token', 1);
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
+      expect(component.selectedDoor()?.text).toBe('Previously opened text');
+    });
   });
 
   describe('loadCalendar()', () => {
@@ -168,7 +205,7 @@ describe('MinAdventSharedCalendarComponent', () => {
         'Türcheninhalt wird geladen',
       );
 
-      resolveOpening({ day: 1, status: 'OPENED', version: 2, completed: false, firstOpened: true, text: '' });
+      resolveOpening({ day: 1, status: 'OPENED', version: 2, firstOpened: true, text: '' });
       await opening;
     });
 
@@ -178,7 +215,6 @@ describe('MinAdventSharedCalendarComponent', () => {
         day: 1,
         status: 'OPENED',
         version: 2,
-        completed: false,
         firstOpened: true,
         text: 'Surprise\n\nSecond line',
       });
@@ -248,7 +284,6 @@ describe('MinAdventSharedCalendarComponent', () => {
         day: 1,
         status: 'OPENED',
         version: 2,
-        completed: false,
         firstOpened: true,
         text: '<script>literal text</script>\n\nSecond line',
       });

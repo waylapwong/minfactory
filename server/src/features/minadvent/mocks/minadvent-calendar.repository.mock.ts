@@ -1,4 +1,5 @@
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 
 export class MinAdventCalendarRepositoryMock {
   public create = jest
@@ -25,5 +26,11 @@ export class MinAdventCalendarRepositoryMock {
     .mockResolvedValue(new MinAdventCalendarEntity());
   public updateSharing = jest
     .fn<Promise<MinAdventCalendarEntity>, [string, string, number, boolean, string | null]>()
+    .mockResolvedValue(new MinAdventCalendarEntity());
+  public updateStatus = jest
+    .fn<
+      Promise<MinAdventCalendarEntity>,
+      [string, string, number, MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Closed]
+    >()
     .mockResolvedValue(new MinAdventCalendarEntity());
 }

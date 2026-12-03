@@ -16,7 +16,6 @@ export interface MinAdventSharedDoorOpenResponseDto {
     day: number;
     status: MinAdventDoorStatus;
     version: number;
-    completed: boolean;
     firstOpened: boolean;
     text: string;
 }

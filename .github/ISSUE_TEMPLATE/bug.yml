@@ -1,6 +1,6 @@
 name: Bug
 description: Bug Ticket
-title: "[Bug]"
+type: Bug
 
 body:
   - type: textarea

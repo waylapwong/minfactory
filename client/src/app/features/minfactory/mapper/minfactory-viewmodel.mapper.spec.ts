@@ -14,11 +14,11 @@ describe('MinFactoryViewmodelMapper', () => {
 
       const expectedCreatedAt = new Intl.DateTimeFormat('de-DE', {
         dateStyle: 'medium',
-        timeStyle: 'short',
       }).format(domain.createdAt);
 
       expect(viewModel.email).toBe('user@example.com');
       expect(viewModel.createdAt).toBe(expectedCreatedAt);
+      expect(viewModel.createdAt).not.toContain(':');
     });
 
     it('should create a new viewmodel object for each mapping', () => {

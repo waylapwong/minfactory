@@ -5,6 +5,7 @@ export const MINADVENT_CALENDAR_REPOSITORY_MOCK = {
   getAll: jasmine.createSpy('getAll'),
   getSharedCalendar: jasmine.createSpy('getSharedCalendar'),
   update: jasmine.createSpy('update'),
+  updateStatus: jasmine.createSpy('updateStatus'),
   updateDoor: jasmine.createSpy('updateDoor'),
   updateDoorStatus: jasmine.createSpy('updateDoorStatus'),
 };

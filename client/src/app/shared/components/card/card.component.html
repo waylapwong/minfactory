@@ -1,3 +1,11 @@
-<div class="w-full rounded-lg border-4 border-black bg-white p-2 shadow-2xl">
+<div
+  class="w-full rounded-lg border-4 border-black p-2 shadow-2xl"
+  [class.bg-blue-100]="backgroundColor() === Color.Blue"
+  [class.bg-gray-100]="backgroundColor() === Color.Gray"
+  [class.bg-green-100]="backgroundColor() === Color.Green"
+  [class.bg-red-100]="backgroundColor() === Color.Red"
+  [class.bg-white]="backgroundColor() === Color.White"
+  [class.bg-yellow-100]="backgroundColor() === Color.Yellow"
+>
   <ng-content></ng-content>
 </div>
