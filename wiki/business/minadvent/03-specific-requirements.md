@@ -34,7 +34,9 @@ Jeder erfolgreiche manuelle Statuswechsel prüft die erwartete globale Kalender-
 | `FILLED` | Text vorhanden, noch nie seit dem letzten Schließen geöffnet | Empfänger öffnet ab dem jeweiligen Dezembertag → `OPENED`, wenn der Kalender `PUBLISHED` ist; Ersteller leert den Text → `EMPTY`, solange der Kalender nicht `CLOSED` ist. |
 | `OPENED` | Durch Empfänger geöffnet                                     | Der Ersteller darf das Türchen in `PUBLISHED` wieder auf `FILLED` schließen.                                                                                               |
 
-`OPENED`-Türchen sind nicht editierbar. Schließen stellt `FILLED` wieder her; danach kann der Ersteller die Inhalte bearbeiten. Nur eine Öffnung über den Shared Link setzt `OPENED`. Der Öffnungsstatus wird aufbewahrt, **keine Öffnungszeitpunkte**.
+`OPENED`-Türchen sind nicht editierbar. Schließen stellt `FILLED` wieder her und löscht den Öffnungszeitpunkt; danach kann der Ersteller die Inhalte bearbeiten. Nur eine erstmalig erfolgreiche Öffnung über den Shared Link setzt `OPENED` und speichert den Zeitpunkt. Erneutes Ansehen ändert ihn nicht. Schließen und erneutes Öffnen setzt einen neuen Zeitpunkt; Kalender schließen/wiederöffnen und Freigabeänderungen erhalten ihn. Es wird nur der jeweils aktuelle Zeitpunkt gespeichert, keine Öffnungshistorie.
+
+Der Öffnungszeitpunkt ist ausschließlich für den Ersteller in der Kalenderverwaltung sichtbar und wird minutengenau in `Europe/Berlin` dargestellt. Bereits geöffnete Bestands-Türchen ohne gespeicherten Zeitpunkt zeigen „Öffnungszeitpunkt unbekannt“; ungeöffnete Türchen zeigen keinen Zeitpunkt. Empfänger- und Shared-DTOs geben ihn nicht aus.
 
 #### 4. Datumsregeln
 
@@ -53,7 +55,7 @@ Im Status `CLOSED` bleiben Shared Link und Türchenzustände unverändert. Empf�
 
 #### 6. Löschen
 
-Eigene Kalender können in jedem Status nach Sicherheitsabfrage **vollständig und unwiderruflich** gelöscht werden; aktive Shared Links funktionieren danach nicht mehr. Beim Löschen eines minFactory-Accounts werden sämtliche zugehörigen minAdvent-Kalender, Türchen, Inhalte, Freigabelinks und Öffnungsfortschritte entfernt. Es gibt keine Wiederherstellung oder Archivfunktion.
+Eigene Kalender können in jedem Status nach Sicherheitsabfrage **vollständig und unwiderruflich** gelöscht werden; aktive Shared Links funktionieren danach nicht mehr. Beim Löschen eines minFactory-Accounts werden sämtliche zugehörigen minAdvent-Kalender, Türchen, Inhalte, Öffnungszeitpunkte und Freigabelinks entfernt. Es gibt keine Wiederherstellung oder Archivfunktion.
 
 ---
 
@@ -175,4 +177,4 @@ Die globale Versionsprüfung und die Statusübergänge werden bei schreibenden R
 
 #### 6. V1.0.0-Abgrenzung
 
-Nicht vorgesehen sind Themes, individuelle Begrüßungen, Nutzerreaktionen, Empfängeraccounts, Vorschau-/Testsondermodus, digitale Gutscheineinlösung, Kalenderduplizierung, Öffnungszeitpunkte, automatisches Speichern, Sammelspeichern oder automatisches Konflikt-Merging. Die fachliche Dokumentation beschreibt ausschließlich das geplante Produktverhalten; sie implementiert keine Funktionalität.
+Nicht vorgesehen sind Themes, individuelle Begrüßungen, Nutzerreaktionen, Empfängeraccounts, Vorschau-/Testsondermodus, digitale Gutscheineinlösung, Kalenderduplizierung, Öffnungshistorien, automatisches Speichern, Sammelspeichern oder automatisches Konflikt-Merging. Die fachliche Dokumentation beschreibt ausschließlich das geplante Produktverhalten; sie implementiert keine Funktionalität.

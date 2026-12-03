@@ -31,7 +31,7 @@ stateDiagram-v2
 | OPENED      | FILLED            | Ersteller, Status `PUBLISHED`, aktuelle Version                                          |
 | OPENED      | OPENED            | GET lesend; wiederholter PUT nur bei aktueller Version, ohne Mutation                    |
 
-Geöffnete Türchen können nicht direkt editiert werden. Nur der Empfängerzugriff setzt OPENED. Kein `openedAt` und keine besonderen Testrechte.
+Geöffnete Türchen können nicht direkt editiert werden. Nur der Empfängerzugriff setzt OPENED. `openedAt` speichert den letzten erfolgreichen Öffnungszeitpunkt in UTC; Schließen setzt ihn zurück. Er wird ausschließlich im Owner-DTO bereitgestellt und in der Admin-Ansicht als Europe/Berlin-Zeit angezeigt.
 
 #### 3. Kalenderjahr und Datum
 

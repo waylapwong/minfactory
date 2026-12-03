@@ -10,4 +10,7 @@ export class MinAdventDoorDto {
 
   @ApiProperty()
   public text!: string;
+
+  @ApiProperty({ type: 'string', format: 'date-time', nullable: true })
+  public openedAt!: Date | null;
 }
