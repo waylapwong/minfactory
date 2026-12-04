@@ -7,6 +7,7 @@ import { MinAdventSharedDoorOpenResponseDto } from '../../../../core/generated/m
 import { MinAdventSharedDoorReactionUpdateDto } from '../../../../core/generated/model/min-advent-shared-door-reaction-update-dto';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
 import { Color } from '../../../../shared/enums/color.enum';
 import { MinAdventCalendarService } from '../../services/minadvent-calendar.service';
@@ -45,7 +46,7 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
       }
     `,
   ],
-  imports: [BadgeComponent, ButtonComponent, DialogComponent],
+  imports: [BadgeComponent, ButtonComponent, CardButtonComponent, DialogComponent],
   host: { class: 'block min-h-full w-full' },
 })
 export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {

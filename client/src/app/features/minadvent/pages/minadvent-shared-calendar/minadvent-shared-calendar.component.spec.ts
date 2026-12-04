@@ -431,6 +431,17 @@ describe('MinAdventSharedCalendarComponent', () => {
         expect(component.calendar()?.version).toBe(5);
         expect(component.calendar()?.doors[0].reaction).toBe('😍');
         expect(component.selectedDoor()?.reaction).toBe('😍');
+        fixture.detectChanges();
+        expect(
+          fixture.nativeElement
+            .querySelector('min-card-button button[aria-pressed="true"]')
+            ?.getAttribute('aria-label'),
+        ).toBe('Reaktion 😍');
+        expect(
+          Array.from(fixture.nativeElement.querySelectorAll('min-button button') as NodeListOf<HTMLButtonElement>).some(
+            (button) => button.textContent?.includes('Reaktion entfernen'),
+          ),
+        ).toBeTrue();
 
         MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.and.resolveTo({
           day: 1,
@@ -445,6 +456,8 @@ describe('MinAdventSharedCalendarComponent', () => {
         });
         expect(component.calendar()?.version).toBe(6);
         expect(component.selectedDoor()?.reaction).toBeNull();
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('min-card-button button[aria-pressed="true"]')).toBeNull();
       });
 
       it('keeps a closed calendar reaction readable and prevents changes', async () => {
@@ -509,6 +522,42 @@ describe('MinAdventSharedCalendarComponent', () => {
         expect(component.reloadRequired()).toBeTrue();
         expect(component.reloadDialogOpen()).toBeTrue();
         expect(fixture.nativeElement.textContent).toContain('Übersicht neu laden');
+        const dialogs = Array.from(fixture.nativeElement.querySelectorAll('min-dialog') as NodeListOf<HTMLElement>);
+        expect(dialogs).toHaveSize(2);
+        expect(dialogs[0].textContent).toContain('Opened content');
+        expect(dialogs[1].textContent).toContain('Abbrechen');
+      });
+
+      it('shows reaction errors inside the opened door dialog', async () => {
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+          createMinAdventSharedCalendarDto({
+            doors: Array.from({ length: 24 }, (_, index) => ({
+              day: index + 1,
+              status: index === 0 ? 'OPENED' : 'EMPTY',
+              reaction: null,
+            })),
+          }),
+        );
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+          day: 1,
+          status: 'OPENED',
+          text: 'Opened content',
+          reaction: null,
+        });
+        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.and.rejectWith(new HttpErrorResponse({ status: 429 }));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        component.now.set(Date.UTC(2026, 11, 1, 0, 0));
+        await component.selectDoor(1);
+
+        await component.updateDoorReaction('🥹');
+        fixture.detectChanges();
+
+        const alert = fixture.nativeElement.querySelector('section[role="alert"]') as HTMLElement | null;
+        expect(alert).not.toBeNull();
+        expect(alert?.closest('min-dialog')).not.toBeNull();
+        expect(alert?.textContent).toContain('Zu viele Reaktionen in kurzer Zeit.');
+        expect(component.reloadDialogOpen()).toBeFalse();
       });
     });
   });
