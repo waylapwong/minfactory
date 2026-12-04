@@ -24,6 +24,8 @@ import { MinAdventSharedCalendarDto } from '../models/dtos/minadvent-shared-cale
 import { MinAdventSharedDoorContentDto } from '../models/dtos/minadvent-shared-door-content.dto';
 import { MinAdventSharedDoorOpenResponseDto } from '../models/dtos/minadvent-shared-door-open-response.dto';
 import { MinAdventSharedDoorOpenDto } from '../models/dtos/minadvent-shared-door-open.dto';
+import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto';
+import { MinAdventSharedDoorReactionUpdateResponseDto } from '../models/dtos/minadvent-shared-door-reaction-update-response.dto';
 import { MinAdventCalendarService } from '../services/minadvent-calendar.service';
 
 @Controller('minadvent/shared')
@@ -102,5 +104,32 @@ export class MinAdventSharedController {
       });
     }
     return door;
+  }
+
+  @Put(':token/doors/:day/reaction')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @Header('Referrer-Policy', 'no-referrer')
+  @ApiOperation({ operationId: 'updateMinAdventSharedDoorReaction' })
+  @API_200({ type: MinAdventSharedDoorReactionUpdateResponseDto })
+  @API_400()
+  @API_429()
+  @API_404()
+  @API_409()
+  @API_500()
+  public async updateDoorReaction(
+    @Param('token') token: string,
+    @Param('day', ParseIntPipe) day: number,
+    @Body() input: MinAdventSharedDoorReactionUpdateDto,
+  ): Promise<MinAdventSharedDoorReactionUpdateResponseDto> {
+    const result = await this.calendarService.updateSharedDoorReaction(token, day, input);
+    if (!result) {
+      throw new NotFoundException({
+        code: 'SHARED_CALENDAR_UNAVAILABLE',
+        message: 'Dieser Adventskalender ist nicht verfügbar.',
+      });
+    }
+    return result;
   }
 }

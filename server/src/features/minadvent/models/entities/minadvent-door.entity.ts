@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { MinAdventCalendarEntity } from './minadvent-calendar.entity';
 import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum';
+import { MinAdventReaction } from '../enums/minadvent-reaction.enum';
 
 @Entity({ name: 'minadvent_doors' })
 export class MinAdventDoorEntity {
@@ -14,6 +15,8 @@ export class MinAdventDoorEntity {
   public text!: string;
   @Column({ name: 'opened_at', type: 'datetime', precision: 3, nullable: true })
   public openedAt!: Date | null;
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  public reaction!: MinAdventReaction | null;
   @ManyToOne(() => MinAdventCalendarEntity, (calendar) => calendar.doors, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'calendar_id' })
   public calendar!: MinAdventCalendarEntity;

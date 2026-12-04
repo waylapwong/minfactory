@@ -61,7 +61,10 @@ export class MinAdventCalendarRepository {
           message: 'Nur geöffnete Türchen können geschlossen werden.',
         });
       }
-      await doorRepository.update({ id: door.id }, { status: MinAdventDoorStatus.Filled, openedAt: null });
+      await doorRepository.update(
+        { id: door.id },
+        { status: MinAdventDoorStatus.Filled, openedAt: null, reaction: null },
+      );
       const result = await calendarRepository.update(
         { id: calendarId, ownerId, version: expectedVersion },
         { version: expectedVersion + 1 },
@@ -246,6 +249,79 @@ export class MinAdventCalendarRepository {
         throw new NotFoundException('Calendar not found.');
       }
       return { calendar: refreshed, firstOpened: true };
+    });
+  }
+
+  public async updateSharedDoorReaction(
+    token: string,
+    day: number,
+    expectedVersion: number,
+    reaction: MinAdventDoorEntity['reaction'],
+  ): Promise<MinAdventCalendarEntity> {
+    return this.dataSource.transaction(async (manager) => {
+      const calendarRepository = manager.getRepository(MinAdventCalendarEntity);
+      const doorRepository = manager.getRepository(MinAdventDoorEntity);
+      const calendar = await calendarRepository
+        .createQueryBuilder('calendar')
+        .setLock('pessimistic_write')
+        .where('calendar.activeToken = :token', { token })
+        .getOne();
+      if (!calendar) {
+        throw new NotFoundException('Shared calendar is unavailable.');
+      }
+      if (calendar.version !== expectedVersion) {
+        throw new ConflictException({
+          code: 'VERSION_CONFLICT',
+          message: 'Der Kalender wurde zwischenzeitlich geändert.',
+        });
+      }
+      if (calendar.status === MinAdventCalendarStatus.Closed) {
+        throw new ConflictException({
+          code: 'CALENDAR_CLOSED',
+          message: 'Geschlossene Kalender können nicht geändert werden.',
+        });
+      }
+      if (calendar.status !== MinAdventCalendarStatus.Published) {
+        throw new NotFoundException('Shared calendar is unavailable.');
+      }
+      const door = await doorRepository
+        .createQueryBuilder('door')
+        .setLock('pessimistic_write')
+        .where('door.calendarId = :calendarId AND door.day = :day', { calendarId: calendar.id, day })
+        .getOne();
+      if (!door) {
+        throw new NotFoundException('Door not found.');
+      }
+      if (door.status !== MinAdventDoorStatus.Opened) {
+        throw new ConflictException({
+          code: 'DOOR_NOT_OPENED',
+          message: 'Nur geöffnete Türchen können bewertet werden.',
+        });
+      }
+      if ((door.reaction ?? null) === reaction) {
+        const unchanged = await this.findById(calendar.id, calendarRepository);
+        if (!unchanged) {
+          throw new NotFoundException('Calendar not found.');
+        }
+        return unchanged;
+      }
+
+      await doorRepository.update({ id: door.id }, { reaction });
+      const result = await calendarRepository.update(
+        { id: calendar.id, version: expectedVersion },
+        { version: expectedVersion + 1 },
+      );
+      if (!result.affected) {
+        throw new ConflictException({
+          code: 'VERSION_CONFLICT',
+          message: 'Der Kalender wurde zwischenzeitlich geändert.',
+        });
+      }
+      const updated = await this.findById(calendar.id, calendarRepository);
+      if (!updated) {
+        throw new NotFoundException('Calendar not found.');
+      }
+      return updated;
     });
   }
 

@@ -16,6 +16,7 @@ export class MinAdventDomainMapper {
         status: door.status,
         text: door.text,
         openedAt: door.openedAt,
+        reaction: door.reaction,
       })),
     };
   }

@@ -23,11 +23,14 @@ import { MinAdventSharedCalendarDto } from '../models/dtos/minadvent-shared-cale
 import { MinAdventSharedDoorContentDto } from '../models/dtos/minadvent-shared-door-content.dto';
 import { MinAdventSharedDoorOpenResponseDto } from '../models/dtos/minadvent-shared-door-open-response.dto';
 import { MinAdventSharedDoorOpenDto } from '../models/dtos/minadvent-shared-door-open.dto';
+import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto';
+import { MinAdventSharedDoorReactionUpdateResponseDto } from '../models/dtos/minadvent-shared-door-reaction-update-response.dto';
 import { MinAdventSharingResponseDto } from '../models/dtos/minadvent-sharing-response.dto';
 import { MinAdventSharingUpdateDto } from '../models/dtos/minadvent-sharing-update.dto';
 import { MinAdventTokenRotationDto } from '../models/dtos/minadvent-token-rotation.dto';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
 import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
+import { MinAdventReaction } from '../models/enums/minadvent-reaction.enum';
 import { MinAdventCalendarRepository } from '../repositories/minadvent-calendar.repository';
 
 @Injectable()
@@ -63,7 +66,7 @@ export class MinAdventCalendarService {
     response.year = calendar.year;
     response.version = calendar.version;
     response.status = calendar.status;
-    response.doors = calendar.doors.map((door) => ({ day: door.day, status: door.status }));
+    response.doors = calendar.doors.map((door) => ({ day: door.day, status: door.status, reaction: door.reaction }));
     return response;
   }
 
@@ -87,6 +90,7 @@ export class MinAdventCalendarService {
     response.day = door.day;
     response.status = door.status;
     response.text = door.text;
+    response.reaction = door.reaction;
     return response;
   }
 
@@ -142,6 +146,46 @@ export class MinAdventCalendarService {
       response.version = calendar.version;
       response.firstOpened = result.firstOpened;
       response.text = door.text;
+      response.reaction = door.reaction;
+      return response;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  public async updateSharedDoorReaction(
+    token: string,
+    day: number,
+    input: MinAdventSharedDoorReactionUpdateDto,
+  ): Promise<MinAdventSharedDoorReactionUpdateResponseDto | null> {
+    if (!Number.isInteger(day) || day < 1 || day > 24) {
+      throw new BadRequestException('Day must be an integer between 1 and 24.');
+    }
+    if (input.reaction !== null && !Object.values(MinAdventReaction).some((reaction) => reaction === input.reaction)) {
+      throw new BadRequestException('Reaction is not supported.');
+    }
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+      return null;
+    }
+    try {
+      const entity = await this.calendarRepository.updateSharedDoorReaction(
+        token,
+        day,
+        input.expectedVersion,
+        input.reaction,
+      );
+      const calendar = MinAdventEntityMapper.toDomain(entity);
+      const door = calendar.doors.find((item) => item.day === day);
+      if (!door) {
+        throw new NotFoundException('Door not found.');
+      }
+      const response = new MinAdventSharedDoorReactionUpdateResponseDto();
+      response.day = door.day;
+      response.reaction = door.reaction;
+      response.version = calendar.version;
       return response;
     } catch (error) {
       if (error instanceof NotFoundException) {

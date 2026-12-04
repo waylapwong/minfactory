@@ -15,6 +15,8 @@ export * from './min-advent-shared-door-content-dto';
 export * from './min-advent-shared-door-dto';
 export * from './min-advent-shared-door-open-dto';
 export * from './min-advent-shared-door-open-response-dto';
+export * from './min-advent-shared-door-reaction-update-dto';
+export * from './min-advent-shared-door-reaction-update-response-dto';
 export * from './min-advent-sharing-response-dto';
 export * from './min-advent-sharing-update-dto';
 export * from './min-advent-token-rotation-dto';

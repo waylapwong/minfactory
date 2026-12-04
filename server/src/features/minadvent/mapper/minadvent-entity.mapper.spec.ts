@@ -1,7 +1,9 @@
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
+import { MinAdventDoor } from '../models/domains/minadvent-door';
 import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
+import { MinAdventReaction } from '../models/enums/minadvent-reaction.enum';
 import { MinAdventEntityMapper } from './minadvent-entity.mapper';
 
 describe('MinAdventEntityMapper', () => {
@@ -25,6 +27,7 @@ describe('MinAdventEntityMapper', () => {
             status: MinAdventDoorStatus.Opened,
             text: 'Surprise',
             openedAt,
+            reaction: MinAdventReaction.Heart,
           }),
           Object.assign(new MinAdventDoorEntity(), {
             day: 2,
@@ -35,7 +38,19 @@ describe('MinAdventEntityMapper', () => {
         ],
       });
 
-      expect(MinAdventEntityMapper.toDomain(calendar).doors.map((door) => door.openedAt)).toEqual([openedAt, null]);
+      const doors = MinAdventEntityMapper.toDomain(calendar).doors;
+      expect(doors.map((door) => door.openedAt)).toEqual([openedAt, null]);
+      expect(doors.map((door) => door.reaction)).toEqual([MinAdventReaction.Heart, null]);
+    });
+  });
+
+  describe('toDoorEntity()', () => {
+    it('persists an optional reaction from the door domain model', () => {
+      const door = new MinAdventDoor();
+      door.day = 1;
+      door.reaction = MinAdventReaction.HeartEyes;
+
+      expect(MinAdventEntityMapper.toDoorEntity(door, 'calendar-id').reaction).toBe(MinAdventReaction.HeartEyes);
     });
   });
 });

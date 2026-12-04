@@ -6,6 +6,8 @@ import { MinAdventDoorUpdateResponseDto } from '../../../core/generated/model/mi
 import { MinAdventSharedCalendarDto } from '../../../core/generated/model/min-advent-shared-calendar-dto';
 import { MinAdventSharedDoorContentDto } from '../../../core/generated/model/min-advent-shared-door-content-dto';
 import { MinAdventSharedDoorOpenResponseDto } from '../../../core/generated/model/min-advent-shared-door-open-response-dto';
+import { MinAdventSharedDoorReactionUpdateDto } from '../../../core/generated/model/min-advent-shared-door-reaction-update-dto';
+import { MinAdventSharedDoorReactionUpdateResponseDto } from '../../../core/generated/model/min-advent-shared-door-reaction-update-response-dto';
 import { MinAdventSharingResponseDto } from '../../../core/generated/model/min-advent-sharing-response-dto';
 import { MinAdventDomainMapper } from '../mapper/minadvent-domain.mapper';
 import { MinAdventCalendar } from '../models/minadvent-calendar.model';
@@ -75,6 +77,14 @@ export class MinAdventCalendarService {
     expectedVersion: number,
   ): Promise<MinAdventSharedDoorOpenResponseDto> {
     return this.repository.openSharedDoor(token, day, expectedVersion);
+  }
+
+  public updateSharedDoorReaction(
+    token: string,
+    day: number,
+    input: MinAdventSharedDoorReactionUpdateDto,
+  ): Promise<MinAdventSharedDoorReactionUpdateResponseDto> {
+    return this.repository.updateSharedDoorReaction(token, day, input);
   }
 
   public async rotateSharingToken(id: string, expectedVersion: number): Promise<MinAdventSharingResponseDto> {

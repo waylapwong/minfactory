@@ -176,6 +176,9 @@
                 >
                   {{ getDoorStatusLabel(door.status) }}
                 </min-badge>
+                @if (door.reaction) {
+                  <span [attr.aria-label]="'Empfängerreaktion ' + door.reaction">{{ door.reaction }}</span>
+                }
               </button>
             }
           </div>
@@ -189,6 +192,9 @@
               >
                 {{ getDoorStatusLabel(door.status) }}
               </min-badge>
+              @if (door.reaction) {
+                <p class="mt-2 text-sm text-gray-700">Empfängerreaktion: {{ door.reaction }}</p>
+              }
               @if (getDoorOpenedAtLabel(door); as openedAtLabel) {
                 <p class="mt-2 text-sm text-gray-700">{{ openedAtLabel }}</p>
               }

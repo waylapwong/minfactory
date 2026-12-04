@@ -15,6 +15,10 @@ import { MinAdventDoorStatus } from './min-advent-door-status';
 export interface MinAdventSharedDoorDto { 
     day: number;
     status: MinAdventDoorStatus;
+    /**
+     * Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭.
+     */
+    reaction: string | null;
 }
 export namespace MinAdventSharedDoorDto {
 }

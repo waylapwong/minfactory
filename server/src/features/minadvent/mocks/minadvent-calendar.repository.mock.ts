@@ -1,5 +1,6 @@
 import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
 import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
+import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto';
 
 export class MinAdventCalendarRepositoryMock {
   public create = jest
@@ -14,6 +15,9 @@ export class MinAdventCalendarRepositoryMock {
       [string, number, number, { year: number; month: number; day: number }]
     >()
     .mockResolvedValue({ calendar: new MinAdventCalendarEntity(), firstOpened: true });
+  public updateSharedDoorReaction = jest
+    .fn<Promise<MinAdventCalendarEntity>, [string, number, number, MinAdventSharedDoorReactionUpdateDto['reaction']]>()
+    .mockResolvedValue(new MinAdventCalendarEntity());
   public findByOwner = jest.fn<Promise<MinAdventCalendarEntity[]>, [string]>().mockResolvedValue([]);
   public update = jest
     .fn<Promise<MinAdventCalendarEntity>, [MinAdventCalendarEntity, number]>()

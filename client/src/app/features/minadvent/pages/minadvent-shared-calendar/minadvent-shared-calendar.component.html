@@ -71,7 +71,7 @@
       <output role="status" aria-live="polite" class="text-center text-gray-700">Türcheninhalt wird geladen …</output>
     }
 
-    @if (doorError() && !reloadDialogOpen()) {
+    @if (doorError() && !reloadDialogOpen() && !selectedDoor()) {
       <section role="alert" class="flex flex-col items-center gap-3 text-center">
         <p class="text-gray-800">{{ doorError() }}</p>
         @if (reloadRequired()) {
@@ -86,16 +86,6 @@
       </section>
     }
 
-    @if (reloadDialogOpen()) {
-      <min-dialog title="Übersicht neu laden?" [isOpen]="true" (closed)="cancelReloadDialog()">
-        <p class="mb-4 text-gray-800">{{ doorError() }}</p>
-        <div class="flex flex-wrap justify-end gap-2">
-          <min-button [color]="Color.Gray" (clicked)="cancelReloadDialog()">Abbrechen</min-button>
-          <min-button [color]="Color.Blue" (clicked)="reloadAfterConflict()">Übersicht neu laden</min-button>
-        </div>
-      </min-dialog>
-    }
-
     @if (selectedDoor(); as content) {
       <min-dialog [title]="'T&#252;rchen ' + content.day" [isOpen]="true" (closed)="closeDoor()">
         <div dialog-subtitle class="mb-3">
@@ -106,6 +96,67 @@
           [class.minadvent-first-open]="animateDoor()"
           [textContent]="content.text"
         ></section>
+        <section aria-label="Türchenreaktion" class="mt-4">
+          <h2 class="mb-2 text-sm font-semibold text-gray-900">Deine Reaktion</h2>
+          <div role="group" aria-label="Emoji-Reaktion auswählen" class="grid grid-cols-5 gap-2">
+            @for (reaction of reactions; track reaction) {
+              <min-card-button
+                [ariaLabel]="'Reaktion ' + reaction"
+                [ariaPressed]="content.reaction === reaction"
+                [disabled]="current.status !== 'PUBLISHED' || isSavingReaction()"
+                (clicked)="updateDoorReaction(reaction)"
+              >
+                {{ reaction }}
+              </min-card-button>
+            }
+          </div>
+          @if (content.reaction) {
+            <p class="mt-2 text-sm text-gray-700">Ausgewählt: {{ content.reaction }}</p>
+          } @else {
+            <p class="mt-2 text-sm text-gray-700">Noch keine Reaktion ausgewählt.</p>
+          }
+          @if (current.status === 'CLOSED') {
+            <p class="mt-2 text-sm text-gray-700">Der Kalender ist geschlossen. Reaktionen sind nur lesbar.</p>
+          } @else if (content.reaction) {
+            <min-button
+              class="mt-2"
+              [color]="Color.Gray"
+              [isDisabled]="isSavingReaction()"
+              (clicked)="updateDoorReaction(null)"
+            >
+              Reaktion entfernen
+            </min-button>
+          }
+          @if (isSavingReaction()) {
+            <output role="status" aria-live="polite" class="mt-2 block text-sm text-gray-700">
+              Reaktion wird gespeichert …
+            </output>
+          }
+        </section>
+        @if (doorError()) {
+          <section role="alert" class="mt-4 flex flex-col gap-3 text-center">
+            <p class="text-gray-800">{{ doorError() }}</p>
+            @if (reloadRequired() && !reloadDialogOpen()) {
+              <button
+                type="button"
+                class="rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 focus-visible:outline-4 focus-visible:outline-blue-700"
+                (click)="openReloadDialog()"
+              >
+                Übersicht neu laden
+              </button>
+            }
+          </section>
+        }
+      </min-dialog>
+    }
+
+    @if (reloadDialogOpen()) {
+      <min-dialog title="Übersicht neu laden?" [isOpen]="true" (closed)="cancelReloadDialog()">
+        <p class="mb-4 text-gray-800">{{ doorError() }}</p>
+        <div class="flex flex-wrap justify-end gap-2">
+          <min-button [color]="Color.Gray" (clicked)="cancelReloadDialog()">Abbrechen</min-button>
+          <min-button [color]="Color.Blue" (clicked)="reloadAfterConflict()">Übersicht neu laden</min-button>
+        </div>
       </min-dialog>
     }
   }

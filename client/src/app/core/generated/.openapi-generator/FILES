@@ -28,6 +28,8 @@ model/min-advent-shared-door-content-dto.ts
 model/min-advent-shared-door-dto.ts
 model/min-advent-shared-door-open-dto.ts
 model/min-advent-shared-door-open-response-dto.ts
+model/min-advent-shared-door-reaction-update-dto.ts
+model/min-advent-shared-door-reaction-update-response-dto.ts
 model/min-advent-sharing-response-dto.ts
 model/min-advent-sharing-update-dto.ts
 model/min-advent-token-rotation-dto.ts

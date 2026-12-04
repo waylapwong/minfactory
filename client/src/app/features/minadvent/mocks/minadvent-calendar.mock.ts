@@ -4,8 +4,8 @@ import { MinAdventCalendar } from '../models/minadvent-calendar.model';
 
 export const MINADVENT_CALENDAR_DTO_MOCK: MinAdventCalendarDto = {
   doors: [
-    { day: 1, status: 'FILLED', text: 'Advent surprise', openedAt: null },
-    { day: 2, status: 'OPENED', text: 'Opened surprise', openedAt: '2026-12-01T10:15:00.000Z' },
+    { day: 1, status: 'FILLED', text: 'Advent surprise', openedAt: null, reaction: null },
+    { day: 2, status: 'OPENED', text: 'Opened surprise', openedAt: '2026-12-01T10:15:00.000Z', reaction: null },
   ],
   id: 'calendar-id',
   published: false,
@@ -30,6 +30,7 @@ export const MINADVENT_SHARED_CALENDAR_DTO_MOCK: MinAdventSharedCalendarDto = {
   doors: Array.from({ length: 24 }, (_, index) => ({
     day: index + 1,
     status: index === 0 ? 'FILLED' : 'EMPTY',
+    reaction: null,
   })),
 };
 
