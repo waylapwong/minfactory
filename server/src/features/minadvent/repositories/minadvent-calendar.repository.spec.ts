@@ -91,11 +91,13 @@ describe('MinAdventCalendarRepository', () => {
 
   it('updates metadata only when owner and expected global version still match', async () => {
     transaction.calendar.version = 4;
+    transaction.calendar.status = MinAdventCalendarStatus.Published;
     const calendar = Object.assign(new MinAdventCalendar(), {
       id: 'calendar-1',
       ownerId: 'owner-1',
       title: 'Updated title',
       recipientName: 'Alex',
+      dedication: 'A personal note',
     });
 
     await repository.update(calendar, 4);
@@ -105,13 +107,22 @@ describe('MinAdventCalendarRepository', () => {
     expect(transaction.doorQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
     expect(transaction.calendarRepository.update).toHaveBeenCalledWith(
       { id: calendar.id, ownerId: calendar.ownerId, version: 4 },
-      { title: calendar.title, recipientName: calendar.recipientName, version: 5 },
+      {
+        title: calendar.title,
+        recipientName: calendar.recipientName,
+        dedication: calendar.dedication,
+        version: 5,
+      },
     );
   });
 
   it('rejects a concurrent update when the expected version no longer matches', async () => {
     transaction.calendar.version = 5;
-    const calendar = Object.assign(new MinAdventCalendar(), { id: 'calendar-1', ownerId: 'owner-1' });
+    const calendar = Object.assign(new MinAdventCalendar(), {
+      id: 'calendar-1',
+      ownerId: 'owner-1',
+      dedication: 'A personal note',
+    });
 
     const error = await repository.update(calendar, 4).catch((reason: unknown) => reason);
 
@@ -127,6 +138,7 @@ describe('MinAdventCalendarRepository', () => {
       ownerId: 'owner-1',
       title: 'Updated title',
       recipientName: 'Alex',
+      dedication: 'A personal note',
     });
     const error = await repository.update(calendar, 1).catch((reason: unknown) => reason);
 

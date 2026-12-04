@@ -63,6 +63,7 @@ export class MinAdventCalendarService {
     const response = new MinAdventSharedCalendarDto();
     response.title = calendar.title;
     response.recipientName = calendar.recipientName;
+    response.dedication = calendar.dedication;
     response.year = calendar.year;
     response.version = calendar.version;
     response.status = calendar.status;
@@ -221,14 +222,11 @@ export class MinAdventCalendarService {
     id: string,
     input: MinAdventCalendarUpdateDto,
   ): Promise<MinAdventCalendarDto> {
-    if (input.expectedVersion === undefined || (!input.title && !input.recipientName)) {
-      throw new BadRequestException('At least one of title or recipientName is required.');
-    }
-    if (input.title !== undefined && (!input.title.trim() || input.title.trim().length > 50)) {
-      throw new BadRequestException('Title must contain 1 to 50 characters.');
-    }
-    if (input.recipientName !== undefined && (!input.recipientName.trim() || input.recipientName.trim().length > 50)) {
-      throw new BadRequestException('Recipient name must contain 1 to 50 characters.');
+    if (
+      input.expectedVersion === undefined ||
+      (input.title === undefined && input.recipientName === undefined && input.dedication === undefined)
+    ) {
+      throw new BadRequestException('At least one calendar field is required.');
     }
     const calendar = await this.requireOwnedCalendar(user, id);
     if (input.expectedVersion !== calendar.version) {
@@ -237,8 +235,21 @@ export class MinAdventCalendarService {
         message: 'Der Kalender wurde zwischenzeitlich geändert.',
       });
     }
+    if (input.title !== undefined && (!input.title.trim() || input.title.trim().length > 50)) {
+      throw new BadRequestException('Title must contain 1 to 50 characters.');
+    }
+    if (input.recipientName !== undefined && (!input.recipientName.trim() || input.recipientName.trim().length > 50)) {
+      throw new BadRequestException('Recipient name must contain 1 to 50 characters.');
+    }
+    if (input.dedication !== undefined && input.dedication !== null && [...input.dedication].length > 512) {
+      throw new BadRequestException('Dedication must contain at most 512 characters.');
+    }
     const updatedDomain = MinAdventDtoMapper.applyMetadataUpdate(input, calendar);
-    if (updatedDomain.title === calendar.title && updatedDomain.recipientName === calendar.recipientName) {
+    if (
+      updatedDomain.title === calendar.title &&
+      updatedDomain.recipientName === calendar.recipientName &&
+      updatedDomain.dedication === calendar.dedication
+    ) {
       return MinAdventDomainMapper.toDto(calendar);
     }
     updatedDomain.version += 1;

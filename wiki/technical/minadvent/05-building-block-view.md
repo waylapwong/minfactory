@@ -6,22 +6,22 @@
 
 #### 1. Endpunkte
 
-| Methode | Pfad                                         | Authentifizierung | Verhalten                                                                |
-| ------- | -------------------------------------------- | ----------------- | ------------------------------------------------------------------------ |
-| POST    | `/minadvent/calendars`                       | Ersteller         | Kalender anlegen, genau 24 EMPTY erzeugen; Jahr Pflichtfeld              |
-| GET     | `/minadvent/calendars`                       | Ersteller         | Nur eigene Kalender, aktuelle zuerst / vergangene gruppiert              |
-| GET     | `/minadvent/calendars/:id`                   | Ersteller         | Eigene Kalenderdetails mit Status, Türen und `version`                   |
-| PUT     | `/minadvent/calendars/:id`                   | Ersteller         | Nur `title`, `recipientName` und `expectedVersion`; Jahr nicht änderbar  |
-| PUT     | `/minadvent/calendars/:id/status`            | Ersteller         | Manuell `PUBLISHED → CLOSED` oder `CLOSED → PUBLISHED`; globales CAS     |
-| PUT     | `/minadvent/calendars/:id/doors/:day`        | Ersteller         | Türchentext vollständig ersetzen, maximal 512 Zeichen                    |
-| PUT     | `/minadvent/calendars/:id/doors/:day/status` | Ersteller         | Ressourcenorientierte Zustandsänderung `OPENED → FILLED` (ohne `/close`) |
-| PUT     | `/minadvent/calendars/:id/sharing`           | Ersteller         | Veröffentlichung oder Widerruf; globales CAS                             |
-| PUT     | `/minadvent/calendars/:id/sharing/token`     | Ersteller         | Tokenrotation, wenn veröffentlicht                                       |
-| DELETE  | `/minadvent/calendars/:id`                   | Ersteller         | Endgültig löschen nach UI-Sicherheitsbestätigung, erwartete Version      |
-| GET     | `/minadvent/shared/:token`                   | Anonym + Token    | Metadaten, Status, Version und Türstatus, **kein Türchentext**           |
-| GET     | `/minadvent/shared/:token/doors/:day`        | Anonym + Token    | Türchentext ausschließlich falls **aktuell OPENED**, keine Mutation      |
-| PUT     | `/minadvent/shared/:token/doors/:day`        | Anonym + Token    | Erste Öffnung, `expectedVersion`, bei Erfolg `firstOpened`               |
-| PUT     | `/minadvent/shared/:token/doors/:day/reaction` | Anonym + Token  | Reaktion setzen, ändern oder mit `null` entfernen; `expectedVersion`    |
+| Methode | Pfad                                           | Authentifizierung | Verhalten                                                                         |
+| ------- | ---------------------------------------------- | ----------------- | --------------------------------------------------------------------------------- |
+| POST    | `/minadvent/calendars`                         | Ersteller         | Kalender anlegen, genau 24 EMPTY erzeugen; Jahr Pflichtfeld                       |
+| GET     | `/minadvent/calendars`                         | Ersteller         | Nur eigene Kalender, aktuelle zuerst / vergangene gruppiert                       |
+| GET     | `/minadvent/calendars/:id`                     | Ersteller         | Eigene Kalenderdetails mit Status, Türen und `version`                            |
+| PUT     | `/minadvent/calendars/:id`                     | Ersteller         | `title`, `recipientName`, `dedication` und `expectedVersion`; Jahr nicht änderbar |
+| PUT     | `/minadvent/calendars/:id/status`              | Ersteller         | Manuell `PUBLISHED → CLOSED` oder `CLOSED → PUBLISHED`; globales CAS              |
+| PUT     | `/minadvent/calendars/:id/doors/:day`          | Ersteller         | Türchentext vollständig ersetzen, maximal 512 Zeichen                             |
+| PUT     | `/minadvent/calendars/:id/doors/:day/status`   | Ersteller         | Ressourcenorientierte Zustandsänderung `OPENED → FILLED` (ohne `/close`)          |
+| PUT     | `/minadvent/calendars/:id/sharing`             | Ersteller         | Veröffentlichung oder Widerruf; globales CAS                                      |
+| PUT     | `/minadvent/calendars/:id/sharing/token`       | Ersteller         | Tokenrotation, wenn veröffentlicht                                                |
+| DELETE  | `/minadvent/calendars/:id`                     | Ersteller         | Endgültig löschen nach UI-Sicherheitsbestätigung, erwartete Version               |
+| GET     | `/minadvent/shared/:token`                     | Anonym + Token    | Metadaten, Status, Version und Türstatus, **kein Türchentext**                    |
+| GET     | `/minadvent/shared/:token/doors/:day`          | Anonym + Token    | Türchentext ausschließlich falls **aktuell OPENED**, keine Mutation               |
+| PUT     | `/minadvent/shared/:token/doors/:day`          | Anonym + Token    | Erste Öffnung, `expectedVersion`, bei Erfolg `firstOpened`                        |
+| PUT     | `/minadvent/shared/:token/doors/:day/reaction` | Anonym + Token    | Reaktion setzen, ändern oder mit `null` entfernen; `expectedVersion`              |
 
 Authentifizierte Ersteller-Routen verwenden vorhandene Firebase/minFactory-Guards und prüfen Eigentümerschaft **serverseitig**. Öffentliche Shared-Routen erfordern keinen Login. Erfolgsantworten mutierender Operationen enthalten Status und aktuelle globale Version.
 
@@ -39,6 +39,7 @@ POST /minadvent/calendars
   "id": "7c5a8069-5df0-46b1-a746-eb071986a6b4",
   "title": "Dein Advent",
   "recipientName": "Alex",
+  "dedication": null,
   "year": 2026,
   "version": 1,
   "status": "DRAFT",
@@ -51,8 +52,10 @@ Die `doors`-Liste enthält in echten Antworten **alle 24** Positionen (hier aus 
 
 ```json
 PUT /minadvent/calendars/:id
-{"title":"Dein Dezember","recipientName":"Alex","expectedVersion":1}
+{"title":"Dein Dezember","recipientName":"Alex","dedication":"Für dich!\n\nFrohe Weihnachten","expectedVersion":1}
 ```
+
+`dedication` ist optional; fehlt das Feld, bleibt die Widmung unverändert. Ein leerer oder nur aus Whitespace bestehender Wert entfernt sie. Die Grenze beträgt 512 Zeichen; Zeilenumbrüche bleiben erhalten. Jede tatsächliche Änderung verwendet die globale Kalender-Version und ist in `CLOSED` gesperrt.
 
 Türchentext speichern (maximal 512 Zeichen):
 
@@ -110,10 +113,10 @@ Shared-Kalender:
 
 ```json
 GET /minadvent/shared/:token
-{"title":"Dein Advent","recipientName":"Alex","year":2026,"version":4,"status":"PUBLISHED","doors":[{"day":3,"status":"FILLED","reaction":null}]}
+{"title":"Dein Advent","recipientName":"Alex","dedication":"Für dich!\n\nFrohe Weihnachten","year":2026,"version":4,"status":"PUBLISHED","doors":[{"day":3,"status":"FILLED","reaction":null}]}
 ```
 
-Auch diese `doors`-Liste ist hier abgekürzt; reale Antwort enthält alle 24 **ohne Inhalte**, jeweils mit optionaler Reaktion.
+Die Widmung ist nullable und wird als Klartext übertragen. Auch diese `doors`-Liste ist hier abgekürzt; reale Antwort enthält alle 24 **ohne Inhalte**, jeweils mit optionaler Reaktion.
 
 Erstöffnung:
 
@@ -142,7 +145,7 @@ PUT /minadvent/shared/:token/doors/3/reaction
 ```
 
 ```json
-{"day":3,"reaction":"❤️","version":6}
+{ "day": 3, "reaction": "❤️", "version": 6 }
 ```
 
 Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zulässig. Die Mutation erfordert einen gültigen Shared Token, Status `PUBLISHED`, eine aktuelle globale Version und ein `OPENED`-Türchen. Eine unveränderte Auswahl ist idempotent und erhöht die Version nicht; andernfalls wird die Kalender-Version atomar genau einmal erhöht. Bei `CLOSED` bleibt die Reaktion über Shared-GET lesbar, ist aber nicht änderbar.
@@ -185,10 +188,10 @@ Konkrete DTO-Klassennamen sind an etablierte Repo-Konventionen anzupassen; für 
 
 #### 1. Relationales Modell (Vorschlag)
 
-| Tabelle / Aggregat    | Wichtige Spalten                                                                                                                                                                                                                                                                   | Integrität                                                                                                        |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `minadvent_calendars` | `id UUID PK`, `owner_id` (bestehende minFactory-User-Relation), `year INT NOT NULL`, `title VARCHAR(50)`, `recipient_name VARCHAR(50)`, `version INT/ BIGINT NOT NULL`, `status VARCHAR(10)` (`DRAFT`, `PUBLISHED`, `CLOSED`), `active_token` nullable, `created_at`, `updated_at` | Owner-FK, Index (owner,year), Status-/Tokeninvariante, maximal ein aktiver Token, Jahr nach Create unveränderlich |
-| `minadvent_doors`     | `id UUID PK`, `calendar_id FK`, `day INT`, `status ENUM/VARCHAR`, `text LONGTEXT NOT NULL`, `opened_at DATETIME(3) NULL`, `reaction VARCHAR(10) NULL`                                                                                                                                 | UNIQUE(calendar_id, day), CHECK day 1–24, pro Kalender genau 24 durch atomare Create-Transaktion                  |
+| Tabelle / Aggregat    | Wichtige Spalten                                                                                                                                                                                                                                                                                           | Integrität                                                                                                        |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `minadvent_calendars` | `id UUID PK`, `owner_id` (bestehende minFactory-User-Relation), `year INT NOT NULL`, `title VARCHAR(50)`, `recipient_name VARCHAR(50)`, `dedication TEXT NULL`, `version INT/ BIGINT NOT NULL`, `status VARCHAR(10)` (`DRAFT`, `PUBLISHED`, `CLOSED`), `active_token` nullable, `created_at`, `updated_at` | Owner-FK, Index (owner,year), Status-/Tokeninvariante, maximal ein aktiver Token, Jahr nach Create unveränderlich |
+| `minadvent_doors`     | `id UUID PK`, `calendar_id FK`, `day INT`, `status ENUM/VARCHAR`, `text LONGTEXT NOT NULL`, `opened_at DATETIME(3) NULL`, `reaction VARCHAR(10) NULL`                                                                                                                                                      | UNIQUE(calendar_id, day), CHECK day 1–24, pro Kalender genau 24 durch atomare Create-Transaktion                  |
 
 Ein Türchen speichert seinen Text direkt; eine Türchen→Block-Beziehung, Inhaltstypen und Sortierpositionen existieren nicht mehr. `EMPTY` entspricht leerem beziehungsweise ausschließlich aus Whitespace bestehendem Text, `FILLED` nicht-leerem Text, `OPENED` behält den Text bei.
 
@@ -201,6 +204,8 @@ Der Shared Token ist bewusst **im Klartext** gespeichert (vereinbarter Soll-Zust
 `version` wird beim Erstellen initialisiert (z. B. 1), bei **jeder tatsächlich erfolgreichen Mutation einmal** inkrementiert: Titel/Empfänger, kompletter Türcheninhalt, Reaktionsänderung, Kalenderstatusübergang, erste Öffnung und Veröffentlichungsaktionen. Kein eigener Versionswert für Türchen oder Link. Bloßer GET und erfolgreich wiederholter PUT auf OPENED mit **korrekter** Version verändern nichts. Eine unveränderte Reaktionsauswahl ist ebenfalls idempotent. Explizites Löschen prüft die erwartete Version; nach Löschung existiert kein Objekt zum Inkrementieren.
 
 Der persistierte Status wechselt ausschließlich durch Erstelleraktionen. Die Migration mappt bisher unveröffentlichte Kalender auf `DRAFT` und veröffentlichte Kalender auf `PUBLISHED`; ein früher nur abgeleitet als abgeschlossen geltender Kalender wird nicht automatisch `CLOSED`. Der Statuswechsel `PUBLISHED ↔ CLOSED` behält den vorhandenen Token bei. Widerruf aus `PUBLISHED` setzt Status auf `DRAFT` und Token auf NULL.
+
+Die nullable Widmungsspalte wird additiv migriert; bestehende Kalender erhalten `NULL`. Widmungstext bleibt Klartext und wird weder beim Speichern noch in Shared-Antworten als HTML interpretiert.
 
 Zeitstempel `created_at` / `updated_at` UTC, keine einzelnen `openedAt`-Felder. Kalenderjahr ist ein fachliches Integerfeld und **kein** Datum, das beim Jahreswechsel geändert wird. Die lokale Berlin-Zeit wird zur Entscheidungszeit berechnet.
 

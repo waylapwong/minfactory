@@ -152,6 +152,27 @@
           @if (form.controls.recipientName.touched && form.controls.recipientName.invalid) {
             <p class="text-sm text-red-500" aria-live="assertive">Empfängername ist erforderlich (max. 50 Zeichen).</p>
           }
+          <min-textarea
+            id="calendar-dedication"
+            label="Persönliche Widmung"
+            [formControlInput]="form.controls.dedication"
+            [maxLength]="512"
+            [nativeMaxLength]="null"
+            [rows]="6"
+            [showCharacterCount]="true"
+            [isInvalid]="form.controls.dedication.touched && !isDedicationFormValid()"
+          />
+          @if (form.controls.dedication.touched && !isDedicationFormValid()) {
+            <p class="text-sm text-red-600" role="alert">Die Widmung darf maximal 512 Zeichen enthalten.</p>
+          }
+          @if (dedicationError()) {
+            <p class="text-sm text-red-700" role="alert">{{ dedicationError() }}</p>
+          }
+          <div class="flex justify-end">
+            <min-button [color]="Color.Green" [isDisabled]="isDedicationSaveDisabled()" (clicked)="saveDedication()">
+              {{ isSavingDedication() ? 'Speichert …' : 'Widmung speichern' }}
+            </min-button>
+          </div>
         </div>
         <section aria-labelledby="doors-heading">
           <min-h2 id="doors-heading" class="mb-3">Türchen</min-h2>

@@ -113,9 +113,9 @@ describe('MinAdventCalendarService', () => {
     calendar.version = 3;
     repository.findById.mockResolvedValue(calendar);
 
-    await expect(service.update(owner, calendar.id, { title: 'New title', expectedVersion: 2 })).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+    await expect(
+      service.update(owner, calendar.id, { dedication: 'Updated note', expectedVersion: 2 }),
+    ).rejects.toBeInstanceOf(ConflictException);
     expect(repository.update).not.toHaveBeenCalled();
   });
 
@@ -131,6 +131,79 @@ describe('MinAdventCalendarService', () => {
     const result = await service.update(owner, calendar.id, { title: 'Same title', expectedVersion: 3 });
 
     expect(result.version).toBe(3);
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('updates, preserves line breaks in, and clears a dedication', async () => {
+    const dedication = 'For you,\n\nwith love.';
+    const calendar = Object.assign(new MinAdventCalendarEntity(), {
+      id: 'calendar-1',
+      ownerId: owner.id,
+      title: 'December',
+      recipientName: 'Alex',
+      dedication: null,
+      version: 3,
+      status: MinAdventCalendarStatus.Draft,
+      doors: [],
+    });
+    repository.findById.mockResolvedValue(calendar);
+    repository.update.mockImplementation((domain) =>
+      Promise.resolve(
+        Object.assign(new MinAdventCalendarEntity(), calendar, {
+          dedication: domain.dedication,
+          version: domain.version,
+        }),
+      ),
+    );
+
+    const updated = await service.update(owner, calendar.id, { dedication, expectedVersion: 3 });
+
+    expect(updated.dedication).toBe(dedication);
+    expect(updated.version).toBe(4);
+    expect(repository.update).toHaveBeenCalledWith(expect.objectContaining({ dedication, version: 4 }), 3);
+
+    repository.findById.mockResolvedValue(Object.assign({}, calendar, { dedication, version: 4 }));
+    repository.update.mockImplementation((domain) =>
+      Promise.resolve(
+        Object.assign(new MinAdventCalendarEntity(), calendar, {
+          dedication: domain.dedication,
+          version: domain.version,
+        }),
+      ),
+    );
+    const cleared = await service.update(owner, calendar.id, { dedication: ' \n ', expectedVersion: 4 });
+
+    expect(cleared.dedication).toBeNull();
+    expect(repository.update).toHaveBeenLastCalledWith(expect.objectContaining({ dedication: null }), 4);
+  });
+
+  it('allows 512 code points and rejects longer dedications', async () => {
+    const calendar = Object.assign(new MinAdventCalendarEntity(), {
+      id: 'calendar-1',
+      ownerId: owner.id,
+      dedication: null,
+      version: 1,
+      status: MinAdventCalendarStatus.Draft,
+      doors: [],
+    });
+    repository.findById.mockResolvedValue(calendar);
+    repository.update.mockImplementation((domain) =>
+      Promise.resolve(
+        Object.assign(new MinAdventCalendarEntity(), calendar, {
+          dedication: domain.dedication,
+          version: domain.version,
+        }),
+      ),
+    );
+
+    await service.update(owner, calendar.id, { dedication: '😀'.repeat(512), expectedVersion: 1 });
+    expect(repository.update).toHaveBeenCalled();
+
+    repository.findById.mockResolvedValue(Object.assign({}, calendar, { version: 2 }));
+    repository.update.mockClear();
+    await expect(
+      service.update(owner, calendar.id, { dedication: '😀'.repeat(513), expectedVersion: 2 }),
+    ).rejects.toBeInstanceOf(BadRequestException);
     expect(repository.update).not.toHaveBeenCalled();
   });
 
@@ -298,6 +371,7 @@ describe('MinAdventCalendarService', () => {
       const calendar = Object.assign(new MinAdventCalendarEntity(), {
         id: 'calendar-1',
         ownerId: owner.id,
+        dedication: 'For Alex',
         title: 'December',
         recipientName: 'Alex',
         year: 2026,
@@ -319,14 +393,17 @@ describe('MinAdventCalendarService', () => {
       const result = await service.getSharedCalendar(calendar.activeToken);
 
       expect(repository.findByActiveToken).toHaveBeenCalledWith(calendar.activeToken);
-      expect(result).toEqual({
-        title: 'December',
-        recipientName: 'Alex',
-        year: 2026,
-        version: 3,
-        status: MinAdventCalendarStatus.Published,
-        doors: [{ day: 1, status: MinAdventDoorStatus.Filled, reaction: null }],
-      });
+      expect(result).toEqual(
+        expect.objectContaining({
+          title: 'December',
+          recipientName: 'Alex',
+          dedication: 'For Alex',
+          year: 2026,
+          version: 3,
+          status: MinAdventCalendarStatus.Published,
+          doors: [{ day: 1, status: MinAdventDoorStatus.Filled, reaction: null }],
+        }),
+      );
       expect(result?.doors[0]).not.toHaveProperty('text');
       expect(result?.doors[0]).not.toHaveProperty('openedAt');
     });

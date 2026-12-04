@@ -6,7 +6,7 @@
     [attr.aria-invalid]="isFormControlInvalid() ? 'true' : null"
     [formControl]="formControlInput()"
     [id]="id()"
-    [maxlength]="maxLength()"
+    [attr.maxlength]="nativeMaxLength() === undefined ? maxLength() : nativeMaxLength()"
     [rows]="rows()"
     [class]="
       `w-full rounded-lg border-4 bg-white p-3 shadow-xl transition-all duration-100 hover:bg-gray-100 hover:shadow-xl focus-visible:ring-4 focus-visible:ring-black` +

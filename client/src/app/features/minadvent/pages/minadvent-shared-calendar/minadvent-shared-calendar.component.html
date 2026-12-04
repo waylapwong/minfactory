@@ -18,6 +18,13 @@
   } @else if (calendar(); as current) {
     <header>
       <h1 class="text-center text-3xl font-bold break-words text-gray-950">{{ current.title }}</h1>
+      @if (current.dedication) {
+        <p
+          aria-label="Persönliche Widmung"
+          class="mx-auto mt-1 max-w-2xl text-center text-base break-words whitespace-pre-wrap text-gray-700"
+          [textContent]="current.dedication"
+        ></p>
+      }
       @if (current.status === 'CLOSED') {
         <p class="mt-2 text-center text-sm text-gray-700">
           Dieser Kalender ist geschlossen. Bereits geöffnete Türchen können erneut angesehen werden.

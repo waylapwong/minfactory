@@ -45,6 +45,7 @@ export class MinAdventCalendarComponent implements OnInit {
   public readonly Color: typeof Color = Color;
   public readonly calendar = signal<Awaited<ReturnType<MinAdventCalendarService['getCalendar']>> | null>(null);
   public readonly closeDoorError = signal('');
+  public readonly dedicationError = signal('');
   public readonly doorConflictError = signal('');
   public readonly doorDraftRevision = signal(0);
   public readonly doorText = new FormControl('', { nonNullable: true });
@@ -56,6 +57,7 @@ export class MinAdventCalendarComponent implements OnInit {
     () => this.calendar()?.doors.filter((door) => door.status === 'FILLED').length ?? 0,
   );
   public readonly form = new FormGroup({
+    dedication: new FormControl('', { nonNullable: true }),
     title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(50)] }),
     recipientName: new FormControl('', {
       nonNullable: true,
@@ -70,6 +72,7 @@ export class MinAdventCalendarComponent implements OnInit {
   public readonly isLoading = signal(false);
   public readonly isRefreshingDoor = signal(false);
   public readonly isSavingDoor = signal(false);
+  public readonly isSavingDedication = signal(false);
   public readonly isSavingRecipient = signal(false);
   public readonly isSavingTitle = signal(false);
   public readonly isSharing = signal(false);
@@ -297,6 +300,21 @@ export class MinAdventCalendarComponent implements OnInit {
     return !this.hasUnsavedDoorChanges() || !this.isDoorFormValid() || this.isSavingDoor();
   }
 
+  public isDedicationFormValid(): boolean {
+    return [...this.form.controls.dedication.value].length <= 512;
+  }
+
+  public isDedicationSaveDisabled(): boolean {
+    const calendar = this.calendar();
+    return (
+      !calendar ||
+      calendar.status === 'CLOSED' ||
+      !this.isDedicationFormValid() ||
+      this.isSavingDedication() ||
+      this.getDedicationValue() === calendar.dedication
+    );
+  }
+
   public isRecipientSaveDisabled(): boolean {
     const calendar = this.calendar();
     return (
@@ -398,6 +416,39 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 
+  public async saveDedication(): Promise<void> {
+    const calendar = this.calendar();
+    const control = this.form.controls.dedication;
+    control.markAsTouched();
+    if (!calendar || calendar.status === 'CLOSED' || !this.isDedicationFormValid()) {
+      return;
+    }
+    if (this.getDedicationValue() === calendar.dedication) {
+      return;
+    }
+    this.isSavingDedication.set(true);
+    this.dedicationError.set('');
+    try {
+      const updatedCalendar = await this.calendarService.updateCalendar(calendar.id, {
+        dedication: this.getDedicationValue(),
+        expectedVersion: calendar.version,
+      });
+      this.calendar.set(updatedCalendar);
+      control.setValue(updatedCalendar.dedication ?? '');
+      this.syncMetadataReadOnlyState();
+    } catch (error) {
+      this.dedicationError.set(
+        error instanceof HttpErrorResponse && error.status === 409
+          ? 'Der Kalender wurde zwischenzeitlich geändert oder ist geschlossen. Lade ihn neu und versuche es erneut.'
+          : error instanceof HttpErrorResponse && error.status === 400
+            ? 'Die Widmung darf maximal 512 Zeichen enthalten.'
+            : 'Die Widmung konnte nicht gespeichert werden. Bitte versuche es erneut.',
+      );
+    } finally {
+      this.isSavingDedication.set(false);
+    }
+  }
+
   public async saveRecipient(): Promise<void> {
     const calendar = this.calendar();
     const control = this.form.controls.recipientName;
@@ -477,6 +528,11 @@ export class MinAdventCalendarComponent implements OnInit {
     return this.doorText.value.trim().length === 0 ? '' : this.doorText.value;
   }
 
+  private getDedicationValue(): string | null {
+    const dedication = this.form.controls.dedication.value;
+    return dedication.trim().length === 0 ? null : dedication;
+  }
+
   private handleDoorSaveError(reason: unknown): void {
     const error = reason as HttpErrorResponse;
     const code = error.error?.code;
@@ -504,6 +560,7 @@ export class MinAdventCalendarComponent implements OnInit {
       this.syncMetadataReadOnlyState();
       this.form.controls.title.setValue(calendar.title);
       this.form.controls.recipientName.setValue(calendar.recipientName);
+      this.form.controls.dedication.setValue(calendar.dedication ?? '');
       this.form.controls.year.setValue(calendar.year);
       if (calendar.status !== 'DRAFT') {
         try {
@@ -547,7 +604,7 @@ export class MinAdventCalendarComponent implements OnInit {
   }
 
   private syncMetadataReadOnlyState(): void {
-    const controls = [this.form.controls.title, this.form.controls.recipientName];
+    const controls = [this.form.controls.title, this.form.controls.recipientName, this.form.controls.dedication];
     for (const control of controls) {
       if (this.calendar()?.status === 'CLOSED') {
         control.disable({ emitEvent: false });

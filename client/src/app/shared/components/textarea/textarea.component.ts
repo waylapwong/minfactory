@@ -12,6 +12,7 @@ export class TextareaComponent {
   public isInvalid: InputSignal<boolean> = input(false);
   public label: InputSignal<string> = input('');
   public maxLength: InputSignal<number> = input(100);
+  public nativeMaxLength: InputSignal<number | null | undefined> = input<number | null>();
   public rows: InputSignal<number> = input(4);
   public showCharacterCount: InputSignal<boolean> = input(false);
   public valueChanged: OutputEmitterRef<Event> = output();

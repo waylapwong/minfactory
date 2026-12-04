@@ -16,6 +16,7 @@ import { MinAdventSharedDoorDto } from './min-advent-shared-door-dto';
 export interface MinAdventSharedCalendarDto { 
     title: string;
     recipientName: string;
+    dedication: string | null;
     year: number;
     version: number;
     status: MinAdventCalendarStatus;

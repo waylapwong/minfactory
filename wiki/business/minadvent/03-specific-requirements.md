@@ -24,6 +24,8 @@ Neue Kalender beginnen als `DRAFT`. Auch ein leerer Kalender darf manuell veröf
 
 Nur der Ersteller darf einen veröffentlichten Kalender jederzeit schließen und einen geschlossenen Kalender jederzeit wieder öffnen. Schließen und Wiederöffnen ändern weder den Link noch Inhalte oder Türchenzustände. Im Status `CLOSED` sind Änderungen an Inhalten, Stammdaten und Freigabe (einschließlich Widerruf und Linkrotation) gesperrt; erlaubt bleiben ausschließlich Wiederöffnen und Löschen. Ein geschlossener Kalender ist für Empfänger weiterhin über seinen Link erreichbar, zeigt aber nur bereits geöffnete Inhalte.
 
+Die optionale persönliche Widmung gehört zu den Kalender-Stammdaten. Der Ersteller kann sie in `DRAFT` und `PUBLISHED` hinzufügen, ändern oder entfernen; in `CLOSED` ist sie nicht bearbeitbar. Schließen und Wiederöffnen erhalten die gespeicherte Widmung.
+
 Jeder erfolgreiche manuelle Statuswechsel prüft die erwartete globale Kalender-Version atomar und erhöht sie genau einmal. Veraltete Versionen führen ohne Zustandsänderung zu `409 VERSION_CONFLICT`; unzulässige Übergänge werden serverseitig abgelehnt. Pro Kalender existiert höchstens ein aktiver Shared Link. Gelöschte, widerrufene, ersetzte oder ungültige Links zeigen neutral: „Dieser Adventskalender ist nicht verfügbar.“
 
 #### 3. Türchenzustände
@@ -79,6 +81,8 @@ Die Erstelleransicht enthält genau 24 nummerierte Türchen mit sichtbar untersc
 
 Jedes Türchen besitzt genau **ein mehrzeiliges Textfeld**. Die bisherigen Inhaltstypen Link und Gutschein sowie das Hinzufügen, Entfernen und Sortieren einzelner Bausteine entfallen. Links und Gutscheine werden als lesbarer Klartext eingetragen; es gibt keine separate Verlinkung oder digitale Gutscheineinlösung.
 
+Zusätzlich kann der Ersteller eine optionale, mehrzeilige persönliche Widmung für den Empfänger speichern. Sie umfasst höchstens 512 Zeichen; Absätze und Leerzeilen bleiben erhalten. Reiner Whitespace gilt als leer. Die Widmung kann nach dem Erstellen des Kalenders in der Kalenderverwaltung hinzugefügt, geändert oder entfernt werden; das Erstellungsformular bleibt unverändert.
+
 Der Text kann leer sein oder bis zu **512 Zeichen** enthalten. Reiner Whitespace gilt als leer und setzt das Türchen auf `EMPTY`; nicht-leerer Text setzt es auf `FILLED`. Zeilenumbrüche und Leerzeilen bleiben erhalten. Inhalte werden in der Empfängeransicht sicher als Klartext und nicht als HTML dargestellt.
 
 Bei der Datenmigration werden bisherige Blöcke in ihrer bestehenden Reihenfolge mit Absatztrennung zusammengeführt. Textformatierung wird in Klartext mit erhaltenen Zeilenumbrüchen überführt; Links enthalten Titel und URL, Gutscheine Titel und Beschreibung. Migrationsinhalte über 512 Zeichen bleiben vollständig erhalten und müssen vom Ersteller bei der nächsten Bearbeitung manuell gekürzt werden, bevor sie gespeichert werden können.
@@ -90,13 +94,14 @@ Bei der Datenmigration werden bisherige Blöcke in ihrer bestehenden Reihenfolge
 | Kalendertitel | Erforderlich, höchstens **50 Zeichen**                                     |
 | Empfängername | Erforderlich, höchstens **50 Zeichen**                                     |
 | Kalenderjahr  | Erforderlich, vorbelegt mit aktuellem Jahr; nach Erstellung unveränderlich |
+| Widmung       | Optional, höchstens **512 Zeichen**; reiner Whitespace gilt als leer       |
 | Türchentext   | Leer oder höchstens **512 Zeichen**                                        |
 
-Ein Inhalt, der nur aus Leerzeichen besteht, zählt als leer. Das Frontend und Backend prüfen die 512-Zeichen-Grenze. Überlange Migrationsinhalte bleiben vollständig les- und speicherbar, aber ein Ersteller muss sie vor dem nächsten Speichern kürzen. Textinhalte werden als einfacher Text dargestellt und nicht als HTML interpretiert.
+Ein Inhalt, der nur aus Leerzeichen besteht, zählt als leer. Das Frontend und Backend prüfen die 512-Zeichen-Grenze für Widmung und Türchentext. Überlange migrierte Türchentexte bleiben vollständig les- und speicherbar, aber ein Ersteller muss sie vor dem nächsten Speichern kürzen. Textinhalte werden als einfacher Text dargestellt und nicht als HTML interpretiert.
 
 #### 4. Version und gleichzeitige Bearbeitung
 
-Jeder Kalender besitzt **genau eine globale Version** für Stammdaten, alle 24 Türchen und den Kalenderstatus. Es gibt weder Türchenversionen noch gesonderte Linkversionen. Eine tatsächliche erfolgreiche Änderung erhöht sie **genau einmal**: Türcheninhalte und -reaktionen, Schließen, Titel/Empfängername, erstmalige Öffnung, Veröffentlichen, Widerrufen, Erneuern des Links, manuelles Schließen oder Wiederöffnen.
+Jeder Kalender besitzt **genau eine globale Version** für Stammdaten, alle 24 Türchen und den Kalenderstatus. Es gibt weder Türchenversionen noch gesonderte Linkversionen. Eine tatsächliche erfolgreiche Änderung erhöht sie **genau einmal**: Türcheninhalte und -reaktionen, Widmung, Schließen, Titel/Empfängername, erstmalige Öffnung, Veröffentlichen, Widerrufen, Erneuern des Links, manuelles Schließen oder Wiederöffnen.
 
 Jeder zustandsändernde Request muss die **aktuelle erwartete globale Version** mitgeben. Die Version wird strikt auch bei einem wiederholten `PUT` auf ein bereits `OPENED`-Türchen geprüft: **veraltet → `409 VERSION_CONFLICT`**, selbst wenn dieselbe Tür inzwischen geöffnet ist oder der Kalender inzwischen `CLOSED` ist. Bei passender Version bleibt der wiederholte Öffnungs-`PUT` idempotent: `firstOpened: false`, keine zusätzliche Animation und keine neue Version.
 

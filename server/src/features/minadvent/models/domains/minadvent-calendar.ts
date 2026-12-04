@@ -4,6 +4,7 @@ import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum
 export class MinAdventCalendar {
   public activeToken: string | null = null;
   public createdAt: Date = new Date();
+  public dedication: string | null = null;
   public doors: MinAdventDoor[] = [];
   public id: string = '';
   public ownerId: string = '';

@@ -12,6 +12,7 @@ export class MinAdventEntityMapper {
     domain.year = entity.year;
     domain.title = entity.title;
     domain.recipientName = entity.recipientName;
+    domain.dedication = entity.dedication ?? null;
     domain.version = entity.version;
     domain.status = entity.status ?? MinAdventCalendarStatus.Draft;
     domain.activeToken = entity.activeToken;

@@ -1,4 +1,4 @@
-{
+﻿{
   "openapi": "3.0.0",
   "paths": {
     "/minpoker/games/{id}": {
@@ -937,13 +937,14 @@
           "id": { "type": "string" },
           "title": { "type": "string", "maxLength": 50 },
           "recipientName": { "type": "string", "maxLength": 50 },
+          "dedication": { "type": "string", "nullable": true, "maxLength": 512 },
           "year": { "type": "number" },
           "version": { "type": "number" },
           "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventCalendarStatus" }] },
           "published": { "type": "boolean" },
           "doors": { "type": "array", "items": { "$ref": "#/components/schemas/MinAdventDoorDto" } }
         },
-        "required": ["id", "title", "recipientName", "year", "version", "status", "published", "doors"]
+        "required": ["id", "title", "recipientName", "dedication", "year", "version", "status", "published", "doors"]
       },
       "MinAdventCalendarCreateDto": {
         "type": "object",
@@ -959,7 +960,8 @@
         "properties": {
           "expectedVersion": { "type": "number", "minimum": 1 },
           "recipientName": { "type": "string", "maxLength": 50 },
-          "title": { "type": "string", "maxLength": 50 }
+          "title": { "type": "string", "maxLength": 50 },
+          "dedication": { "type": "string", "maxLength": 512, "nullable": true }
         },
         "required": ["expectedVersion"]
       },
@@ -1055,12 +1057,13 @@
         "properties": {
           "title": { "type": "string" },
           "recipientName": { "type": "string" },
+          "dedication": { "type": "string", "nullable": true, "maxLength": 512 },
           "year": { "type": "number" },
           "version": { "type": "number" },
           "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventCalendarStatus" }] },
           "doors": { "type": "array", "items": { "$ref": "#/components/schemas/MinAdventSharedDoorDto" } }
         },
-        "required": ["title", "recipientName", "year", "version", "status", "doors"]
+        "required": ["title", "recipientName", "dedication", "year", "version", "status", "doors"]
       },
       "MinAdventSharedDoorOpenDto": {
         "type": "object",

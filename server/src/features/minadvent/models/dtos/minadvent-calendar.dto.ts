@@ -12,6 +12,9 @@ export class MinAdventCalendarDto {
   @ApiProperty({ maxLength: 50 })
   public recipientName!: string;
 
+  @ApiProperty({ type: 'string', nullable: true, maxLength: 512 })
+  public dedication!: string | null;
+
   @ApiProperty()
   public year!: number;
 

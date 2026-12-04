@@ -19,4 +19,9 @@ export class MinAdventCalendarUpdateDto {
   @MinLength(1)
   @MaxLength(50)
   public title?: string;
+
+  @ApiPropertyOptional({ type: 'string', maxLength: 512, nullable: true })
+  @IsOptional()
+  @IsString()
+  public dedication?: string | null;
 }

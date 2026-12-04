@@ -33,6 +33,15 @@ describe('TextareaComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('6 / 20 Zeichen');
   });
 
+  it('should allow disabling the native UTF-16 length limit', () => {
+    fixture.componentRef.setInput('maxLength', 512);
+    fixture.componentRef.setInput('nativeMaxLength', null);
+    fixture.detectChanges();
+
+    const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    expect(textarea.hasAttribute('maxlength')).toBeFalse();
+  });
+
   it('should forward input changes', () => {
     const valueChanged = jasmine.createSpy('valueChanged');
     component.valueChanged.subscribe(valueChanged);
