@@ -6,6 +6,7 @@ export const MINADVENT_API_SERVICE_MOCK = {
   getMinAdventSharedCalendar: jasmine.createSpy('getMinAdventSharedCalendar'),
   getMinAdventSharedDoor: jasmine.createSpy('getMinAdventSharedDoor'),
   openMinAdventSharedDoor: jasmine.createSpy('openMinAdventSharedDoor'),
+  updateMinAdventSharedDoorReaction: jasmine.createSpy('updateMinAdventSharedDoorReaction'),
   updateMinAdventCalendar: jasmine.createSpy('updateMinAdventCalendar'),
   updateMinAdventCalendarStatus: jasmine.createSpy('updateMinAdventCalendarStatus'),
   updateMinAdventDoor: jasmine.createSpy('updateMinAdventDoor'),

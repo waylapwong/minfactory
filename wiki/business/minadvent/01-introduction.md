@@ -28,7 +28,7 @@ Die Verifikation für v1.0.0 verwendet ausschließlich Unit-Tests mit Mocks; die
 | Empfänger                 | Aktiver Shared Link, ohne Anmeldung | Kalender anzeigen, datumsbedingt verfügbare befüllte Türchen erstmals öffnen und bereits geöffnete Türchen lesen.                                                                                                                        |
 | Andere angemeldete Nutzer | Kein Eigentümerzugriff              | Dürfen fremde Kalender nicht verwalten. Linkbesitz berechtigt nur zum Empfängerzugriff.                                                                                                                                                  |
 
-Es gibt **keine separate Erstellervorschau**, keine Reaktionen, keinen Testmodus und keine Duplizierungsfunktion. Ein Testkalender ist ein gewöhnlicher Kalender mit denselben Regeln.
+Es gibt **keine separate Erstellervorschau**, keinen Testmodus und keine Duplizierungsfunktion. Empfänger können auf geöffnete Türchen mit einer optionalen Emoji-Reaktion antworten. Ein Testkalender ist ein gewöhnlicher Kalender mit denselben Regeln.
 
 #### 4. Gestaltungsgrundsätze
 

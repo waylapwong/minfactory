@@ -761,6 +761,56 @@
         "summary": "",
         "tags": ["minAdvent"]
       }
+    },
+    "/minadvent/shared/{token}/doors/{day}/reaction": {
+      "put": {
+        "operationId": "updateMinAdventSharedDoorReaction",
+        "parameters": [
+          { "name": "token", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "day", "required": true, "in": "path", "schema": { "type": "number" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharedDoorReactionUpdateDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MinAdventSharedDoorReactionUpdateResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "Bad Request" },
+          "404": { "description": "Not Found" },
+          "409": { "description": "Conflict" },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "string", "example": "SHARED_RATE_LIMITED" },
+                    "message": { "type": "string", "example": "Zu viele Anfragen. Bitte versuche es später erneut." }
+                  },
+                  "required": ["code", "message"],
+                  "example": {
+                    "code": "SHARED_RATE_LIMITED",
+                    "message": "Zu viele Anfragen. Bitte versuche es später erneut."
+                  }
+                }
+              }
+            }
+          },
+          "500": { "description": "Internal Server Error" }
+        },
+        "summary": "",
+        "tags": ["minAdvent"]
+      }
     }
   },
   "info": {
@@ -871,9 +921,15 @@
           "day": { "type": "number", "minimum": 1, "maximum": 24 },
           "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
           "text": { "type": "string" },
-          "openedAt": { "type": "string", "format": "date-time", "nullable": true }
+          "openedAt": { "type": "string", "format": "date-time", "nullable": true },
+          "reaction": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(❤️|😍|😂|🥹|😭)$",
+            "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
+          }
         },
-        "required": ["day", "status", "text", "openedAt"]
+        "required": ["day", "status", "text", "openedAt", "reaction"]
       },
       "MinAdventCalendarDto": {
         "type": "object",
@@ -970,17 +1026,29 @@
         "properties": {
           "day": { "type": "number", "minimum": 1, "maximum": 24 },
           "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
-          "text": { "type": "string" }
+          "text": { "type": "string" },
+          "reaction": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(❤️|😍|😂|🥹|😭)$",
+            "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
+          }
         },
-        "required": ["day", "status", "text"]
+        "required": ["day", "status", "text", "reaction"]
       },
       "MinAdventSharedDoorDto": {
         "type": "object",
         "properties": {
           "day": { "type": "number" },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] }
+          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
+          "reaction": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(❤️|😍|😂|🥹|😭)$",
+            "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
+          }
         },
-        "required": ["day", "status"]
+        "required": ["day", "status", "reaction"]
       },
       "MinAdventSharedCalendarDto": {
         "type": "object",
@@ -1006,9 +1074,42 @@
           "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
           "version": { "type": "number" },
           "firstOpened": { "type": "boolean" },
-          "text": { "type": "string" }
+          "text": { "type": "string" },
+          "reaction": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(❤️|😍|😂|🥹|😭)$",
+            "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
+          }
         },
-        "required": ["day", "status", "version", "firstOpened", "text"]
+        "required": ["day", "status", "version", "firstOpened", "text", "reaction"]
+      },
+      "MinAdventSharedDoorReactionUpdateDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": { "type": "number", "minimum": 1 },
+          "reaction": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(❤️|😍|😂|🥹|😭)$",
+            "description": "One of ❤️, 😍, 😂, 🥹, 😭, or null to remove the reaction."
+          }
+        },
+        "required": ["expectedVersion", "reaction"]
+      },
+      "MinAdventSharedDoorReactionUpdateResponseDto": {
+        "type": "object",
+        "properties": {
+          "day": { "type": "number", "minimum": 1, "maximum": 24 },
+          "reaction": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(❤️|😍|😂|🥹|😭)$",
+            "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
+          },
+          "version": { "type": "number" }
+        },
+        "required": ["day", "reaction", "version"]
       }
     }
   }

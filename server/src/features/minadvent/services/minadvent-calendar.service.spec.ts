@@ -5,6 +5,7 @@ import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.e
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
 import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
+import { MinAdventReaction } from '../models/enums/minadvent-reaction.enum';
 import { MinAdventCalendarService } from './minadvent-calendar.service';
 
 describe('MinAdventCalendarService', () => {
@@ -309,6 +310,7 @@ describe('MinAdventCalendarService', () => {
             status: MinAdventDoorStatus.Filled,
             text: 'private',
             openedAt: new Date('2026-12-01T10:15:00.000Z'),
+            reaction: null,
           }),
         ],
       });
@@ -323,7 +325,7 @@ describe('MinAdventCalendarService', () => {
         year: 2026,
         version: 3,
         status: MinAdventCalendarStatus.Published,
-        doors: [{ day: 1, status: MinAdventDoorStatus.Filled }],
+        doors: [{ day: 1, status: MinAdventDoorStatus.Filled, reaction: null }],
       });
       expect(result?.doors[0]).not.toHaveProperty('text');
       expect(result?.doors[0]).not.toHaveProperty('openedAt');
@@ -351,6 +353,7 @@ describe('MinAdventCalendarService', () => {
               status: MinAdventDoorStatus.Opened,
               text: 'Surprise\n\nSecond line',
               openedAt: new Date('2026-12-01T10:15:00.000Z'),
+              reaction: MinAdventReaction.Heart,
             }),
           ],
         }),
@@ -360,6 +363,7 @@ describe('MinAdventCalendarService', () => {
         day: 2,
         status: MinAdventDoorStatus.Opened,
         text: 'Surprise\n\nSecond line',
+        reaction: MinAdventReaction.Heart,
       });
     });
 
@@ -396,6 +400,7 @@ describe('MinAdventCalendarService', () => {
               day: 2,
               status: MinAdventDoorStatus.Opened,
               text: '<script>literal text</script>',
+              reaction: null,
             }),
           ],
         }),
@@ -417,6 +422,7 @@ describe('MinAdventCalendarService', () => {
         firstOpened: true,
       });
       expect(result?.text).toBe('<script>literal text</script>');
+      expect(result?.reaction).toBeNull();
     });
 
     it('does not retry a stale open request', async () => {
@@ -426,6 +432,54 @@ describe('MinAdventCalendarService', () => {
         ConflictException,
       );
       expect(repository.openSharedDoor).toHaveBeenCalledTimes(1);
+    });
+
+    describe('updateSharedDoorReaction()', () => {
+      it('updates the reaction through the repository and returns its current version', async () => {
+        repository.updateSharedDoorReaction.mockResolvedValue(
+          Object.assign(new MinAdventCalendarEntity(), {
+            version: 7,
+            doors: [
+              Object.assign(new MinAdventDoorEntity(), {
+                day: 2,
+                status: MinAdventDoorStatus.Opened,
+                reaction: MinAdventReaction.Heart,
+              }),
+            ],
+          }),
+        );
+
+        await expect(
+          service.updateSharedDoorReaction('a'.repeat(64), 2, {
+            expectedVersion: 6,
+            reaction: MinAdventReaction.Heart,
+          }),
+        ).resolves.toEqual({ day: 2, reaction: MinAdventReaction.Heart, version: 7 });
+        expect(repository.updateSharedDoorReaction).toHaveBeenCalledWith('a'.repeat(64), 2, 6, MinAdventReaction.Heart);
+      });
+
+      it('rejects invalid emoji values and day numbers before repository access', async () => {
+        await expect(
+          service.updateSharedDoorReaction('a'.repeat(64), 1, {
+            expectedVersion: 1,
+            reaction: '🎉' as MinAdventReaction,
+          }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+        await expect(
+          service.updateSharedDoorReaction('a'.repeat(64), 25, {
+            expectedVersion: 1,
+            reaction: null,
+          }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+        expect(repository.updateSharedDoorReaction).not.toHaveBeenCalled();
+      });
+
+      it('returns unavailable for malformed tokens without repository access', async () => {
+        await expect(
+          service.updateSharedDoorReaction('short', 1, { expectedVersion: 1, reaction: null }),
+        ).resolves.toBeNull();
+        expect(repository.updateSharedDoorReaction).not.toHaveBeenCalled();
+      });
     });
   });
 

@@ -130,7 +130,7 @@ export class MinAdventCalendarComponent implements OnInit {
       this.calendar.set({
         ...calendar,
         doors: calendar.doors.map((item) =>
-          item.day === door.day ? { ...item, status: 'FILLED', openedAt: null } : item,
+          item.day === door.day ? { ...item, status: 'FILLED', openedAt: null, reaction: null } : item,
         ),
         version: result.version,
       });

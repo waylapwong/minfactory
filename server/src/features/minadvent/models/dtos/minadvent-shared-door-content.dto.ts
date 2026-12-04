@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum';
+import { MinAdventReaction } from '../enums/minadvent-reaction.enum';
 
 export class MinAdventSharedDoorContentDto {
   @ApiProperty({ minimum: 1, maximum: 24 })
@@ -10,4 +11,12 @@ export class MinAdventSharedDoorContentDto {
 
   @ApiProperty()
   public text!: string;
+
+  @ApiProperty({
+    type: 'string',
+    nullable: true,
+    pattern: '^(❤️|😍|😂|🥹|😭)$',
+    description: 'Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭.',
+  })
+  public reaction!: MinAdventReaction | null;
 }

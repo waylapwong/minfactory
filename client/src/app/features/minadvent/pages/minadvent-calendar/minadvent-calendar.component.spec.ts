@@ -47,6 +47,7 @@ describe('MinAdventCalendarComponent', () => {
             status: 'OPENED',
             text: 'Surprise',
             openedAt: '2026-12-01T10:15:53.000Z',
+            reaction: null,
           },
         ],
       });
@@ -64,16 +65,31 @@ describe('MinAdventCalendarComponent', () => {
           status: 'OPENED',
           text: '',
           openedAt: '2026-12-01T10:15:53.000Z',
+          reaction: null,
         }),
       ).toBe('Geöffnet am 01.12.2026, 11:15');
     });
 
     it('labels legacy opened doors without a timestamp and omits the label for unopened doors', () => {
-      expect(component.getDoorOpenedAtLabel({ day: 1, status: 'OPENED', text: '', openedAt: null })).toBe(
-        'Öffnungszeitpunkt unbekannt',
-      );
-      expect(component.getDoorOpenedAtLabel({ day: 2, status: 'FILLED', text: '', openedAt: null })).toBeNull();
+      expect(
+        component.getDoorOpenedAtLabel({ day: 1, status: 'OPENED', text: '', openedAt: null, reaction: null }),
+      ).toBe('Öffnungszeitpunkt unbekannt');
+      expect(
+        component.getDoorOpenedAtLabel({ day: 2, status: 'FILLED', text: '', openedAt: null, reaction: null }),
+      ).toBeNull();
     });
+  });
+
+  it('displays the recipient reaction in the door list and details', () => {
+    const calendar = createMinAdventCalendar({
+      doors: [{ day: 1, status: 'OPENED', text: 'Opened text', openedAt: null, reaction: '🥹' }],
+    });
+    component.calendar.set(calendar);
+    component.selectDoor(calendar.doors[0]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Empfängerreaktion');
+    expect(fixture.nativeElement.textContent).toContain('🥹');
   });
 
   describe('ngOnInit()', () => {
@@ -115,8 +131,14 @@ describe('MinAdventCalendarComponent', () => {
       const calendar = createMinAdventCalendar({
         status: 'PUBLISHED',
         doors: [
-          { day: 1, status: 'FILLED', text: 'Existing text', openedAt: null },
-          { day: 2, status: 'OPENED', text: 'Opened text', openedAt: '2026-12-01T10:15:00.000Z' },
+          { day: 1, status: 'FILLED', text: 'Existing text', openedAt: null, reaction: null },
+          {
+            day: 2,
+            status: 'OPENED',
+            text: 'Opened text',
+            openedAt: '2026-12-01T10:15:00.000Z',
+            reaction: null,
+          },
         ],
       });
       component.calendar.set(calendar);
@@ -266,7 +288,7 @@ describe('MinAdventCalendarComponent', () => {
     it('loads migrated text over 512 characters fully and requires shortening before save', () => {
       const text = 'x'.repeat(520);
       const calendar = createMinAdventCalendar({
-        doors: [{ day: 1, status: 'FILLED', text, openedAt: null }],
+        doors: [{ day: 1, status: 'FILLED', text, openedAt: null, reaction: null }],
       });
       component.calendar.set(calendar);
       component.selectDoor(calendar.doors[0]);
@@ -285,8 +307,8 @@ describe('MinAdventCalendarComponent', () => {
     it('treats whitespace-only drafts as empty and retains newlines in submitted text', async () => {
       const calendar = createMinAdventCalendar({
         doors: [
-          { day: 1, status: 'EMPTY', text: '', openedAt: null },
-          { day: 2, status: 'OPENED', text: 'Opened surprise', openedAt: null },
+          { day: 1, status: 'EMPTY', text: '', openedAt: null, reaction: null },
+          { day: 2, status: 'OPENED', text: 'Opened surprise', openedAt: null, reaction: null },
         ],
       });
       component.calendar.set(calendar);
@@ -320,13 +342,14 @@ describe('MinAdventCalendarComponent', () => {
         status: 'PUBLISHED',
         year: 1,
         doors: [
-          { day: 1, status: 'FILLED', text: 'Surprise', openedAt: null },
-          { day: 2, status: 'OPENED', text: 'Already opened', openedAt: null },
+          { day: 1, status: 'FILLED', text: 'Surprise', openedAt: null, reaction: null },
+          { day: 2, status: 'OPENED', text: 'Already opened', openedAt: null, reaction: null },
           ...Array.from({ length: 22 }, (_, index) => ({
             day: index + 3,
             status: 'EMPTY' as const,
             text: '',
             openedAt: null,
+            reaction: null,
           })),
         ],
       });
@@ -353,8 +376,8 @@ describe('MinAdventCalendarComponent', () => {
       const refreshedCalendar = createMinAdventCalendar({
         version: 2,
         doors: [
-          { day: 1, status: 'OPENED', text: 'Server content', openedAt: null },
-          { day: 2, status: 'OPENED', text: 'Other content', openedAt: null },
+          { day: 1, status: 'OPENED', text: 'Server content', openedAt: null, reaction: null },
+          { day: 2, status: 'OPENED', text: 'Other content', openedAt: null, reaction: null },
         ],
       });
       component.calendar.set(calendar);

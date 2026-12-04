@@ -4,6 +4,7 @@ import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
 import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
 import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
 import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
+import { MinAdventReaction } from '../models/enums/minadvent-reaction.enum';
 import { MinAdventCalendarRepository } from './minadvent-calendar.repository';
 
 describe('MinAdventCalendarRepository', () => {
@@ -415,7 +416,7 @@ describe('MinAdventCalendarRepository', () => {
       expect(transaction.doorQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
       expect(transaction.doorRepository.update).toHaveBeenCalledWith(
         { id: door.id },
-        { status: MinAdventDoorStatus.Filled, openedAt: null },
+        { status: MinAdventDoorStatus.Filled, openedAt: null, reaction: null },
       );
       expect(transaction.calendarRepository.update).toHaveBeenCalledWith(
         { id: 'calendar-1', ownerId: 'owner-1', version: 1 },
@@ -474,6 +475,103 @@ describe('MinAdventCalendarRepository', () => {
         });
 
         expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('updateSharedDoorReaction()', () => {
+      function addOpenedDoor(reaction: MinAdventReaction | null = null): MinAdventDoorEntity {
+        transaction.calendar.status = MinAdventCalendarStatus.Published;
+        transaction.calendar.activeToken = 'a'.repeat(64);
+        const door = Object.assign(new MinAdventDoorEntity(), {
+          id: 'door-1',
+          calendarId: 'calendar-1',
+          day: 1,
+          status: MinAdventDoorStatus.Opened,
+          reaction,
+        });
+        transaction.doors.push(door);
+        return door;
+      }
+
+      it('checks the global version before reading the door', async () => {
+        transaction.calendar.activeToken = 'a'.repeat(64);
+        transaction.calendar.status = MinAdventCalendarStatus.Published;
+        transaction.calendar.version = 2;
+
+        await expect(
+          repository.updateSharedDoorReaction('a'.repeat(64), 1, 1, MinAdventReaction.Heart),
+        ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'VERSION_CONFLICT' }) });
+
+        expect(transaction.doorQueryBuilder.getOne).not.toHaveBeenCalled();
+        expect(transaction.doorRepository.update).not.toHaveBeenCalled();
+      });
+
+      it('updates an opened door reaction atomically and increments the version once', async () => {
+        const door = addOpenedDoor();
+        transaction.calendarRepository.findOne.mockResolvedValue({
+          ...transaction.calendar,
+          version: 2,
+          doors: [{ ...door, reaction: MinAdventReaction.Heart }],
+        });
+
+        const updated = await repository.updateSharedDoorReaction('a'.repeat(64), 1, 1, MinAdventReaction.Heart);
+
+        expect(transaction.calendarQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
+        expect(transaction.doorQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
+        expect(transaction.doorRepository.update).toHaveBeenCalledWith(
+          { id: door.id },
+          {
+            reaction: MinAdventReaction.Heart,
+          },
+        );
+        expect(transaction.calendarRepository.update).toHaveBeenCalledWith(
+          { id: 'calendar-1', version: 1 },
+          { version: 2 },
+        );
+        expect(transaction.calendarRepository.update).toHaveBeenCalledTimes(1);
+        expect(updated.version).toBe(2);
+      });
+
+      it('does not increment the version for an unchanged reaction', async () => {
+        const door = addOpenedDoor(MinAdventReaction.Heart);
+        transaction.calendarRepository.findOne.mockResolvedValue({
+          ...transaction.calendar,
+          doors: [door],
+        });
+
+        const unchanged = await repository.updateSharedDoorReaction('a'.repeat(64), 1, 1, MinAdventReaction.Heart);
+
+        expect(unchanged.version).toBe(1);
+        expect(transaction.doorRepository.update).not.toHaveBeenCalled();
+        expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
+      });
+
+      it('rejects closed calendars and unopened doors without mutation', async () => {
+        transaction.calendar.activeToken = 'a'.repeat(64);
+        addOpenedDoor();
+        transaction.calendar.status = MinAdventCalendarStatus.Closed;
+
+        await expect(
+          repository.updateSharedDoorReaction('a'.repeat(64), 1, 1, MinAdventReaction.Heart),
+        ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'CALENDAR_CLOSED' }) });
+
+        transaction.calendar.status = MinAdventCalendarStatus.Published;
+        transaction.doors[0].status = MinAdventDoorStatus.Filled;
+        await expect(
+          repository.updateSharedDoorReaction('a'.repeat(64), 1, 1, MinAdventReaction.Heart),
+        ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'DOOR_NOT_OPENED' }) });
+
+        expect(transaction.doorRepository.update).not.toHaveBeenCalled();
+        expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
+      });
+
+      it('returns unavailable when the shared token does not resolve a calendar', async () => {
+        transaction.calendarQueryBuilder.getOne.mockResolvedValue(null);
+
+        await expect(
+          repository.updateSharedDoorReaction('a'.repeat(64), 1, 1, MinAdventReaction.Heart),
+        ).rejects.toBeInstanceOf(NotFoundException);
+        expect(transaction.doorRepository.update).not.toHaveBeenCalled();
       });
     });
   });

@@ -21,6 +21,7 @@
 | GET     | `/minadvent/shared/:token`                   | Anonym + Token    | Metadaten, Status, Version und Türstatus, **kein Türchentext**           |
 | GET     | `/minadvent/shared/:token/doors/:day`        | Anonym + Token    | Türchentext ausschließlich falls **aktuell OPENED**, keine Mutation      |
 | PUT     | `/minadvent/shared/:token/doors/:day`        | Anonym + Token    | Erste Öffnung, `expectedVersion`, bei Erfolg `firstOpened`               |
+| PUT     | `/minadvent/shared/:token/doors/:day/reaction` | Anonym + Token  | Reaktion setzen, ändern oder mit `null` entfernen; `expectedVersion`    |
 
 Authentifizierte Ersteller-Routen verwenden vorhandene Firebase/minFactory-Guards und prüfen Eigentümerschaft **serverseitig**. Öffentliche Shared-Routen erfordern keinen Login. Erfolgsantworten mutierender Operationen enthalten Status und aktuelle globale Version.
 
@@ -109,10 +110,10 @@ Shared-Kalender:
 
 ```json
 GET /minadvent/shared/:token
-{"title":"Dein Advent","recipientName":"Alex","year":2026,"version":4,"status":"PUBLISHED","doors":[{"day":3,"status":"FILLED"}]}
+{"title":"Dein Advent","recipientName":"Alex","year":2026,"version":4,"status":"PUBLISHED","doors":[{"day":3,"status":"FILLED","reaction":null}]}
 ```
 
-Auch diese `doors`-Liste ist hier abgekürzt; reale Antwort enthält alle 24 **ohne Inhalte**.
+Auch diese `doors`-Liste ist hier abgekürzt; reale Antwort enthält alle 24 **ohne Inhalte**, jeweils mit optionaler Reaktion.
 
 Erstöffnung:
 
@@ -132,6 +133,19 @@ PUT /minadvent/shared/:token/doors/3
 ```
 
 Bereits OPENED: bei **aktueller** Version `200`, `firstOpened:false` und denselben Text ohne Versionsänderung; bei **veralteter** Version ausnahmslos `409 VERSION_CONFLICT`, **kein** idempotenter Erfolg. Wiederansehen erfolgt über GET; GET liefert niemals Inhalt von FILLED/EMPTY.
+
+Reaktion setzen oder entfernen:
+
+```json
+PUT /minadvent/shared/:token/doors/3/reaction
+{"expectedVersion":5,"reaction":"❤️"}
+```
+
+```json
+{"day":3,"reaction":"❤️","version":6}
+```
+
+Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zulässig. Die Mutation erfordert einen gültigen Shared Token, Status `PUBLISHED`, eine aktuelle globale Version und ein `OPENED`-Türchen. Eine unveränderte Auswahl ist idempotent und erhöht die Version nicht; andernfalls wird die Kalender-Version atomar genau einmal erhöht. Bei `CLOSED` bleibt die Reaktion über Shared-GET lesbar, ist aber nicht änderbar.
 
 #### 3. Fehlervertrag und Priorität
 
@@ -174,7 +188,7 @@ Konkrete DTO-Klassennamen sind an etablierte Repo-Konventionen anzupassen; für 
 | Tabelle / Aggregat    | Wichtige Spalten                                                                                                                                                                                                                                                                   | Integrität                                                                                                        |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `minadvent_calendars` | `id UUID PK`, `owner_id` (bestehende minFactory-User-Relation), `year INT NOT NULL`, `title VARCHAR(50)`, `recipient_name VARCHAR(50)`, `version INT/ BIGINT NOT NULL`, `status VARCHAR(10)` (`DRAFT`, `PUBLISHED`, `CLOSED`), `active_token` nullable, `created_at`, `updated_at` | Owner-FK, Index (owner,year), Status-/Tokeninvariante, maximal ein aktiver Token, Jahr nach Create unveränderlich |
-| `minadvent_doors`     | `id UUID PK`, `calendar_id FK`, `day INT`, `status ENUM/VARCHAR`, `text LONGTEXT NOT NULL`, `opened_at DATETIME(3) NULL`                                                                                                                                                           | UNIQUE(calendar_id, day), CHECK day 1–24, pro Kalender genau 24 durch atomare Create-Transaktion                  |
+| `minadvent_doors`     | `id UUID PK`, `calendar_id FK`, `day INT`, `status ENUM/VARCHAR`, `text LONGTEXT NOT NULL`, `opened_at DATETIME(3) NULL`, `reaction VARCHAR(10) NULL`                                                                                                                                 | UNIQUE(calendar_id, day), CHECK day 1–24, pro Kalender genau 24 durch atomare Create-Transaktion                  |
 
 Ein Türchen speichert seinen Text direkt; eine Türchen→Block-Beziehung, Inhaltstypen und Sortierpositionen existieren nicht mehr. `EMPTY` entspricht leerem beziehungsweise ausschließlich aus Whitespace bestehendem Text, `FILLED` nicht-leerem Text, `OPENED` behält den Text bei.
 
@@ -184,13 +198,13 @@ Der Shared Token ist bewusst **im Klartext** gespeichert (vereinbarter Soll-Zust
 
 #### 2. Globale Version und Zeitfelder
 
-`version` wird beim Erstellen initialisiert (z. B. 1), bei **jeder tatsächlich erfolgreichen Mutation einmal** inkrementiert: Titel/Empfänger, kompletter Türcheninhalt, Kalenderstatusübergang, erste Öffnung und Veröffentlichungsaktionen. Kein eigener Versionswert für Türchen oder Link. Bloßer GET und erfolgreich wiederholter PUT auf OPENED mit **korrekter** Version verändern nichts. Explizites Löschen prüft die erwartete Version; nach Löschung existiert kein Objekt zum Inkrementieren.
+`version` wird beim Erstellen initialisiert (z. B. 1), bei **jeder tatsächlich erfolgreichen Mutation einmal** inkrementiert: Titel/Empfänger, kompletter Türcheninhalt, Reaktionsänderung, Kalenderstatusübergang, erste Öffnung und Veröffentlichungsaktionen. Kein eigener Versionswert für Türchen oder Link. Bloßer GET und erfolgreich wiederholter PUT auf OPENED mit **korrekter** Version verändern nichts. Eine unveränderte Reaktionsauswahl ist ebenfalls idempotent. Explizites Löschen prüft die erwartete Version; nach Löschung existiert kein Objekt zum Inkrementieren.
 
 Der persistierte Status wechselt ausschließlich durch Erstelleraktionen. Die Migration mappt bisher unveröffentlichte Kalender auf `DRAFT` und veröffentlichte Kalender auf `PUBLISHED`; ein früher nur abgeleitet als abgeschlossen geltender Kalender wird nicht automatisch `CLOSED`. Der Statuswechsel `PUBLISHED ↔ CLOSED` behält den vorhandenen Token bei. Widerruf aus `PUBLISHED` setzt Status auf `DRAFT` und Token auf NULL.
 
 Zeitstempel `created_at` / `updated_at` UTC, keine einzelnen `openedAt`-Felder. Kalenderjahr ist ein fachliches Integerfeld und **kein** Datum, das beim Jahreswechsel geändert wird. Die lokale Berlin-Zeit wird zur Entscheidungszeit berechnet.
 
-`opened_at` speichert ausschließlich den Zeitpunkt der letzten erfolgreichen Erstöffnung (UTC). Wiederholtes Ansehen ändert ihn nicht; `OPENED → FILLED` setzt ihn atomar auf NULL. Die additive Migration lässt Bestandswerte NULL, statt Öffnungszeiten zu erfinden. Nur das Owner-DTO enthält das nullable Feld; Shared-DTOs bleiben unverändert. Die Admin-Ansicht zeigt den Zeitpunkt minutengenau in `Europe/Berlin` und kennzeichnet geöffnete Bestands-Türchen ohne Wert als „Öffnungszeitpunkt unbekannt“. Es wird keine Historie angelegt.
+`opened_at` speichert ausschließlich den Zeitpunkt der letzten erfolgreichen Erstöffnung (UTC). Wiederholtes Ansehen ändert ihn nicht; `OPENED → FILLED` setzt ihn atomar auf NULL. Die Reaktion ist pro Türchen nullable; `OPENED → FILLED` setzt sie ebenfalls atomar auf NULL. Die additive Migration lässt Bestandswerte NULL. Owner- und Shared-DTOs geben die Reaktion aus; die Admin-Ansicht zeigt sie am Türchen. Der Öffnungszeitpunkt bleibt owner-only, wird minutengenau in `Europe/Berlin` dargestellt und kennzeichnet geöffnete Bestands-Türchen ohne Wert als „Öffnungszeitpunkt unbekannt“. Reaktionen und Öffnungszeitpunkte haben keine Historie.
 
 #### 3. TypeORM-/MySQL-Migration
 
@@ -227,7 +241,7 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 - Anonymous Shared Link, keine Anmeldung. Vor 1.12. des **ausgewählten Jahres** bei `PUBLISHED` nur Titel und Countdown; bei `CLOSED` stets das Raster mit lesbaren `OPENED`-Türchen.
 - Kalenderüberblick enthält Status und Version, **keine Inhalte**. Leer/gesperrt nicht öffnbar; nur bei `PUBLISHED` ist zeitlich freigegebenes FILLED per `PUT` erstöffnungsfähig.
-- Nach erfolgreichem Erstöffnungs-`PUT` (nur `firstOpened: true`) kurze dezente Animation und Inhaltsdialog. Geöffnetes Türchen wiederansehen immer mit **GET ohne Animation**; schließbarer Dialog ohne Vor/Zurück-Navigation, keine Fortschrittsanzeige und keine Reaktionen.
+- Nach erfolgreichem Erstöffnungs-`PUT` (nur `firstOpened: true`) kurze dezente Animation und Inhaltsdialog. Geöffnetes Türchen wiederansehen immer mit **GET ohne Animation**; schließbarer Dialog ohne Vor/Zurück-Navigation und ohne Fortschrittsanzeige. Für geöffnete Türchen kann eine der fünf festgelegten Reaktionen gewählt, geändert oder entfernt werden; in `CLOSED` bleibt sie lesbar.
 - Bei `409 VERSION_CONFLICT` zeigt UI Hinweis und lädt **erst nach ausdrücklicher Bestätigung** den Überblick neu. Tür inzwischen OPENED → GET; weiter FILLED → erneuter Klick erforderlich; kein stiller PUT-Retry. Trifft GET zwischenzeitlich auf wieder geschlossenes Türchen, keine alten Inhalte zeigen, Übersicht nach bestätigter Aktualisierung neu laden.
 - Nach verlorener Öffnungsantwort oder Netzwerkausfall Zustand zunächst durch Übersicht feststellen; keine blinden Wiederholungen. `409`-Fehlercodes differenzieren fachliche Meldungen. Ungültige Links zeigen nur neutrale Nichtverfügbarkeit.
 

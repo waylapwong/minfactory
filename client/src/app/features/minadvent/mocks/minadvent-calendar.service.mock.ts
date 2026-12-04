@@ -11,6 +11,7 @@ export const MINADVENT_CALENDAR_SERVICE_MOCK = {
   getSharedCalendar: jasmine.createSpy('getSharedCalendar'),
   getSharedDoor: jasmine.createSpy('getSharedDoor'),
   openSharedDoor: jasmine.createSpy('openSharedDoor'),
+  updateSharedDoorReaction: jasmine.createSpy('updateSharedDoorReaction'),
   getSharing: jasmine.createSpy('getSharing'),
   loadCalendars: jasmine.createSpy('loadCalendars'),
   updateCalendar: jasmine.createSpy('updateCalendar'),

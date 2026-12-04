@@ -30,6 +30,7 @@ export class MinAdventCalendarTransactionMock {
     setLock: jest.fn().mockReturnThis(),
     where: jest.fn().mockReturnThis(),
     getMany: jest.fn().mockImplementation(() => Promise.resolve(this.doors)),
+    getOne: jest.fn().mockImplementation(() => Promise.resolve(this.doors[0] ?? null)),
   };
   public readonly doorRepository = {
     create: jest.fn((value: Partial<MinAdventDoorEntity>) => value),

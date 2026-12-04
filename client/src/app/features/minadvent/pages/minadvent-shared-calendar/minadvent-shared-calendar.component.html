@@ -106,6 +106,47 @@
           [class.minadvent-first-open]="animateDoor()"
           [textContent]="content.text"
         ></section>
+        <section aria-label="Türchenreaktion" class="mt-4">
+          <h2 class="mb-2 text-sm font-semibold text-gray-900">Deine Reaktion</h2>
+          <div role="group" aria-label="Emoji-Reaktion auswählen" class="flex flex-wrap gap-2">
+            @for (reaction of reactions; track reaction) {
+              <button
+                type="button"
+                class="min-h-11 min-w-11 rounded border-2 border-gray-500 px-2 text-2xl hover:bg-gray-100 focus-visible:outline-4 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                [class.border-blue-700]="content.reaction === reaction"
+                [class.bg-blue-100]="content.reaction === reaction"
+                [attr.aria-label]="'Reaktion ' + reaction"
+                [attr.aria-pressed]="content.reaction === reaction"
+                [disabled]="current.status !== 'PUBLISHED' || isSavingReaction()"
+                (click)="updateDoorReaction(reaction)"
+              >
+                {{ reaction }}
+              </button>
+            }
+          </div>
+          @if (content.reaction) {
+            <p class="mt-2 text-sm text-gray-700">Ausgewählt: {{ content.reaction }}</p>
+          } @else {
+            <p class="mt-2 text-sm text-gray-700">Noch keine Reaktion ausgewählt.</p>
+          }
+          @if (current.status === 'CLOSED') {
+            <p class="mt-2 text-sm text-gray-700">Der Kalender ist geschlossen. Reaktionen sind nur lesbar.</p>
+          } @else if (content.reaction) {
+            <button
+              type="button"
+              class="mt-2 min-h-11 rounded border-2 border-gray-500 px-3 text-sm font-semibold text-gray-900 hover:bg-gray-100 focus-visible:outline-4 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              [disabled]="isSavingReaction()"
+              (click)="updateDoorReaction(null)"
+            >
+              Reaktion entfernen
+            </button>
+          }
+          @if (isSavingReaction()) {
+            <output role="status" aria-live="polite" class="mt-2 block text-sm text-gray-700">
+              Reaktion wird gespeichert …
+            </output>
+          }
+        </section>
       </min-dialog>
     }
   }

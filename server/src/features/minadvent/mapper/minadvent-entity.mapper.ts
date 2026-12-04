@@ -25,6 +25,7 @@ export class MinAdventEntityMapper {
         door.status = entityDoor.status;
         door.text = entityDoor.text;
         door.openedAt = entityDoor.openedAt;
+        door.reaction = entityDoor.reaction ?? null;
         return door;
       });
     return domain;
@@ -37,6 +38,7 @@ export class MinAdventEntityMapper {
     entity.status = domain.status;
     entity.text = domain.text;
     entity.openedAt = domain.openedAt;
+    entity.reaction = domain.reaction;
     return entity;
   }
 }

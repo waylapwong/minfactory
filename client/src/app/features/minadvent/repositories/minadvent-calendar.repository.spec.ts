@@ -17,6 +17,7 @@ describe('MinAdventCalendarRepository', () => {
     MINADVENT_API_SERVICE_MOCK.getMinAdventSharedCalendar.calls.reset();
     MINADVENT_API_SERVICE_MOCK.getMinAdventSharedDoor.calls.reset();
     MINADVENT_API_SERVICE_MOCK.openMinAdventSharedDoor.calls.reset();
+    MINADVENT_API_SERVICE_MOCK.updateMinAdventSharedDoorReaction.calls.reset();
     MINADVENT_API_SERVICE_MOCK.updateMinAdventCalendar.calls.reset();
     MINADVENT_API_SERVICE_MOCK.updateMinAdventCalendarStatus.calls.reset();
     MINADVENT_API_SERVICE_MOCK.updateMinAdventDoor.calls.reset();
@@ -124,6 +125,21 @@ describe('MinAdventCalendarRepository', () => {
       expect(MINADVENT_API_SERVICE_MOCK.openMinAdventSharedDoor).toHaveBeenCalledWith('shared-token', 2, {
         expectedVersion: 2,
       });
+    });
+  });
+
+  describe('updateSharedDoorReaction()', () => {
+    it('updates or clears a reaction through the generated API service', async () => {
+      const input = { expectedVersion: 4, reaction: '❤️' };
+      const response = { day: 2, reaction: '❤️', version: 5 };
+      MINADVENT_API_SERVICE_MOCK.updateMinAdventSharedDoorReaction.and.returnValue(of(response));
+
+      await expectAsync(repository.updateSharedDoorReaction('shared-token', 2, input)).toBeResolvedTo(response);
+      expect(MINADVENT_API_SERVICE_MOCK.updateMinAdventSharedDoorReaction).toHaveBeenCalledWith(
+        'shared-token',
+        2,
+        input,
+      );
     });
   });
 

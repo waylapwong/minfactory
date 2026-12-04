@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MinAdventSharedCalendarDto } from '../../../../core/generated/model/min-advent-shared-calendar-dto';
 import { MinAdventSharedDoorContentDto } from '../../../../core/generated/model/min-advent-shared-door-content-dto';
 import { MinAdventSharedDoorOpenResponseDto } from '../../../../core/generated/model/min-advent-shared-door-open-response-dto';
+import { MinAdventSharedDoorReactionUpdateDto } from '../../../../core/generated/model/min-advent-shared-door-reaction-update-dto';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
@@ -72,10 +73,18 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     return calendar !== null && calendar.status !== 'CLOSED' && this.now() < this.getDecemberStart(calendar.year);
   });
   public readonly isDoorLoading = signal(false);
+  public readonly isSavingReaction = signal(false);
   public readonly isLoading = signal(true);
   public readonly reloadDialogOpen = signal(false);
   public readonly reloadRequired = signal(false);
   public readonly selectedDoor = signal<MinAdventSharedDoorContentDto | null>(null);
+  public readonly reactions: Exclude<MinAdventSharedDoorReactionUpdateDto['reaction'], null>[] = [
+    '❤️',
+    '😍',
+    '😂',
+    '🥹',
+    '😭',
+  ];
 
   private readonly token: string;
 
@@ -164,6 +173,59 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     await this.loadCalendar();
   }
 
+  public async updateDoorReaction(reaction: MinAdventSharedDoorReactionUpdateDto['reaction']): Promise<void> {
+    const calendar = this.calendar();
+    const door = this.selectedDoor();
+    if (
+      !calendar ||
+      !door ||
+      door.status !== 'OPENED' ||
+      calendar.status !== 'PUBLISHED' ||
+      this.isSavingReaction() ||
+      door.reaction === reaction
+    ) {
+      return;
+    }
+
+    this.isSavingReaction.set(true);
+    this.doorError.set('');
+    try {
+      const response = await this.calendarService.updateSharedDoorReaction(this.token, door.day, {
+        expectedVersion: calendar.version,
+        reaction,
+      });
+      this.calendar.update((current) =>
+        current === null
+          ? null
+          : {
+              ...current,
+              version: response.version,
+              doors: current.doors.map((item) =>
+                item.day === response.day ? { ...item, reaction: response.reaction } : item,
+              ),
+            },
+      );
+      this.selectedDoor.update((current) =>
+        current?.day === response.day ? { ...current, reaction: response.reaction } : current,
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        this.doorError.set('Der Kalender wurde zwischenzeitlich geändert. Lade die Übersicht neu.');
+        this.reloadRequired.set(true);
+        this.reloadDialogOpen.set(true);
+      } else if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.doorError.set('Dieser Adventskalender ist nicht verfügbar.');
+        this.reloadRequired.set(false);
+      } else if (error instanceof HttpErrorResponse && error.status === 429) {
+        this.doorError.set('Zu viele Reaktionen in kurzer Zeit. Bitte versuche es später erneut.');
+      } else {
+        this.doorError.set('Die Reaktion konnte nicht gespeichert werden. Bitte versuche es erneut.');
+      }
+    } finally {
+      this.isSavingReaction.set(false);
+    }
+  }
+
   public async selectDoor(day: number): Promise<void> {
     const calendar = this.calendar();
     const door = calendar?.doors.find((item) => item.day === day);
@@ -211,7 +273,9 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
         : {
             ...calendar,
             version: response.version,
-            doors: calendar.doors.map((door) => (door.day === response.day ? { ...door, status: 'OPENED' } : door)),
+            doors: calendar.doors.map((door) =>
+              door.day === response.day ? { ...door, status: 'OPENED', reaction: response.reaction } : door,
+            ),
           },
     );
   }

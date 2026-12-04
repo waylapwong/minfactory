@@ -54,4 +54,27 @@ describe('MinAdventSharedController', () => {
       });
     });
   });
+
+  describe('updateDoorReaction()', () => {
+    it('forwards the reaction request and returns its response', async () => {
+      const input = { expectedVersion: 3, reaction: '❤️' } as const;
+      const response = { day: 1, reaction: '❤️', version: 4 };
+      calendarService.updateSharedDoorReaction.mockResolvedValue(response);
+
+      await expect(controller.updateDoorReaction('a'.repeat(64), 1, input)).resolves.toBe(response);
+      expect(calendarService.updateSharedDoorReaction).toHaveBeenCalledWith('a'.repeat(64), 1, input);
+    });
+
+    it('returns the neutral unavailable error for invalid tokens', async () => {
+      await expect(
+        controller.updateDoorReaction('b'.repeat(64), 1, { expectedVersion: 1, reaction: null }),
+      ).rejects.toMatchObject({
+        status: 404,
+        response: {
+          code: 'SHARED_CALENDAR_UNAVAILABLE',
+          message: 'Dieser Adventskalender ist nicht verfügbar.',
+        },
+      });
+    });
+  });
 });
