@@ -178,6 +178,29 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.dedicationError()).toContain('zwischenzeitlich geändert');
     });
 
+    it('preserves edits made while a dedication save is in progress', async () => {
+      const current = createMinAdventCalendar({ dedication: null, version: 4 });
+      const submittedDedication = 'First draft';
+      const newerDedication = 'Newer draft';
+      let resolveUpdate!: (calendar: ReturnType<typeof createMinAdventCalendar>) => void;
+      component.calendar.set(current);
+      component.form.controls.dedication.setValue(submittedDedication);
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.returnValue(
+        new Promise((resolve) => {
+          resolveUpdate = resolve;
+        }),
+      );
+
+      const save = component.saveDedication();
+      component.form.controls.dedication.setValue(newerDedication);
+      resolveUpdate(createMinAdventCalendar({ ...current, dedication: submittedDedication, version: 5 }));
+      await save;
+
+      expect(component.calendar()?.dedication).toBe(submittedDedication);
+      expect(component.form.controls.dedication.value).toBe(newerDedication);
+      expect(component.hasUnsavedDedicationChanges()).toBeTrue();
+    });
+
     it('does not save overlong values or allow editing closed calendars', async () => {
       component.calendar.set(createMinAdventCalendar());
       component.form.controls.dedication.setValue('😀'.repeat(512));
@@ -201,6 +224,27 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.getDoorStatusLabel('EMPTY')).toBe('Leer');
       expect(component.getDoorStatusLabel('FILLED')).toBe('Befüllt');
       expect(component.getDoorStatusLabel('OPENED')).toBe('Geöffnet');
+    });
+  });
+
+  describe('canDeactivate()', () => {
+    it('asks before leaving when a dedication draft is unsaved', () => {
+      component.calendar.set(createMinAdventCalendar({ dedication: null }));
+      component.form.controls.dedication.setValue('Unsaved note');
+      const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+
+      expect(component.canDeactivate()).toBeFalse();
+      expect(confirmSpy).toHaveBeenCalledWith('Ungespeicherte Widmungsänderungen verwerfen?');
+    });
+
+    it('warns before unloading the page with an unsaved dedication', () => {
+      component.calendar.set(createMinAdventCalendar({ dedication: null }));
+      component.form.controls.dedication.setValue('Unsaved note');
+      const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+
+      component.warnBeforeUnload(event);
+
+      expect(event.defaultPrevented).toBeTrue();
     });
   });
 

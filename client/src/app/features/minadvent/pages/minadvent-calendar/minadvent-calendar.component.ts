@@ -107,7 +107,7 @@ export class MinAdventCalendarComponent implements OnInit {
 
   @HostListener('window:beforeunload', ['$event'])
   public warnBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.hasUnsavedDoorChanges()) {
+    if (this.hasUnsavedDoorChanges() || this.hasUnsavedDedicationChanges()) {
       event.preventDefault();
     }
   }
@@ -117,7 +117,18 @@ export class MinAdventCalendarComponent implements OnInit {
   }
 
   public canDeactivate(): boolean {
-    return this.confirmDiscardDoorDraft();
+    const hasUnsavedDoorDraft = this.hasUnsavedDoorChanges();
+    const hasUnsavedDedicationDraft = this.hasUnsavedDedicationChanges();
+    if (!hasUnsavedDoorDraft && !hasUnsavedDedicationDraft) {
+      return true;
+    }
+    if (hasUnsavedDoorDraft && hasUnsavedDedicationDraft) {
+      return window.confirm('Ungespeicherte Türchen- und Widmungsänderungen verwerfen?');
+    }
+    if (hasUnsavedDoorDraft) {
+      return this.confirmDiscardDoorDraft();
+    }
+    return window.confirm('Ungespeicherte Widmungsänderungen verwerfen?');
   }
 
   public async closeDoor(): Promise<void> {
@@ -292,6 +303,11 @@ export class MinAdventCalendarComponent implements OnInit {
     return this.getDoorText() !== this.originalDoorText;
   }
 
+  public hasUnsavedDedicationChanges(): boolean {
+    const calendar = this.calendar();
+    return calendar !== null && this.getDedicationValue() !== calendar.dedication;
+  }
+
   public isDoorFormValid(): boolean {
     return [...this.doorText.value].length <= 512;
   }
@@ -426,15 +442,19 @@ export class MinAdventCalendarComponent implements OnInit {
     if (this.getDedicationValue() === calendar.dedication) {
       return;
     }
+    const dedication = this.getDedicationValue();
     this.isSavingDedication.set(true);
     this.dedicationError.set('');
     try {
       const updatedCalendar = await this.calendarService.updateCalendar(calendar.id, {
-        dedication: this.getDedicationValue(),
+        dedication,
         expectedVersion: calendar.version,
       });
       this.calendar.set(updatedCalendar);
-      control.setValue(updatedCalendar.dedication ?? '');
+      if (this.getDedicationValue() === dedication) {
+        control.setValue(updatedCalendar.dedication ?? '');
+        control.markAsPristine();
+      }
       this.syncMetadataReadOnlyState();
     } catch (error) {
       this.dedicationError.set(
