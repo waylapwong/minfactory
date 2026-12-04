@@ -15,5 +15,6 @@ export interface MinAdventCalendarUpdateDto {
     expectedVersion: number;
     recipientName?: string;
     title?: string;
+    dedication?: string | null;
 }
 

@@ -17,6 +17,7 @@ export interface MinAdventCalendarDto {
     id: string;
     title: string;
     recipientName: string;
+    dedication: string | null;
     year: number;
     version: number;
     status: MinAdventCalendarStatus;

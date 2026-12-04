@@ -26,6 +26,7 @@ export class MinAdventDomainMapper {
     dto.id = domain.id;
     dto.title = domain.title;
     dto.recipientName = domain.recipientName;
+    dto.dedication = domain.dedication;
     dto.year = domain.year;
     dto.version = domain.version;
     dto.status = domain.status;
@@ -59,6 +60,7 @@ export class MinAdventDomainMapper {
     entity.year = domain.year;
     entity.title = domain.title;
     entity.recipientName = domain.recipientName;
+    entity.dedication = domain.dedication;
     entity.version = domain.version;
     entity.status = domain.status;
     entity.activeToken = domain.activeToken;

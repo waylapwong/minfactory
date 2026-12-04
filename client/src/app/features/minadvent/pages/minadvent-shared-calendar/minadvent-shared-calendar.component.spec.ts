@@ -63,6 +63,36 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(fixture.nativeElement.textContent).not.toContain('Alex');
     });
 
+    it('shows a non-empty dedication above the countdown as plain text with line breaks', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+        createMinAdventSharedCalendarDto({ dedication: '<b>For Alex</b>\n\nEnjoy!' }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 10, 30, 22, 59, 59));
+      fixture.detectChanges();
+
+      const dedication = fixture.nativeElement.querySelector('[aria-label="Persönliche Widmung"]') as HTMLElement;
+      const countdown = fixture.nativeElement.querySelector('[aria-label="Countdown bis zum 1. Dezember"]');
+
+      expect(dedication.tagName).toBe('P');
+      expect(dedication.textContent).toBe('<b>For Alex</b>\n\nEnjoy!');
+      expect(dedication.querySelector('b')).toBeNull();
+      expect(dedication.className).toContain('whitespace-pre-wrap');
+      expect(dedication.className).toContain('text-gray-700');
+      expect(dedication.className).not.toContain('border-');
+      expect(dedication.className).not.toContain('bg-');
+      expect(dedication.compareDocumentPosition(countdown) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('does not render a dedication section when no dedication exists', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(fixture.nativeElement.querySelector('[aria-label="Persönliche Widmung"]')).toBeNull();
+    });
+
     it('shows all 24 status-only doors from December 1 at midnight in Europe/Berlin', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
       fixture.detectChanges();

@@ -6,6 +6,8 @@ import { MinAdventDoorEntity } from './minadvent-door.entity';
 export class MinAdventCalendarEntity {
   @Column({ name: 'active_token', type: 'varchar', length: 64, nullable: true, unique: true })
   public activeToken!: string | null;
+  @Column({ type: 'text', nullable: true })
+  public dedication!: string | null;
   @Column({ name: 'owner_id', type: 'varchar', length: 36 })
   public ownerId!: string;
   @Column({ name: 'recipient_name', type: 'varchar', length: 50 })

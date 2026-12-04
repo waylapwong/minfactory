@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -102,7 +103,12 @@ describe('MinAdventCalendarComponent', () => {
 
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar).toHaveBeenCalledWith('calendar-id');
       expect(component.calendar()?.id).toBe('calendar-id');
-      expect(component.form.getRawValue()).toEqual({ recipientName: 'Alex', title: 'Adventskalender', year: 2026 });
+      expect(component.form.getRawValue()).toEqual({
+        dedication: '',
+        recipientName: 'Alex',
+        title: 'Adventskalender',
+        year: 2026,
+      });
       expect(component.isLoading()).toBeFalse();
     });
 
@@ -115,6 +121,101 @@ describe('MinAdventCalendarComponent', () => {
 
       expect(component.form.controls.title.disabled).toBeTrue();
       expect(component.form.controls.recipientName.disabled).toBeTrue();
+      expect(component.form.controls.dedication.disabled).toBeTrue();
+    });
+  });
+
+  describe('saveDedication()', () => {
+    it('saves a multi-line dedication with the current global version', async () => {
+      const current = createMinAdventCalendar({ dedication: null, version: 4 });
+      const dedication = 'For Alex\n\nWith love';
+      component.calendar.set(current);
+      component.form.controls.dedication.setValue(dedication);
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.resolveTo(
+        createMinAdventCalendar({ ...current, dedication, version: 5 }),
+      );
+
+      await component.saveDedication();
+
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).toHaveBeenCalledWith(current.id, {
+        dedication,
+        expectedVersion: 4,
+      });
+      expect(component.calendar()?.dedication).toBe(dedication);
+      expect(component.calendar()?.version).toBe(5);
+    });
+
+    it('saves whitespace-only input as an empty dedication', async () => {
+      const current = createMinAdventCalendar({ dedication: 'Previous note', version: 4 });
+      component.calendar.set(current);
+      component.form.controls.dedication.setValue(' \n ');
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.resolveTo(
+        createMinAdventCalendar({ ...current, dedication: null, version: 5 }),
+      );
+
+      await component.saveDedication();
+
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).toHaveBeenCalledWith(current.id, {
+        dedication: null,
+        expectedVersion: 4,
+      });
+      expect(component.form.controls.dedication.value).toBe('');
+    });
+
+    it('shows a version conflict and preserves the local dedication draft', async () => {
+      const current = createMinAdventCalendar({ dedication: null, version: 4 });
+      const dedication = 'My unsaved note';
+      component.calendar.set(current);
+      component.form.controls.dedication.setValue(dedication);
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.rejectWith(
+        new HttpErrorResponse({ status: 409, error: { code: 'VERSION_CONFLICT' } }),
+      );
+
+      await component.saveDedication();
+
+      expect(component.form.controls.dedication.value).toBe(dedication);
+      expect(component.calendar()?.dedication).toBeNull();
+      expect(component.dedicationError()).toContain('zwischenzeitlich geändert');
+    });
+
+    it('preserves edits made while a dedication save is in progress', async () => {
+      const current = createMinAdventCalendar({ dedication: null, version: 4 });
+      const submittedDedication = 'First draft';
+      const newerDedication = 'Newer draft';
+      let resolveUpdate!: (calendar: ReturnType<typeof createMinAdventCalendar>) => void;
+      component.calendar.set(current);
+      component.form.controls.dedication.setValue(submittedDedication);
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.returnValue(
+        new Promise((resolve) => {
+          resolveUpdate = resolve;
+        }),
+      );
+
+      const save = component.saveDedication();
+      component.form.controls.dedication.setValue(newerDedication);
+      resolveUpdate(createMinAdventCalendar({ ...current, dedication: submittedDedication, version: 5 }));
+      await save;
+
+      expect(component.calendar()?.dedication).toBe(submittedDedication);
+      expect(component.form.controls.dedication.value).toBe(newerDedication);
+      expect(component.hasUnsavedDedicationChanges()).toBeTrue();
+    });
+
+    it('does not save overlong values or allow editing closed calendars', async () => {
+      component.calendar.set(createMinAdventCalendar());
+      component.form.controls.dedication.setValue('😀'.repeat(512));
+      expect(component.isDedicationFormValid()).toBeTrue();
+
+      component.form.controls.dedication.setValue('A'.repeat(513));
+      expect(component.isDedicationFormValid()).toBeFalse();
+      await component.saveDedication();
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
+
+      component.calendar.set(createMinAdventCalendar({ status: 'CLOSED' }));
+      component.form.controls.dedication.setValue('New note');
+      expect(component.isDedicationSaveDisabled()).toBeTrue();
+      await component.saveDedication();
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
     });
   });
 
@@ -123,6 +224,27 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.getDoorStatusLabel('EMPTY')).toBe('Leer');
       expect(component.getDoorStatusLabel('FILLED')).toBe('Befüllt');
       expect(component.getDoorStatusLabel('OPENED')).toBe('Geöffnet');
+    });
+  });
+
+  describe('canDeactivate()', () => {
+    it('asks before leaving when a dedication draft is unsaved', () => {
+      component.calendar.set(createMinAdventCalendar({ dedication: null }));
+      component.form.controls.dedication.setValue('Unsaved note');
+      const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+
+      expect(component.canDeactivate()).toBeFalse();
+      expect(confirmSpy).toHaveBeenCalledWith('Ungespeicherte Widmungsänderungen verwerfen?');
+    });
+
+    it('warns before unloading the page with an unsaved dedication', () => {
+      component.calendar.set(createMinAdventCalendar({ dedication: null }));
+      component.form.controls.dedication.setValue('Unsaved note');
+      const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+
+      component.warnBeforeUnload(event);
+
+      expect(event.defaultPrevented).toBeTrue();
     });
   });
 

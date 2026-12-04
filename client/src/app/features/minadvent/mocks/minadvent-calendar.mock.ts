@@ -11,6 +11,7 @@ export const MINADVENT_CALENDAR_DTO_MOCK: MinAdventCalendarDto = {
   published: false,
   status: 'DRAFT',
   recipientName: 'Alex',
+  dedication: null,
   title: 'Adventskalender',
   version: 1,
   year: 2026,
@@ -24,6 +25,7 @@ export const MINADVENT_CALENDAR_MOCK: MinAdventCalendar = {
 export const MINADVENT_SHARED_CALENDAR_DTO_MOCK: MinAdventSharedCalendarDto = {
   title: 'Adventskalender',
   recipientName: 'Alex',
+  dedication: null,
   year: 2026,
   version: 1,
   status: 'PUBLISHED',

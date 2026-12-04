@@ -10,6 +10,12 @@ export class MinAdventDtoMapper {
       ...domain,
       title: dto.title?.trim() ?? domain.title,
       recipientName: dto.recipientName?.trim() ?? domain.recipientName,
+      dedication:
+        dto.dedication === undefined
+          ? domain.dedication
+          : dto.dedication === null || dto.dedication.trim().length === 0
+            ? null
+            : dto.dedication,
     };
   }
 

@@ -9,6 +9,9 @@ export class MinAdventSharedCalendarDto {
   @ApiProperty()
   public recipientName!: string;
 
+  @ApiProperty({ type: 'string', nullable: true, maxLength: 512 })
+  public dedication!: string | null;
+
   @ApiProperty()
   public year!: number;
 

@@ -7,6 +7,7 @@ export class MinAdventDomainMapper {
       id: dto.id,
       title: dto.title,
       recipientName: dto.recipientName,
+      dedication: dto.dedication,
       year: dto.year,
       version: dto.version,
       published: dto.published,
