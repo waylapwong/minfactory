@@ -870,9 +870,10 @@
         "properties": {
           "day": { "type": "number", "minimum": 1, "maximum": 24 },
           "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
-          "text": { "type": "string" }
+          "text": { "type": "string" },
+          "openedAt": { "type": "string", "format": "date-time", "nullable": true }
         },
-        "required": ["day", "status", "text"]
+        "required": ["day", "status", "text", "openedAt"]
       },
       "MinAdventCalendarDto": {
         "type": "object",

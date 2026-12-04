@@ -241,6 +241,7 @@ describe('MinAdventCalendarRepository', () => {
         day: 1,
         status: MinAdventDoorStatus.Filled,
         text: 'Surprise',
+        openedAt: null,
       });
       transaction.calendar.activeToken = 'a'.repeat(64);
       transaction.calendar.status = MinAdventCalendarStatus.Published;
@@ -259,12 +260,13 @@ describe('MinAdventCalendarRepository', () => {
       });
       expect(transaction.doorRepository.update).toHaveBeenCalledWith(
         { id: door.id },
-        { status: MinAdventDoorStatus.Opened },
+        { status: MinAdventDoorStatus.Opened, openedAt: expect.any(Date) },
       );
       expect(transaction.calendarRepository.update).toHaveBeenCalledWith(
         { id: 'calendar-1', version: 1 },
         { version: 2 },
       );
+      expect(transaction.calendarRepository.update).toHaveBeenCalledTimes(1);
       expect(result.firstOpened).toBe(true);
       expect(result.calendar.version).toBe(2);
     });
@@ -316,11 +318,14 @@ describe('MinAdventCalendarRepository', () => {
     it('returns already opened content without a mutation when the expected version is current', async () => {
       transaction.calendar.status = MinAdventCalendarStatus.Published;
       transaction.calendar.activeToken = 'a'.repeat(64);
+      const openedAt = new Date('2026-12-01T10:15:00.000Z');
       const door = Object.assign(new MinAdventDoorEntity(), {
         id: 'door-1',
         calendarId: 'calendar-1',
         day: 1,
         status: MinAdventDoorStatus.Opened,
+        openedAt,
+        openedAt: new Date('2026-12-01T10:15:00.000Z'),
       });
       const filledDoor = Object.assign(new MinAdventDoorEntity(), {
         id: 'door-2',
@@ -335,6 +340,7 @@ describe('MinAdventCalendarRepository', () => {
       expect(result.firstOpened).toBe(false);
       expect(result.calendar.doors).toHaveLength(2);
       expect(result.calendar.doors[1].status).toBe(MinAdventDoorStatus.Filled);
+      expect(result.calendar.doors[0].openedAt).toEqual(openedAt);
       expect(transaction.doorRepository.update).not.toHaveBeenCalled();
       expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
     });
@@ -352,7 +358,7 @@ describe('MinAdventCalendarRepository', () => {
       transaction.calendarRepository.findOne.mockResolvedValue({
         ...transaction.calendar,
         version: 2,
-        doors: [{ ...door, status: MinAdventDoorStatus.Filled }],
+        doors: [{ ...door, status: MinAdventDoorStatus.Filled, openedAt: null }],
       });
       return door;
     }
@@ -409,13 +415,14 @@ describe('MinAdventCalendarRepository', () => {
       expect(transaction.doorQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
       expect(transaction.doorRepository.update).toHaveBeenCalledWith(
         { id: door.id },
-        { status: MinAdventDoorStatus.Filled },
+        { status: MinAdventDoorStatus.Filled, openedAt: null },
       );
       expect(transaction.calendarRepository.update).toHaveBeenCalledWith(
         { id: 'calendar-1', ownerId: 'owner-1', version: 1 },
         { version: 2 },
       );
       expect(updated.version).toBe(2);
+      expect(updated.doors[0].openedAt).toBeNull();
     });
 
     it('rejects a door that is not OPENED without writing', async () => {

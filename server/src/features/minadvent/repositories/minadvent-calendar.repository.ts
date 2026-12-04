@@ -61,7 +61,7 @@ export class MinAdventCalendarRepository {
           message: 'Nur geöffnete Türchen können geschlossen werden.',
         });
       }
-      await doorRepository.update({ id: door.id }, { status: MinAdventDoorStatus.Filled });
+      await doorRepository.update({ id: door.id }, { status: MinAdventDoorStatus.Filled, openedAt: null });
       const result = await calendarRepository.update(
         { id: calendarId, ownerId, version: expectedVersion },
         { version: expectedVersion + 1 },
@@ -226,7 +226,7 @@ export class MinAdventCalendarRepository {
           message: 'Dieses Türchen ist noch nicht freigegeben.',
         });
       }
-      await doorRepository.update({ id: door.id }, { status: MinAdventDoorStatus.Opened });
+      await doorRepository.update({ id: door.id }, { status: MinAdventDoorStatus.Opened, openedAt: new Date() });
       const update = await calendarRepository.update(
         { id: calendar.id, version: expectedVersion },
         { version: expectedVersion + 1 },

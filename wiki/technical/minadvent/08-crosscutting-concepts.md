@@ -8,6 +8,8 @@
 
 Vorhandene Firebase Authentication und minFactory-Benutzerintegration nutzen. Ersteller-Routen registrieren die Guards in dieser Reihenfolge: `FirebaseGuard`, `MinFactoryUserGuard`, `AuthorizationGuard`. `FirebaseGuard` validiert den Bearer-Token und setzt `request.identity`; `MinFactoryUserGuard` löst daraus den minFactory-Domänenbenutzer auf, den `@User()` bereitstellt; `AuthorizationGuard` wertet die mit `@Can()` deklarierte Policy aus. Ressourcenabhängige Eigentümerprüfung erfolgt in Service/Policy mit der vorhandenen `AuthorizationService`-/`@Can()`-Architektur: nur eigene Kalender verwalten, fremder Kalender → **403** ohne Inhaltsfreigabe. Eigenschaftsprüfung ist bei Listen ebenso wichtig wie bei einzelnen Mutationen. Nicht dem vom Client gelieferten Owner vertrauen.
 
+Der letzte Türchen-Öffnungszeitpunkt ist ein owner-only Verhaltensdatum und wird ausschließlich über die authentifizierte Kalenderverwaltung bereitgestellt. Shared-Responses enthalten ihn nicht. Gespeichert wird nur der letzte Zeitpunkt; beim Schließen des Türchens wird er gelöscht, und die Kaskadenlöschung des Kalenders entfernt ihn ebenfalls. Bestands-Türchen ohne Zeitpunkt bleiben NULL, ohne einen Wert aus anderen Daten abzuleiten.
+
 #### 2. Öffentliche Empfängerlinks
 
 Ein Kalender besitzt vor **ausdrücklicher Veröffentlichung keinen** Shared Token. Veröffentlichen erzeugt mit kryptografischem CSPRNG **mindestens 256 Bit Entropie**; pro Kalender höchstens ein aktiver Token. Fachlich bewusst gewählte Klartextspeicherung in der Datenbank erhöht den Schutzbedarf: Token nie in Logs, Tracing-Daten, Telemetrie oder Client-Fehlermeldungen schreiben; DB-Zugriff begrenzen, Backups schützen. Keine Tokenhistorie nötig.

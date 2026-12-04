@@ -15,6 +15,16 @@ import { Color } from '../../../../shared/enums/color.enum';
 import { MinAdventDoor } from '../../models/minadvent-calendar.model';
 import { MinAdventCalendarService } from '../../services/minadvent-calendar.service';
 
+const BERLIN_OPENED_AT_FORMATTER = new Intl.DateTimeFormat('de-DE', {
+  timeZone: 'Europe/Berlin',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 @Component({
   selector: 'min-advent-calendar',
   templateUrl: './minadvent-calendar.component.html',
@@ -119,7 +129,9 @@ export class MinAdventCalendarComponent implements OnInit {
       const result = await this.calendarService.closeDoor(calendar.id, door.day, calendar.version);
       this.calendar.set({
         ...calendar,
-        doors: calendar.doors.map((item) => (item.day === door.day ? { ...item, status: 'FILLED' } : item)),
+        doors: calendar.doors.map((item) =>
+          item.day === door.day ? { ...item, status: 'FILLED', openedAt: null } : item,
+        ),
         version: result.version,
       });
       this.syncMetadataReadOnlyState();
@@ -226,6 +238,16 @@ export class MinAdventCalendarComponent implements OnInit {
       case 'OPENED':
         return 'Geöffnet';
     }
+  }
+
+  public getDoorOpenedAtLabel(door: MinAdventDoor): string | null {
+    if (door.status !== 'OPENED') {
+      return null;
+    }
+    if (!door.openedAt) {
+      return 'Öffnungszeitpunkt unbekannt';
+    }
+    return `Geöffnet am ${BERLIN_OPENED_AT_FORMATTER.format(new Date(door.openedAt))}`;
   }
 
   public getSharingDialogMessage(): string {

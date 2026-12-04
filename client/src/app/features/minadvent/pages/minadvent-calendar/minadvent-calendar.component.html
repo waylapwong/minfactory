@@ -189,6 +189,9 @@
               >
                 {{ getDoorStatusLabel(door.status) }}
               </min-badge>
+              @if (getDoorOpenedAtLabel(door); as openedAtLabel) {
+                <p class="mt-2 text-sm text-gray-700">{{ openedAtLabel }}</p>
+              }
             </div>
             <section>
               @if (canCloseDoor(door)) {

@@ -84,6 +84,27 @@ describe('MinAdventCalendarService', () => {
     await expect(service.get(owner, 'calendar-1')).rejects.toBeInstanceOf(ForbiddenException);
   });
 
+  it('returns the opened timestamp in the owner calendar DTO', async () => {
+    const openedAt = new Date('2026-12-01T10:15:00.000Z');
+    const calendar = Object.assign(new MinAdventCalendarEntity(), {
+      id: 'calendar-1',
+      ownerId: owner.id,
+      doors: [
+        Object.assign(new MinAdventDoorEntity(), {
+          day: 1,
+          status: MinAdventDoorStatus.Opened,
+          text: 'Surprise',
+          openedAt,
+        }),
+      ],
+    });
+    repository.findById.mockResolvedValue(calendar);
+
+    const result = await service.get(owner, calendar.id);
+
+    expect(result.doors[0].openedAt).toEqual(openedAt);
+  });
+
   it('rejects metadata changes made with an outdated global version', async () => {
     const calendar = new MinAdventCalendarEntity();
     calendar.id = 'calendar-1';
@@ -282,7 +303,14 @@ describe('MinAdventCalendarService', () => {
         version: 3,
         status: MinAdventCalendarStatus.Published,
         activeToken: 'c'.repeat(64),
-        doors: [{ day: 1, status: MinAdventDoorStatus.Filled, text: 'private' }],
+        doors: [
+          Object.assign(new MinAdventDoorEntity(), {
+            day: 1,
+            status: MinAdventDoorStatus.Filled,
+            text: 'private',
+            openedAt: new Date('2026-12-01T10:15:00.000Z'),
+          }),
+        ],
       });
       repository.findByActiveToken.mockResolvedValue(calendar);
 
@@ -298,6 +326,7 @@ describe('MinAdventCalendarService', () => {
         doors: [{ day: 1, status: MinAdventDoorStatus.Filled }],
       });
       expect(result?.doors[0]).not.toHaveProperty('text');
+      expect(result?.doors[0]).not.toHaveProperty('openedAt');
     });
 
     it('returns unavailable for malformed or inactive tokens', async () => {
@@ -321,6 +350,7 @@ describe('MinAdventCalendarService', () => {
               day: 2,
               status: MinAdventDoorStatus.Opened,
               text: 'Surprise\n\nSecond line',
+              openedAt: new Date('2026-12-01T10:15:00.000Z'),
             }),
           ],
         }),

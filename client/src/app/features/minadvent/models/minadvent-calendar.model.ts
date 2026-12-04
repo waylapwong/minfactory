@@ -16,6 +16,7 @@ export interface MinAdventCalendarGroup {
 
 export interface MinAdventDoor {
   day: number;
+  openedAt: string | null;
   status: 'EMPTY' | 'FILLED' | 'OPENED';
   text: string;
 }

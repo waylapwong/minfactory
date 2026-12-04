@@ -16,6 +16,7 @@ export interface MinAdventDoorDto {
     day: number;
     status: MinAdventDoorStatus;
     text: string;
+    openedAt: string | null;
 }
 export namespace MinAdventDoorDto {
 }

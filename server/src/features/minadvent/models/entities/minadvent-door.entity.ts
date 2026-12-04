@@ -12,6 +12,8 @@ export class MinAdventDoorEntity {
   public status!: MinAdventDoorStatus;
   @Column({ type: 'longtext' })
   public text!: string;
+  @Column({ name: 'opened_at', type: 'datetime', precision: 3, nullable: true })
+  public openedAt!: Date | null;
   @ManyToOne(() => MinAdventCalendarEntity, (calendar) => calendar.doors, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'calendar_id' })
   public calendar!: MinAdventCalendarEntity;

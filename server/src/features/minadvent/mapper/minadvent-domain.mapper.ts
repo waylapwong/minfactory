@@ -15,6 +15,7 @@ export class MinAdventDomainMapper {
       entity.day = door.day;
       entity.status = door.status;
       entity.text = door.text;
+      entity.openedAt = door.openedAt;
       return entity;
     });
   }
@@ -33,6 +34,7 @@ export class MinAdventDomainMapper {
       doorDto.day = door.day;
       doorDto.status = door.status;
       doorDto.text = door.text;
+      doorDto.openedAt = door.openedAt;
       return doorDto;
     });
     return dto;
