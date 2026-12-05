@@ -6,6 +6,7 @@
     [attr.aria-invalid]="isFormControlInvalid() ? 'true' : null"
     [formControl]="formControlInput()"
     [id]="id()"
+    [attr.placeholder]="placeholder() || null"
     [attr.maxlength]="nativeMaxLength() === undefined ? maxLength() : nativeMaxLength()"
     [rows]="rows()"
     [class]="
