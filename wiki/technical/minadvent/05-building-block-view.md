@@ -234,7 +234,7 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 #### 2. Ersteller-Ansichten
 
-- **Verwaltung:** aktuelle Kalender zuerst, vergangene nach Jahr gruppiert; jeder Kalender zeigt Titel, Jahr und Status (`DRAFT`, `PUBLISHED`, `ARCHIVED`).
+- **Verwaltung:** aktive Kalender nach Jahr gruppiert, aktuelles Jahr zuerst und danach absteigend; archivierte Kalender erscheinen darunter separat nach Erstellungsdatum absteigend. Jeder Kalender zeigt Titel, Jahr und Status (`DRAFT`, `PUBLISHED`, `ARCHIVED`).
 - **Create-Form:** Titel/Empfängername (je max. 50 Zeichen) und **Pflichtfeld Kalenderjahr**, initial aktuelles Jahr, Vergangenheit/Zukunft erlaubt.
 - **Editor:** 24er-Raster mit `EMPTY`, `FILLED`, `OPENED`, „X von 24 Türchen befüllt“ und geöffneter Gesamtzahl. Jahr nur lesbar, Titel und Empfängername getrennt speicherbar; pro Türchen ein mehrzeiliges Textfeld mit maximal 512 Zeichen. Leere und Whitespace-only Inhalte gelten als `EMPTY`. Ein migrierter überlanger Text bleibt vollständig sichtbar und muss vor dem nächsten Speichern manuell gekürzt werden.
 - **Speichern:** ein einzelner `PUT` speichert den Türchentext. Entwurfsdirty-State, Verlassenwarnung und Bestätigung vor Verwerfen.

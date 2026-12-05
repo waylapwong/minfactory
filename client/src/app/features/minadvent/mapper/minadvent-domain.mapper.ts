@@ -4,6 +4,7 @@ import { MinAdventCalendar } from '../models/minadvent-calendar.model';
 export class MinAdventDomainMapper {
   public static toCalendar(dto: MinAdventCalendarDto): MinAdventCalendar {
     return {
+      createdAt: dto.createdAt,
       id: dto.id,
       title: dto.title,
       recipientName: dto.recipientName,

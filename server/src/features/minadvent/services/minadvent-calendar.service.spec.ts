@@ -106,6 +106,20 @@ describe('MinAdventCalendarService', () => {
     expect(result.doors[0].openedAt).toEqual(openedAt);
   });
 
+  it('returns the creation timestamp in the owner calendar DTO', async () => {
+    const createdAt = new Date('2024-01-01T00:00:00.000Z');
+    const calendar = Object.assign(new MinAdventCalendarEntity(), {
+      id: 'calendar-1',
+      ownerId: owner.id,
+      createdAt,
+    });
+    repository.findById.mockResolvedValue(calendar);
+
+    const result = await service.get(owner, calendar.id);
+
+    expect(result.createdAt).toEqual(createdAt);
+  });
+
   it('rejects metadata changes made with an outdated global version', async () => {
     const calendar = new MinAdventCalendarEntity();
     calendar.id = 'calendar-1';

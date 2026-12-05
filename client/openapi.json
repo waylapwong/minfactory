@@ -939,12 +939,24 @@
           "recipientName": { "type": "string", "maxLength": 50 },
           "dedication": { "type": "string", "nullable": true, "maxLength": 512 },
           "year": { "type": "number" },
+          "createdAt": { "type": "string", "format": "date-time" },
           "version": { "type": "number" },
           "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventCalendarStatus" }] },
           "published": { "type": "boolean" },
           "doors": { "type": "array", "items": { "$ref": "#/components/schemas/MinAdventDoorDto" } }
         },
-        "required": ["id", "title", "recipientName", "dedication", "year", "version", "status", "published", "doors"]
+        "required": [
+          "id",
+          "title",
+          "recipientName",
+          "dedication",
+          "year",
+          "createdAt",
+          "version",
+          "status",
+          "published",
+          "doors"
+        ]
       },
       "MinAdventCalendarCreateDto": {
         "type": "object",

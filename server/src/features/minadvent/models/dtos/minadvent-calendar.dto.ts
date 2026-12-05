@@ -18,6 +18,9 @@ export class MinAdventCalendarDto {
   @ApiProperty()
   public year!: number;
 
+  @ApiProperty({ type: 'string', format: 'date-time' })
+  public createdAt!: Date;
+
   @ApiProperty()
   public version!: number;
 
