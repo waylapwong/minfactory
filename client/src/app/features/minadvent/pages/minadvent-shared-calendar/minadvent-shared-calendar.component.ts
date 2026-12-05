@@ -5,7 +5,6 @@ import { MinAdventSharedCalendarDto } from '../../../../core/generated/model/min
 import { MinAdventSharedDoorContentDto } from '../../../../core/generated/model/min-advent-shared-door-content-dto';
 import { MinAdventSharedDoorOpenResponseDto } from '../../../../core/generated/model/min-advent-shared-door-open-response-dto';
 import { MinAdventSharedDoorReactionUpdateDto } from '../../../../core/generated/model/min-advent-shared-door-reaction-update-dto';
-import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
@@ -46,7 +45,7 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
       }
     `,
   ],
-  imports: [BadgeComponent, ButtonComponent, CardButtonComponent, DialogComponent],
+  imports: [ButtonComponent, CardButtonComponent, DialogComponent],
   host: { class: 'block min-h-full w-full' },
 })
 export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
@@ -79,6 +78,22 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
   public readonly reloadDialogOpen = signal(false);
   public readonly reloadRequired = signal(false);
   public readonly selectedDoor = signal<MinAdventSharedDoorContentDto | null>(null);
+  public readonly todayDoor = computed(() => {
+    const calendar = this.calendar();
+    if (!calendar || calendar.status !== 'PUBLISHED') {
+      return null;
+    }
+
+    const date = this.getBerlinDateParts(this.now());
+    if (date['year'] !== calendar.year || date['month'] !== 12 || date['day'] < 1 || date['day'] > 24) {
+      return null;
+    }
+
+    return date['day'];
+  });
+  public readonly todayDateLabel = computed(() =>
+    this.todayDoor() === null ? null : BERLIN_DATE_LABEL_FORMATTER.format(new Date(this.now())),
+  );
   public readonly reactions: Exclude<MinAdventSharedDoorReactionUpdateDto['reaction'], null>[] = [
     '❤️',
     '😍',
@@ -119,16 +134,11 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     this.doorError.set('');
   }
 
-  public getDoorStatusLabel(status: string): string {
-    switch (status) {
-      case 'EMPTY':
-      case 'FILLED':
-        return 'Ungeöffnet';
-      case 'OPENED':
-        return 'Geöffnet';
-      default:
-        return 'Ungeöffnet';
+  public getDoorStatusLabel(status: string, day: number): string {
+    if (status === 'OPENED') {
+      return 'Geöffnet';
     }
+    return this.isDoorAvailable(day) ? 'Freigegeben' : 'Gesperrt';
   }
 
   public isDoorAvailable(day: number): boolean {
@@ -136,9 +146,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     if (calendar?.status === 'CLOSED') {
       return calendar.doors.find((door) => door.day === day)?.status === 'OPENED';
     }
-    const parts = Object.fromEntries(
-      BERLIN_DATE_FORMATTER.formatToParts(new Date(this.now())).map((part) => [part.type, Number(part.value)]),
-    );
+    const parts = this.getBerlinDateParts(this.now());
     return (
       calendar !== null &&
       (parts['year'] > calendar.year ||
@@ -289,9 +297,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     let timestamp = localMidnightTimestamp;
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      const dateParts = Object.fromEntries(
-        BERLIN_DATE_FORMATTER.formatToParts(new Date(timestamp)).map((part) => [part.type, Number(part.value)]),
-      );
+      const dateParts = this.getBerlinDateParts(timestamp);
       const berlinAsUtc = new Date(0);
       berlinAsUtc.setUTCFullYear(dateParts['year'], dateParts['month'] - 1, dateParts['day']);
       berlinAsUtc.setUTCHours(dateParts['hour'], dateParts['minute'], dateParts['second'], 0);
@@ -326,6 +332,12 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     this.selectedDoor.set(door);
     this.animateDoor.set(animate);
   }
+
+  private getBerlinDateParts(timestamp: number): Record<string, number> {
+    return Object.fromEntries(
+      BERLIN_DATE_FORMATTER.formatToParts(new Date(timestamp)).map((part) => [part.type, Number(part.value)]),
+    );
+  }
 }
 
 const BERLIN_DATE_FORMATTER = new Intl.DateTimeFormat('en', {
@@ -337,4 +349,9 @@ const BERLIN_DATE_FORMATTER = new Intl.DateTimeFormat('en', {
   minute: 'numeric',
   second: 'numeric',
   hourCycle: 'h23',
+});
+const BERLIN_DATE_LABEL_FORMATTER = new Intl.DateTimeFormat('de-DE', {
+  timeZone: 'Europe/Berlin',
+  day: 'numeric',
+  month: 'long',
 });
