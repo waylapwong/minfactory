@@ -1,6 +1,7 @@
 import { Component, OnInit, Signal, computed, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
+import { AlertComponent } from '../../../../shared/components/alert/alert.component';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
@@ -17,6 +18,7 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
   templateUrl: './minadvent-overview.component.html',
   host: { class: 'block min-h-full w-full' },
   imports: [
+    AlertComponent,
     BadgeComponent,
     ButtonComponent,
     CardButtonComponent,

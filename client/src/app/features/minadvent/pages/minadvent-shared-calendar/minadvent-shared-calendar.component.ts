@@ -5,6 +5,7 @@ import { MinAdventSharedCalendarDto } from '../../../../core/generated/model/min
 import { MinAdventSharedDoorContentDto } from '../../../../core/generated/model/min-advent-shared-door-content-dto';
 import { MinAdventSharedDoorOpenResponseDto } from '../../../../core/generated/model/min-advent-shared-door-open-response-dto';
 import { MinAdventSharedDoorReactionUpdateDto } from '../../../../core/generated/model/min-advent-shared-door-reaction-update-dto';
+import { AlertComponent } from '../../../../shared/components/alert/alert.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
@@ -45,7 +46,7 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
       }
     `,
   ],
-  imports: [ButtonComponent, CardButtonComponent, DialogComponent],
+  imports: [AlertComponent, ButtonComponent, CardButtonComponent, DialogComponent],
   host: { class: 'block min-h-full w-full' },
 })
 export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
@@ -67,6 +68,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     };
   });
   public readonly doorError = signal('');
+  public readonly doorErrorVariant = signal<'error' | 'info'>('error');
   public readonly error = signal('');
   public readonly isBeforeDecember: Signal<boolean> = computed(() => {
     const calendar = this.calendar();
@@ -132,6 +134,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     this.selectedDoor.set(null);
     this.animateDoor.set(false);
     this.doorError.set('');
+    this.doorErrorVariant.set('error');
   }
 
   public getDoorStatusLabel(status: string, day: number): string {
@@ -167,6 +170,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
     this.reloadRequired.set(false);
     this.reloadDialogOpen.set(false);
     this.doorError.set('');
+    this.doorErrorVariant.set('error');
     if (selectedDay && door?.status === 'OPENED') {
       try {
         this.showDoor(await this.calendarService.getSharedDoor(this.token, selectedDay), false);
@@ -198,6 +202,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
 
     this.isSavingReaction.set(true);
     this.doorError.set('');
+    this.doorErrorVariant.set('error');
     try {
       const response = await this.calendarService.updateSharedDoorReaction(this.token, door.day, {
         expectedVersion: calendar.version,
@@ -242,10 +247,12 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
       return;
     }
     this.doorError.set('');
+    this.doorErrorVariant.set('error');
     this.reloadRequired.set(false);
     this.reloadDialogOpen.set(false);
     if (door.status === 'EMPTY') {
       this.doorError.set('Dieses Türchen kann nicht geöffnet werden.');
+      this.doorErrorVariant.set('info');
       return;
     }
     this.isDoorLoading.set(true);

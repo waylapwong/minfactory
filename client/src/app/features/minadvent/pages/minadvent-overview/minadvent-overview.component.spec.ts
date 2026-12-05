@@ -106,13 +106,30 @@ describe('MinAdventOverviewComponent', () => {
       expect(fixture.nativeElement.textContent).not.toContain('Noch keine Kalender');
     });
 
-    it('uses a yellow badge for archived calendars', () => {
+    it('uses a gray badge for archived calendars', () => {
       MINADVENT_CALENDARS_SIGNAL.set([createMinAdventCalendar({ status: 'ARCHIVED' })]);
       fixture.detectChanges();
 
       const badge: HTMLElement = fixture.nativeElement.querySelector('min-badge span');
       expect(badge.textContent).toContain('Archiviert');
-      expect(badge.classList).toContain('bg-yellow-100');
+      expect(badge.classList).toContain('bg-gray-100');
+    });
+
+    it('uses green only for published calendars and gray for drafts', () => {
+      MINADVENT_CALENDARS_SIGNAL.set([
+        createMinAdventCalendar({ id: 'draft', status: 'DRAFT', title: 'Draft' }),
+        createMinAdventCalendar({ id: 'published', status: 'PUBLISHED', title: 'Published' }),
+      ]);
+      fixture.detectChanges();
+
+      const badges: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('min-badge span'));
+      const draftBadge: HTMLElement | undefined = badges.find((badge) => badge.textContent?.includes('Entwurf'));
+      const publishedBadge: HTMLElement | undefined = badges.find((badge) =>
+        badge.textContent?.includes('Freigegeben'),
+      );
+
+      expect(draftBadge?.classList).toContain('bg-gray-100');
+      expect(publishedBadge?.classList).toContain('bg-green-100');
     });
   });
 
@@ -139,6 +156,17 @@ describe('MinAdventOverviewComponent', () => {
   });
 
   describe('createCalendar()', () => {
+    it('uses green for both calendar creation actions', () => {
+      const createButton: HTMLButtonElement = fixture.nativeElement.querySelector('[aria-label="Kalender anlegen"]');
+      expect(createButton.classList).toContain('bg-green-300');
+
+      component.openCreateDialog();
+      fixture.detectChanges();
+
+      const confirmButton: HTMLButtonElement = fixture.nativeElement.querySelector('min-dialog button[type="submit"]');
+      expect(confirmButton.classList).toContain('bg-green-300');
+    });
+
     it('opens the shared dialog from the create button', () => {
       fixture.nativeElement.querySelector('[aria-label="Kalender anlegen"]').click();
       fixture.detectChanges();

@@ -34,15 +34,14 @@
         }
       </output>
     } @else if (error()) {
-      <div class="rounded-lg border-4 border-red-300 bg-red-100 p-3 text-sm text-red-500" role="alert">
-        <p class="font-bold">Fehler</p>
-        <p>{{ error() }}</p>
+      <min-alert class="mb-4" variant="error" title="Fehler">
+        {{ error() }}
         <div class="mt-3 flex justify-end">
           <min-button [color]="Color.Gray" (clicked)="loadCalendars()">
             <img src="assets/svgs/minfactory/ui/refresh.svg" alt="Erneut laden" class="h-4 w-4" />
           </min-button>
         </div>
-      </div>
+      </min-alert>
     } @else if (groups().length === 0 && archivedCalendars().length === 0) {
       <section class="flex flex-col items-center gap-3 rounded-lg bg-gray-300 p-6 text-center">
         <min-h2>Noch keine Kalender</min-h2>
@@ -74,7 +73,7 @@
                       calendar.status === 'PUBLISHED'
                         ? Color.Green
                         : calendar.status === 'ARCHIVED'
-                          ? Color.Yellow
+                          ? Color.Gray
                           : Color.Gray
                     "
                   >
@@ -111,7 +110,7 @@
               <div class="flex flex-col gap-3">
                 <p class="text-left text-sm text-gray-500">Für {{ calendar.recipientName }} · {{ calendar.year }}</p>
                 <div class="flex flex-wrap gap-2">
-                  <min-badge [color]="Color.Yellow">Archiviert</min-badge>
+                  <min-badge [color]="Color.Gray">Archiviert</min-badge>
                 </div>
               </div>
             </min-card-button>
@@ -133,7 +132,7 @@
         [showCharacterCount]="true"
       />
       @if (createForm.controls.title.touched && createForm.controls.title.invalid) {
-        <p class="mt-1 text-sm text-red-500" aria-live="assertive">Titel ist erforderlich (max. 50 Zeichen).</p>
+        <p class="mt-1 text-sm text-red-700" aria-live="assertive">Titel ist erforderlich (max. 50 Zeichen).</p>
       }
     </div>
     <div>
@@ -145,7 +144,7 @@
         [showCharacterCount]="true"
       />
       @if (createForm.controls.recipientName.touched && createForm.controls.recipientName.invalid) {
-        <p class="mt-1 text-sm text-red-500" aria-live="assertive">Empfängername ist erforderlich (max. 50 Zeichen).</p>
+        <p class="mt-1 text-sm text-red-700" aria-live="assertive">Empfängername ist erforderlich (max. 50 Zeichen).</p>
       }
     </div>
     <div>
@@ -158,13 +157,13 @@
         [formControlInput]="createForm.controls.year"
       />
       @if (createForm.controls.year.touched && createForm.controls.year.invalid) {
-        <p class="mt-1 text-sm text-red-500" aria-live="assertive">
+        <p class="mt-1 text-sm text-red-700" aria-live="assertive">
           Bitte gib ein Kalenderjahr zwischen 1 und 9999 ein.
         </p>
       }
     </div>
     @if (createError()) {
-      <p role="alert" class="text-sm text-red-600">{{ createError() }}</p>
+      <min-alert variant="error">{{ createError() }}</min-alert>
     }
     <div class="flex justify-end">
       <min-button [color]="Color.Green" [isDisabled]="createForm.invalid || isCreating()" type="submit">
@@ -181,7 +180,7 @@
       Link wird damit ungültig.
     </p>
     @if (deleteError()) {
-      <p role="alert" class="my-3 text-sm text-red-600">{{ deleteError() }}</p>
+      <min-alert class="my-3" variant="error">{{ deleteError() }}</min-alert>
     }
     <div class="flex justify-end gap-2">
       <min-button [color]="Color.Gray" [isDisabled]="isDeleting()" (clicked)="closeDeleteDialog()">
