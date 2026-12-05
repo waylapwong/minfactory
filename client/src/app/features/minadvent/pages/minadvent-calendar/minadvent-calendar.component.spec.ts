@@ -216,7 +216,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(context.textContent).toContain('2026');
       expect(context.textContent).toContain('Entwurf');
       expect(context.classList).toContain('border-4');
-      expect(context.classList).toContain('border-black');
+      expect(context.classList).toContain('border-gray-300');
     });
 
     it('removes redundant tab headings and keeps the year setting concise', () => {
@@ -425,14 +425,14 @@ describe('MinAdventCalendarComponent', () => {
 
       expect(filledDoor.classList).toContain('bg-blue-100');
       expect(filledDoor.classList).toContain('aspect-square');
-      expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('bg-blue-700');
+      expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('bg-blue-500');
       expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('top-2');
       expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('right-2');
       expect(filledDoor.querySelector('svg')).toBeNull();
       expect(filledDoor.querySelector('min-badge')).toBeNull();
       expect(openedDoor.classList).toContain('bg-green-100');
       expect(openedDoor.classList).toContain('aspect-square');
-      expect(openedDoor.querySelector('span.rounded-full')?.classList).toContain('bg-green-700');
+      expect(openedDoor.querySelector('span.rounded-full')?.classList).toContain('bg-green-500');
       expect(openedDoor.querySelector('svg')).toBeNull();
       expect(openedDoor.querySelector('span.text-lg')?.classList).toContain('absolute');
       expect(openedDoor.querySelector('span.text-lg')?.classList).toContain('top-1');
@@ -442,7 +442,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(openedDoor.querySelector('span.rounded-full')?.classList).toContain('right-2');
       expect(emptyDoor.classList).toContain('bg-yellow-100');
       expect(emptyDoor.classList).toContain('aspect-square');
-      expect(emptyDoor.querySelector('span.rounded-full')?.classList).toContain('bg-yellow-700');
+      expect(emptyDoor.querySelector('span.rounded-full')?.classList).toContain('bg-yellow-500');
       expect(emptyDoor.querySelector('svg')).toBeNull();
       expect(emptyDoor.querySelector('min-badge')).toBeNull();
       const statusSummary: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Türchenstatus"]');
