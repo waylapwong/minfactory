@@ -13,6 +13,17 @@ function selectTab(fixture: ComponentFixture<MinFactoryAppsComponent>, index: nu
   fixture.detectChanges();
 }
 
+function getActiveCardButton(fixture: ComponentFixture<MinFactoryAppsComponent>): HTMLButtonElement {
+  const activePanel: HTMLElement | null = fixture.nativeElement.querySelector('[role="tabpanel"]:not([hidden])');
+  const cardButton: HTMLButtonElement | null = activePanel?.querySelector('min-card-button button') ?? null;
+
+  if (cardButton === null) {
+    throw new Error('The active tab panel should contain an app card button.');
+  }
+
+  return cardButton;
+}
+
 describe('MinFactoryAppsComponent', () => {
   let component: MinFactoryAppsComponent;
   let fixture: ComponentFixture<MinFactoryAppsComponent>;
@@ -48,7 +59,7 @@ describe('MinFactoryAppsComponent', () => {
 
   it('should disable minPoker for visitors and regular users', () => {
     expect(component.isMinPokerAccessible()).toBeFalse();
-    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeTrue();
+    expect(getActiveCardButton(fixture).disabled).toBeTrue();
 
     MINFACTORY_USER_SERVICE_MOCK.setProfile({
       createdAt: '19.03.2026, 11:00',
@@ -58,7 +69,7 @@ describe('MinFactoryAppsComponent', () => {
     fixture.detectChanges();
 
     expect(component.isMinPokerAccessible()).toBeFalse();
-    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeTrue();
+    expect(getActiveCardButton(fixture).disabled).toBeTrue();
   });
 
   it('should enable minPoker card when user has Admin role', () => {
@@ -80,13 +91,13 @@ describe('MinFactoryAppsComponent', () => {
     });
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeFalse();
+    expect(getActiveCardButton(fixture).disabled).toBeFalse();
 
     MINFACTORY_USER_SERVICE_MOCK.clearUserCache();
     fixture.detectChanges();
 
     expect(component.isMinPokerAccessible()).toBeFalse();
-    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeTrue();
+    expect(getActiveCardButton(fixture).disabled).toBeTrue();
 
     selectTab(fixture, 1);
     MINFACTORY_USER_SERVICE_MOCK.setProfile({
@@ -96,13 +107,13 @@ describe('MinFactoryAppsComponent', () => {
     });
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeFalse();
+    expect(getActiveCardButton(fixture).disabled).toBeFalse();
 
     MINFACTORY_USER_SERVICE_MOCK.clearUserCache();
     fixture.detectChanges();
 
     expect(component.isMinAdventAccessible()).toBeFalse();
-    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeTrue();
+    expect(getActiveCardButton(fixture).disabled).toBeTrue();
   });
 
   it('should keep minAdvent disabled for visitors and regular users', () => {
@@ -130,7 +141,7 @@ describe('MinFactoryAppsComponent', () => {
     fixture.detectChanges();
 
     expect(component.isMinAdventAccessible()).toBeTrue();
-    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeFalse();
+    expect(getActiveCardButton(fixture).disabled).toBeFalse();
     expect(fixture.nativeElement.textContent).toContain('soon');
   });
 });
