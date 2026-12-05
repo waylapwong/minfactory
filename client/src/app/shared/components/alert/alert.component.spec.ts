@@ -37,6 +37,7 @@ describe('AlertComponent', () => {
 
     expect(alert.getAttribute('role')).toBe('status');
     expect(alert.classList).toContain('bg-blue-50');
+    expect(alert.classList).toContain('border-4');
     expect(alert.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 

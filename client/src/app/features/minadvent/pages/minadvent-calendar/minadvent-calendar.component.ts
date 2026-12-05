@@ -18,16 +18,6 @@ import { Color } from '../../../../shared/enums/color.enum';
 import { MinAdventDoor } from '../../models/minadvent-calendar.model';
 import { MinAdventCalendarService } from '../../services/minadvent-calendar.service';
 
-const BERLIN_OPENED_AT_FORMATTER = new Intl.DateTimeFormat('de-DE', {
-  timeZone: 'Europe/Berlin',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-
 @Component({
   selector: 'min-advent-calendar',
   templateUrl: './minadvent-calendar.component.html',
@@ -77,8 +67,8 @@ export class MinAdventCalendarComponent implements OnInit {
   public readonly isClosingDoor = signal(false);
   public readonly isLoading = signal(false);
   public readonly isRefreshingDoor = signal(false);
-  public readonly isSavingDoor = signal(false);
   public readonly isSavingDedication = signal(false);
+  public readonly isSavingDoor = signal(false);
   public readonly isSavingRecipient = signal(false);
   public readonly isSavingTitle = signal(false);
   public readonly isSharing = signal(false);
@@ -249,17 +239,6 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 
-  public getDoorStatusLabel(status: MinAdventDoor['status']): string {
-    switch (status) {
-      case 'EMPTY':
-        return 'Leer';
-      case 'FILLED':
-        return 'Befüllt';
-      case 'OPENED':
-        return 'Geöffnet';
-    }
-  }
-
   public getDoorAriaLabel(door: MinAdventDoor): string {
     const reactionLabel = door.reaction ? `, Empfängerreaktion ${door.reaction}` : '';
     return `Türchen ${door.day}, Status ${this.getDoorStatusLabel(door.status)}${reactionLabel}`;
@@ -272,7 +251,18 @@ export class MinAdventCalendarComponent implements OnInit {
     if (!door.openedAt) {
       return 'Öffnungszeitpunkt unbekannt';
     }
-    return `Geöffnet am ${BERLIN_OPENED_AT_FORMATTER.format(new Date(door.openedAt))}`;
+    return `${BERLIN_OPENED_AT_FORMATTER.format(new Date(door.openedAt))} Uhr`;
+  }
+
+  public getDoorStatusLabel(status: MinAdventDoor['status']): string {
+    switch (status) {
+      case 'EMPTY':
+        return 'Leer';
+      case 'FILLED':
+        return 'Befüllt';
+      case 'OPENED':
+        return 'Geöffnet';
+    }
   }
 
   public getSharingDialogMessage(): string {
@@ -309,22 +299,14 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 
-  public hasUnsavedDoorChanges(): boolean {
-    this.doorDraftRevision();
-    return this.getDoorText() !== this.originalDoorText;
-  }
-
   public hasUnsavedDedicationChanges(): boolean {
     const calendar = this.calendar();
     return calendar !== null && this.getDedicationValue() !== calendar.dedication;
   }
 
-  public isDoorFormValid(): boolean {
-    return [...this.doorText.value].length <= 512;
-  }
-
-  public isDoorSaveDisabled(): boolean {
-    return !this.hasUnsavedDoorChanges() || !this.isDoorFormValid() || this.isSavingDoor();
+  public hasUnsavedDoorChanges(): boolean {
+    this.doorDraftRevision();
+    return this.getDoorText() !== this.originalDoorText;
   }
 
   public isDedicationFormValid(): boolean {
@@ -340,6 +322,14 @@ export class MinAdventCalendarComponent implements OnInit {
       this.isSavingDedication() ||
       this.getDedicationValue() === calendar.dedication
     );
+  }
+
+  public isDoorFormValid(): boolean {
+    return [...this.doorText.value].length <= 512;
+  }
+
+  public isDoorSaveDisabled(): boolean {
+    return !this.hasUnsavedDoorChanges() || !this.isDoorFormValid() || this.isSavingDoor();
   }
 
   public isRecipientSaveDisabled(): boolean {
@@ -403,6 +393,43 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 
+  public async saveDedication(): Promise<void> {
+    const calendar = this.calendar();
+    const control = this.form.controls.dedication;
+    control.markAsTouched();
+    if (!calendar || calendar.status === 'CLOSED' || !this.isDedicationFormValid()) {
+      return;
+    }
+    if (this.getDedicationValue() === calendar.dedication) {
+      return;
+    }
+    const dedication = this.getDedicationValue();
+    this.isSavingDedication.set(true);
+    this.dedicationError.set('');
+    try {
+      const updatedCalendar = await this.calendarService.updateCalendar(calendar.id, {
+        dedication,
+        expectedVersion: calendar.version,
+      });
+      this.calendar.set(updatedCalendar);
+      if (this.getDedicationValue() === dedication) {
+        control.setValue(updatedCalendar.dedication ?? '');
+        control.markAsPristine();
+      }
+      this.syncMetadataReadOnlyState();
+    } catch (error) {
+      this.dedicationError.set(
+        error instanceof HttpErrorResponse && error.status === 409
+          ? 'Der Kalender wurde zwischenzeitlich geändert oder ist geschlossen. Lade ihn neu und versuche es erneut.'
+          : error instanceof HttpErrorResponse && error.status === 400
+            ? 'Die Widmung darf maximal 512 Zeichen enthalten.'
+            : 'Die Widmung konnte nicht gespeichert werden. Bitte versuche es erneut.',
+      );
+    } finally {
+      this.isSavingDedication.set(false);
+    }
+  }
+
   public async saveDoor(): Promise<void> {
     const calendar = this.calendar();
     const door = this.selectedDoor();
@@ -440,43 +467,6 @@ export class MinAdventCalendarComponent implements OnInit {
       this.handleDoorSaveError(reason);
     } finally {
       this.isSavingDoor.set(false);
-    }
-  }
-
-  public async saveDedication(): Promise<void> {
-    const calendar = this.calendar();
-    const control = this.form.controls.dedication;
-    control.markAsTouched();
-    if (!calendar || calendar.status === 'CLOSED' || !this.isDedicationFormValid()) {
-      return;
-    }
-    if (this.getDedicationValue() === calendar.dedication) {
-      return;
-    }
-    const dedication = this.getDedicationValue();
-    this.isSavingDedication.set(true);
-    this.dedicationError.set('');
-    try {
-      const updatedCalendar = await this.calendarService.updateCalendar(calendar.id, {
-        dedication,
-        expectedVersion: calendar.version,
-      });
-      this.calendar.set(updatedCalendar);
-      if (this.getDedicationValue() === dedication) {
-        control.setValue(updatedCalendar.dedication ?? '');
-        control.markAsPristine();
-      }
-      this.syncMetadataReadOnlyState();
-    } catch (error) {
-      this.dedicationError.set(
-        error instanceof HttpErrorResponse && error.status === 409
-          ? 'Der Kalender wurde zwischenzeitlich geändert oder ist geschlossen. Lade ihn neu und versuche es erneut.'
-          : error instanceof HttpErrorResponse && error.status === 400
-            ? 'Die Widmung darf maximal 512 Zeichen enthalten.'
-            : 'Die Widmung konnte nicht gespeichert werden. Bitte versuche es erneut.',
-      );
-    } finally {
-      this.isSavingDedication.set(false);
     }
   }
 
@@ -555,13 +545,13 @@ export class MinAdventCalendarComponent implements OnInit {
     this.onDoorDraftChanged();
   }
 
-  private getDoorText(): string {
-    return this.doorText.value.trim().length === 0 ? '' : this.doorText.value;
-  }
-
   private getDedicationValue(): string | null {
     const dedication = this.form.controls.dedication.value;
     return dedication.trim().length === 0 ? null : dedication;
+  }
+
+  private getDoorText(): string {
+    return this.doorText.value.trim().length === 0 ? '' : this.doorText.value;
   }
 
   private handleDoorSaveError(reason: unknown): void {
@@ -645,3 +635,13 @@ export class MinAdventCalendarComponent implements OnInit {
     }
   }
 }
+
+const BERLIN_OPENED_AT_FORMATTER = new Intl.DateTimeFormat('de-DE', {
+  timeZone: 'Europe/Berlin',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});

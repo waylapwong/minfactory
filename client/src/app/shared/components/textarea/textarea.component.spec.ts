@@ -33,6 +33,14 @@ describe('TextareaComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('6 / 20 Zeichen');
   });
 
+  it('should apply a placeholder when provided', () => {
+    fixture.componentRef.setInput('placeholder', 'Enter text');
+    fixture.detectChanges();
+
+    const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    expect(textarea.placeholder).toBe('Enter text');
+  });
+
   it('should allow disabling the native UTF-16 length limit', () => {
     fixture.componentRef.setInput('maxLength', 512);
     fixture.componentRef.setInput('nativeMaxLength', null);

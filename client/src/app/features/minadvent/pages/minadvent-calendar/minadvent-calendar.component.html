@@ -80,45 +80,101 @@
           </ng-template>
 
           <ng-template minTab label="Freigabe">
-            <section aria-label="Freigabe">
+            <section aria-label="Freigabe" class="flex flex-col gap-5">
               @if (current.published) {
-                <p class="mb-2 text-sm">Der Kalender ist über einen geheimen Link erreichbar.</p>
+                <p class="text-sm text-gray-700">Der Kalender ist über einen geheimen Link erreichbar.</p>
                 @if (sharedUrl()) {
-                  <a
-                    class="block rounded border border-gray-300 bg-gray-50 p-2 text-sm break-all underline"
-                    [href]="sharedUrl()"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {{ sharedUrl() }}
-                  </a>
-                  <div class="mt-3 flex flex-wrap gap-2">
-                    <min-button [color]="Color.White" (clicked)="copySharedUrl()">Link kopieren</min-button>
-                    <min-button [color]="Color.White" (clicked)="shareCalendar()">Teilen</min-button>
+                  <div class="flex min-w-0 flex-col gap-2">
+                    <p class="text-sm font-bold">Freigabelink</p>
+                    <a
+                      class="block min-w-0 truncate rounded-lg border-4 border-gray-300 bg-white p-3 text-sm underline"
+                      [href]="sharedUrl()"
+                      [title]="sharedUrl()"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {{ sharedUrl() }}
+                    </a>
+                  </div>
+                  <div aria-label="Freigabeaktionen" class="flex flex-col gap-2 sm:flex-row">
+                    <min-button class="w-full sm:w-auto" [color]="Color.Green" (clicked)="copySharedUrl()">
+                      <span class="inline-flex items-center justify-center gap-2">
+                        <img aria-hidden="true" src="assets/svgs/minfactory/ui/copy.svg" alt="" class="h-4 w-4" />
+                        Link kopieren
+                      </span>
+                    </min-button>
+                    <min-button class="w-full sm:w-auto" [color]="Color.White" (clicked)="shareCalendar()">
+                      <span class="inline-flex items-center justify-center gap-2">
+                        <img aria-hidden="true" src="assets/svgs/minrps/share.svg" alt="" class="h-4 w-4" />
+                        Teilen
+                      </span>
+                    </min-button>
                   </div>
                 } @else {
                   <output aria-live="polite" class="block text-sm text-gray-600">Freigabelink wird geladen …</output>
                 }
-                @if (current.status === 'PUBLISHED') {
-                  <div class="mt-3 flex flex-wrap gap-2">
-                    <min-button [color]="Color.White" (clicked)="openSharingDialog('rotate')">Link erneuern</min-button>
-                    <min-button [color]="Color.Yellow" (clicked)="openSharingDialog('revoke')">
-                      Freigabe widerrufen
-                    </min-button>
-                  </div>
-                } @else {
-                  <p class="mt-3 text-sm">Freigabe und Link können erst nach dem Wiederöffnen geändert werden.</p>
-                }
+
+                <section aria-label="Zugriff verwalten" class="border-t-2 border-gray-300 pt-4">
+                  <h2 class="mb-3 text-lg font-bold">Zugriff verwalten</h2>
+                  @if (current.status === 'PUBLISHED') {
+                    <div class="grid gap-4 sm:grid-cols-2">
+                      <article class="flex flex-col items-start gap-2">
+                        <div>
+                          <h3 class="font-bold">Link erneuern</h3>
+                          <p class="text-sm text-gray-600">
+                            Ersetzt den bisherigen Freigabelink. Der alte Link wird ungültig.
+                          </p>
+                        </div>
+                        <min-button
+                          class="w-full sm:w-auto"
+                          [color]="Color.White"
+                          (clicked)="openSharingDialog('rotate')"
+                        >
+                          <span class="inline-flex items-center justify-center gap-2">
+                            <img
+                              aria-hidden="true"
+                              src="assets/svgs/minfactory/ui/refresh.svg"
+                              alt=""
+                              class="h-4 w-4"
+                            />
+                            Link erneuern
+                          </span>
+                        </min-button>
+                      </article>
+                      <article class="flex flex-col items-start gap-2">
+                        <div>
+                          <h3 class="font-bold">Freigabe widerrufen</h3>
+                          <p class="text-sm text-gray-600">Entzieht dem Empfänger den Zugriff auf den Kalender.</p>
+                        </div>
+                        <min-button
+                          class="w-full text-red-700 sm:w-auto"
+                          [color]="Color.White"
+                          (clicked)="openSharingDialog('revoke')"
+                        >
+                          <span class="inline-flex items-center justify-center gap-2">
+                            <img aria-hidden="true" src="assets/svgs/minrps/delete.svg" alt="" class="h-4 w-4" />
+                            Freigabe widerrufen
+                          </span>
+                        </min-button>
+                      </article>
+                    </div>
+                  } @else {
+                    <p class="text-sm text-gray-600">
+                      Freigabe und Link können erst nach dem Wiederöffnen geändert werden.
+                    </p>
+                  }
+                </section>
               } @else {
-                <p class="mb-3 text-sm">
-                  Der Kalender ist privat. Du kannst ihn auch mit leeren Türchen veröffentlichen.
+                <p class="text-sm text-gray-700">
+                  Veröffentliche den Kalender, um einen Freigabelink zu erstellen. Leere Türchen können ebenfalls
+                  veröffentlicht werden.
                 </p>
                 <min-button [color]="Color.Green" (clicked)="openSharingDialog('publish')">
                   Kalender veröffentlichen
                 </min-button>
               }
               @if (sharingError()) {
-                <min-alert class="mt-3" variant="error" title="Freigabe nicht möglich">
+                <min-alert variant="error" title="Freigabe nicht möglich">
                   {{ sharingError() }}
                 </min-alert>
               }
@@ -236,92 +292,130 @@
             @if (sharingError()) {
               <min-alert class="mb-3" variant="error">{{ sharingError() }}</min-alert>
             }
-            <div class="flex justify-end gap-2">
-              <min-button [color]="Color.White" [isDisabled]="isSharing()" (clicked)="closeSharingDialog()">
-                Abbrechen
-              </min-button>
+            <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
               <min-button
+                class="w-full sm:w-auto"
                 [color]="sharingDialogAction() === 'revoke' ? Color.Red : Color.Green"
                 [isDisabled]="isSharing()"
                 (clicked)="confirmSharingAction()"
               >
                 {{ isSharing() ? 'Speichert …' : 'Bestätigen' }}
               </min-button>
+              <min-button
+                class="w-full sm:w-auto"
+                [color]="Color.White"
+                [isDisabled]="isSharing()"
+                (clicked)="closeSharingDialog()"
+              >
+                Abbrechen
+              </min-button>
             </div>
           </min-dialog>
         }
 
         @if (selectedDoor(); as door) {
-          <min-dialog [title]="'Türchen ' + door.day + ' bearbeiten'" [isOpen]="true" (closed)="closeDoorDialog()">
-            <div dialog-subtitle class="mb-3">
+          <min-dialog [title]="'Türchen ' + door.day" [isOpen]="true" (closed)="closeDoorDialog()">
+            <div dialog-subtitle class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
               <min-badge
                 [color]="door.status === 'EMPTY' ? Color.Yellow : door.status === 'FILLED' ? Color.Blue : Color.Green"
               >
                 {{ getDoorStatusLabel(door.status) }}
               </min-badge>
-              @if (door.reaction) {
-                <p class="mt-2 text-sm text-gray-700">Empfängerreaktion: {{ door.reaction }}</p>
-              }
               @if (getDoorOpenedAtLabel(door); as openedAtLabel) {
-                <p class="mt-2 text-sm text-gray-700">{{ openedAtLabel }}</p>
+                <p class="ml-auto text-right text-sm text-gray-600">{{ openedAtLabel }}</p>
               }
             </div>
-            <section>
-              @if (canCloseDoor(door)) {
-                <min-alert class="mb-4" variant="info">
-                  Dieses Türchen kann geschlossen und danach bearbeitet werden.
-                  <min-button [color]="Color.White" [isDisabled]="isClosingDoor()" (clicked)="closeDoor()">
-                    {{ isClosingDoor() ? 'Schließt …' : 'Türchen wieder schließen' }}
-                  </min-button>
-                </min-alert>
-              }
-              @if (closeDoorError()) {
-                <min-alert class="mb-4" variant="error" title="Türchen konnte nicht geschlossen werden">
-                  {{ closeDoorError() }}
-                </min-alert>
-              }
-              @if (doorConflictError()) {
-                <min-alert class="mb-4" variant="error" title="Kalenderkonflikt">
-                  <p class="mb-2">{{ doorConflictError() }}</p>
-                  <min-button
-                    [color]="Color.Blue"
-                    [isDisabled]="isRefreshingDoor()"
-                    (clicked)="reloadDoorAfterConflict()"
-                  >
-                    {{ isRefreshingDoor() ? 'Aktualisiert …' : 'Türchen aktualisieren' }}
-                  </min-button>
-                </min-alert>
-              }
+
+            @if (doorConflictError()) {
+              <min-alert class="mb-4" variant="error" title="Kalenderkonflikt">
+                <p class="mb-2">{{ doorConflictError() }}</p>
+                <min-button
+                  [color]="Color.Blue"
+                  [isDisabled]="isRefreshingDoor()"
+                  (clicked)="reloadDoorAfterConflict()"
+                >
+                  {{ isRefreshingDoor() ? 'Aktualisiert …' : 'Türchen aktualisieren' }}
+                </min-button>
+              </min-alert>
+            }
+
+            <section class="space-y-4">
               @if (door.status === 'OPENED' || current.status === 'CLOSED') {
-                <min-alert class="mb-4" variant="info">
-                  {{
-                    current.status === 'CLOSED'
-                      ? 'Der Kalender ist geschlossen und kann nur durch den Ersteller wieder geöffnet werden.'
-                      : 'Geöffnete Türchen können nicht bearbeitet werden.'
-                  }}
-                </min-alert>
-              }
-              <min-textarea
-                id="door-text"
-                label="Inhalt"
-                [formControlInput]="doorText"
-                [maxLength]="512"
-                [rows]="3"
-                [showCharacterCount]="true"
-                [isInvalid]="doorText.touched && !isDoorFormValid()"
-                (valueChanged)="updateDoorField()"
-              />
-              @if (doorText.touched && !isDoorFormValid()) {
-                <p class="text-sm text-red-600" role="alert">Der Text darf maximal 512 Zeichen enthalten.</p>
-              }
-              @if (!isSelectedDoorReadOnly()) {
-                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <min-button [color]="Color.Green" [isDisabled]="isDoorSaveDisabled()" (clicked)="saveDoor()">
-                    {{ isSavingDoor() ? 'Speichert …' : 'Speichern' }}
-                  </min-button>
-                </div>
+                @if (door.status === 'OPENED' && door.reaction) {
+                  <section aria-label="Reaktion des Empfängers" class="py-2 text-center">
+                    <p class="mb-2 text-4xl leading-none">{{ door.reaction }}</p>
+                    <p class="text-sm text-gray-600">Reaktion des Empfängers</p>
+                  </section>
+                }
+
+                <section aria-label="Türcheninhalt">
+                  <p class="rounded-lg border-4 border-gray-300 p-3 break-words whitespace-pre-wrap">{{ door.text }}</p>
+                </section>
+
+                @if (current.status === 'CLOSED') {
+                  <min-alert variant="warning">
+                    Der Kalender ist geschlossen. Bereits geöffnete Türchen bleiben über den Link lesbar.
+                  </min-alert>
+                } @else if (canCloseDoor(door)) {
+                  <min-alert variant="info">
+                    Um den Inhalt zu bearbeiten, musst du das Türchen zuerst wieder schließen.
+                  </min-alert>
+                }
+
+                @if (canCloseDoor(door) && closeDoorError()) {
+                  <min-alert variant="error" title="Türchen konnte nicht geschlossen werden">
+                    {{ closeDoorError() }}
+                  </min-alert>
+                }
+              } @else {
+                <min-textarea
+                  id="door-text"
+                  label="Inhalt"
+                  [formControlInput]="doorText"
+                  [maxLength]="512"
+                  [placeholder]="'Was möchtest du hinter diesem Türchen verstecken?'"
+                  [rows]="3"
+                  [showCharacterCount]="true"
+                  [isInvalid]="doorText.touched && !isDoorFormValid()"
+                  (valueChanged)="updateDoorField()"
+                />
+                @if (doorText.touched && !isDoorFormValid()) {
+                  <p class="text-sm text-red-600" role="alert">Der Text darf maximal 512 Zeichen enthalten.</p>
+                }
               }
             </section>
+
+            @if (canCloseDoor(door)) {
+              <footer class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                <min-button
+                  class="w-full sm:w-auto"
+                  [color]="Color.Blue"
+                  [isDisabled]="isClosingDoor()"
+                  (clicked)="closeDoor()"
+                >
+                  {{ isClosingDoor() ? 'Schließt …' : 'Türchen wieder schließen' }}
+                </min-button>
+              </footer>
+            } @else if (!isSelectedDoorReadOnly()) {
+              <footer class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                <min-button
+                  class="w-full sm:w-auto"
+                  [color]="Color.Blue"
+                  [isDisabled]="isDoorSaveDisabled()"
+                  (clicked)="saveDoor()"
+                >
+                  {{ isSavingDoor() ? 'Speichert …' : 'Speichern' }}
+                </min-button>
+                <min-button
+                  class="w-full sm:w-auto"
+                  [color]="Color.White"
+                  [isDisabled]="isSavingDoor()"
+                  (clicked)="closeDoorDialog()"
+                >
+                  Abbrechen
+                </min-button>
+              </footer>
+            }
           </min-dialog>
         }
       </section>
