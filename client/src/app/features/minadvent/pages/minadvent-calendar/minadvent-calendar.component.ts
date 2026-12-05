@@ -3,13 +3,16 @@ import { Component, HostListener, OnInit, computed, signal } from '@angular/core
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
+import { AlertComponent } from '../../../../shared/components/alert/alert.component';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { CollapsibleComponent } from '../../../../shared/components/collapsible/collapsible.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
 import { H1Component } from '../../../../shared/components/h1/h1.component';
-import { H2Component } from '../../../../shared/components/h2/h2.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { SnackbarComponent } from '../../../../shared/components/snackbar/snackbar.component';
+import { TabDirective } from '../../../../shared/components/tabs/tab.directive';
+import { TabsComponent } from '../../../../shared/components/tabs/tabs.component';
 import { TextareaComponent } from '../../../../shared/components/textarea/textarea.component';
 import { Color } from '../../../../shared/enums/color.enum';
 import { MinAdventDoor } from '../../models/minadvent-calendar.model';
@@ -30,13 +33,16 @@ const BERLIN_OPENED_AT_FORMATTER = new Intl.DateTimeFormat('de-DE', {
   templateUrl: './minadvent-calendar.component.html',
   host: { class: 'block min-h-full w-full' },
   imports: [
+    AlertComponent,
     BadgeComponent,
     ButtonComponent,
+    CollapsibleComponent,
     DialogComponent,
     H1Component,
-    H2Component,
     InputComponent,
     SnackbarComponent,
+    TabDirective,
+    TabsComponent,
     TextareaComponent,
     ReactiveFormsModule,
   ],
@@ -252,6 +258,11 @@ export class MinAdventCalendarComponent implements OnInit {
       case 'OPENED':
         return 'Geöffnet';
     }
+  }
+
+  public getDoorAriaLabel(door: MinAdventDoor): string {
+    const reactionLabel = door.reaction ? `, Empfängerreaktion ${door.reaction}` : '';
+    return `Türchen ${door.day}, Status ${this.getDoorStatusLabel(door.status)}${reactionLabel}`;
   }
 
   public getDoorOpenedAtLabel(door: MinAdventDoor): string | null {

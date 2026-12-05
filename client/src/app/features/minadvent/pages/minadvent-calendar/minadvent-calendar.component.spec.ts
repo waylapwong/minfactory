@@ -89,8 +89,11 @@ describe('MinAdventCalendarComponent', () => {
     component.selectDoor(calendar.doors[0]);
     fixture.detectChanges();
 
+    const statusBadge: HTMLElement = fixture.nativeElement.querySelector('min-dialog min-badge span');
+
     expect(fixture.nativeElement.textContent).toContain('Empfängerreaktion');
     expect(fixture.nativeElement.textContent).toContain('🥹');
+    expect(statusBadge.classList).toContain('border-green-500');
   });
 
   describe('ngOnInit()', () => {
@@ -122,6 +125,151 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.form.controls.title.disabled).toBeTrue();
       expect(component.form.controls.recipientName.disabled).toBeTrue();
       expect(component.form.controls.dedication.disabled).toBeTrue();
+    });
+  });
+
+  describe('calendar tabs', () => {
+    it('starts on the doors tab and preserves settings edits when switching tabs', () => {
+      component.calendar.set(createMinAdventCalendar());
+      component.form.controls.title.setValue('Local draft');
+      fixture.detectChanges();
+
+      const tabs: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button[role="tab"]');
+      const initialUrl = window.location.href;
+
+      expect(tabs).toHaveSize(3);
+      expect(tabs[0].textContent).toContain('Türchen');
+      expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+
+      tabs[1].click();
+      fixture.detectChanges();
+      tabs[2].click();
+      fixture.detectChanges();
+
+      expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+      expect((fixture.nativeElement.querySelector('input#edit-calendar-title') as HTMLInputElement).value).toBe(
+        'Local draft',
+      );
+      expect(window.location.href).toBe(initialUrl);
+    });
+
+    it('shows the current calendar context independently of the selected tab', () => {
+      component.calendar.set(createMinAdventCalendar({ title: 'Updated title', recipientName: 'Sam' }));
+      fixture.detectChanges();
+
+      const context: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Kalenderübersicht"]');
+
+      expect(context.textContent).toContain('Updated title');
+      expect(context.textContent).toContain('Sam');
+      expect(context.textContent).toContain('2026');
+      expect(context.textContent).toContain('Entwurf');
+      expect(context.classList).toContain('border-4');
+      expect(context.classList).toContain('border-black');
+    });
+
+    it('removes redundant tab headings and keeps the year setting concise', () => {
+      component.calendar.set(createMinAdventCalendar());
+      fixture.detectChanges();
+
+      const headings: string[] = Array.from(
+        fixture.nativeElement.querySelectorAll('h2') as NodeListOf<HTMLHeadingElement>,
+      ).map((heading: HTMLHeadingElement) => heading.textContent?.trim() ?? '');
+      const settings: HTMLElement = fixture.nativeElement.querySelector(
+        'section[aria-label="Einstellungen"]',
+      ) as HTMLElement;
+      const dedication: HTMLTextAreaElement = fixture.nativeElement.querySelector(
+        'textarea#calendar-dedication',
+      ) as HTMLTextAreaElement;
+
+      expect(headings).not.toContain('Türchen');
+      expect(headings).not.toContain('Freigabe');
+      expect(headings).not.toContain('Einstellungen');
+      expect(settings.textContent).toContain('Kalenderjahr 2026');
+      expect(settings.textContent).not.toContain('unveränderlich');
+      expect(dedication.rows).toBe(3);
+    });
+
+    it('uses the yellow shared button variant for revoking the sharing link', () => {
+      component.calendar.set(createMinAdventCalendar({ published: true, status: 'PUBLISHED' }));
+      fixture.detectChanges();
+
+      const revokeButton: HTMLButtonElement | undefined = Array.from(
+        fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+      ).find((button: HTMLButtonElement) => button.textContent?.trim() === 'Freigabe widerrufen');
+
+      expect(revokeButton?.classList).toContain('bg-yellow-300');
+    });
+
+    it('hides the yellow close-calendar action inside a collapsible', () => {
+      component.calendar.set(createMinAdventCalendar({ published: true, status: 'PUBLISHED' }));
+      fixture.detectChanges();
+
+      const details: HTMLDetailsElement = fixture.nativeElement.querySelector(
+        'min-collapsible details',
+      ) as HTMLDetailsElement;
+      const closeButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+        'min-collapsible min-button button',
+      ) as HTMLButtonElement;
+      const collapsibleCard: HTMLDivElement = fixture.nativeElement.querySelector(
+        'min-collapsible min-card > div',
+      ) as HTMLDivElement;
+
+      expect(details.open).toBeFalse();
+      expect(closeButton.classList).toContain('bg-yellow-300');
+      expect(collapsibleCard.classList).toContain('bg-yellow-100');
+
+      details.querySelector('summary')?.click();
+      fixture.detectChanges();
+
+      expect(details.open).toBeTrue();
+    });
+  });
+
+  describe('door grid', () => {
+    it('uses status colors and dots without changing tile size for reactions', () => {
+      const calendar = createMinAdventCalendar({
+        doors: [
+          { day: 1, status: 'FILLED', text: 'Filled', openedAt: null, reaction: null },
+          { day: 2, status: 'OPENED', text: 'Opened', openedAt: null, reaction: '🥹' },
+          { day: 3, status: 'EMPTY', text: '', openedAt: null, reaction: null },
+        ],
+      });
+      component.calendar.set(calendar);
+      fixture.detectChanges();
+
+      const filledDoor: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Türchen 1, Status Befüllt"]');
+      const openedDoor: HTMLElement = fixture.nativeElement.querySelector(
+        '[aria-label="Türchen 2, Status Geöffnet, Empfängerreaktion 🥹"]',
+      );
+      const emptyDoor: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Türchen 3, Status Leer"]');
+
+      expect(filledDoor.classList).toContain('bg-blue-100');
+      expect(filledDoor.classList).toContain('aspect-square');
+      expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('bg-blue-700');
+      expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('top-2');
+      expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('right-2');
+      expect(filledDoor.querySelector('svg')).toBeNull();
+      expect(filledDoor.querySelector('min-badge')).toBeNull();
+      expect(openedDoor.classList).toContain('bg-green-100');
+      expect(openedDoor.classList).toContain('aspect-square');
+      expect(openedDoor.querySelector('span.rounded-full')?.classList).toContain('bg-green-700');
+      expect(openedDoor.querySelector('svg')).toBeNull();
+      expect(openedDoor.querySelector('span.text-lg')?.classList).toContain('absolute');
+      expect(openedDoor.querySelector('span.text-lg')?.classList).toContain('top-1');
+      expect(openedDoor.querySelector('span.text-lg')?.classList).toContain('left-1');
+      expect(openedDoor.textContent).toContain('🥹');
+      expect(openedDoor.querySelector('span.rounded-full')?.classList).toContain('top-2');
+      expect(openedDoor.querySelector('span.rounded-full')?.classList).toContain('right-2');
+      expect(emptyDoor.classList).toContain('bg-yellow-100');
+      expect(emptyDoor.classList).toContain('aspect-square');
+      expect(emptyDoor.querySelector('span.rounded-full')?.classList).toContain('bg-yellow-700');
+      expect(emptyDoor.querySelector('svg')).toBeNull();
+      expect(emptyDoor.querySelector('min-badge')).toBeNull();
+      const statusSummary: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Türchenstatus"]');
+      expect(statusSummary.textContent).toContain('1 leer');
+      expect(statusSummary.textContent).toContain('1 befüllt');
+      expect(statusSummary.textContent).toContain('1 geöffnet');
+      expect(fixture.nativeElement.textContent).not.toContain('von 24 Türchen befüllt');
     });
   });
 
@@ -402,7 +550,12 @@ describe('MinAdventCalendarComponent', () => {
       component.selectDoor(calendar.doors[0]);
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelector('textarea#door-text')).toBeTruthy();
+      const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector(
+        'textarea#door-text',
+      ) as HTMLTextAreaElement;
+
+      expect(textarea).toBeTruthy();
+      expect(textarea.rows).toBe(3);
       expect(fixture.nativeElement.querySelector('min-advent-select')).toBeNull();
       expect(fixture.nativeElement.querySelector('[aria-label="Inhaltsblock hinzufügen"]')).toBeNull();
     });
