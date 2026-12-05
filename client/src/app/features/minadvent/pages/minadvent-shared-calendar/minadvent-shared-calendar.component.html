@@ -18,6 +18,9 @@
   } @else if (calendar(); as current) {
     <header>
       <h1 class="text-center text-3xl font-bold break-words text-gray-950">{{ current.title }}</h1>
+      @if (todayDateLabel(); as dateLabel) {
+        <p class="mt-1 text-center text-base text-gray-700">Heute ist der {{ dateLabel }}.</p>
+      }
       @if (current.dedication) {
         <p
           aria-label="Persönliche Widmung"
@@ -58,20 +61,126 @@
         @for (door of current.doors; track door.day) {
           <button
             type="button"
-            class="flex aspect-square transform cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-4 border-black bg-white p-2 shadow-2xl transition-all duration-100 hover:translate-y-0.5 hover:bg-gray-100 hover:shadow-xl focus:bg-gray-100 focus-visible:ring-4 focus-visible:ring-blue-600 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
-            [class.bg-red-100]="selectedDoor()?.day === door.day"
+            [class]="
+              'flex aspect-square transform cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-4 p-2 shadow-2xl transition-all duration-100 hover:translate-y-0.5 hover:bg-gray-100 hover:shadow-xl focus:bg-gray-100 focus-visible:ring-4 focus-visible:ring-blue-600 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed' +
+              (todayDoor() === door.day ? ' border-blue-700 !bg-blue-100' : ' border-black') +
+              (door.status === 'OPENED'
+                ? ' !bg-green-100'
+                : !isDoorAvailable(door.day)
+                  ? ' !bg-yellow-100'
+                  : ' !bg-blue-100') +
+              (selectedDoor()?.day === door.day ? ' outline-4 outline-black' : '') +
+              (!isDoorAvailable(door.day) ? ' opacity-40' : isDoorLoading() ? ' opacity-60' : '')
+            "
             [attr.aria-pressed]="selectedDoor()?.day === door.day"
-            [attr.aria-label]="'T&#252;rchen ' + door.day + ', Status ' + getDoorStatusLabel(door.status)"
+            [attr.aria-label]="
+              'T&#252;rchen ' +
+              door.day +
+              ', ' +
+              (todayDoor() === door.day ? 'Heute, ' : '') +
+              getDoorStatusLabel(door.status, door.day)
+            "
             [disabled]="!isDoorAvailable(door.day) || isDoorLoading()"
             (click)="selectDoor(door.day)"
           >
             <span class="text-2xl font-bold">{{ door.day }}</span>
-            <min-badge [color]="door.status === 'OPENED' ? Color.Blue : Color.Gray">
-              {{ getDoorStatusLabel(door.status) }}
-            </min-badge>
+            @if (door.status === 'OPENED') {
+              <svg
+                aria-hidden="true"
+                class="h-5 w-5 text-green-700"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m5 12 4 4L19 6" />
+              </svg>
+            } @else if (isDoorAvailable(door.day)) {
+              <svg
+                aria-hidden="true"
+                class="h-5 w-5 text-blue-700"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 8v13M3 12h18M5 8h14v13H5z" />
+                <path d="M12 8H8.5a2.5 2.5 0 1 1 2.5-2.5V8Zm0 0h3.5A2.5 2.5 0 1 0 13 5.5V8Z" />
+              </svg>
+            } @else {
+              <svg
+                aria-hidden="true"
+                class="h-5 w-5 text-yellow-700"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="4" y="10" width="16" height="11" rx="1" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+              </svg>
+            }
           </button>
         }
       </div>
+      <section
+        aria-label="Legende der T&#252;rchenstatus"
+        class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-gray-800"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            aria-hidden="true"
+            class="h-5 w-5 text-green-700"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m5 12 4 4L19 6" />
+          </svg>
+          Geöffnet
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            aria-hidden="true"
+            class="h-5 w-5 text-blue-700"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 8v13M3 12h18M5 8h14v13H5z" />
+            <path d="M12 8H8.5a2.5 2.5 0 1 1 2.5-2.5V8Zm0 0h3.5A2.5 2.5 0 1 0 13 5.5V8Z" />
+          </svg>
+          Freigegeben
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            aria-hidden="true"
+            class="h-5 w-5 text-yellow-700"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="10" width="16" height="11" rx="1" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+          </svg>
+          Gesperrt
+        </span>
+      </section>
     }
 
     @if (isDoorLoading()) {
@@ -95,17 +204,14 @@
 
     @if (selectedDoor(); as content) {
       <min-dialog [title]="'T&#252;rchen ' + content.day" [isOpen]="true" (closed)="closeDoor()">
-        <div dialog-subtitle class="mb-3">
-          <min-badge [color]="Color.Blue">{{ getDoorStatusLabel(content.status) }}</min-badge>
-        </div>
-        <section
-          class="min-w-0 rounded-lg border-4 border-gray-300 bg-white p-3 break-words whitespace-pre-wrap"
+        <p
+          class="mb-5 min-w-0 text-base leading-relaxed break-words whitespace-pre-wrap text-neutral-900"
           [class.minadvent-first-open]="animateDoor()"
           [textContent]="content.text"
-        ></section>
-        <section aria-label="Türchenreaktion" class="mt-4">
-          <h2 class="mb-2 text-sm font-semibold text-gray-900">Deine Reaktion</h2>
-          <div role="group" aria-label="Emoji-Reaktion auswählen" class="grid grid-cols-5 gap-2">
+        ></p>
+        <section aria-label="Türchenreaktion" class="border-t border-dashed border-gray-400 pt-4">
+          <h2 class="mb-2 text-base font-semibold text-gray-900">Wie gef&#228;llt dir dein Geschenk?</h2>
+          <div role="group" aria-label="Emoji-Reaktion ausw&#228;hlen" class="mx-auto grid max-w-md grid-cols-5 gap-2">
             @for (reaction of reactions; track reaction) {
               <min-card-button
                 [ariaLabel]="'Reaktion ' + reaction"
@@ -117,11 +223,6 @@
               </min-card-button>
             }
           </div>
-          @if (content.reaction) {
-            <p class="mt-2 text-sm text-gray-700">Ausgewählt: {{ content.reaction }}</p>
-          } @else {
-            <p class="mt-2 text-sm text-gray-700">Noch keine Reaktion ausgewählt.</p>
-          }
           @if (current.status === 'CLOSED') {
             <p class="mt-2 text-sm text-gray-700">Der Kalender ist geschlossen. Reaktionen sind nur lesbar.</p>
           } @else if (content.reaction) {

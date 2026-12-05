@@ -56,6 +56,7 @@ describe('MinAdventSharedCalendarComponent', () => {
       fixture.detectChanges();
 
       expect(component.isBeforeDecember()).toBeTrue();
+      expect(component.todayDoor()).toBeNull();
       expect(component.countdown()).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 1 });
       expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Adventskalender');
       expect(fixture.nativeElement.querySelector('[aria-label="Countdown bis zum 1. Dezember"]')).toBeTruthy();
@@ -104,15 +105,59 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(fixture.nativeElement.querySelectorAll('[aria-label="T\u00fcrchen\u00fcbersicht"] > button')).toHaveSize(
         24,
       );
-      expect(fixture.nativeElement.querySelectorAll('min-badge')).toHaveSize(24);
-      expect(fixture.nativeElement.querySelector('button[aria-label^="T\u00fcrchen 1"]')?.className).toContain(
-        'hover:translate-y-0.5',
-      );
-      expect(fixture.nativeElement.textContent).toContain('Ungeöffnet');
-      expect(fixture.nativeElement.textContent).not.toContain('Geschlossen');
+      expect(
+        fixture.nativeElement.querySelectorAll('[aria-label="T\u00fcrchen\u00fcbersicht"] > button svg'),
+      ).toHaveSize(24);
+      expect(fixture.nativeElement.querySelector('[aria-label="Legende der T\u00fcrchenstatus"]')).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 1, Heute, Freigegeben"]'),
+      ).toBeTruthy();
+      expect(
+        (fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 1, Heute, Freigegeben"]') as HTMLElement)
+          .classList,
+      ).toContain('!bg-blue-100');
+      expect(component.todayDateLabel()).toBe('1. Dezember');
+      expect(fixture.nativeElement.querySelector('header p')?.textContent?.trim()).toBe('Heute ist der 1. Dezember.');
       expect(fixture.nativeElement.textContent).not.toContain('Befüllt');
       expect(fixture.nativeElement.textContent).not.toContain('Leer');
       expect(fixture.nativeElement.textContent).not.toContain('Alex');
+    });
+
+    it('highlights December 24 until midnight in Europe/Berlin and not afterward', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 24, 22, 59, 59));
+      fixture.detectChanges();
+
+      expect(component.todayDoor()).toBe(24);
+      const todayDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 24, Heute, Freigegeben"]',
+      ) as HTMLButtonElement;
+      expect(todayDoor).toBeTruthy();
+      expect(todayDoor.classList).toContain('border-blue-700');
+      expect(todayDoor.classList).toContain('!bg-blue-100');
+      expect(getComputedStyle(todayDoor).borderTopColor).not.toBe('rgb(0, 0, 0)');
+      expect(getComputedStyle(todayDoor).backgroundColor).not.toBe('rgb(255, 255, 255)');
+
+      component.now.set(Date.UTC(2026, 11, 24, 23, 0, 0));
+      fixture.detectChanges();
+
+      expect(component.todayDoor()).toBeNull();
+      expect(component.todayDateLabel()).toBeNull();
+      expect(fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 24, Freigegeben"]')).toBeTruthy();
+    });
+
+    it('does not highlight a date outside the selected calendar year', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto({ year: 2025 }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 10, 30, 23, 0, 0));
+      fixture.detectChanges();
+
+      expect(component.todayDoor()).toBeNull();
+      expect(component.todayDateLabel()).toBeNull();
+      expect(fixture.nativeElement.querySelector('button[aria-label^="T\u00fcrchen 1, Heute"]')).toBeNull();
     });
 
     it('renders EMPTY and FILLED doors identically as unopened when both are available', async () => {
@@ -123,20 +168,19 @@ describe('MinAdventSharedCalendarComponent', () => {
       fixture.detectChanges();
 
       const filledDoor = fixture.nativeElement.querySelector(
-        'button[aria-label="T\u00fcrchen 1, Status Ungeöffnet"]',
+        'button[aria-label="T\u00fcrchen 1, Freigegeben"]',
       ) as HTMLButtonElement;
       const emptyDoor = fixture.nativeElement.querySelector(
-        'button[aria-label="T\u00fcrchen 2, Status Ungeöffnet"]',
+        'button[aria-label="T\u00fcrchen 2, Freigegeben"]',
       ) as HTMLButtonElement;
 
       expect(filledDoor.disabled).toBeFalse();
       expect(emptyDoor.disabled).toBeFalse();
-      expect(filledDoor.className).toBe(emptyDoor.className);
-      expect(filledDoor.querySelector('min-badge span')?.className).toBe(
-        emptyDoor.querySelector('min-badge span')?.className,
-      );
-      expect(filledDoor.textContent).toContain('Ungeöffnet');
-      expect(emptyDoor.textContent).toContain('Ungeöffnet');
+      expect(filledDoor.classList).toContain('!bg-blue-100');
+      expect(emptyDoor.classList).toContain('!bg-blue-100');
+      expect(filledDoor.querySelector('svg')?.innerHTML).toBe(emptyDoor.querySelector('svg')?.innerHTML);
+      expect(filledDoor.textContent).not.toContain('Ungeöffnet');
+      expect(emptyDoor.textContent).not.toContain('Ungeöffnet');
     });
 
     it('keeps doors locked until their calendar day', async () => {
@@ -147,20 +191,21 @@ describe('MinAdventSharedCalendarComponent', () => {
       fixture.detectChanges();
 
       const lockedDoor = fixture.nativeElement.querySelector(
-        'button[aria-label="T\u00fcrchen 2, Status Ungeöffnet"]',
+        'button[aria-label="T\u00fcrchen 2, Gesperrt"]',
       ) as HTMLButtonElement;
       await component.selectDoor(2);
 
       expect(lockedDoor.disabled).toBeTrue();
+      expect(lockedDoor.classList).toContain('!bg-yellow-100');
       expect(component.doorError()).toBe('');
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
     });
 
-    it('shows only already opened doors for a closed calendar regardless of year or date', async () => {
+    it('shows only already opened doors for a closed calendar on its calendar date', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
         createMinAdventSharedCalendarDto({
           status: 'CLOSED',
-          year: 1901,
+          year: 2026,
           doors: Array.from({ length: 24 }, (_, index) => ({
             day: index + 1,
             status: index === 0 ? 'OPENED' : 'FILLED',
@@ -176,20 +221,25 @@ describe('MinAdventSharedCalendarComponent', () => {
       });
       fixture.detectChanges();
       await fixture.whenStable();
-      component.now.set(Date.UTC(2026, 10, 1, 0, 0));
+      component.now.set(Date.UTC(2026, 10, 30, 23, 0, 0));
       fixture.detectChanges();
 
       const openedDoor = fixture.nativeElement.querySelector(
-        'button[aria-label="T\u00fcrchen 1, Status Geöffnet"]',
+        'button[aria-label="T\u00fcrchen 1, Geöffnet"]',
       ) as HTMLButtonElement;
       const unopenedDoor = fixture.nativeElement.querySelector(
-        'button[aria-label="T\u00fcrchen 2, Status Ungeöffnet"]',
+        'button[aria-label="T\u00fcrchen 2, Gesperrt"]',
       ) as HTMLButtonElement;
       await component.selectDoor(1);
 
       expect(component.isBeforeDecember()).toBeFalse();
+      expect(component.todayDoor()).toBeNull();
+      expect(component.todayDateLabel()).toBeNull();
       expect(openedDoor.disabled).toBeFalse();
       expect(unopenedDoor.disabled).toBeTrue();
+      expect(component.todayDoor()).toBeNull();
+      expect(openedDoor.classList).toContain('!bg-green-100');
+      expect(unopenedDoor.classList).toContain('!bg-yellow-100');
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor).toHaveBeenCalledWith('shared-token', 1);
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
       expect(component.selectedDoor()?.text).toBe('Previously opened text');
@@ -294,7 +344,7 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
       expect(component.animateDoor()).toBeFalse();
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 1, Status Geöffnet"]')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 1, Heute, Geöffnet"]')).toBeTruthy();
       expect(fixture.nativeElement.querySelector('.minadvent-first-open')).toBeNull();
     });
 
@@ -334,9 +384,14 @@ describe('MinAdventSharedCalendarComponent', () => {
       await component.selectDoor(1);
       fixture.detectChanges();
 
-      const textContent: HTMLElement = fixture.nativeElement.querySelector('section');
+      const textContent: HTMLElement = fixture.nativeElement.querySelector('p.whitespace-pre-wrap');
+      expect(fixture.nativeElement.querySelector('min-dialog dialog')?.getAttribute('aria-label')).toBe(
+        'T\u00fcrchen 1',
+      );
+      expect(fixture.nativeElement.querySelector('min-dialog min-badge')).toBeNull();
       expect(textContent.textContent).toBe('<script>literal text</script>\n\nSecond line');
       expect(textContent.classList).toContain('whitespace-pre-wrap');
+      expect(textContent.classList).not.toContain('border-4');
       expect(textContent.children).toHaveSize(0);
       expect(fixture.nativeElement.querySelector('script')).toBeNull();
     });
@@ -467,6 +522,9 @@ describe('MinAdventSharedCalendarComponent', () => {
             .querySelector('min-card-button button[aria-pressed="true"]')
             ?.getAttribute('aria-label'),
         ).toBe('Reaktion 😍');
+        expect(fixture.nativeElement.textContent).toContain('Wie gefällt dir dein Geschenk?');
+        expect(fixture.nativeElement.textContent).not.toContain('Ausgewählt:');
+        expect(fixture.nativeElement.textContent).not.toContain('Noch keine Reaktion ausgewählt.');
         expect(
           Array.from(fixture.nativeElement.querySelectorAll('min-button button') as NodeListOf<HTMLButtonElement>).some(
             (button) => button.textContent?.includes('Reaktion entfernen'),
