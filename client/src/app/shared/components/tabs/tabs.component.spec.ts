@@ -6,8 +6,9 @@ import { TabsComponent } from './tabs.component';
 @Component({
   imports: [TabDirective, TabsComponent],
   template: `
+    <ng-template #profileLabel><strong>Profile brand</strong></ng-template>
     <min-tabs ariaLabel="Account sections">
-      <ng-template minTab label="Profile">
+      <ng-template minTab label="Profile" [labelTemplate]="profileLabel">
         <button type="button" (click)="counter = counter + 1">Count: {{ counter }}</button>
       </ng-template>
       <ng-template minTab label="Disabled" [disabled]="true">Disabled content</ng-template>
@@ -52,7 +53,14 @@ describe('TabsComponent', () => {
     expect(tabButtons[0].getAttribute('aria-selected')).toBe('true');
     expect(tabButtons[1].disabled).toBeTrue();
     expect(tabButtons[2].getAttribute('aria-selected')).toBe('false');
+    expect(tabButtons[0].getAttribute('aria-label')).toBe('Profile');
+    expect(tabButtons[0].textContent).toContain('Profile brand');
     expect(tabButtons[2].textContent).toContain('🔒');
+    expect(tabButtons[0].classList.contains('rounded-t-lg')).toBeTrue();
+    expect(tabButtons[0].classList.contains('border-b-0')).toBeTrue();
+    expect(tabButtons[0].classList.contains('bg-gray-100')).toBeTrue();
+    expect(tabButtons[2].classList.contains('border-b-0')).toBeFalse();
+    expect(tabButtons[2].classList.contains('bg-gray-300')).toBeTrue();
     expect(tabButtons[0].getAttribute('aria-controls')).toBe(panels[0].id);
     expect(panels[0].getAttribute('aria-labelledby')).toBe(tabButtons[0].id);
     expect(panels[0].hidden).toBeFalse();

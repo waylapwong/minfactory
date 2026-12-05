@@ -7,6 +7,12 @@ import { MINFACTORY_USER_SERVICE_MOCK } from '../../mocks/minfactory-user.servic
 import { MinFactoryUserService } from '../../services/minfactory-user.service';
 import { MinFactoryAppsComponent } from './minfactory-apps.component';
 
+function selectTab(fixture: ComponentFixture<MinFactoryAppsComponent>, index: number): void {
+  const tabButton: HTMLButtonElement = fixture.nativeElement.querySelectorAll('[role="tab"]')[index];
+  tabButton.click();
+  fixture.detectChanges();
+}
+
 describe('MinFactoryAppsComponent', () => {
   let component: MinFactoryAppsComponent;
   let fixture: ComponentFixture<MinFactoryAppsComponent>;
@@ -34,6 +40,8 @@ describe('MinFactoryAppsComponent', () => {
 
   it('should show the branded minGames and minTools tabs', () => {
     const tabLabels = fixture.nativeElement.textContent as string;
+    expect(fixture.nativeElement.querySelector('min-tabs')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('[role="tab"] min-logo').length).toBe(2);
     expect(tabLabels).toContain('minGames');
     expect(tabLabels).toContain('minTools');
   });
@@ -80,7 +88,7 @@ describe('MinFactoryAppsComponent', () => {
     expect(component.isMinPokerAccessible()).toBeFalse();
     expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBeTrue();
 
-    component.selectedTab.set(2);
+    selectTab(fixture, 1);
     MINFACTORY_USER_SERVICE_MOCK.setProfile({
       createdAt: '19.03.2026, 11:00',
       email: 'admin@example.com',
@@ -98,8 +106,7 @@ describe('MinFactoryAppsComponent', () => {
   });
 
   it('should keep minAdvent disabled for visitors and regular users', () => {
-    component.selectedTab.set(2);
-    fixture.detectChanges();
+    selectTab(fixture, 1);
     expect(component.isMinAdventAccessible()).toBeFalse();
 
     MINFACTORY_USER_SERVICE_MOCK.setProfile({
@@ -114,7 +121,7 @@ describe('MinFactoryAppsComponent', () => {
   });
 
   it('should enable minAdvent for Admin users', () => {
-    component.selectedTab.set(2);
+    selectTab(fixture, 1);
     MINFACTORY_USER_SERVICE_MOCK.setProfile({
       createdAt: '19.03.2026, 11:00',
       email: 'admin@example.com',
