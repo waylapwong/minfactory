@@ -160,6 +160,38 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(fixture.nativeElement.querySelector('button[aria-label^="T\u00fcrchen 1, Heute"]')).toBeNull();
     });
 
+    it('shows a saved reaction in the top-left corner of its door tile', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+        createMinAdventSharedCalendarDto({
+          doors: Array.from({ length: 24 }, (_, index) => ({
+            day: index + 1,
+            status: index === 0 ? 'OPENED' : 'EMPTY',
+            reaction: index === 0 ? '🥹' : null,
+          })),
+        }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 25, 0, 0));
+      fixture.detectChanges();
+
+      const openedDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 1, Geöffnet"]',
+      ) as HTMLButtonElement;
+      const reaction = openedDoor.querySelector('span[aria-hidden="true"]') as HTMLElement;
+
+      expect(openedDoor.classList).toContain('relative');
+      expect(reaction.textContent?.trim()).toBe('🥹');
+      expect(reaction.classList).toContain('absolute');
+      expect(reaction.classList).toContain('top-1');
+      expect(reaction.classList).toContain('left-1');
+      expect(
+        fixture.nativeElement.querySelector(
+          'button[aria-label="T\u00fcrchen 2, Freigegeben"] span[aria-hidden="true"]',
+        ),
+      ).toBeNull();
+    });
+
     it('renders EMPTY and FILLED doors identically as unopened when both are available', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
       fixture.detectChanges();

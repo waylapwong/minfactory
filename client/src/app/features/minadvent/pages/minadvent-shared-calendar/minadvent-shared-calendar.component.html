@@ -62,7 +62,7 @@
           <button
             type="button"
             [class]="
-              'flex aspect-square transform cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-4 p-2 shadow-2xl transition-all duration-100 hover:translate-y-0.5 hover:bg-gray-100 hover:shadow-xl focus:bg-gray-100 focus-visible:ring-4 focus-visible:ring-blue-600 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed' +
+              'relative flex aspect-square transform cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-4 p-2 shadow-2xl transition-all duration-100 hover:translate-y-0.5 hover:bg-gray-100 hover:shadow-xl focus:bg-gray-100 focus-visible:ring-4 focus-visible:ring-blue-600 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed' +
               (todayDoor() === door.day ? ' border-blue-700 !bg-blue-100' : ' border-black') +
               (door.status === 'OPENED'
                 ? ' !bg-green-100'
@@ -83,6 +83,11 @@
             [disabled]="!isDoorAvailable(door.day) || isDoorLoading()"
             (click)="selectDoor(door.day)"
           >
+            @if (door.reaction) {
+              <span aria-hidden="true" class="absolute top-1 left-1 text-lg leading-none">
+                {{ door.reaction }}
+              </span>
+            }
             <span class="text-2xl font-bold">{{ door.day }}</span>
             @if (door.status === 'OPENED') {
               <svg
