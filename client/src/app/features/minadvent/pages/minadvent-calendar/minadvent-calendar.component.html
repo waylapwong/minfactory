@@ -68,6 +68,9 @@
                       [class.bg-blue-500]="door.status === 'FILLED'"
                       [class.bg-green-500]="door.status === 'OPENED'"
                     ></span>
+                    <span aria-hidden="true" class="absolute right-0 bottom-1 left-0 text-center text-xs font-bold">
+                      {{ getDoorStatusLabel(door.status) }}
+                    </span>
                     @if (door.reaction) {
                       <span aria-hidden="true" class="absolute top-1 left-1 text-lg leading-none">
                         {{ door.reaction }}

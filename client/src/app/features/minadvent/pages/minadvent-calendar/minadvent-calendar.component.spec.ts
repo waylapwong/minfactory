@@ -425,6 +425,7 @@ describe('MinAdventCalendarComponent', () => {
 
       expect(filledDoor.classList).toContain('bg-blue-100');
       expect(filledDoor.classList).toContain('aspect-square');
+      expect(filledDoor.textContent).toContain('Befüllt');
       expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('bg-blue-500');
       expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('top-2');
       expect(filledDoor.querySelector('span.rounded-full')?.classList).toContain('right-2');
@@ -432,6 +433,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(filledDoor.querySelector('min-badge')).toBeNull();
       expect(openedDoor.classList).toContain('bg-green-100');
       expect(openedDoor.classList).toContain('aspect-square');
+      expect(openedDoor.textContent).toContain('Geöffnet');
       expect(openedDoor.querySelector('span.rounded-full')?.classList).toContain('bg-green-500');
       expect(openedDoor.querySelector('svg')).toBeNull();
       expect(openedDoor.querySelector('span.text-lg')?.classList).toContain('absolute');
@@ -442,6 +444,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(openedDoor.querySelector('span.rounded-full')?.classList).toContain('right-2');
       expect(emptyDoor.classList).toContain('bg-yellow-100');
       expect(emptyDoor.classList).toContain('aspect-square');
+      expect(emptyDoor.textContent).toContain('Leer');
       expect(emptyDoor.querySelector('span.rounded-full')?.classList).toContain('bg-yellow-500');
       expect(emptyDoor.querySelector('svg')).toBeNull();
       expect(emptyDoor.querySelector('min-badge')).toBeNull();
