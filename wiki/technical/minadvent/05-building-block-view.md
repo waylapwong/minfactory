@@ -172,7 +172,7 @@ Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zul�
 | 400  | `INVALID_REQUEST`             | Struktureller Fehler, Tag außerhalb 1–24                                           |
 | 404  | `SHARED_CALENDAR_UNAVAILABLE` | Ungültiger, widerrufener oder ersetzter Token, gelöschter Kalender                 |
 
-Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen über die Ressource preisgegeben werden. **Bei vorhandenem Zugriff** prüft jeder PUT die erwartete Version vor sonstigen fachlichen Konflikten. `GET` ohne OPENED liefert keinen Türchentext (fachlicher 409, z. B. `DOOR_NOT_OPENED`). 403 ist ausdrücklich **Berechtigungen** vorbehalten, nicht fachlichen Sperren. Serverseitige Fehlerantworten dürfen keine Tokens, privaten Inhalte oder Existenzinformationen bei ungültigen Shared Links verraten.
+Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen über die Ressource preisgegeben werden. **Bei vorhandenem Zugriff** prüft jeder PUT die erwartete Version vor sonstigen fachlichen Konflikten. `GET` ohne OPENED liefert keinen Türchentext (fachlicher 409, z. B. `DOOR_NOT_OPENED`). 403 ist ausdrücklich **Berechtigungen** vorbehalten, nicht fachlichen Sperren. Serverseitige Fehlerantworten dürfen keine Tokens, privaten Inhalte oder Existenzinformationen bei ungültigen Freigabelinks verraten.
 
 #### 4. Konflikt und atomare Mutationen
 
@@ -244,7 +244,7 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 #### 3. Empfänger-Ansicht
 
-- Anonymous Shared Link, keine Anmeldung. Vor 1.12. des **ausgewählten Jahres** bei `PUBLISHED` nur Titel und Countdown; bei `ARCHIVED` stets das Raster mit lesbaren `OPENED`-Türchen.
+- Anonymous Freigabelink, keine Anmeldung. Vor 1.12. des **ausgewählten Jahres** bei `PUBLISHED` nur Titel und Countdown; bei `ARCHIVED` stets das Raster mit lesbaren `OPENED`-Türchen.
 - Kalenderüberblick enthält Status und Version, **keine Inhalte**. Geöffnete Türchen erhalten grüne, freigegebene ungeöffnete Türchen blaue und gesperrte Türchen gelbe Flächen und Status-Icons; eine gemeinsame Legende erklärt die Icons. `EMPTY` und `FILLED` sind vor dem Öffnen visuell sowie über zugängliche Beschriftungen nicht unterscheidbar. Zeitlich freigegebene leere Türchen zeigen beim Öffnen eine neutrale Rückmeldung.
 - Während des 1.–24. Dezembers im Kalenderjahr wird bei `PUBLISHED` das heutige Türchen zusätzlich mit blauem Rahmen hervorgehoben und das aktuelle Datum unter dem Titel angezeigt; die Statusfläche bleibt dabei erhalten und weder Status noch Öffnungslogik ändern sich. Türchen außerhalb ihres Freigabetags und bei `ARCHIVED` sind gesperrt und optisch zurückgenommen.
 - Nach erfolgreichem Erstöffnungs-`PUT` (nur `firstOpened: true`) kurze dezente Animation und Inhaltsdialog. Geöffnetes Türchen wiederansehen immer mit **GET ohne Animation**; der Dialog zeigt „Türchen N“, Klartext ohne eingabefeldähnlichen Rahmen und eine bestehende Schließen-Aktion, ohne Vor/Zurück-Navigation oder Fortschrittsanzeige. Eine gespeicherte Reaktion erscheint wie in der Erstellersicht oben links auf dem Türchen. Die fünf kompakten Reaktionsbuttons mit Auswahlzustand bleiben erhalten; Setzen, Ändern und Entfernen sind in `PUBLISHED` möglich, in `ARCHIVED` bleibt die Reaktion nur lesbar.

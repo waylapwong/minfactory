@@ -148,6 +148,33 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 24, Freigegeben"]')).toBeTruthy();
     });
 
+    it('keeps the opened status fill while highlighting today with a blue border', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+        createMinAdventSharedCalendarDto({
+          doors: Array.from({ length: 24 }, (_, index) => ({
+            day: index + 1,
+            status: index < 2 ? 'OPENED' : 'EMPTY',
+            reaction: null,
+          })),
+        }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 1, 0, 0));
+      fixture.detectChanges();
+
+      const todayDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 1, Heute, Geöffnet"]',
+      ) as HTMLButtonElement;
+      const openedDoor = fixture.nativeElement.querySelector(
+        'button[aria-label="T\u00fcrchen 2, Geöffnet"]',
+      ) as HTMLButtonElement;
+
+      expect(todayDoor.classList).toContain('border-blue-700');
+      expect(todayDoor.classList).toContain('!bg-green-100');
+      expect(getComputedStyle(todayDoor).backgroundColor).toBe(getComputedStyle(openedDoor).backgroundColor);
+    });
+
     it('does not highlight a date outside the selected calendar year', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto({ year: 2025 }));
       fixture.detectChanges();
@@ -231,6 +258,21 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(lockedDoor.classList).toContain('!bg-yellow-100');
       expect(component.doorError()).toBe('');
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
+    });
+
+    it('shows a neutral informational message when an empty door is selected', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 24, 0, 0));
+      fixture.detectChanges();
+
+      await component.selectDoor(2);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('min-alert [role="status"]')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('min-alert [role="alert"]')).toBeNull();
+      expect(fixture.nativeElement.textContent).toContain('Dieses Türchen kann nicht geöffnet werden.');
     });
 
     it('shows only already opened doors for an archived calendar on its calendar date', async () => {
@@ -394,7 +436,7 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(component.doorError()).not.toContain('leer');
       expect(component.doorError()).not.toContain('unbefüllt');
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
-      expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+      expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
         'Dieses Türchen kann nicht geöffnet werden.',
       );
     });
@@ -673,7 +715,7 @@ describe('MinAdventSharedCalendarComponent', () => {
         await component.updateDoorReaction('🥹');
         fixture.detectChanges();
 
-        const alert = fixture.nativeElement.querySelector('section[role="alert"]') as HTMLElement | null;
+        const alert = fixture.nativeElement.querySelector('min-alert [role="alert"]') as HTMLElement | null;
         expect(alert).not.toBeNull();
         expect(alert?.closest('min-dialog')).not.toBeNull();
         expect(alert?.textContent).toContain('Zu viele Reaktionen in kurzer Zeit.');

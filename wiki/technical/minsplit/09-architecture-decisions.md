@@ -11,7 +11,7 @@
 3. MySQL/TypeORM mit fünf Kernressourcen: Gruppe, Teilnehmer, Ausgabe, fixierte Ausgleichszahlung, **append-only Chronik**.
 4. **Eine globale Gruppen-Version, initial 1**: jeder mutierende Request verlangt `expectedVersion`; ein erfolgreicher Vorgang erhöht sie **einmal**, auch wenn er mehrere Ausgaben und Chronikeinträge betrifft.
 5. Alle Mutationen innerhalb einer zur Gruppe serialisierten DB-Transaktion; veraltete Version führt zu `409 VERSION_CONFLICT` ohne Nebeneffekt.
-6. Statusautomat `ACTIVE → SETTLING → CLOSED`; Übergänge nur vorwärts. In `CLOSED` bleiben sämtliche fachlichen Daten unveränderlich; der Ersteller darf weiterhin den geheimen Link erneuern oder die Gruppe löschen.
+6. Statusautomat `ACTIVE → SETTLING → CLOSED`; Übergänge nur vorwärts. In `CLOSED` bleiben sämtliche fachlichen Daten unveränderlich; der Ersteller darf weiterhin den Freigabelink erneuern oder die Gruppe löschen.
 7. Ausgaben werden ausschließlich in Integer-Cent gespeichert; Storno statt Editieren, fortlaufende **gruppenweit eindeutige Buchungsnummer**.
 8. Beim Entfernen einer Person werden ihre gültigen Ausgaben **atomar storniert und auf einen verbleibenden Ersatz neu erfasst**; ehemalige Teilnehmer erhalten in minSplit keine weiteren Zahlungsansprüche.
 9. Einmalige centgenaue Schlussabrechnung mit ausgenommenen Rest-Cent und nach Beitrittsreihenfolge deterministisch festgelegtem Zahlungsplan.

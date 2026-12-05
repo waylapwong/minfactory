@@ -85,7 +85,7 @@
           <ng-template minTab label="Freigabe">
             <section aria-label="Freigabe" class="flex flex-col gap-5">
               @if (current.published) {
-                <p class="text-sm text-gray-700">Der Kalender ist über einen geheimen Link erreichbar.</p>
+                <p class="text-sm text-gray-700">Der Kalender ist über einen Freigabelink erreichbar.</p>
                 @if (sharedUrl()) {
                   <div class="flex min-w-0 flex-col gap-2">
                     <p class="text-sm font-bold">Freigabelink</p>
@@ -100,7 +100,7 @@
                     </a>
                   </div>
                   <div aria-label="Freigabeaktionen" class="flex flex-col gap-2 sm:flex-row">
-                    <min-button class="w-full sm:w-auto" [color]="Color.Green" (clicked)="copySharedUrl()">
+                    <min-button class="w-full sm:w-auto" [color]="Color.White" (clicked)="copySharedUrl()">
                       <span class="inline-flex items-center justify-center gap-2">
                         <img aria-hidden="true" src="assets/svgs/minfactory/ui/copy.svg" alt="" class="h-4 w-4" />
                         Link kopieren
@@ -130,7 +130,7 @@
                         </div>
                         <min-button
                           class="w-full sm:w-auto"
-                          [color]="Color.White"
+                          [color]="Color.Blue"
                           (clicked)="openSharingDialog('rotate')"
                         >
                           <span class="inline-flex items-center justify-center gap-2">
@@ -150,8 +150,8 @@
                           <p class="text-sm text-gray-600">Entzieht dem Empfänger den Zugriff auf den Kalender.</p>
                         </div>
                         <min-button
-                          class="w-full text-red-700 sm:w-auto"
-                          [color]="Color.White"
+                          class="w-full sm:w-auto"
+                          [color]="Color.Red"
                           (clicked)="openSharingDialog('revoke')"
                         >
                           <span class="inline-flex items-center justify-center gap-2">
@@ -203,7 +203,7 @@
                   <min-button
                     class="col-span-1"
                     [class.mt-6]="true"
-                    [color]="Color.Green"
+                    [color]="Color.Blue"
                     [isDisabled]="isTitleSaveDisabled()"
                     (clicked)="saveTitle()"
                   >
@@ -211,7 +211,7 @@
                   </min-button>
                 </div>
                 @if (form.controls.title.touched && form.controls.title.invalid) {
-                  <p class="text-sm text-red-500" aria-live="assertive">Titel ist erforderlich (max. 50 Zeichen).</p>
+                  <p class="text-sm text-red-700" aria-live="assertive">Titel ist erforderlich (max. 50 Zeichen).</p>
                 }
               </div>
               <div class="flex flex-col gap-2">
@@ -228,7 +228,7 @@
                   <min-button
                     class="col-span-1"
                     [class.mt-6]="true"
-                    [color]="Color.Green"
+                    [color]="Color.Blue"
                     [isDisabled]="isRecipientSaveDisabled()"
                     (clicked)="saveRecipient()"
                   >
@@ -236,7 +236,7 @@
                   </min-button>
                 </div>
                 @if (form.controls.recipientName.touched && form.controls.recipientName.invalid) {
-                  <p class="text-sm text-red-500" aria-live="assertive">
+                  <p class="text-sm text-red-700" aria-live="assertive">
                     Empfängername ist erforderlich (max. 50 Zeichen).
                   </p>
                 }
@@ -253,14 +253,14 @@
                   [isInvalid]="form.controls.dedication.touched && !isDedicationFormValid()"
                 />
                 @if (form.controls.dedication.touched && !isDedicationFormValid()) {
-                  <p class="text-sm text-red-600" role="alert">Die Widmung darf maximal 512 Zeichen enthalten.</p>
+                  <p class="text-sm text-red-700" role="alert">Die Widmung darf maximal 512 Zeichen enthalten.</p>
                 }
                 @if (dedicationError()) {
                   <min-alert variant="error" title="Widmung nicht gespeichert">{{ dedicationError() }}</min-alert>
                 }
                 <div class="flex justify-end">
                   <min-button
-                    [color]="Color.Green"
+                    [color]="Color.Blue"
                     [isDisabled]="isDedicationSaveDisabled()"
                     (clicked)="saveDedication()"
                   >
@@ -322,7 +322,15 @@
             <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
               <min-button
                 class="w-full sm:w-auto"
-                [color]="sharingDialogAction() === 'revoke' ? Color.Red : Color.Green"
+                [color]="
+                  sharingDialogAction() === 'revoke'
+                    ? Color.Red
+                    : sharingDialogAction() === 'archive'
+                      ? Color.Yellow
+                      : sharingDialogAction() === 'rotate'
+                        ? Color.Blue
+                        : Color.Green
+                "
                 [isDisabled]="isSharing()"
                 (clicked)="confirmSharingAction()"
               >
@@ -407,7 +415,7 @@
                   (valueChanged)="updateDoorField()"
                 />
                 @if (doorText.touched && !isDoorFormValid()) {
-                  <p class="text-sm text-red-600" role="alert">Der Text darf maximal 512 Zeichen enthalten.</p>
+                  <p class="text-sm text-red-700" role="alert">Der Text darf maximal 512 Zeichen enthalten.</p>
                 }
               }
             </section>

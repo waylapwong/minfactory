@@ -8,7 +8,7 @@
 
 Vorhandene Firebase-/minFactory-Integrationen verwenden: `FirebaseGuard`, `MinFactoryUserGuard`, `AuthorizationGuard`, vorhandene `@Can()`-/Policy- und `@User()`-Konventionen. Für jede Erstelleraktion (Create/List/Get, Teilnehmerverwaltung, Status, Rotation, Delete) eigene Gruppenzugehörigkeit anhand authentifizierter **minFactory-User-ID** serverseitig prüfen. Der Gruppen-Creator bleibt Teilnehmer und ist nicht entfernbar. Ein öffentlicher Link oder eine vom Client genannte handelnde Person **verleiht keine Eigentümerrechte**.
 
-#### Shared Link als Bearer Secret
+#### Freigabelink als Bearer Secret
 
 Beim Erstellen der Gruppe einen kryptografisch sicheren Token mit **mindestens 256 Bit Entropie** erzeugen; **genau einen** gültigen Token pro Gruppe. Den **aktuellen Token** wie bei der bestehenden minAdvent-Spezifikation in einer geschützten eindeutigen Datenbankspalte vorhalten, sodass der angemeldete Ersteller den bestehenden Link jederzeit wieder abrufen/kopieren kann. Das ist eine bewusst sicherheitssensible reversible Speicherung: DB-Berechtigungen und Backups besonders schützen. Nur der Ersteller darf den Token über authentifizierte Routen lesen; öffentliche Responses enthalten ihn nicht. Diese Details sind technische Sicherheitsentscheidungen, keine zusätzliche fachliche Zugangshürde.
 

@@ -2,18 +2,20 @@
   @if (isLoading()) {
     <output aria-live="polite" class="py-8 text-center text-gray-600">Adventskalender wird geladen …</output>
   } @else if (error()) {
-    <section role="alert" class="mx-auto flex w-full max-w-lg flex-col items-center gap-4 py-12 text-center">
+    <section class="mx-auto w-full max-w-lg py-12">
       <h1 class="text-2xl font-bold text-gray-900">Adventskalender</h1>
-      <p class="text-gray-700">{{ error() }}</p>
-      @if (calendar() === null && error() !== 'Dieser Adventskalender ist nicht verfügbar.') {
-        <button
-          type="button"
-          class="rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 hover:bg-gray-100 focus-visible:outline-4 focus-visible:outline-blue-700"
-          (click)="retry()"
-        >
-          Erneut laden
-        </button>
-      }
+      <min-alert class="mt-4" variant="error" title="Fehler">
+        {{ error() }}
+        @if (calendar() === null && error() !== 'Dieser Adventskalender ist nicht verfügbar.') {
+          <button
+            type="button"
+            class="mt-4 rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 hover:bg-gray-100 focus-visible:outline-4 focus-visible:outline-blue-700"
+            (click)="retry()"
+          >
+            Erneut laden
+          </button>
+        }
+      </min-alert>
     </section>
   } @else if (calendar(); as current) {
     <header>
@@ -29,28 +31,28 @@
         ></p>
       }
       @if (current.status === 'ARCHIVED') {
-        <p class="mt-2 text-center text-sm text-gray-700">
+        <min-alert class="mt-2" variant="warning">
           Dieser Kalender ist archiviert. Bereits geöffnete Türchen können erneut angesehen werden.
-        </p>
+        </min-alert>
       }
     </header>
 
     @if (isBeforeDecember() && current.status !== 'ARCHIVED') {
       <section aria-label="Countdown bis zum 1. Dezember" class="mx-auto w-full max-w-xl py-8">
         <dl class="grid grid-cols-4 gap-2 text-center sm:gap-4">
-          <div class="border-b-4 border-rose-500 pb-3">
+          <div class="border-b-4 border-gray-500 pb-3">
             <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().days }}</dd>
             <dt class="text-sm text-gray-700">Tage</dt>
           </div>
-          <div class="border-b-4 border-amber-500 pb-3">
+          <div class="border-b-4 border-gray-500 pb-3">
             <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().hours }}</dd>
             <dt class="text-sm text-gray-700">Stunden</dt>
           </div>
-          <div class="border-b-4 border-emerald-600 pb-3">
+          <div class="border-b-4 border-gray-500 pb-3">
             <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().minutes }}</dd>
             <dt class="text-sm text-gray-700">Minuten</dt>
           </div>
-          <div class="border-b-4 border-sky-600 pb-3">
+          <div class="border-b-4 border-gray-500 pb-3">
             <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().seconds }}</dd>
             <dt class="text-sm text-gray-700">Sekunden</dt>
           </div>
@@ -193,18 +195,22 @@
     }
 
     @if (doorError() && !reloadDialogOpen() && !selectedDoor()) {
-      <section role="alert" class="flex flex-col items-center gap-3 text-center">
-        <p class="text-gray-800">{{ doorError() }}</p>
-        @if (reloadRequired()) {
-          <button
-            type="button"
-            class="rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 focus-visible:outline-4 focus-visible:outline-blue-700"
-            (click)="openReloadDialog()"
-          >
-            Übersicht neu laden
-          </button>
-        }
-      </section>
+      @if (doorErrorVariant() === 'info') {
+        <min-alert variant="info">{{ doorError() }}</min-alert>
+      } @else {
+        <min-alert variant="error" title="Türchen konnte nicht geöffnet werden">
+          {{ doorError() }}
+          @if (reloadRequired()) {
+            <button
+              type="button"
+              class="mt-3 rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 focus-visible:outline-4 focus-visible:outline-blue-700"
+              (click)="openReloadDialog()"
+            >
+              Übersicht neu laden
+            </button>
+          }
+        </min-alert>
+      }
     }
 
     @if (selectedDoor(); as content) {
@@ -247,18 +253,18 @@
           }
         </section>
         @if (doorError()) {
-          <section role="alert" class="mt-4 flex flex-col gap-3 text-center">
-            <p class="text-gray-800">{{ doorError() }}</p>
+          <min-alert class="mt-4" variant="error" title="Fehler">
+            {{ doorError() }}
             @if (reloadRequired() && !reloadDialogOpen()) {
               <button
                 type="button"
-                class="rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 focus-visible:outline-4 focus-visible:outline-blue-700"
+                class="mt-3 rounded border-2 border-gray-800 px-4 py-2 font-semibold text-gray-900 focus-visible:outline-4 focus-visible:outline-blue-700"
                 (click)="openReloadDialog()"
               >
                 Übersicht neu laden
               </button>
             }
-          </section>
+          </min-alert>
         }
       </min-dialog>
     }

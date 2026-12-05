@@ -219,6 +219,36 @@ describe('MinAdventCalendarComponent', () => {
       expect(context.classList).toContain('border-gray-300');
     });
 
+    it('uses green only for published calendars and gray for drafts and archives', () => {
+      for (const status of ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const) {
+        component.calendar.set(createMinAdventCalendar({ status }));
+        fixture.detectChanges();
+
+        const statusBadge: HTMLElement = fixture.nativeElement.querySelector(
+          '[aria-label="Kalenderübersicht"] min-badge span',
+        );
+        expect(statusBadge.classList).toContain(status === 'PUBLISHED' ? 'bg-green-100' : 'bg-gray-100');
+      }
+    });
+
+    it('uses blue for settings save actions', () => {
+      component.calendar.set(createMinAdventCalendar());
+      fixture.detectChanges();
+
+      const tabs: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button[role="tab"]');
+      tabs[2].click();
+      fixture.detectChanges();
+
+      const saveButtons: HTMLButtonElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          'section[aria-label="Einstellungen"] button',
+        ) as NodeListOf<HTMLButtonElement>,
+      ).filter((button) => button.textContent?.toLocaleLowerCase().includes('speichern'));
+
+      expect(saveButtons).toHaveSize(3);
+      expect(saveButtons.every((button) => button.classList.contains('bg-blue-300'))).toBeTrue();
+    });
+
     it('removes redundant tab headings and keeps the year setting concise', () => {
       component.calendar.set(createMinAdventCalendar());
       fixture.detectChanges();
@@ -249,8 +279,7 @@ describe('MinAdventCalendarComponent', () => {
         fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
       ).find((button: HTMLButtonElement) => button.textContent?.trim() === 'Freigabe widerrufen');
 
-      expect(revokeButton?.classList).toContain('bg-white');
-      expect(revokeButton?.parentElement?.classList).toContain('text-red-700');
+      expect(revokeButton?.classList).toContain('bg-red-300');
     });
 
     it('shows a truncated, directly openable link and grouped sharing actions', () => {
@@ -272,7 +301,7 @@ describe('MinAdventCalendarComponent', () => {
       const accessSection: HTMLElement = shareSection.querySelector('[aria-label="Zugriff verwalten"]') as HTMLElement;
       const accessButtons: HTMLButtonElement[] = Array.from(accessSection.querySelectorAll('button'));
 
-      expect(shareSection.textContent).toContain('Der Kalender ist über einen geheimen Link erreichbar.');
+      expect(shareSection.textContent).toContain('Der Kalender ist über einen Freigabelink erreichbar.');
       expect(shareSection.textContent).not.toContain('Freigegeben');
       expect(link.getAttribute('href')).toBe(url);
       expect(link.getAttribute('title')).toBe(url);
@@ -283,7 +312,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(link.classList).toContain('min-w-0');
       expect(actions.classList).toContain('sm:flex-row');
       expect(actionButtons.map((button) => button.textContent?.trim())).toEqual(['Link kopieren', 'Teilen']);
-      expect(actionButtons[0].classList).toContain('bg-green-300');
+      expect(actionButtons[0].classList).toContain('bg-white');
       expect(actionButtons[1].classList).toContain('bg-white');
       expect(actionButtons[0].querySelector('img')?.getAttribute('src')).toBe('assets/svgs/minfactory/ui/copy.svg');
       expect(actionButtons[1].querySelector('img')?.getAttribute('src')).toBe('assets/svgs/minrps/share.svg');
@@ -295,9 +324,9 @@ describe('MinAdventCalendarComponent', () => {
         'Link erneuern',
         'Freigabe widerrufen',
       ]);
-      expect(accessButtons[0].classList).toContain('bg-white');
+      expect(accessButtons[0].classList).toContain('bg-blue-300');
       expect(accessButtons[0].querySelector('img')?.getAttribute('src')).toBe('assets/svgs/minfactory/ui/refresh.svg');
-      expect(accessButtons[1].classList).toContain('bg-white');
+      expect(accessButtons[1].classList).toContain('bg-red-300');
       expect(accessButtons[1].querySelector('img')?.getAttribute('src')).toBe('assets/svgs/minrps/delete.svg');
 
       accessButtons[0].click();
@@ -307,6 +336,10 @@ describe('MinAdventCalendarComponent', () => {
       expect(confirmation.textContent).toContain(
         'Der bisherige Link wird sofort ungültig und durch einen neuen Link ersetzt.',
       );
+      expect(
+        Array.from(confirmation.querySelectorAll('button')).find((button) => button.textContent?.includes('Bestätigen'))
+          ?.classList,
+      ).toContain('bg-blue-300');
       expect(
         Array.from(confirmation.querySelectorAll('button'))
           .map((button) => button.textContent?.trim())
@@ -352,6 +385,38 @@ describe('MinAdventCalendarComponent', () => {
       expect(shareSection.querySelector('[aria-label="Zugriff verwalten"]')).toBeNull();
       expect(publishButton.textContent).toContain('Kalender veröffentlichen');
       expect(publishButton.classList).toContain('bg-green-300');
+
+      publishButton.click();
+      fixture.detectChanges();
+      const confirmation: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
+      expect(
+        Array.from(confirmation.querySelectorAll('button')).find((button) => button.textContent?.includes('Bestätigen'))
+          ?.classList,
+      ).toContain('bg-green-300');
+    });
+
+    it('uses green for the restore action and confirmation', () => {
+      component.calendar.set(createMinAdventCalendar({ published: true, status: 'ARCHIVED' }));
+      fixture.detectChanges();
+
+      const tabs: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button[role="tab"]');
+      tabs[2].click();
+      fixture.detectChanges();
+
+      const restoreButton: HTMLButtonElement | undefined = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          'section[aria-label="Einstellungen"] button',
+        ) as NodeListOf<HTMLButtonElement>,
+      ).find((button) => button.textContent?.includes('Kalender wiederherstellen'));
+      expect(restoreButton?.classList).toContain('bg-green-300');
+
+      restoreButton?.click();
+      fixture.detectChanges();
+      const confirmation: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
+      expect(
+        Array.from(confirmation.querySelectorAll('button')).find((button) => button.textContent?.includes('Bestätigen'))
+          ?.classList,
+      ).toContain('bg-green-300');
     });
 
     it('keeps link sharing available but hides access management for archived calendars', () => {
@@ -380,7 +445,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(shareSection.textContent).not.toContain('Archiviert');
     });
 
-    it('keeps the archive action inside a collapsible', () => {
+    it('keeps the archive action and confirmation warning yellow', () => {
       component.calendar.set(createMinAdventCalendar({ published: true, status: 'PUBLISHED' }));
       fixture.detectChanges();
 
@@ -404,6 +469,14 @@ describe('MinAdventCalendarComponent', () => {
       fixture.detectChanges();
 
       expect(details.open).toBeTrue();
+
+      archiveButton.click();
+      fixture.detectChanges();
+      const confirmation: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
+      expect(
+        Array.from(confirmation.querySelectorAll('button')).find((button) => button.textContent?.includes('Bestätigen'))
+          ?.classList,
+      ).toContain('bg-yellow-300');
     });
   });
 

@@ -270,7 +270,7 @@ export class MinAdventCalendarComponent implements OnInit {
   public getSharingDialogMessage(): string {
     switch (this.sharingDialogAction()) {
       case 'publish':
-        return 'Jede Person mit dem geheimen Link kann den Kalender ansehen und verfügbare Türchen öffnen.';
+        return 'Jede Person mit dem Freigabelink kann den Kalender ansehen und verfügbare Türchen öffnen.';
       case 'revoke':
         return 'Der aktuelle Link wird sofort ungültig. Inhalte und Türchenstatus bleiben erhalten.';
       case 'rotate':

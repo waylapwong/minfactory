@@ -8,7 +8,7 @@
 
 | Methode | Pfad | Zugang | Wirkung |
 | --- | --- | --- | --- |
-| POST | `/minsplit/groups` | Login/Ersteller | Gruppe einschließlich Ersteller und weiteren Teilnehmern anlegen; `version=1`, geheimen Link erzeugen |
+| POST | `/minsplit/groups` | Login/Ersteller | Gruppe einschließlich Ersteller und weiteren Teilnehmern anlegen; `version=1`, Freigabelink erzeugen |
 | GET | `/minsplit/groups` | Login/Ersteller | Ausschließlich eigene Gruppen, sortiert ACTIVE, SETTLING, CLOSED |
 | GET | `/minsplit/groups/:id` | Login/Eigentümer | Eigene Gruppe inkl. Status, Version, Teilnehmer, Abrechnungssnapshot und ggf. Link |
 | PUT | `/minsplit/groups/:id/sharing/token` | Login/Eigentümer | Neuen Token erzeugen; alter atomar ungültig |
