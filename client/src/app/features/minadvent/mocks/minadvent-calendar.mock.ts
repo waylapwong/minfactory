@@ -7,6 +7,7 @@ export const MINADVENT_CALENDAR_DTO_MOCK: MinAdventCalendarDto = {
     { day: 1, status: 'FILLED', text: 'Advent surprise', openedAt: null, reaction: null },
     { day: 2, status: 'OPENED', text: 'Opened surprise', openedAt: '2026-12-01T10:15:00.000Z', reaction: null },
   ],
+  createdAt: '2026-01-01T00:00:00.000Z',
   id: 'calendar-id',
   published: false,
   status: 'DRAFT',

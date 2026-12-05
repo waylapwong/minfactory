@@ -44,7 +44,7 @@ export class MinAdventOverviewComponent implements OnInit {
   });
   public readonly error = signal('');
   public readonly groups: Signal<MinAdventCalendarGroup[]> = computed(() => {
-    const calendars = this.calendarService.calendars();
+    const calendars = this.calendarService.calendars().filter((calendar) => calendar.status !== 'ARCHIVED');
     const years = [...new Set(calendars.map((calendar) => calendar.year))].sort((left, right) => {
       const currentYear = new Date().getFullYear();
       if (left === currentYear) {
@@ -57,6 +57,12 @@ export class MinAdventOverviewComponent implements OnInit {
     });
     return years.map((year) => ({ year, calendars: calendars.filter((calendar) => calendar.year === year) }));
   });
+  public readonly archivedCalendars: Signal<MinAdventCalendar[]> = computed(() =>
+    this.calendarService
+      .calendars()
+      .filter((calendar) => calendar.status === 'ARCHIVED')
+      .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt)),
+  );
   public readonly isCreateDialogOpen = signal(false);
   public readonly isCreating = signal(false);
   public readonly isDeleting = signal(false);

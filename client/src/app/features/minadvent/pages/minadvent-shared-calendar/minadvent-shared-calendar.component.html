@@ -28,14 +28,14 @@
           [textContent]="current.dedication"
         ></p>
       }
-      @if (current.status === 'CLOSED') {
+      @if (current.status === 'ARCHIVED') {
         <p class="mt-2 text-center text-sm text-gray-700">
-          Dieser Kalender ist geschlossen. Bereits geöffnete Türchen können erneut angesehen werden.
+          Dieser Kalender ist archiviert. Bereits geöffnete Türchen können erneut angesehen werden.
         </p>
       }
     </header>
 
-    @if (isBeforeDecember() && current.status !== 'CLOSED') {
+    @if (isBeforeDecember() && current.status !== 'ARCHIVED') {
       <section aria-label="Countdown bis zum 1. Dezember" class="mx-auto w-full max-w-xl py-8">
         <dl class="grid grid-cols-4 gap-2 text-center sm:gap-4">
           <div class="border-b-4 border-rose-500 pb-3">
@@ -228,8 +228,8 @@
               </min-card-button>
             }
           </div>
-          @if (current.status === 'CLOSED') {
-            <p class="mt-2 text-sm text-gray-700">Der Kalender ist geschlossen. Reaktionen sind nur lesbar.</p>
+          @if (current.status === 'ARCHIVED') {
+            <p class="mt-2 text-sm text-gray-700">Der Kalender ist archiviert. Reaktionen sind nur lesbar.</p>
           } @else if (content.reaction) {
             <min-button
               class="mt-2"

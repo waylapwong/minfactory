@@ -308,10 +308,10 @@ export class MinAdventCalendarService {
         message: 'Der Kalender wurde zwischenzeitlich geändert.',
       });
     }
-    if (current.status === MinAdventCalendarStatus.Closed) {
+    if (current.status === MinAdventCalendarStatus.Archived) {
       throw new ConflictException({
-        code: 'CALENDAR_CLOSED',
-        message: 'Die Freigabe geschlossener Kalender kann nicht geändert werden.',
+        code: 'CALENDAR_ARCHIVED',
+        message: 'Die Freigabe archivierter Kalender kann nicht geändert werden.',
       });
     }
     if ((current.status === MinAdventCalendarStatus.Published) === input.published) {

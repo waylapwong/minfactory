@@ -28,6 +28,7 @@ export class MinAdventDomainMapper {
     dto.recipientName = domain.recipientName;
     dto.dedication = domain.dedication;
     dto.year = domain.year;
+    dto.createdAt = domain.createdAt;
     dto.version = domain.version;
     dto.status = domain.status;
     dto.published = domain.status !== MinAdventCalendarStatus.Draft;

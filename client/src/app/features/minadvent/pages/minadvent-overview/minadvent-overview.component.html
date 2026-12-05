@@ -43,7 +43,7 @@
           </min-button>
         </div>
       </div>
-    } @else if (groups().length === 0) {
+    } @else if (groups().length === 0 && archivedCalendars().length === 0) {
       <section class="flex flex-col items-center gap-3 rounded-lg bg-gray-300 p-6 text-center">
         <min-h2>Noch keine Kalender</min-h2>
         <p class="text-sm text-gray-500">Lege deinen ersten Adventskalender an.</p>
@@ -69,15 +69,49 @@
               <div class="flex flex-col gap-3">
                 <p class="text-left text-sm text-gray-500">Für {{ calendar.recipientName }} · {{ calendar.year }}</p>
                 <div class="flex flex-wrap gap-2">
-                  <min-badge [color]="calendar.status === 'PUBLISHED' ? Color.Green : Color.Gray">
+                  <min-badge
+                    [color]="
+                      calendar.status === 'PUBLISHED'
+                        ? Color.Green
+                        : calendar.status === 'ARCHIVED'
+                          ? Color.Yellow
+                          : Color.Gray
+                    "
+                  >
                     {{
                       calendar.status === 'PUBLISHED'
                         ? 'Freigegeben'
-                        : calendar.status === 'CLOSED'
-                          ? 'Geschlossen'
+                        : calendar.status === 'ARCHIVED'
+                          ? 'Archiviert'
                           : 'Entwurf'
                     }}
                   </min-badge>
+                </div>
+              </div>
+            </min-card-button>
+          }
+        </section>
+      }
+      @if (archivedCalendars().length > 0) {
+        <section class="flex flex-col gap-2" aria-labelledby="archived-calendars">
+          <min-h2 id="archived-calendars">Archiviert</min-h2>
+          @for (calendar of archivedCalendars(); track calendar.id) {
+            <min-card-button (clicked)="routingService.navigateToMinAdventCalendar(calendar.id)">
+              <div class="flex flex-row items-start justify-between">
+                <min-h2 class="grow text-left break-all">{{ calendar.title }}</min-h2>
+                <min-button
+                  ariaLabel="Kalender endgültig löschen"
+                  title="Kalender endgültig löschen"
+                  [color]="Color.Red"
+                  (clicked)="openDeleteDialog(calendar, $event)"
+                >
+                  <img src="assets/svgs/minrps/delete.svg" alt="" class="h-4 w-4" />
+                </min-button>
+              </div>
+              <div class="flex flex-col gap-3">
+                <p class="text-left text-sm text-gray-500">Für {{ calendar.recipientName }} · {{ calendar.year }}</p>
+                <div class="flex flex-wrap gap-2">
+                  <min-badge [color]="Color.Yellow">Archiviert</min-badge>
                 </div>
               </div>
             </min-card-button>

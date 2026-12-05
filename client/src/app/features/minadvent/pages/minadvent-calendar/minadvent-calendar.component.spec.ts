@@ -119,9 +119,9 @@ describe('MinAdventCalendarComponent', () => {
     expect(dialog.querySelector('p.whitespace-pre-wrap')?.classList).toContain('border-4');
   });
 
-  it('omits unavailable close actions and reaction details for a closed calendar', () => {
+  it('omits unavailable close actions and reaction details for an archived calendar', () => {
     const calendar = createMinAdventCalendar({
-      status: 'CLOSED',
+      status: 'ARCHIVED',
       doors: [
         {
           day: 1,
@@ -139,7 +139,7 @@ describe('MinAdventCalendarComponent', () => {
     const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
     const content: HTMLElement = dialog.querySelector('[aria-label="Türcheninhalt"]') as HTMLElement;
 
-    expect(dialog.textContent).toContain('Kalender ist geschlossen');
+    expect(dialog.textContent).toContain('Kalender ist archiviert');
     expect(dialog.textContent).not.toContain('Um den Inhalt zu bearbeiten');
     expect(dialog.querySelector('[aria-label="Reaktion des Empfängers"]')).toBeNull();
     expect(dialog.querySelector('textarea#door-text')).toBeNull();
@@ -167,8 +167,8 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.isLoading()).toBeFalse();
     });
 
-    it('disables metadata fields for a closed calendar', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.and.resolveTo(createMinAdventCalendar({ status: 'CLOSED' }));
+    it('disables metadata fields for an archived calendar', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.and.resolveTo(createMinAdventCalendar({ status: 'ARCHIVED' }));
       MINADVENT_ACTIVATED_ROUTE_MOCK.snapshot.paramMap = convertToParamMap({ id: 'calendar-id' });
 
       component.ngOnInit();
@@ -354,9 +354,9 @@ describe('MinAdventCalendarComponent', () => {
       expect(publishButton.classList).toContain('bg-green-300');
     });
 
-    it('keeps link sharing available but hides access management for closed calendars', () => {
-      component.calendar.set(createMinAdventCalendar({ published: true, status: 'CLOSED' }));
-      component.sharedUrl.set('https://example.test/minadvent/shared/closed-calendar');
+    it('keeps link sharing available but hides access management for archived calendars', () => {
+      component.calendar.set(createMinAdventCalendar({ published: true, status: 'ARCHIVED' }));
+      component.sharedUrl.set('https://example.test/minadvent/shared/archived-calendar');
       fixture.detectChanges();
 
       const tabs: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button[role="tab"]');
@@ -370,24 +370,24 @@ describe('MinAdventCalendarComponent', () => {
       const primaryActions: HTMLElement = shareSection.querySelector('[aria-label="Freigabeaktionen"]') as HTMLElement;
 
       expect(shareSection.querySelector('a')?.getAttribute('href')).toBe(
-        'https://example.test/minadvent/shared/closed-calendar',
+        'https://example.test/minadvent/shared/archived-calendar',
       );
       expect(primaryActions.querySelectorAll('button')).toHaveSize(2);
       expect(accessSection.textContent).toContain(
-        'Freigabe und Link können erst nach dem Wiederöffnen geändert werden.',
+        'Freigabe und Link können erst nach dem Wiederherstellen geändert werden.',
       );
       expect(accessSection.querySelectorAll('button')).toHaveSize(0);
-      expect(shareSection.textContent).not.toContain('Geschlossen');
+      expect(shareSection.textContent).not.toContain('Archiviert');
     });
 
-    it('hides the yellow close-calendar action inside a collapsible', () => {
+    it('keeps the archive action inside a collapsible', () => {
       component.calendar.set(createMinAdventCalendar({ published: true, status: 'PUBLISHED' }));
       fixture.detectChanges();
 
       const details: HTMLDetailsElement = fixture.nativeElement.querySelector(
         'min-collapsible details',
       ) as HTMLDetailsElement;
-      const closeButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      const archiveButton: HTMLButtonElement = fixture.nativeElement.querySelector(
         'min-collapsible min-button button',
       ) as HTMLButtonElement;
       const collapsibleCard: HTMLDivElement = fixture.nativeElement.querySelector(
@@ -395,7 +395,9 @@ describe('MinAdventCalendarComponent', () => {
       ) as HTMLDivElement;
 
       expect(details.open).toBeFalse();
-      expect(closeButton.classList).toContain('bg-yellow-300');
+      expect(archiveButton.classList).toContain('bg-yellow-300');
+      expect(archiveButton.textContent).toContain('Kalender archivieren');
+      expect(archiveButton.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
       expect(collapsibleCard.classList).toContain('bg-yellow-100');
 
       details.querySelector('summary')?.click();
@@ -532,7 +534,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.hasUnsavedDedicationChanges()).toBeTrue();
     });
 
-    it('does not save overlong values or allow editing closed calendars', async () => {
+    it('does not save overlong values or allow editing archived calendars', async () => {
       component.calendar.set(createMinAdventCalendar());
       component.form.controls.dedication.setValue('😀'.repeat(512));
       expect(component.isDedicationFormValid()).toBeTrue();
@@ -542,7 +544,7 @@ describe('MinAdventCalendarComponent', () => {
       await component.saveDedication();
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
 
-      component.calendar.set(createMinAdventCalendar({ status: 'CLOSED' }));
+      component.calendar.set(createMinAdventCalendar({ status: 'ARCHIVED' }));
       component.form.controls.dedication.setValue('New note');
       expect(component.isDedicationSaveDisabled()).toBeTrue();
       await component.saveDedication();
@@ -627,8 +629,8 @@ describe('MinAdventCalendarComponent', () => {
       expect(dialog.querySelector('footer')?.textContent).toContain('Speichern');
     });
 
-    it('does not allow closing an opened door after the calendar is closed', async () => {
-      const calendar = createMinAdventCalendar({ status: 'CLOSED' });
+    it('does not allow closing an opened door after the calendar is archived', async () => {
+      const calendar = createMinAdventCalendar({ status: 'ARCHIVED' });
       component.calendar.set(calendar);
       component.selectDoor(calendar.doors[1]);
 
@@ -680,32 +682,42 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.sharedUrl()).toBe(`${window.location.origin}/minadvent/shared/secret-token`);
     });
 
-    it('closes a published calendar with its current version', async () => {
+    it('archives a published calendar with its current version', async () => {
       const calendar = createMinAdventCalendar({ published: true, status: 'PUBLISHED', version: 5 });
       MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.and.resolveTo({
         ...calendar,
-        status: 'CLOSED',
+        status: 'ARCHIVED',
         version: 6,
       });
       component.calendar.set(calendar);
-      component.openSharingDialog('close');
+      component.openSharingDialog('archive');
+      fixture.detectChanges();
+
+      const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
+      expect(dialog.textContent).toContain('Kalender archivieren?');
+      expect(dialog.textContent).toContain('Der Kalender bleibt über denselben Link erreichbar.');
 
       await component.confirmSharingAction();
 
-      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus).toHaveBeenCalledWith(calendar.id, 'CLOSED', 5);
-      expect(component.calendar()?.status).toBe('CLOSED');
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus).toHaveBeenCalledWith(calendar.id, 'ARCHIVED', 5);
+      expect(component.calendar()?.status).toBe('ARCHIVED');
       expect(component.calendar()?.version).toBe(6);
     });
 
-    it('reopens a closed calendar as published without replacing its link', async () => {
-      const calendar = createMinAdventCalendar({ published: true, status: 'CLOSED', version: 5 });
+    it('restores an archived calendar as published without replacing its link', async () => {
+      const calendar = createMinAdventCalendar({ published: true, status: 'ARCHIVED', version: 5 });
       component.calendar.set(calendar);
       MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.and.resolveTo({
         ...calendar,
         status: 'PUBLISHED',
         version: 6,
       });
-      component.openSharingDialog('reopen');
+      component.openSharingDialog('restore');
+      fixture.detectChanges();
+
+      const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
+      expect(dialog.textContent).toContain('Kalender wiederherstellen?');
+      expect(dialog.textContent).toContain('Der Kalender wird wiederhergestellt.');
 
       await component.confirmSharingAction();
 
@@ -827,9 +839,9 @@ describe('MinAdventCalendarComponent', () => {
       expect(footerButtons[0].textContent).toContain('Speichert …');
     });
 
-    it('shows closed calendar doors as read-only details without edit actions', () => {
+    it('shows archived calendar doors as read-only details without edit actions', () => {
       const calendar = createMinAdventCalendar({
-        status: 'CLOSED',
+        status: 'ARCHIVED',
         doors: [{ day: 1, status: 'FILLED', text: 'Saved content', openedAt: null, reaction: null }],
       });
       component.calendar.set(calendar);
@@ -842,7 +854,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(dialog.textContent).toContain('Saved content');
       expect(dialog.querySelector('textarea#door-text')).toBeNull();
       expect(dialog.querySelector('footer')).toBeNull();
-      expect(dialog.textContent).toContain('Der Kalender ist geschlossen.');
+      expect(dialog.textContent).toContain('Der Kalender ist archiviert.');
     });
 
     it('loads migrated text over 512 characters fully and requires shortening before save', () => {

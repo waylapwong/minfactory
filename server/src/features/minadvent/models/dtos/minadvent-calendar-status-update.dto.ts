@@ -3,9 +3,9 @@ import { IsIn, IsInt, Min } from 'class-validator';
 import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum';
 
 export class MinAdventCalendarStatusUpdateDto {
-  @ApiProperty({ enum: [MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Closed] })
-  @IsIn([MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Closed])
-  public status!: MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Closed;
+  @ApiProperty({ enum: [MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Archived] })
+  @IsIn([MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Archived])
+  public status!: MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Archived;
 
   @ApiProperty({ minimum: 1 })
   @IsInt()

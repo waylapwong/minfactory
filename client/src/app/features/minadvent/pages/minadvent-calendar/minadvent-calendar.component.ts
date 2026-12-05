@@ -82,7 +82,7 @@ export class MinAdventCalendarComponent implements OnInit {
     return this.calendar()?.doors.find((door) => door.day === day) ?? null;
   });
   public readonly sharedUrl = signal('');
-  public readonly sharingDialogAction = signal<'publish' | 'revoke' | 'rotate' | 'close' | 'reopen' | null>(null);
+  public readonly sharingDialogAction = signal<'publish' | 'revoke' | 'rotate' | 'archive' | 'restore' | null>(null);
   public readonly sharingError = signal('');
   public readonly snackbarMessage = signal('');
 
@@ -197,11 +197,11 @@ export class MinAdventCalendarComponent implements OnInit {
     this.isSharing.set(true);
     this.sharingError.set('');
     try {
-      if (action === 'close' || action === 'reopen') {
+      if (action === 'archive' || action === 'restore') {
         this.calendar.set(
           await this.calendarService.updateStatus(
             calendar.id,
-            action === 'close' ? 'CLOSED' : 'PUBLISHED',
+            action === 'archive' ? 'ARCHIVED' : 'PUBLISHED',
             calendar.version,
           ),
         );
@@ -223,7 +223,9 @@ export class MinAdventCalendarComponent implements OnInit {
       this.sharingError.set(
         error instanceof HttpErrorResponse && error.status === 409
           ? 'Der Kalender wurde zwischenzeitlich geändert. Lade ihn neu und versuche es erneut.'
-          : 'Die Freigabe konnte nicht geändert werden. Bitte versuche es erneut.',
+          : this.sharingDialogAction() === 'archive' || this.sharingDialogAction() === 'restore'
+            ? 'Der Kalenderstatus konnte nicht geändert werden. Bitte versuche es erneut.'
+            : 'Die Freigabe konnte nicht geändert werden. Bitte versuche es erneut.',
       );
     } finally {
       this.isSharing.set(false);
@@ -273,10 +275,10 @@ export class MinAdventCalendarComponent implements OnInit {
         return 'Der aktuelle Link wird sofort ungültig. Inhalte und Türchenstatus bleiben erhalten.';
       case 'rotate':
         return 'Der bisherige Link wird sofort ungültig und durch einen neuen Link ersetzt.';
-      case 'close':
+      case 'archive':
         return 'Der Kalender bleibt über denselben Link erreichbar. Empfänger können nur bereits geöffnete Türchen erneut ansehen.';
-      case 'reopen':
-        return 'Der Kalender wird wieder veröffentlicht. Der bisherige Link und alle Türchenzustände bleiben erhalten.';
+      case 'restore':
+        return 'Der Kalender wird wiederhergestellt. Der bisherige Link und alle Türchenzustände bleiben erhalten.';
       default:
         return '';
     }
@@ -290,10 +292,10 @@ export class MinAdventCalendarComponent implements OnInit {
         return 'Freigabe widerrufen?';
       case 'rotate':
         return 'Freigabelink erneuern?';
-      case 'close':
-        return 'Kalender schließen?';
-      case 'reopen':
-        return 'Kalender wieder öffnen?';
+      case 'archive':
+        return 'Kalender archivieren?';
+      case 'restore':
+        return 'Kalender wiederherstellen?';
       default:
         return '';
     }
@@ -317,7 +319,7 @@ export class MinAdventCalendarComponent implements OnInit {
     const calendar = this.calendar();
     return (
       !calendar ||
-      calendar.status === 'CLOSED' ||
+      calendar.status === 'ARCHIVED' ||
       !this.isDedicationFormValid() ||
       this.isSavingDedication() ||
       this.getDedicationValue() === calendar.dedication
@@ -336,7 +338,7 @@ export class MinAdventCalendarComponent implements OnInit {
     const calendar = this.calendar();
     return (
       !calendar ||
-      calendar.status === 'CLOSED' ||
+      calendar.status === 'ARCHIVED' ||
       this.form.controls.recipientName.invalid ||
       this.isSavingRecipient() ||
       this.form.controls.recipientName.value === calendar.recipientName
@@ -345,14 +347,14 @@ export class MinAdventCalendarComponent implements OnInit {
 
   public isSelectedDoorReadOnly(): boolean {
     const door = this.selectedDoor();
-    return !door || door.status === 'OPENED' || this.calendar()?.status === 'CLOSED';
+    return !door || door.status === 'OPENED' || this.calendar()?.status === 'ARCHIVED';
   }
 
   public isTitleSaveDisabled(): boolean {
     const calendar = this.calendar();
     return (
       !calendar ||
-      calendar.status === 'CLOSED' ||
+      calendar.status === 'ARCHIVED' ||
       this.form.controls.title.invalid ||
       this.isSavingTitle() ||
       this.form.controls.title.value === calendar.title
@@ -363,7 +365,7 @@ export class MinAdventCalendarComponent implements OnInit {
     this.routingService.navigateToMinAdvent();
   }
 
-  public openSharingDialog(action: 'publish' | 'revoke' | 'rotate' | 'close' | 'reopen'): void {
+  public openSharingDialog(action: 'publish' | 'revoke' | 'rotate' | 'archive' | 'restore'): void {
     this.sharingError.set('');
     this.sharingDialogAction.set(action);
   }
@@ -397,7 +399,7 @@ export class MinAdventCalendarComponent implements OnInit {
     const calendar = this.calendar();
     const control = this.form.controls.dedication;
     control.markAsTouched();
-    if (!calendar || calendar.status === 'CLOSED' || !this.isDedicationFormValid()) {
+    if (!calendar || calendar.status === 'ARCHIVED' || !this.isDedicationFormValid()) {
       return;
     }
     if (this.getDedicationValue() === calendar.dedication) {
@@ -474,7 +476,7 @@ export class MinAdventCalendarComponent implements OnInit {
     const calendar = this.calendar();
     const control = this.form.controls.recipientName;
     control.markAsTouched();
-    if (!calendar || calendar.status === 'CLOSED' || control.invalid || control.value === calendar.recipientName) {
+    if (!calendar || calendar.status === 'ARCHIVED' || control.invalid || control.value === calendar.recipientName) {
       return;
     }
     this.isSavingRecipient.set(true);
@@ -498,7 +500,7 @@ export class MinAdventCalendarComponent implements OnInit {
     const calendar = this.calendar();
     const control = this.form.controls.title;
     control.markAsTouched();
-    if (!calendar || calendar.status === 'CLOSED' || control.invalid || control.value === calendar.title) {
+    if (!calendar || calendar.status === 'ARCHIVED' || control.invalid || control.value === calendar.title) {
       return;
     }
     this.isSavingTitle.set(true);
@@ -557,7 +559,7 @@ export class MinAdventCalendarComponent implements OnInit {
   private handleDoorSaveError(reason: unknown): void {
     const error = reason as HttpErrorResponse;
     const code = error.error?.code;
-    const isConflict = error.status === 409 && ['VERSION_CONFLICT', 'CALENDAR_CLOSED', 'DOOR_OPENED'].includes(code);
+    const isConflict = error.status === 409 && ['VERSION_CONFLICT', 'CALENDAR_ARCHIVED', 'DOOR_OPENED'].includes(code);
 
     if (error.status === 409 && code === 'VERSION_CONFLICT') {
       this.doorConflictError.set(
@@ -627,7 +629,7 @@ export class MinAdventCalendarComponent implements OnInit {
   private syncMetadataReadOnlyState(): void {
     const controls = [this.form.controls.title, this.form.controls.recipientName, this.form.controls.dedication];
     for (const control of controls) {
-      if (this.calendar()?.status === 'CLOSED') {
+      if (this.calendar()?.status === 'ARCHIVED') {
         control.disable({ emitEvent: false });
       } else {
         control.enable({ emitEvent: false });

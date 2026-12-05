@@ -131,8 +131,8 @@ describe('MinAdventCalendarRepository', () => {
     expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
   });
 
-  it('rejects closed calendars inside the locked update transaction', async () => {
-    transaction.calendar.status = MinAdventCalendarStatus.Closed;
+  it('rejects archived calendars inside the locked update transaction', async () => {
+    transaction.calendar.status = MinAdventCalendarStatus.Archived;
     const calendar = Object.assign(new MinAdventCalendar(), {
       id: 'calendar-1',
       ownerId: 'owner-1',
@@ -143,7 +143,7 @@ describe('MinAdventCalendarRepository', () => {
     const error = await repository.update(calendar, 1).catch((reason: unknown) => reason);
 
     expect(error).toBeInstanceOf(ConflictException);
-    expect((error as ConflictException).getResponse()).toEqual(expect.objectContaining({ code: 'CALENDAR_CLOSED' }));
+    expect((error as ConflictException).getResponse()).toEqual(expect.objectContaining({ code: 'CALENDAR_ARCHIVED' }));
     expect(transaction.dataSource.transaction).toHaveBeenCalledTimes(1);
     expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
   });
@@ -166,7 +166,7 @@ describe('MinAdventCalendarRepository', () => {
       expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
     });
 
-    it('rejects edits to opened doors and closed calendars without writing', async () => {
+    it('rejects edits to opened doors and archived calendars without writing', async () => {
       transaction.doors.push(
         Object.assign(new MinAdventDoorEntity(), {
           id: 'door-3',
@@ -180,9 +180,9 @@ describe('MinAdventCalendarRepository', () => {
         response: expect.objectContaining({ code: 'DOOR_OPENED' }),
       });
 
-      transaction.calendar.status = MinAdventCalendarStatus.Closed;
+      transaction.calendar.status = MinAdventCalendarStatus.Archived;
       await expect(repository.replaceDoorText('owner-1', 'calendar-1', 3, 1, '')).rejects.toMatchObject({
-        response: expect.objectContaining({ code: 'CALENDAR_CLOSED' }),
+        response: expect.objectContaining({ code: 'CALENDAR_ARCHIVED' }),
       });
     });
 
@@ -284,8 +284,8 @@ describe('MinAdventCalendarRepository', () => {
       expect(result.calendar.version).toBe(2);
     });
 
-    it('does not allow first-opening a door after the calendar is closed', async () => {
-      transaction.calendar.status = MinAdventCalendarStatus.Closed;
+    it('does not allow first-opening a door after the calendar is archived', async () => {
+      transaction.calendar.status = MinAdventCalendarStatus.Archived;
       transaction.calendar.activeToken = 'a'.repeat(64);
       transaction.doors.push(
         Object.assign(new MinAdventDoorEntity(), {
@@ -298,7 +298,7 @@ describe('MinAdventCalendarRepository', () => {
       await expect(
         repository.openSharedDoor('a'.repeat(64), 1, 1, { year: 2026, month: 12, day: 1 }),
       ).rejects.toMatchObject({
-        response: expect.objectContaining({ code: 'CALENDAR_CLOSED' }),
+        response: expect.objectContaining({ code: 'CALENDAR_ARCHIVED' }),
       });
 
       expect(transaction.doorRepository.update).not.toHaveBeenCalled();
@@ -387,8 +387,8 @@ describe('MinAdventCalendarRepository', () => {
       expect(transaction.doorRepository.update).not.toHaveBeenCalled();
     });
 
-    it('returns a version conflict before checking a closed calendar', async () => {
-      transaction.calendar.status = MinAdventCalendarStatus.Closed;
+    it('returns a version conflict before checking an archived calendar', async () => {
+      transaction.calendar.status = MinAdventCalendarStatus.Archived;
       transaction.calendar.version = 2;
       transaction.doors.push(Object.assign(new MinAdventDoorEntity(), { day: 1, status: MinAdventDoorStatus.Opened }));
 
@@ -401,7 +401,7 @@ describe('MinAdventCalendarRepository', () => {
     });
 
     it('rejects status changes after closure without writing', async () => {
-      transaction.calendar.status = MinAdventCalendarStatus.Closed;
+      transaction.calendar.status = MinAdventCalendarStatus.Archived;
       transaction.doors.push(
         Object.assign(new MinAdventDoorEntity(), { id: 'door-1', day: 1, status: MinAdventDoorStatus.Opened }),
         ...Array.from({ length: 23 }, (_, index) =>
@@ -410,7 +410,7 @@ describe('MinAdventCalendarRepository', () => {
       );
 
       await expect(repository.closeDoor('owner-1', 'calendar-1', 1, 1)).rejects.toMatchObject({
-        response: expect.objectContaining({ code: 'CALENDAR_CLOSED' }),
+        response: expect.objectContaining({ code: 'CALENDAR_ARCHIVED' }),
       });
 
       expect(transaction.doorQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
@@ -457,22 +457,22 @@ describe('MinAdventCalendarRepository', () => {
     });
 
     describe('updateStatus()', () => {
-      it('atomically closes a published calendar without changing its active token', async () => {
+      it('atomically archives a published calendar without changing its active token', async () => {
         transaction.calendar.status = MinAdventCalendarStatus.Published;
         transaction.calendar.activeToken = 'a'.repeat(64);
         transaction.calendarRepository.findOne.mockResolvedValue({
           ...transaction.calendar,
-          status: MinAdventCalendarStatus.Closed,
+          status: MinAdventCalendarStatus.Archived,
           version: 2,
           doors: [],
         });
 
-        const result = await repository.updateStatus('owner-1', 'calendar-1', 1, MinAdventCalendarStatus.Closed);
+        const result = await repository.updateStatus('owner-1', 'calendar-1', 1, MinAdventCalendarStatus.Archived);
 
         expect(transaction.calendarQueryBuilder.setLock).toHaveBeenCalledWith('pessimistic_write');
         expect(transaction.calendarRepository.update).toHaveBeenCalledWith(
           { id: 'calendar-1', ownerId: 'owner-1', version: 1 },
-          { status: MinAdventCalendarStatus.Closed, version: 2 },
+          { status: MinAdventCalendarStatus.Archived, version: 2 },
         );
         expect(result.activeToken).toBe('a'.repeat(64));
       });
@@ -481,7 +481,7 @@ describe('MinAdventCalendarRepository', () => {
         transaction.calendar.status = MinAdventCalendarStatus.Draft;
 
         await expect(
-          repository.updateStatus('owner-1', 'calendar-1', 1, MinAdventCalendarStatus.Closed),
+          repository.updateStatus('owner-1', 'calendar-1', 1, MinAdventCalendarStatus.Archived),
         ).rejects.toMatchObject({
           response: expect.objectContaining({ code: 'INVALID_STATUS_TRANSITION' }),
         });
@@ -558,14 +558,14 @@ describe('MinAdventCalendarRepository', () => {
         expect(transaction.calendarRepository.update).not.toHaveBeenCalled();
       });
 
-      it('rejects closed calendars and unopened doors without mutation', async () => {
+      it('rejects archived calendars and unopened doors without mutation', async () => {
         transaction.calendar.activeToken = 'a'.repeat(64);
         addOpenedDoor();
-        transaction.calendar.status = MinAdventCalendarStatus.Closed;
+        transaction.calendar.status = MinAdventCalendarStatus.Archived;
 
         await expect(
           repository.updateSharedDoorReaction('a'.repeat(64), 1, 1, MinAdventReaction.Heart),
-        ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'CALENDAR_CLOSED' }) });
+        ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'CALENDAR_ARCHIVED' }) });
 
         transaction.calendar.status = MinAdventCalendarStatus.Published;
         transaction.doors[0].status = MinAdventDoorStatus.Filled;

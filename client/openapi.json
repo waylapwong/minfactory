@@ -1,4 +1,4 @@
-﻿{
+{
   "openapi": "3.0.0",
   "paths": {
     "/minpoker/games/{id}": {
@@ -913,7 +913,7 @@
         },
         "required": ["player1Move", "player2Move", "result"]
       },
-      "MinAdventCalendarStatus": { "type": "string", "enum": ["DRAFT", "PUBLISHED", "CLOSED"] },
+      "MinAdventCalendarStatus": { "type": "string", "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"] },
       "MinAdventDoorStatus": { "type": "string", "enum": ["EMPTY", "FILLED", "OPENED"] },
       "MinAdventDoorDto": {
         "type": "object",
@@ -939,12 +939,24 @@
           "recipientName": { "type": "string", "maxLength": 50 },
           "dedication": { "type": "string", "nullable": true, "maxLength": 512 },
           "year": { "type": "number" },
+          "createdAt": { "type": "string", "format": "date-time" },
           "version": { "type": "number" },
           "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventCalendarStatus" }] },
           "published": { "type": "boolean" },
           "doors": { "type": "array", "items": { "$ref": "#/components/schemas/MinAdventDoorDto" } }
         },
-        "required": ["id", "title", "recipientName", "dedication", "year", "version", "status", "published", "doors"]
+        "required": [
+          "id",
+          "title",
+          "recipientName",
+          "dedication",
+          "year",
+          "createdAt",
+          "version",
+          "status",
+          "published",
+          "doors"
+        ]
       },
       "MinAdventCalendarCreateDto": {
         "type": "object",
@@ -968,7 +980,7 @@
       "MinAdventCalendarStatusUpdateDto": {
         "type": "object",
         "properties": {
-          "status": { "type": "string", "enum": ["PUBLISHED", "CLOSED"] },
+          "status": { "type": "string", "enum": ["PUBLISHED", "ARCHIVED"] },
           "expectedVersion": { "type": "number", "minimum": 1 }
         },
         "required": ["status", "expectedVersion"]

@@ -45,10 +45,10 @@ export class MinAdventCalendarRepository {
         .setLock('pessimistic_write')
         .where('door.calendarId = :calendarId', { calendarId })
         .getMany();
-      if (calendar.status === MinAdventCalendarStatus.Closed) {
+      if (calendar.status === MinAdventCalendarStatus.Archived) {
         throw new ConflictException({
-          code: 'CALENDAR_CLOSED',
-          message: 'Geschlossene Kalender können nicht bearbeitet werden.',
+          code: 'CALENDAR_ARCHIVED',
+          message: 'Archivierte Kalender können nicht bearbeitet werden.',
         });
       }
       const door = doors.find((candidate) => candidate.day === day);
@@ -136,7 +136,7 @@ export class MinAdventCalendarRepository {
     return this.calendars.findOne({
       where: {
         activeToken: token,
-        status: In([MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Closed]),
+        status: In([MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Archived]),
       },
       relations: { doors: true },
       order: { doors: { day: 'ASC' } },
@@ -163,7 +163,7 @@ export class MinAdventCalendarRepository {
     const calendar = await this.calendars.findOne({
       where: {
         activeToken: token,
-        status: In([MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Closed]),
+        status: In([MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Archived]),
       },
       relations: { doors: true },
       order: { doors: { day: 'ASC' } },
@@ -198,10 +198,10 @@ export class MinAdventCalendarRepository {
           message: 'Der Kalender wurde zwischenzeitlich geändert.',
         });
       }
-      if (calendar.status === MinAdventCalendarStatus.Closed) {
+      if (calendar.status === MinAdventCalendarStatus.Archived) {
         throw new ConflictException({
-          code: 'CALENDAR_CLOSED',
-          message: 'Geschlossene Kalender können nicht geöffnet werden.',
+          code: 'CALENDAR_ARCHIVED',
+          message: 'Archivierte Kalender können nicht geöffnet werden.',
         });
       }
       if (calendar.status !== MinAdventCalendarStatus.Published) {
@@ -275,10 +275,10 @@ export class MinAdventCalendarRepository {
           message: 'Der Kalender wurde zwischenzeitlich geändert.',
         });
       }
-      if (calendar.status === MinAdventCalendarStatus.Closed) {
+      if (calendar.status === MinAdventCalendarStatus.Archived) {
         throw new ConflictException({
-          code: 'CALENDAR_CLOSED',
-          message: 'Geschlossene Kalender können nicht geändert werden.',
+          code: 'CALENDAR_ARCHIVED',
+          message: 'Archivierte Kalender können nicht geändert werden.',
         });
       }
       if (calendar.status !== MinAdventCalendarStatus.Published) {
@@ -355,10 +355,10 @@ export class MinAdventCalendarRepository {
         .setLock('pessimistic_write')
         .where('door.calendarId = :calendarId', { calendarId })
         .getMany();
-      if (currentCalendar.status === MinAdventCalendarStatus.Closed) {
+      if (currentCalendar.status === MinAdventCalendarStatus.Archived) {
         throw new ConflictException({
-          code: 'CALENDAR_CLOSED',
-          message: 'Geschlossene Kalender können nicht bearbeitet werden.',
+          code: 'CALENDAR_ARCHIVED',
+          message: 'Archivierte Kalender können nicht bearbeitet werden.',
         });
       }
       const door = doors.find((candidate) => candidate.day === day);
@@ -426,10 +426,10 @@ export class MinAdventCalendarRepository {
         .setLock('pessimistic_write')
         .where('door.calendarId = :calendarId', { calendarId: currentCalendar.id })
         .getMany();
-      if (currentCalendar.status === MinAdventCalendarStatus.Closed) {
+      if (currentCalendar.status === MinAdventCalendarStatus.Archived) {
         throw new ConflictException({
-          code: 'CALENDAR_CLOSED',
-          message: 'Geschlossene Kalender können nicht bearbeitet werden.',
+          code: 'CALENDAR_ARCHIVED',
+          message: 'Archivierte Kalender können nicht bearbeitet werden.',
         });
       }
 
@@ -479,10 +479,10 @@ export class MinAdventCalendarRepository {
           message: 'Der Kalender wurde zwischenzeitlich geändert.',
         });
       }
-      if (calendar.status === MinAdventCalendarStatus.Closed) {
+      if (calendar.status === MinAdventCalendarStatus.Archived) {
         throw new ConflictException({
-          code: 'CALENDAR_CLOSED',
-          message: 'Die Freigabe geschlossener Kalender kann nicht geändert werden.',
+          code: 'CALENDAR_ARCHIVED',
+          message: 'Die Freigabe archivierter Kalender kann nicht geändert werden.',
         });
       }
       const result = await repository.update(
@@ -511,7 +511,7 @@ export class MinAdventCalendarRepository {
     ownerId: string,
     calendarId: string,
     expectedVersion: number,
-    status: MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Closed,
+    status: MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Archived,
   ): Promise<MinAdventCalendarEntity> {
     return this.dataSource.transaction(async (manager) => {
       const repository = manager.getRepository(MinAdventCalendarEntity);
@@ -530,8 +530,8 @@ export class MinAdventCalendarRepository {
         });
       }
       const allowedTransition =
-        (calendar.status === MinAdventCalendarStatus.Published && status === MinAdventCalendarStatus.Closed) ||
-        (calendar.status === MinAdventCalendarStatus.Closed && status === MinAdventCalendarStatus.Published);
+        (calendar.status === MinAdventCalendarStatus.Published && status === MinAdventCalendarStatus.Archived) ||
+        (calendar.status === MinAdventCalendarStatus.Archived && status === MinAdventCalendarStatus.Published);
       if (!allowedTransition) {
         throw new ConflictException({
           code: 'INVALID_STATUS_TRANSITION',

@@ -101,7 +101,7 @@ export class MinAdventCalendarService {
 
   public async updateStatus(
     id: string,
-    status: 'PUBLISHED' | 'CLOSED',
+    status: 'PUBLISHED' | 'ARCHIVED',
     expectedVersion: number,
   ): Promise<MinAdventCalendar> {
     const calendar = MinAdventDomainMapper.toCalendar(

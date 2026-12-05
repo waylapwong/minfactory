@@ -138,17 +138,17 @@ describe('MinAdventCalendarService', () => {
     it('updates the calendar status and version in the cache', async () => {
       MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto()]);
       MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus.and.resolveTo(
-        createMinAdventCalendarDto({ status: 'CLOSED', published: true, version: 2 }),
+        createMinAdventCalendarDto({ status: 'ARCHIVED', published: true, version: 2 }),
       );
       await service.loadCalendars();
 
-      await service.updateStatus('calendar-id', 'CLOSED', 1);
+      await service.updateStatus('calendar-id', 'ARCHIVED', 1);
 
       expect(MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus).toHaveBeenCalledWith('calendar-id', {
-        status: 'CLOSED',
+        status: 'ARCHIVED',
         expectedVersion: 1,
       });
-      expect(service.calendars()[0].status).toBe('CLOSED');
+      expect(service.calendars()[0].status).toBe('ARCHIVED');
       expect(service.calendars()[0].version).toBe(2);
     });
   });

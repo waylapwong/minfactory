@@ -70,7 +70,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
   public readonly error = signal('');
   public readonly isBeforeDecember: Signal<boolean> = computed(() => {
     const calendar = this.calendar();
-    return calendar !== null && calendar.status !== 'CLOSED' && this.now() < this.getDecemberStart(calendar.year);
+    return calendar !== null && calendar.status !== 'ARCHIVED' && this.now() < this.getDecemberStart(calendar.year);
   });
   public readonly isDoorLoading = signal(false);
   public readonly isSavingReaction = signal(false);
@@ -143,7 +143,7 @@ export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
 
   public isDoorAvailable(day: number): boolean {
     const calendar = this.calendar();
-    if (calendar?.status === 'CLOSED') {
+    if (calendar?.status === 'ARCHIVED') {
       return calendar.doors.find((door) => door.day === day)?.status === 'OPENED';
     }
     const parts = this.getBerlinDateParts(this.now());

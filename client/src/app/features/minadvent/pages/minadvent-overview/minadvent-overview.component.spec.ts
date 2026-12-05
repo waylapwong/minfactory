@@ -59,6 +59,61 @@ describe('MinAdventOverviewComponent', () => {
       expect(component.groups().map((group) => group.year)).toEqual([currentYear, currentYear - 1, currentYear - 2]);
       expect(component.groups()[0].calendars[0].id).toBe('current');
     });
+
+    it('keeps archived calendars separate from active years and sorts them by creation date descending', () => {
+      const currentYear = new Date().getFullYear();
+      MINADVENT_CALENDARS_SIGNAL.set([
+        createMinAdventCalendar({
+          id: 'old-archive',
+          title: 'Old archive',
+          status: 'ARCHIVED',
+          year: currentYear - 1,
+          createdAt: '2024-01-01T00:00:00.000Z',
+        }),
+        createMinAdventCalendar({ id: 'active', year: currentYear }),
+        createMinAdventCalendar({
+          id: 'new-archive',
+          title: 'New archive',
+          status: 'ARCHIVED',
+          year: currentYear - 2,
+          createdAt: '2025-01-01T00:00:00.000Z',
+        }),
+      ]);
+      fixture.detectChanges();
+
+      expect(component.groups().flatMap((group) => group.calendars.map((calendar) => calendar.id))).toEqual(['active']);
+      expect(component.archivedCalendars().map((calendar) => calendar.id)).toEqual(['new-archive', 'old-archive']);
+      const sections: HTMLElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('main > div.flex.flex-col.gap-2 > section'),
+      );
+      expect(sections.map((section) => section.getAttribute('aria-labelledby'))).toEqual([
+        `year-${currentYear}`,
+        'archived-calendars',
+      ]);
+      const archivedSection: HTMLElement = fixture.nativeElement.querySelector(
+        'section[aria-labelledby="archived-calendars"]',
+      );
+      expect(archivedSection.textContent?.indexOf('New archive')).toBeLessThan(
+        archivedSection.textContent?.indexOf('Old archive') ?? -1,
+      );
+    });
+
+    it('shows archived calendars when no active years exist', () => {
+      MINADVENT_CALENDARS_SIGNAL.set([createMinAdventCalendar({ status: 'ARCHIVED' })]);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('section[aria-labelledby="archived-calendars"]')).toBeTruthy();
+      expect(fixture.nativeElement.textContent).not.toContain('Noch keine Kalender');
+    });
+
+    it('uses a yellow badge for archived calendars', () => {
+      MINADVENT_CALENDARS_SIGNAL.set([createMinAdventCalendar({ status: 'ARCHIVED' })]);
+      fixture.detectChanges();
+
+      const badge: HTMLElement = fixture.nativeElement.querySelector('min-badge span');
+      expect(badge.textContent).toContain('Archiviert');
+      expect(badge.classList).toContain('bg-yellow-100');
+    });
   });
 
   describe('loadCalendars()', () => {

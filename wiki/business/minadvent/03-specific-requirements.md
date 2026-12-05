@@ -14,37 +14,37 @@ Alle Regeln für Dezember und Türchen beziehen sich auf das **gewählte Kalende
 
 Jeder Kalender hat genau einen persistenten Status:
 
-| Status      | Bedeutung                                                                                         | Erlaubte Statuswechsel                                      |
-| ----------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `DRAFT`     | Privat; kein aktiver Shared Link                                                                  | Manuell veröffentlichen → `PUBLISHED`                       |
-| `PUBLISHED` | Über den aktiven Link erreichbar; zeitlich freigegebene Türchen können erstmals geöffnet werden   | Manuell schließen → `CLOSED`; Freigabe widerrufen → `DRAFT` |
-| `CLOSED`    | Link bleibt gültig; bereits geöffnete Türchen bleiben lesbar, neue Türchenöffnungen sind gesperrt | Manuell wieder öffnen → `PUBLISHED`                         |
+| Status      | Bedeutung                                                                                         | Erlaubte Statuswechsel                                          |
+| ----------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `DRAFT`     | Privat; kein aktiver Shared Link                                                                  | Manuell veröffentlichen → `PUBLISHED`                           |
+| `PUBLISHED` | Über den aktiven Link erreichbar; zeitlich freigegebene Türchen können erstmals geöffnet werden   | Manuell archivieren → `ARCHIVED`; Freigabe widerrufen → `DRAFT` |
+| `ARCHIVED`  | Link bleibt gültig; bereits geöffnete Türchen bleiben lesbar, neue Türchenöffnungen sind gesperrt | Manuell wiederherstellen → `PUBLISHED`                          |
 
 Neue Kalender beginnen als `DRAFT`. Auch ein leerer Kalender darf manuell veröffentlicht werden. Der geheime Link entsteht bei der Veröffentlichung. Widerruf setzt den Status auf `DRAFT` und macht den bisherigen Link sofort ungültig; eine spätere Veröffentlichung erzeugt einen neuen Link. Linkerneuerung ersetzt den aktiven Link atomar.
 
-Nur der Ersteller darf einen veröffentlichten Kalender jederzeit schließen und einen geschlossenen Kalender jederzeit wieder öffnen. Schließen und Wiederöffnen ändern weder den Link noch Inhalte oder Türchenzustände. Im Status `CLOSED` sind Änderungen an Inhalten, Stammdaten und Freigabe (einschließlich Widerruf und Linkrotation) gesperrt; erlaubt bleiben ausschließlich Wiederöffnen und Löschen. Ein geschlossener Kalender ist für Empfänger weiterhin über seinen Link erreichbar, zeigt aber nur bereits geöffnete Inhalte.
+Nur der Ersteller darf einen veröffentlichten Kalender jederzeit archivieren und einen archivierten Kalender jederzeit wiederherstellen. Archivieren und Wiederherstellen ändern weder den Link noch Inhalte oder Türchenzustände. Im Status `ARCHIVED` sind Änderungen an Inhalten, Stammdaten und Freigabe (einschließlich Widerruf und Linkrotation) gesperrt; erlaubt bleiben ausschließlich Wiederherstellen und Löschen. Ein archivierter Kalender ist für Empfänger weiterhin über seinen Link erreichbar, zeigt aber nur bereits geöffnete Inhalte.
 
-Die optionale persönliche Widmung gehört zu den Kalender-Stammdaten. Der Ersteller kann sie in `DRAFT` und `PUBLISHED` hinzufügen, ändern oder entfernen; in `CLOSED` ist sie nicht bearbeitbar. Schließen und Wiederöffnen erhalten die gespeicherte Widmung.
+Die optionale persönliche Widmung gehört zu den Kalender-Stammdaten. Der Ersteller kann sie in `DRAFT` und `PUBLISHED` hinzufügen, ändern oder entfernen; in `ARCHIVED` ist sie nicht bearbeitbar. Archivieren und Wiederherstellen erhalten die gespeicherte Widmung.
 
 Jeder erfolgreiche manuelle Statuswechsel prüft die erwartete globale Kalender-Version atomar und erhöht sie genau einmal. Veraltete Versionen führen ohne Zustandsänderung zu `409 VERSION_CONFLICT`; unzulässige Übergänge werden serverseitig abgelehnt. Pro Kalender existiert höchstens ein aktiver Shared Link. Gelöschte, widerrufene, ersetzte oder ungültige Links zeigen neutral: „Dieser Adventskalender ist nicht verfügbar.“
 
 #### 3. Türchenzustände
 
-| Zustand  | Bedeutung                                                    | Zulässiger nächster Zustand                                                                                                                                                |
-| -------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EMPTY`  | Kein gültiger Türchentext                                    | Der Ersteller speichert nicht-leeren Text → `FILLED`, solange der Kalender nicht `CLOSED` ist.                                                                             |
-| `FILLED` | Text vorhanden, noch nie seit dem letzten Schließen geöffnet | Empfänger öffnet ab dem jeweiligen Dezembertag → `OPENED`, wenn der Kalender `PUBLISHED` ist; Ersteller leert den Text → `EMPTY`, solange der Kalender nicht `CLOSED` ist. |
-| `OPENED` | Durch Empfänger geöffnet                                     | Der Ersteller darf das Türchen in `PUBLISHED` wieder auf `FILLED` schließen.                                                                                               |
+| Zustand  | Bedeutung                                                    | Zulässiger nächster Zustand                                                                                                                                                  |
+| -------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EMPTY`  | Kein gültiger Türchentext                                    | Der Ersteller speichert nicht-leeren Text → `FILLED`, solange der Kalender nicht `ARCHIVED` ist.                                                                             |
+| `FILLED` | Text vorhanden, noch nie seit dem letzten Schließen geöffnet | Empfänger öffnet ab dem jeweiligen Dezembertag → `OPENED`, wenn der Kalender `PUBLISHED` ist; Ersteller leert den Text → `EMPTY`, solange der Kalender nicht `ARCHIVED` ist. |
+| `OPENED` | Durch Empfänger geöffnet                                     | Der Ersteller darf das Türchen in `PUBLISHED` wieder auf `FILLED` schließen.                                                                                                 |
 
-`OPENED`-Türchen sind nicht editierbar. Schließen stellt `FILLED` wieder her und löscht Öffnungszeitpunkt und Reaktion; danach kann der Ersteller die Inhalte bearbeiten. Nur eine erstmalig erfolgreiche Öffnung über den Shared Link setzt `OPENED` und speichert den Zeitpunkt. Erneutes Ansehen ändert ihn nicht. Schließen und erneutes Öffnen setzt einen neuen Zeitpunkt; Kalender schließen/wiederöffnen und Freigabeänderungen erhalten ihn. Es wird nur der jeweils aktuelle Zeitpunkt gespeichert, keine Öffnungshistorie.
+`OPENED`-Türchen sind nicht editierbar. Schließen stellt `FILLED` wieder her und löscht Öffnungszeitpunkt und Reaktion; danach kann der Ersteller die Inhalte bearbeiten. Nur eine erstmalig erfolgreiche Öffnung über den Shared Link setzt `OPENED` und speichert den Zeitpunkt. Erneutes Ansehen ändert ihn nicht. Schließen und erneutes Öffnen setzt einen neuen Zeitpunkt; Archivieren/Wiederherstellen und Freigabeänderungen erhalten ihn. Es wird nur der jeweils aktuelle Zeitpunkt gespeichert, keine Öffnungshistorie.
 
 Der Öffnungszeitpunkt ist ausschließlich für den Ersteller in der Kalenderverwaltung sichtbar und wird minutengenau in `Europe/Berlin` dargestellt. Bereits geöffnete Bestands-Türchen ohne gespeicherten Zeitpunkt zeigen „Öffnungszeitpunkt unbekannt“; ungeöffnete Türchen zeigen keinen Zeitpunkt. Empfänger- und Shared-DTOs geben ihn nicht aus.
 
 #### 4. Türchenreaktionen
 
-Für jedes geöffnete Türchen kann der Empfänger optional genau eine Reaktion aus **❤️ 😍 😂 🥹 😭** auswählen. Sie kann über den gültigen Shared Link ohne Account gesetzt, geändert oder entfernt werden. Ungeöffnete Türchen können nicht bewertet werden. Die Reaktion ist für Empfänger und Ersteller sichtbar; bei `CLOSED` bleibt sie lesbar, ist aber unveränderbar.
+Für jedes geöffnete Türchen kann der Empfänger optional genau eine Reaktion aus **❤️ 😍 😂 🥹 😭** auswählen. Sie kann über den gültigen Shared Link ohne Account gesetzt, geändert oder entfernt werden. Ungeöffnete Türchen können nicht bewertet werden. Die Reaktion ist für Empfänger und Ersteller sichtbar; bei `ARCHIVED` bleibt sie lesbar, ist aber unveränderbar.
 
-Eine tatsächliche Reaktionsänderung erhöht die globale Kalender-Version einmal und wird atomar mit der Versions- und Statusprüfung gespeichert. Eine unveränderte Auswahl ist idempotent und ändert die Version nicht. Kalender schließen/wiederöffnen sowie Freigabeänderungen erhalten Reaktionen. Beim Schließen eines einzelnen Türchens wird dessen Reaktion atomar gelöscht. Reaktionen besitzen weder Zeitpunkte noch Historie; es gibt keine Benachrichtigungen oder Kommentare.
+Eine tatsächliche Reaktionsänderung erhöht die globale Kalender-Version einmal und wird atomar mit der Versions- und Statusprüfung gespeichert. Eine unveränderte Auswahl ist idempotent und ändert die Version nicht. Archivieren/Wiederherstellen sowie Freigabeänderungen erhalten Reaktionen. Beim Schließen eines einzelnen Türchens wird dessen Reaktion atomar gelöscht. Reaktionen besitzen weder Zeitpunkte noch Historie; es gibt keine Benachrichtigungen oder Kommentare.
 
 #### 5. Datumsregeln
 
@@ -52,18 +52,18 @@ Eine tatsächliche Reaktionsänderung erhöht die globale Kalender-Version einma
 - **Ab dem 1. Dezember, 00:00 Uhr**: Das 24-Türchen-Raster bleibt dauerhaft sichtbar – auch am 25. Dezember und in späteren Jahren; ein Countdown kehrt nie zurück.
 - Türchen `N` ist ab **N. Dezember, 00:00 Uhr** des Kalenderjahres zeitlich freigegeben. Leere Türchen bleiben dennoch nicht zu öffnen.
 - Ein `FILLED`-Türchen kann auch nach Weihnachten oder Jahre später erstmals geöffnet werden, sofern der Kalender `PUBLISHED` ist.
-- `CLOSED` übersteuert die Datumsfreigabe: Empfänger können dann nur `OPENED`-Türchen erneut lesen; `FILLED`-Türchen bleiben ungeöffnet.
-- Der Ersteller kann Kalender unabhängig von Kalenderjahr, Datum und Türchenzuständen manuell schließen und wieder öffnen; jede Änderung erhöht die globale Version atomar.
+- `ARCHIVED` übersteuert die Datumsfreigabe: Empfänger können dann nur `OPENED`-Türchen erneut lesen; `FILLED`-Türchen bleiben ungeöffnet.
+- Der Ersteller kann Kalender unabhängig von Kalenderjahr, Datum und Türchenzuständen manuell archivieren und wiederherstellen; jede Änderung erhöht die globale Version atomar.
 
 #### 6. Manueller Lebenszyklus
 
-Der Kalender wechselt niemals automatisch seinen Status. Kalenderjahr, aktuelles Datum und Türchenzustände beeinflussen ausschließlich die Freigabe für eine erste Türchenöffnung; sie lösen insbesondere keinen Abschluss am 25. Dezember aus. Kalender aus vergangenen Jahren können weiterhin veröffentlicht, geschlossen und wieder geöffnet werden.
+Der Kalender wechselt niemals automatisch seinen Status. Kalenderjahr, aktuelles Datum und Türchenzustände beeinflussen ausschließlich die Freigabe für eine erste Türchenöffnung; sie lösen insbesondere keine automatische Archivierung am 25. Dezember aus. Kalender aus vergangenen Jahren können weiterhin veröffentlicht, archiviert und wiederhergestellt werden.
 
-Im Status `CLOSED` bleiben Shared Link und Türchenzustände unverändert. Empfänger dürfen nur den Inhalt bereits `OPENED`-Türchen erneut per GET lesen; Erstöffnungen von `FILLED`-Türchen sind gesperrt. Reaktionen bleiben sichtbar, können aber nicht gesetzt, geändert oder entfernt werden. Der Ersteller kann weder Inhalte noch Stammdaten ändern und weder Freigabe widerrufen noch erneuern. Erlaubt sind nur Wiederöffnen nach `PUBLISHED` und endgültiges Löschen. Nach dem Wiederöffnen gelten wieder die normalen Bearbeitungs- und Datumsregeln.
+Im Status `ARCHIVED` bleiben Shared Link und Türchenzustände unverändert. Empfänger dürfen nur den Inhalt bereits `OPENED`-Türchen erneut per GET lesen; Erstöffnungen von `FILLED`-Türchen sind gesperrt. Reaktionen bleiben sichtbar, können aber nicht gesetzt, geändert oder entfernt werden. Der Ersteller kann weder Inhalte noch Stammdaten ändern und weder Freigabe widerrufen noch erneuern. Erlaubt sind nur Wiederherstellen nach `PUBLISHED` und endgültiges Löschen. Nach dem Wiederherstellen gelten wieder die normalen Bearbeitungs- und Datumsregeln.
 
 #### 7. Löschen
 
-Eigene Kalender können in jedem Status nach Sicherheitsabfrage **vollständig und unwiderruflich** gelöscht werden; aktive Shared Links funktionieren danach nicht mehr. Beim Löschen eines minFactory-Accounts werden sämtliche zugehörigen minAdvent-Kalender, Türchen, Inhalte, Öffnungszeitpunkte und Freigabelinks entfernt. Es gibt keine Wiederherstellung oder Archivfunktion.
+Eigene Kalender können in jedem Status nach Sicherheitsabfrage **vollständig und unwiderruflich** gelöscht werden; aktive Shared Links funktionieren danach nicht mehr. Beim Löschen eines minFactory-Accounts werden sämtliche zugehörigen minAdvent-Kalender, Türchen, Inhalte, Öffnungszeitpunkte und Freigabelinks entfernt. Gelöschte Kalender können nicht wiederhergestellt werden; das unterscheidet sich von der Wiederherstellung archivierter Kalender.
 
 ---
 
@@ -73,7 +73,7 @@ Eigene Kalender können in jedem Status nach Sicherheitsabfrage **vollständig u
 
 #### 1. Bearbeitungsmodell
 
-Die Erstelleransicht enthält genau 24 nummerierte Türchen mit sichtbar unterschiedlichen Zuständen `EMPTY`, `FILLED`, `OPENED` sowie „X von 24 Türchen befüllt“. Der Ersteller bearbeitet nur eigene, **noch nicht geöffnete** Türchen, solange der Kalender nicht `CLOSED` ist. Ein geöffnetes Türchen kann im Status `PUBLISHED` vom Ersteller geschlossen und danach neu bearbeitet werden.
+Die Erstelleransicht enthält genau 24 nummerierte Türchen mit sichtbar unterschiedlichen Zuständen `EMPTY`, `FILLED`, `OPENED` sowie „X von 24 Türchen befüllt“. Der Ersteller bearbeitet nur eigene, **noch nicht geöffnete** Türchen, solange der Kalender nicht `ARCHIVED` ist. Ein geöffnetes Türchen kann im Status `PUBLISHED` vom Ersteller geschlossen und danach neu bearbeitet werden.
 
 **Manuelles Speichern:** Der Ersteller speichert den Türchentext durch eine einzige ausdrückliche Aktion. Es gibt weder automatisches Speichern noch ein kalenderweites Sammelspeichern. Kalendertitel und Empfängername werden getrennt davon gespeichert. Werden ungespeicherte Änderungen verlassen, erscheint eine Warnung; insbesondere bei Versionskonflikten bleiben Eingaben zunächst lokal erhalten. Verwerfen und Neuladen benötigen eine ausdrückliche Bestätigung.
 
@@ -101,23 +101,23 @@ Ein Inhalt, der nur aus Leerzeichen besteht, zählt als leer. Das Frontend und B
 
 #### 4. Version und gleichzeitige Bearbeitung
 
-Jeder Kalender besitzt **genau eine globale Version** für Stammdaten, alle 24 Türchen und den Kalenderstatus. Es gibt weder Türchenversionen noch gesonderte Linkversionen. Eine tatsächliche erfolgreiche Änderung erhöht sie **genau einmal**: Türcheninhalte und -reaktionen, Widmung, Schließen, Titel/Empfängername, erstmalige Öffnung, Veröffentlichen, Widerrufen, Erneuern des Links, manuelles Schließen oder Wiederöffnen.
+Jeder Kalender besitzt **genau eine globale Version** für Stammdaten, alle 24 Türchen und den Kalenderstatus. Es gibt weder Türchenversionen noch gesonderte Linkversionen. Eine tatsächliche erfolgreiche Änderung erhöht sie **genau einmal**: Türcheninhalte und -reaktionen, Widmung, Archivieren, Titel/Empfängername, erstmalige Öffnung, Veröffentlichen, Widerrufen, Erneuern des Links, manuelles Archivieren oder Wiederherstellen.
 
-Jeder zustandsändernde Request muss die **aktuelle erwartete globale Version** mitgeben. Die Version wird strikt auch bei einem wiederholten `PUT` auf ein bereits `OPENED`-Türchen geprüft: **veraltet → `409 VERSION_CONFLICT`**, selbst wenn dieselbe Tür inzwischen geöffnet ist oder der Kalender inzwischen `CLOSED` ist. Bei passender Version bleibt der wiederholte Öffnungs-`PUT` idempotent: `firstOpened: false`, keine zusätzliche Animation und keine neue Version.
+Jeder zustandsändernde Request muss die **aktuelle erwartete globale Version** mitgeben. Die Version wird strikt auch bei einem wiederholten `PUT` auf ein bereits `OPENED`-Türchen geprüft: **veraltet → `409 VERSION_CONFLICT`**, selbst wenn dieselbe Tür inzwischen geöffnet ist oder der Kalender inzwischen `ARCHIVED` ist. Bei passender Version bleibt der wiederholte Öffnungs-`PUT` idempotent: `firstOpened: false`, keine zusätzliche Animation und keine neue Version.
 
-Ein echter Versionskonflikt hat Vorrang vor sonstigen fachlichen Regelverletzungen, auch wenn unterschiedliche Türchen betroffen sind. Der Verlierer konkurrierender Änderungen erhält `409` ohne Teiländerung. Speichern, Öffnen, Schließen, Widerruf, Linkerneuerung und Statuswechsel werden konsistent atomar geordnet; globale Version und Status werden **innerhalb derselben synchronisierten Transaktion** geprüft. Die Sperre eines geschlossenen Kalenders darf durch parallele Schreibvorgänge nicht umgangen werden.
+Ein echter Versionskonflikt hat Vorrang vor sonstigen fachlichen Regelverletzungen, auch wenn unterschiedliche Türchen betroffen sind. Der Verlierer konkurrierender Änderungen erhält `409` ohne Teiländerung. Speichern, Öffnen, Schließen, Widerruf, Linkerneuerung und Statuswechsel werden konsistent atomar geordnet; globale Version und Status werden **innerhalb derselben synchronisierten Transaktion** geprüft. Die Sperre eines archivierten Kalenders darf durch parallele Schreibvorgänge nicht umgangen werden.
 
-Beim Ersteller führt `409 VERSION_CONFLICT` zu einer verständlichen Meldung; lokale Entwürfe werden zunächst bewahrt. Erst nach ausdrücklicher Bestätigung wird neu geladen beziehungsweise verworfen. Ist der Kalender mittlerweile `CLOSED`, sind direkte Inhalts-, Stammdaten- und Freigabeänderungen gesperrt; nur Wiederöffnen und Löschen bleiben möglich.
+Beim Ersteller führt `409 VERSION_CONFLICT` zu einer verständlichen Meldung; lokale Entwürfe werden zunächst bewahrt. Erst nach ausdrücklicher Bestätigung wird neu geladen beziehungsweise verworfen. Ist der Kalender mittlerweile `ARCHIVED`, sind direkte Inhalts-, Stammdaten- und Freigabeänderungen gesperrt; nur Wiederherstellen und Löschen bleiben möglich.
 
 #### 5. Fachliche Fehler und Rückmeldungen
 
-| Fehlerart                                           | Status  | Beispielcode / Verhalten                                                                                                               |
-| --------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Veraltete globale Version                           | **409** | `VERSION_CONFLICT`, Vorrang bei `PUT`                                                                                                  |
-| Fachliche Regelverletzung / Zustandskonflikt        | **409** | `CALENDAR_CLOSED`, `INVALID_STATUS_TRANSITION`, `DOOR_EMPTY`, `DOOR_NOT_YET_UNLOCKED`, `DOOR_NOT_OPENED`, Inhalts- und Feldvalidierung |
-| Unzureichende Berechtigung                          | **403** | Fremden Kalender bearbeiten                                                                                                            |
-| Formal fehlerhafter Request                         | **400** | Ungültige JSON-Struktur, Türchennummer außerhalb 1–24                                                                                  |
-| Ungültiger, ersetzter oder widerrufener Shared Link | **404** | Einheitlich: „Dieser Adventskalender ist nicht verfügbar.“                                                                             |
+| Fehlerart                                           | Status  | Beispielcode / Verhalten                                                                                                                 |
+| --------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Veraltete globale Version                           | **409** | `VERSION_CONFLICT`, Vorrang bei `PUT`                                                                                                    |
+| Fachliche Regelverletzung / Zustandskonflikt        | **409** | `CALENDAR_ARCHIVED`, `INVALID_STATUS_TRANSITION`, `DOOR_EMPTY`, `DOOR_NOT_YET_UNLOCKED`, `DOOR_NOT_OPENED`, Inhalts- und Feldvalidierung |
+| Unzureichende Berechtigung                          | **403** | Fremden Kalender bearbeiten                                                                                                              |
+| Formal fehlerhafter Request                         | **400** | Ungültige JSON-Struktur, Türchennummer außerhalb 1–24                                                                                    |
+| Ungültiger, ersetzter oder widerrufener Shared Link | **404** | Einheitlich: „Dieser Adventskalender ist nicht verfügbar.“                                                                               |
 
 Jeder Fehler besitzt einen **stabilen maschinenlesbaren Code**, anhand dessen das Frontend eine passende Meldung zeigt. Der Status `403` ist Berechtigungsproblemen vorbehalten; fachliche Regeln werden nicht durch Einführung von `422` behandelt. Ungültige Tokens liefern keine Informationen über Existenz oder Fortschritt des Kalenders.
 
@@ -134,20 +134,20 @@ Die maximale URL-Länge beträgt fachlich und technisch **50 Zeichen**.
 1. Angemeldeter Ersteller legt mit Titel, Empfängername und Kalenderjahr einen neuen Kalender an. Kalenderjahr ist mit dem aktuellen Jahr vorbelegt; vergangene/zukünftige Jahre sind zulässig.
 2. Kalender erscheint in der Verwaltung mit 24 leeren Türchen; der Ersteller befüllt beliebige Türen unabhängig von deren Dezemberdatum und speichert **jedes Türchen vollständig und separat**.
 3. Der Ersteller verwendet bis zu zehn gemischte Inhaltsblöcke in 1-basierter Reihenfolge. Ein Türchen darf leer bleiben. Titel und Empfängername sind separat speicherbar; das Kalenderjahr bleibt unveränderlich.
-4. Ersteller kann einen Kalender ausdrücklich veröffentlichen, widerrufen oder den Link erneuern. Ein `PUBLISHED`-Kalender kann jederzeit geschlossen und ein `CLOSED`-Kalender jederzeit wieder geöffnet werden; Statuswechsel ändern keine Inhalte, Türchenzustände oder den bestehenden Link.
+4. Ersteller kann einen Kalender ausdrücklich veröffentlichen, widerrufen oder den Link erneuern. Ein `PUBLISHED`-Kalender kann jederzeit geschlossen und ein `ARCHIVED`-Kalender jederzeit wieder geöffnet werden; Statuswechsel ändern keine Inhalte, Türchenzustände oder den bestehenden Link.
 
 Die Erstelleransicht zeigt das 24er-Raster, die Zustände, „X von 24 Türchen befüllt“, den Öffnungsstand und den Kalenderstatus. Es gibt **keinen Vorschauzugriff auf die Empfängeransicht aus der Erstelleroberfläche**. Wer die Empfängeransicht erproben möchte, verwendet einen gewöhnlichen Kalender und dessen freigegebenen Link.
 
 #### 2. Empfänger: Countdown, Übersicht und Öffnung
 
 1. Nur über einen **aktiven** Shared Link ist der Kalender zugänglich. Es ist keine Anmeldung erforderlich; jede Person mit dem Link hat dieselben Empfängerrechte.
-2. Vor dem 1. Dezember des ausgewählten Jahres sieht der Empfänger eines `PUBLISHED`-Kalenders **Kalendertitel und Countdown**, kein Raster. `CLOSED` zeigt stattdessen immer die Türchenübersicht für bereits geöffnete Türchen.
+2. Vor dem 1. Dezember des ausgewählten Jahres sieht der Empfänger eines `PUBLISHED`-Kalenders **Kalendertitel und Countdown**, kein Raster. `ARCHIVED` zeigt stattdessen immer die Türchenübersicht für bereits geöffnete Türchen.
 3. Ab 1. Dezember des ausgewählten Jahres sieht der Empfänger **Kalendertitel und alle 24 Türchen**; ein Countdown erscheint nie wieder, auch bei Kalendern früherer Jahre.
 4. Ein `FILLED`-Türchen wird am jeweiligen Dezembertag um 00:00 Uhr (`Europe/Berlin`) freigegeben. Der Empfänger klickt und löst die **erste Öffnung** aus. Der Server kontrolliert Status, Datum, gültigen Link und globale Version erneut, setzt `OPENED`, liefert Inhalte und `firstOpened: true`. Der Dialog zeigt eine **kurze dezente Animation**.
 5. Bei `OPENED` wird der Inhalt über einen **rein lesenden Abruf** erneut angezeigt, ohne Animation und ohne Versionsänderung. Der Dialog kann geschlossen werden, hat aber keine Vor/Zurück-Türchen-Navigation.
 6. `EMPTY` kann nicht geöffnet werden; zeitlich noch gesperrte Türchen bleiben bis zu ihrem Freigabetag deaktiviert. Geöffnete Türchen zeigen ein grünes Haken-Icon auf grüner Fläche, freigegebene ungeöffnete Türchen ein blaues Geschenk-Icon auf blauer Fläche und gesperrte Türchen ein gelbes Schloss-Icon auf gelber Fläche; eine gemeinsame Legende erklärt die Status-Icons. `EMPTY` und `FILLED` bleiben vor dem Öffnen visuell sowie über zugängliche Beschriftungen ununterscheidbar. Ein Klick auf ein freigegebenes leeres Türchen zeigt eine neutrale Rückmeldung, ohne den Zustand zu ändern oder den Befüllungsstatus zu nennen. Gesperrte Türchen sind optisch zurückgenommen und nicht bedienbar. Es gibt **keinen Fortschrittszähler** und keinen Fortschrittsbalken.
 
-Während des 1.–24. Dezembers des ausgewählten Kalenderjahres wird bei `PUBLISHED` das heutige Türchen mit blauem Rahmen hervorgehoben; der aktuelle Tag steht dann auch unter dem Titel. Die heutige Hervorhebung überlagert die Statusfläche nicht. Sie ändert den Türchenstatus nicht und entfällt bei geschlossenen Kalendern sowie außerhalb des genannten Zeitraums.
+Während des 1.–24. Dezembers des ausgewählten Kalenderjahres wird bei `PUBLISHED` das heutige Türchen mit blauem Rahmen hervorgehoben; der aktuelle Tag steht dann auch unter dem Titel. Die heutige Hervorhebung überlagert die Statusfläche nicht. Sie ändert den Türchenstatus nicht und entfällt bei archivierten Kalendern sowie außerhalb des genannten Zeitraums.
 
 Der Kalenderüberblick enthält **nur Kalenderinformationen, globale Version und Türchenzustände**, keine Inhaltsblöcke. Die interne Unterscheidung zwischen `EMPTY` und `FILLED` wird in der Empfängerübersicht nicht offengelegt. Ein lesender Detailabruf liefert Inhalt ausschließlich, wenn das Türchen bei der serverseitigen Prüfung **aktuell `OPENED`** ist. Wurde es zwischenzeitlich durch den Ersteller wieder geschlossen, darf der Abruf **keinen** Inhalt liefern und **keinen** Öffnungszustand ändern. Nach Aktualisierung kann der Empfänger es erneut öffnen; dies zählt wieder als Erstöffnung mit Animation.
 
@@ -157,15 +157,15 @@ Der Kalenderüberblick enthält **nur Kalenderinformationen, globale Version und
 
 Das Frontend zeigt eine verständliche Meldung und aktualisiert den Überblick **erst nach ausdrücklicher Bestätigung**. Ist das angeklickte Türchen inzwischen `OPENED`, lädt das Frontend **per `GET`** seinen Inhalt und zeigt **keine Animation**. Steht es weiterhin auf `FILLED`, muss der Empfänger selbst erneut klicken; **kein automatischer zweiter `PUT`**, kein stilles Neuladen.
 
-**Verlorene erfolgreiche Antwort:** Wird eine Erstöffnung serverseitig gespeichert, aber die Antwort geht verloren, kann die Client-Version veraltet sein. Ein erneut mit der alten Version gesendeter `PUT` liefert trotzdem strikt `409 VERSION_CONFLICT`, auch wenn die Tür bereits geöffnet und der Kalender inzwischen `CLOSED` ist. Nach bestätigter Übersicht-Aktualisierung wird die bereits geöffnete Tür **per `GET` ohne Animation** angezeigt. Nur die ursprünglich serverseitig erfolgreiche Öffnung erhöht die Version.
+**Verlorene erfolgreiche Antwort:** Wird eine Erstöffnung serverseitig gespeichert, aber die Antwort geht verloren, kann die Client-Version veraltet sein. Ein erneut mit der alten Version gesendeter `PUT` liefert trotzdem strikt `409 VERSION_CONFLICT`, auch wenn die Tür bereits geöffnet und der Kalender inzwischen `ARCHIVED` ist. Nach bestätigter Übersicht-Aktualisierung wird die bereits geöffnete Tür **per `GET` ohne Animation** angezeigt. Nur die ursprünglich serverseitig erfolgreiche Öffnung erhöht die Version.
 
 **Keine Internetverbindung, Lade- und Speicherfehler:** Verständliche, situationsspezifische Meldungen und manuell auslösbare erneute Versuche; lokale ungespeicherte Eingaben werden nicht ungefragt verworfen. In unklaren Öffnungssituationen wird zunächst der aktuelle Überblick abgefragt, statt blind denselben `PUT` zu wiederholen.
 
 #### 4. Ersteller: Statuswechsel und Löschen
 
-- Ein `PUBLISHED`-Kalender kann jederzeit geschlossen werden, unabhängig von Jahr, Datum und Türchenzuständen. Der aktive Link bleibt unverändert.
-- `CLOSED` verhindert Stammdaten- und Inhaltsänderungen sowie jede Freigabeänderung. Wiederöffnen führt zurück nach `PUBLISHED`, ohne Link, Inhalte oder Türchenzustände anzutasten. Ein `OPENED`-Türchen kann erst nach dem Wiederöffnen geschlossen und bearbeitet werden.
-- Die Türchen-Erstöffnung bleibt für `PUBLISHED` kalenderabhängig vom Dezembertag. `CLOSED` sperrt jede Erstöffnung, auch wenn das Türchen nach Datum freigegeben wäre.
+- Ein `PUBLISHED`-Kalender kann jederzeit archiviert werden, unabhängig von Jahr, Datum und Türchenzuständen. Der aktive Link bleibt unverändert.
+- `ARCHIVED` verhindert Stammdaten- und Inhaltsänderungen sowie jede Freigabeänderung. Wiederherstellen führt zurück nach `PUBLISHED`, ohne Link, Inhalte oder Türchenzustände anzutasten. Ein `OPENED`-Türchen kann erst nach dem Wiederherstellen geschlossen und bearbeitet werden.
+- Die Türchen-Erstöffnung bleibt für `PUBLISHED` kalenderabhängig vom Dezembertag. `ARCHIVED` sperrt jede Erstöffnung, auch wenn das Türchen nach Datum freigegeben wäre.
 - Löschen erfordert eine Sicherheitsbestätigung und entfernt alle zugehörigen Daten unwiderruflich. Nach Accountlöschung sind sämtliche Kalender und Freigaben weg.
 
 #### 5. Konflikt-, Berechtigungs- und Zeitgrenzen
@@ -173,20 +173,20 @@ Das Frontend zeigt eine verständliche Meldung und aktualisiert den Überblick *
 | Ausgangslage                                           | Aktion                                            | Erwartetes Ergebnis                                                                                                        |
 | ------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Version veraltet; Kalender inzwischen geschlossen      | Ersteller speichert                               | **409 VERSION_CONFLICT hat Vorrang**, Entwurf bleibt lokal, erst nach bestätigter Aktualisierung nur lesbar.               |
-| Aktuelle Version; Kalender `CLOSED`                    | Ersteller ändert Inhalt, Stammdaten oder Freigabe | **409 CALENDAR_CLOSED**, keine Änderung; Wiederöffnen ist erforderlich.                                                    |
+| Aktuelle Version; Kalender `ARCHIVED`                  | Ersteller ändert Inhalt, Stammdaten oder Freigabe | **409 CALENDAR_ARCHIVED**, keine Änderung; Wiederherstellen ist erforderlich.                                              |
 | Aktuelle Version; leeres Türchen                       | Empfänger versucht Öffnen                         | **409 DOOR_EMPTY**, kein Inhalt, keine Zustandsänderung.                                                                   |
 | Aktuelle Version; Türchendatum noch nicht erreicht     | Empfänger versucht Öffnen                         | **409 DOOR_NOT_YET_UNLOCKED**.                                                                                             |
 | Beliebiges Datum; Status `PUBLISHED`                   | Ersteller schließt Kalender                       | Erlaubt bei passender Version; aktiver Link bleibt gleich.                                                                 |
-| Beliebiges Datum; Status `CLOSED`                      | Empfänger öffnet `OPENED` erneut                  | Inhalt bleibt per GET lesbar; keine Zustands- oder Versionsänderung.                                                       |
-| Beliebiges Datum; Status `CLOSED`                      | Empfänger versucht `FILLED` erstmals zu öffnen    | **409 CALENDAR_CLOSED**, keine Änderung.                                                                                   |
+| Beliebiges Datum; Status `ARCHIVED`                    | Empfänger öffnet `OPENED` erneut                  | Inhalt bleibt per GET lesbar; keine Zustands- oder Versionsänderung.                                                       |
+| Beliebiges Datum; Status `ARCHIVED`                    | Empfänger versucht `FILLED` erstmals zu öffnen    | **409 CALENDAR_ARCHIVED**, keine Änderung.                                                                                 |
 | Kalender vergangenes Jahr; Status `PUBLISHED`          | Ersteller oder Empfänger verwendet Kalender       | Kein automatischer Statuswechsel; Veröffentlichungs- und Türchenregeln bleiben manuell steuerbar.                          |
 | Empfänger-Öffnung und Ersteller-Speichern gleichzeitig | Beide nutzen dieselbe alte Version                | Genau eine Änderung erfolgreich; andere erhält `409 VERSION_CONFLICT`, keine Teilmutation.                                 |
 | Linkwiderruf und Empfänger-Öffnung gleichzeitig        | Gleichzeitige Requests                            | Erste erfolgreiche Änderung gewinnt: anderer Request 409 oder bei bereits invalidem Link neutrale Nicht-verfügbar-Meldung. |
 | Andere Person verwaltet fremden Kalender               | Mutation                                          | **403 Forbidden**.                                                                                                         |
 | Ungültiger/widerrufener Shared Link                    | Lese- oder Öffnungszugriff                        | **404**, neutral „Dieser Adventskalender ist nicht verfügbar.“                                                             |
-| Aktive Freigabe, Status `CLOSED`                       | Widerruf/Rotation/Neuveröffentlichung             | **409 CALENDAR_CLOSED**; erst Wiederöffnen, dann Freigabe ändern.                                                          |
+| Aktive Freigabe, Status `ARCHIVED`                     | Widerruf/Rotation/Neuveröffentlichung             | **409 CALENDAR_ARCHIVED**; erst wiederherstellen, dann Freigabe ändern.                                                    |
 
-Die globale Versionsprüfung und die Statusübergänge werden bei schreibenden Requests **innerhalb derselben atomaren und synchronisierten Datenbanktransaktion** ermittelt. Das gilt auch für Reaktionsänderungen: nur `OPENED`-Türchen in `PUBLISHED` können geändert werden; `CLOSED` bleibt lesbar. Fachliche und Versionsfehler verwenden `409` mit unterscheidbaren **maschinenlesbaren Fehlercodes**. `403` bezeichnet Berechtigungsmängel, `400` strukturell ungültige Requests, `404` ungültige Shared Links. Implementierungsspezifische Schritte und Payloads werden in [#176](https://github.com/waylapwong/minfactory/issues/176) dokumentiert.
+Die globale Versionsprüfung und die Statusübergänge werden bei schreibenden Requests **innerhalb derselben atomaren und synchronisierten Datenbanktransaktion** ermittelt. Das gilt auch für Reaktionsänderungen: nur `OPENED`-Türchen in `PUBLISHED` können geändert werden; `ARCHIVED` bleibt lesbar. Fachliche und Versionsfehler verwenden `409` mit unterscheidbaren **maschinenlesbaren Fehlercodes**. `403` bezeichnet Berechtigungsmängel, `400` strukturell ungültige Requests, `404` ungültige Shared Links. Implementierungsspezifische Schritte und Payloads werden in [#176](https://github.com/waylapwong/minfactory/issues/176) dokumentiert.
 
 #### 6. V1.0.0-Abgrenzung
 
