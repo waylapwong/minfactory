@@ -1,0 +1,43 @@
+<div class="w-full">
+  <div
+    [attr.aria-label]="ariaLabel()"
+    class="flex w-full flex-nowrap overflow-x-auto border-b-2 border-gray-300"
+    role="tablist"
+  >
+    @for (tab of tabItems(); track tab; let index = $index) {
+      <button
+        [attr.aria-controls]="getPanelId(index)"
+        [attr.aria-selected]="selectedIndex() === index"
+        [class.border-black]="selectedIndex() === index"
+        [class.border-transparent]="selectedIndex() !== index"
+        [class.font-bold]="selectedIndex() === index"
+        [disabled]="tab.disabled()"
+        [id]="getTabId(index)"
+        class="min-w-32 flex-1 cursor-pointer border-b-4 px-4 py-2 text-center whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-50"
+        role="tab"
+        type="button"
+        (click)="selectTab(index)"
+        (keydown)="handleKeydown($event, index)"
+      >
+        @if (tab.icon()) {
+          <span aria-hidden="true" class="mr-2">{{ tab.icon() }}</span>
+        }
+        {{ tab.label() }}
+      </button>
+    }
+  </div>
+
+  @for (tab of tabItems(); track tab; let index = $index) {
+    <div
+      [attr.aria-labelledby]="getTabId(index)"
+      [attr.id]="getPanelId(index)"
+      [attr.inert]="selectedIndex() === index ? null : ''"
+      [attr.tabindex]="selectedIndex() === index ? 0 : -1"
+      [hidden]="selectedIndex() !== index"
+      class="py-4 focus-visible:outline-2 focus-visible:outline-black"
+      role="tabpanel"
+    >
+      <ng-container [ngTemplateOutlet]="tab.templateRef"></ng-container>
+    </div>
+  }
+</div>
