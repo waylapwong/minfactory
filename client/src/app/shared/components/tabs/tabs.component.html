@@ -1,0 +1,54 @@
+<div class="w-full">
+  <div class="mb-4 w-full overflow-x-auto overflow-y-hidden pb-1">
+    <div
+      [attr.aria-label]="ariaLabel()"
+      class="flex w-max min-w-full flex-nowrap items-end gap-4 border-b-4 border-black px-4 text-center"
+      role="tablist"
+    >
+      @for (tab of tabItems(); track tab; let index = $index) {
+        <button
+          [attr.aria-controls]="getPanelId(index)"
+          [attr.aria-label]="tab.label()"
+          [attr.aria-selected]="selectedIndex() === index"
+          [class.border-b-0]="selectedIndex() === index"
+          [class.bg-gray-100]="selectedIndex() === index"
+          [class.bg-gray-300]="selectedIndex() !== index"
+          [class.pb-2]="selectedIndex() !== index"
+          [class.pb-3]="selectedIndex() === index"
+          [class.pt-2]="selectedIndex() !== index"
+          [class.pt-3]="selectedIndex() === index"
+          [disabled]="tab.disabled()"
+          [id]="getTabId(index)"
+          class="relative bottom-[-4px] z-10 min-w-32 flex-1 cursor-pointer rounded-t-lg border-4 border-black px-4 font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-50"
+          role="tab"
+          type="button"
+          (click)="selectTab(index)"
+          (keydown)="handleKeydown($event, index)"
+        >
+          @if (tab.labelTemplate()) {
+            <ng-container [ngTemplateOutlet]="tab.labelTemplate() ?? null"></ng-container>
+          } @else {
+            @if (tab.icon()) {
+              <span aria-hidden="true" class="mr-2">{{ tab.icon() }}</span>
+            }
+            {{ tab.label() }}
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  @for (tab of tabItems(); track tab; let index = $index) {
+    <div
+      [attr.aria-labelledby]="getTabId(index)"
+      [attr.id]="getPanelId(index)"
+      [attr.inert]="selectedIndex() === index ? null : ''"
+      [attr.tabindex]="selectedIndex() === index ? 0 : -1"
+      [hidden]="selectedIndex() !== index"
+      class="py-4 focus-visible:outline-2 focus-visible:outline-black"
+      role="tabpanel"
+    >
+      <ng-container [ngTemplateOutlet]="tab.templateRef"></ng-container>
+    </div>
+  }
+</div>
