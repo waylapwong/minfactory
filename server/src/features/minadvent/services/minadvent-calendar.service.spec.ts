@@ -277,12 +277,12 @@ describe('MinAdventCalendarService', () => {
       expect(repository.updateSharing).not.toHaveBeenCalled();
     });
 
-    it('does not allow changing sharing for a closed calendar', async () => {
+    it('does not allow changing sharing for an archived calendar', async () => {
       const calendar = Object.assign(new MinAdventCalendarEntity(), {
         id: 'calendar-1',
         ownerId: owner.id,
         version: 5,
-        status: MinAdventCalendarStatus.Closed,
+        status: MinAdventCalendarStatus.Archived,
         activeToken: 'a'.repeat(64),
       });
       repository.findById.mockResolvedValue(calendar);
@@ -349,7 +349,7 @@ describe('MinAdventCalendarService', () => {
       const updated = Object.assign(new MinAdventCalendarEntity(), {
         ...calendar,
         version: 5,
-        status: MinAdventCalendarStatus.Closed,
+        status: MinAdventCalendarStatus.Archived,
         doors: [],
       });
       repository.findById.mockResolvedValue(calendar);
@@ -357,11 +357,11 @@ describe('MinAdventCalendarService', () => {
 
       const result = await service.updateStatus(owner, calendar.id, {
         expectedVersion: 4,
-        status: MinAdventCalendarStatus.Closed,
+        status: MinAdventCalendarStatus.Archived,
       });
 
-      expect(repository.updateStatus).toHaveBeenCalledWith(owner.id, calendar.id, 4, MinAdventCalendarStatus.Closed);
-      expect(result.status).toBe(MinAdventCalendarStatus.Closed);
+      expect(repository.updateStatus).toHaveBeenCalledWith(owner.id, calendar.id, 4, MinAdventCalendarStatus.Archived);
+      expect(result.status).toBe(MinAdventCalendarStatus.Archived);
       expect(result.version).toBe(5);
     });
   });

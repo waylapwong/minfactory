@@ -156,7 +156,7 @@ describe('MinAdventCalendarRepository', () => {
 
     describe('updateStatus()', () => {
       it('sends the requested calendar status and expected version through the API service', async () => {
-        const input = { status: 'CLOSED', expectedVersion: 4 } as const;
+        const input = { status: 'ARCHIVED', expectedVersion: 4 } as const;
         MINADVENT_API_SERVICE_MOCK.updateMinAdventCalendarStatus.and.returnValue(of(MINADVENT_CALENDAR_DTO_MOCK));
 
         const result = await repository.updateStatus('calendar-id', input);

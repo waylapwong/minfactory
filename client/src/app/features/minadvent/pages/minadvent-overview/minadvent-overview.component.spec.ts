@@ -59,6 +59,15 @@ describe('MinAdventOverviewComponent', () => {
       expect(component.groups().map((group) => group.year)).toEqual([currentYear, currentYear - 1, currentYear - 2]);
       expect(component.groups()[0].calendars[0].id).toBe('current');
     });
+
+    it('labels archived calendars as archived', () => {
+      MINADVENT_CALENDARS_SIGNAL.set([createMinAdventCalendar({ status: 'ARCHIVED' })]);
+      fixture.detectChanges();
+
+      const badge: HTMLElement = fixture.nativeElement.querySelector('min-badge');
+      expect(badge.textContent).toContain('Archiviert');
+      expect(badge.textContent).not.toContain('Geschlossen');
+    });
   });
 
   describe('loadCalendars()', () => {

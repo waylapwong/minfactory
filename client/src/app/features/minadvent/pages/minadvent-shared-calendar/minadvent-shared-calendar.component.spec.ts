@@ -233,10 +233,10 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
     });
 
-    it('shows only already opened doors for a closed calendar on its calendar date', async () => {
+    it('shows only already opened doors for an archived calendar on its calendar date', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
         createMinAdventSharedCalendarDto({
-          status: 'CLOSED',
+          status: 'ARCHIVED',
           year: 2026,
           doors: Array.from({ length: 24 }, (_, index) => ({
             day: index + 1,
@@ -580,10 +580,10 @@ describe('MinAdventSharedCalendarComponent', () => {
         expect(fixture.nativeElement.querySelector('min-card-button button[aria-pressed="true"]')).toBeNull();
       });
 
-      it('keeps a closed calendar reaction readable and prevents changes', async () => {
+      it('keeps an archived calendar reaction readable and prevents changes', async () => {
         MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
           createMinAdventSharedCalendarDto({
-            status: 'CLOSED',
+            status: 'ARCHIVED',
             doors: Array.from({ length: 24 }, (_, index) => ({
               day: index + 1,
               status: index === 0 ? 'OPENED' : 'EMPTY',

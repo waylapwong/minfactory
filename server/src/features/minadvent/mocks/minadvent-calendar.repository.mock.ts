@@ -34,7 +34,7 @@ export class MinAdventCalendarRepositoryMock {
   public updateStatus = jest
     .fn<
       Promise<MinAdventCalendarEntity>,
-      [string, string, number, MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Closed]
+      [string, string, number, MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Archived]
     >()
     .mockResolvedValue(new MinAdventCalendarEntity());
 }

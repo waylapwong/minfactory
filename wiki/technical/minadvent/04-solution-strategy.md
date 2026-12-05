@@ -17,16 +17,16 @@ stateDiagram-v2
     [*] --> DRAFT
     DRAFT --> PUBLISHED: Ersteller veröffentlicht
     PUBLISHED --> DRAFT: Ersteller widerruft
-    PUBLISHED --> CLOSED: Ersteller schließt
-    CLOSED --> PUBLISHED: Ersteller öffnet wieder
+    PUBLISHED --> ARCHIVED: Ersteller archiviert
+    ARCHIVED --> PUBLISHED: Ersteller stellt wieder her
 ```
 
-`DRAFT` hat keinen aktiven Token. `PUBLISHED` und `CLOSED` behalten jeweils einen aktiven Token; beim Wechsel `PUBLISHED ↔ CLOSED` bleiben Token, Inhalte und Türchenzustände unverändert. Im Zustand `CLOSED` sind alle Mutationen außer Wiederöffnen und Löschen gesperrt.
+`DRAFT` hat keinen aktiven Token. `PUBLISHED` und `ARCHIVED` behalten jeweils einen aktiven Token; beim Wechsel `PUBLISHED ↔ ARCHIVED` bleiben Token, Inhalte und Türchenzustände unverändert. Im Zustand `ARCHIVED` sind alle Mutationen außer Wiederherstellen und Löschen gesperrt.
 
 | Türchen von | Türchen nach      | Akteur und Voraussetzung                                                                 |
 | ----------- | ----------------- | ---------------------------------------------------------------------------------------- |
-| EMPTY       | FILLED            | Ersteller speichert nicht-leeren Text, Kalender nicht `CLOSED`                           |
-| FILLED      | EMPTY oder FILLED | Ersteller ändert Text, Kalender nicht `CLOSED`                                           |
+| EMPTY       | FILLED            | Ersteller speichert nicht-leeren Text, Kalender nicht `ARCHIVED`                         |
+| FILLED      | EMPTY oder FILLED | Ersteller ändert Text, Kalender nicht `ARCHIVED`                                         |
 | FILLED      | OPENED            | Empfänger, Status `PUBLISHED`, aktiver Link, freigegebener Dezembertag, aktuelle Version |
 | OPENED      | FILLED            | Ersteller, Status `PUBLISHED`, aktuelle Version                                          |
 | OPENED      | OPENED            | GET lesend; wiederholter PUT nur bei aktueller Version, ohne Mutation                    |
@@ -35,15 +35,15 @@ Geöffnete Türchen können nicht direkt editiert werden. Nur der Empfängerzugr
 
 #### 3. Kalenderjahr und Datum
 
-Der Kalenderstatus wird ausschließlich manuell geändert und persistent als `DRAFT`, `PUBLISHED` oder `CLOSED` gespeichert. Der 25. Dezember, vergangene Kalenderjahre und Türchenverteilungen lösen keinen Statuswechsel aus.
+Der Kalenderstatus wird ausschließlich manuell geändert und persistent als `DRAFT`, `PUBLISHED` oder `ARCHIVED` gespeichert. Der 25. Dezember, vergangene Kalenderjahre und Türchenverteilungen lösen keine automatische Archivierung aus.
 
-Das Kalenderjahr steuert weiterhin die Empfängeransicht und Türchen-Erstöffnung: Countdown bis zum 1. Dezember des ausgewählten Jahres, Türchen N ab N.12. 00:00 in `Europe/Berlin`. Bei `CLOSED` wird der Countdown übersprungen; die Übersicht ist stets sichtbar und nur `OPENED`-Türchen sind lesbar. Das Datum beschränkt weder Veröffentlichen noch Schließen oder Wiederöffnen.
+Das Kalenderjahr steuert weiterhin die Empfängeransicht und Türchen-Erstöffnung: Countdown bis zum 1. Dezember des ausgewählten Jahres, Türchen N ab N.12. 00:00 in `Europe/Berlin`. Bei `ARCHIVED` wird der Countdown übersprungen; die Übersicht ist stets sichtbar und nur `OPENED`-Türchen sind lesbar. Das Datum beschränkt weder Veröffentlichen noch Archivieren oder Wiederherstellen.
 
 #### 4. Transaktions- und Konsistenzregeln
 
-Alle mutierenden Requests werden gegen den **einen** Kalender-Aggregatzustand serialisiert (Kalenderzeile per `SELECT ... FOR UPDATE` in einer MySQL/TypeORM-Transaktion). Nach Autorisierung und Tokenprüfung erfolgt die erwartete Versionskontrolle **vor** fachlichen Zustandsverletzungen. Veraltete Versionen liefern ohne Seiteneffekt `409 VERSION_CONFLICT`, auch bei einem PUT auf bereits `OPENED`. Danach wird der aktuelle Status geprüft: Änderungen an einem `CLOSED`-Kalender liefern `409 CALENDAR_CLOSED`; ungültige Statuswechsel liefern `409 INVALID_STATUS_TRANSITION`. Erlaubte Statuswechsel erhöhen die Version genau einmal. Löschen bleibt in jedem Zustand möglich.
+Alle mutierenden Requests werden gegen den **einen** Kalender-Aggregatzustand serialisiert (Kalenderzeile per `SELECT ... FOR UPDATE` in einer MySQL/TypeORM-Transaktion). Nach Autorisierung und Tokenprüfung erfolgt die erwartete Versionskontrolle **vor** fachlichen Zustandsverletzungen. Veraltete Versionen liefern ohne Seiteneffekt `409 VERSION_CONFLICT`, auch bei einem PUT auf bereits `OPENED`. Danach wird der aktuelle Status geprüft: Änderungen an einem `ARCHIVED`-Kalender liefern `409 CALENDAR_ARCHIVED`; ungültige Statuswechsel liefern `409 INVALID_STATUS_TRANSITION`. Erlaubte Statuswechsel erhöhen die Version genau einmal. Löschen bleibt in jedem Zustand möglich.
 
-Eine Shared-GET-Abfrage akzeptiert `PUBLISHED` und `CLOSED`. Eine Türchen-Erstöffnung prüft die Version und lehnt `CLOSED` mit `409 CALENDAR_CLOSED` ab. `OPENED`-Inhalte bleiben über GET verfügbar. Widerruf setzt `activeToken` auf NULL und Status auf `DRAFT` atomar; dadurch kann ein parallel laufender PUT nicht mit einem teilweise gültigen Link fortfahren.
+Eine Shared-GET-Abfrage akzeptiert `PUBLISHED` und `ARCHIVED`. Eine Türchen-Erstöffnung prüft die Version und lehnt `ARCHIVED` mit `409 CALENDAR_ARCHIVED` ab. `OPENED`-Inhalte bleiben über GET verfügbar. Widerruf setzt `activeToken` auf NULL und Status auf `DRAFT` atomar; dadurch kann ein parallel laufender PUT nicht mit einem teilweise gültigen Link fortfahren.
 
 #### 5. Sequenzen
 
@@ -66,8 +66,8 @@ sequenceDiagram
     participant R as Empfänger
     participant A as API
     participant D as MySQL
-    par Schließen
-        E->>A: Kalender schließen, version=12
+    par Archivieren
+        E->>A: Kalender archivieren, version=12
     and Öffnung
         R->>A: PUT Türchen, version=12
     end
@@ -76,7 +76,7 @@ sequenceDiagram
     D-->>A: COMMIT
     Note over A: Zweite Anfrage prüft neu
     A-->>E: 200 oder 409 VERSION_CONFLICT
-    A-->>R: 409 CALENDAR_CLOSED oder 409 VERSION_CONFLICT
+    A-->>R: 409 CALENDAR_ARCHIVED oder 409 VERSION_CONFLICT
 ```
 
 Das zweite Diagramm zeigt alternative Ausgänge, **keinen** Ablauf, in dem beide Requests denselben Versionsstand erfolgreich mutieren.

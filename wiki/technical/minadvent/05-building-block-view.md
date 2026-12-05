@@ -2,7 +2,7 @@
 
 ## minAdvent | REST-API-Vertrag
 
-> **Geplante API, nicht implementiert.** [Übersicht](README.md). Pfade der authentifizierten Ersteller-Ressourcen sind Vorschläge; die drei Shared-Pfade sind fachlich vereinbart. DTO-Beispiele zeigen den fachlichen Kern.
+> **Implementierter API-Vertrag.** [Übersicht](README.md). DTO-Beispiele zeigen den fachlichen Kern.
 
 #### 1. Endpunkte
 
@@ -12,7 +12,7 @@
 | GET     | `/minadvent/calendars`                         | Ersteller         | Nur eigene Kalender, aktuelle zuerst / vergangene gruppiert                       |
 | GET     | `/minadvent/calendars/:id`                     | Ersteller         | Eigene Kalenderdetails mit Status, Türen und `version`                            |
 | PUT     | `/minadvent/calendars/:id`                     | Ersteller         | `title`, `recipientName`, `dedication` und `expectedVersion`; Jahr nicht änderbar |
-| PUT     | `/minadvent/calendars/:id/status`              | Ersteller         | Manuell `PUBLISHED → CLOSED` oder `CLOSED → PUBLISHED`; globales CAS              |
+| PUT     | `/minadvent/calendars/:id/status`              | Ersteller         | Manuell `PUBLISHED → ARCHIVED` oder `ARCHIVED → PUBLISHED`; globales CAS          |
 | PUT     | `/minadvent/calendars/:id/doors/:day`          | Ersteller         | Türchentext vollständig ersetzen, maximal 512 Zeichen                             |
 | PUT     | `/minadvent/calendars/:id/doors/:day/status`   | Ersteller         | Ressourcenorientierte Zustandsänderung `OPENED → FILLED` (ohne `/close`)          |
 | PUT     | `/minadvent/calendars/:id/sharing`             | Ersteller         | Veröffentlichung oder Widerruf; globales CAS                                      |
@@ -55,7 +55,7 @@ PUT /minadvent/calendars/:id
 {"title":"Dein Dezember","recipientName":"Alex","dedication":"Für dich!\n\nFrohe Weihnachten","expectedVersion":1}
 ```
 
-`dedication` ist optional; fehlt das Feld, bleibt die Widmung unverändert. Ein leerer oder nur aus Whitespace bestehender Wert entfernt sie. Die Grenze beträgt 512 Zeichen; Zeilenumbrüche bleiben erhalten. Jede tatsächliche Änderung verwendet die globale Kalender-Version und ist in `CLOSED` gesperrt.
+`dedication` ist optional; fehlt das Feld, bleibt die Widmung unverändert. Ein leerer oder nur aus Whitespace bestehender Wert entfernt sie. Die Grenze beträgt 512 Zeichen; Zeilenumbrüche bleiben erhalten. Jede tatsächliche Änderung verwendet die globale Kalender-Version und ist in `ARCHIVED` gesperrt.
 
 Türchentext speichern (maximal 512 Zeichen):
 
@@ -82,14 +82,14 @@ PUT /minadvent/calendars/:id/doors/3/status
 
 Türchen schließen ist nur in `PUBLISHED` möglich, sofern Türchenstatus `OPENED` und globale Version aktuell sind. Die Mutation setzt `FILLED` und erhöht die Version atomar.
 
-Kalender schließen und wieder öffnen:
+Kalender archivieren und wiederherstellen:
 
 ```json
 PUT /minadvent/calendars/:id/status
-{"status":"CLOSED","expectedVersion":4}
+{"status":"ARCHIVED","expectedVersion":4}
 ```
 
-Nur `PUBLISHED → CLOSED` und `CLOSED → PUBLISHED` sind über diesen Endpunkt erlaubt. Der aktive Link, Inhalte und Türchenzustände bleiben dabei unverändert. `CLOSED` erlaubt dem Ersteller nur Wiederöffnen oder Löschen und sperrt Empfänger-Erstöffnungen.
+Nur `PUBLISHED → ARCHIVED` und `ARCHIVED → PUBLISHED` sind über diesen Endpunkt erlaubt. Der aktive Link, Inhalte und Türchenzustände bleiben dabei unverändert. `ARCHIVED` erlaubt dem Ersteller nur Wiederherstellen oder Löschen und sperrt Empfänger-Erstöffnungen.
 
 Veröffentlichen, Widerrufen, Erneuern:
 
@@ -148,7 +148,7 @@ PUT /minadvent/shared/:token/doors/3/reaction
 { "day": 3, "reaction": "❤️", "version": 6 }
 ```
 
-Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zulässig. Die Mutation erfordert einen gültigen Shared Token, Status `PUBLISHED`, eine aktuelle globale Version und ein `OPENED`-Türchen. Eine unveränderte Auswahl ist idempotent und erhöht die Version nicht; andernfalls wird die Kalender-Version atomar genau einmal erhöht. Bei `CLOSED` bleibt die Reaktion über Shared-GET lesbar, ist aber nicht änderbar.
+Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zulässig. Die Mutation erfordert einen gültigen Shared Token, Status `PUBLISHED`, eine aktuelle globale Version und ein `OPENED`-Türchen. Eine unveränderte Auswahl ist idempotent und erhöht die Version nicht; andernfalls wird die Kalender-Version atomar genau einmal erhöht. Bei `ARCHIVED` bleibt die Reaktion über Shared-GET lesbar, ist aber nicht änderbar.
 
 #### 3. Fehlervertrag und Priorität
 
@@ -160,17 +160,17 @@ Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zul�
 }
 ```
 
-| HTTP | Fachcode (Beispiel)           | Fall                                                                             |
-| ---- | ----------------------------- | -------------------------------------------------------------------------------- |
-| 409  | `VERSION_CONFLICT`            | Veraltete globale Version, auch bei OPENED und CLOSED; **Vorrang bei jedem PUT** |
-| 409  | `CALENDAR_CLOSED`             | Mutationen am geschlossenen Kalender, einschließlich neuer Türchenöffnungen      |
-| 409  | `INVALID_STATUS_TRANSITION`   | Unzulässiger manueller Kalenderstatuswechsel                                     |
-| 409  | `DOOR_EMPTY`                  | Öffnen einer leeren Tür                                                          |
-| 409  | `DOOR_NOT_YET_UNLOCKED`       | Öffnen vor dem ausgewählten Dezembertag                                          |
-| 409  | `INVALID_CONTENT`             | Türchentext überschreitet die fachliche Längengrenze                             |
-| 403  | `FORBIDDEN`                   | Ersteller ohne Berechtigung (fremder Kalender)                                   |
-| 400  | `INVALID_REQUEST`             | Struktureller Fehler, Tag außerhalb 1–24                                         |
-| 404  | `SHARED_CALENDAR_UNAVAILABLE` | Ungültiger, widerrufener oder ersetzter Token, gelöschter Kalender               |
+| HTTP | Fachcode (Beispiel)           | Fall                                                                               |
+| ---- | ----------------------------- | ---------------------------------------------------------------------------------- |
+| 409  | `VERSION_CONFLICT`            | Veraltete globale Version, auch bei OPENED und ARCHIVED; **Vorrang bei jedem PUT** |
+| 409  | `CALENDAR_ARCHIVED`           | Mutationen am archivierten Kalender, einschließlich neuer Türchenöffnungen         |
+| 409  | `INVALID_STATUS_TRANSITION`   | Unzulässiger manueller Kalenderstatuswechsel                                       |
+| 409  | `DOOR_EMPTY`                  | Öffnen einer leeren Tür                                                            |
+| 409  | `DOOR_NOT_YET_UNLOCKED`       | Öffnen vor dem ausgewählten Dezembertag                                            |
+| 409  | `INVALID_CONTENT`             | Türchentext überschreitet die fachliche Längengrenze                               |
+| 403  | `FORBIDDEN`                   | Ersteller ohne Berechtigung (fremder Kalender)                                     |
+| 400  | `INVALID_REQUEST`             | Struktureller Fehler, Tag außerhalb 1–24                                           |
+| 404  | `SHARED_CALENDAR_UNAVAILABLE` | Ungültiger, widerrufener oder ersetzter Token, gelöschter Kalender                 |
 
 Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen über die Ressource preisgegeben werden. **Bei vorhandenem Zugriff** prüft jeder PUT die erwartete Version vor sonstigen fachlichen Konflikten. `GET` ohne OPENED liefert keinen Türchentext (fachlicher 409, z. B. `DOOR_NOT_OPENED`). 403 ist ausdrücklich **Berechtigungen** vorbehalten, nicht fachlichen Sperren. Serverseitige Fehlerantworten dürfen keine Tokens, privaten Inhalte oder Existenzinformationen bei ungültigen Shared Links verraten.
 
@@ -188,22 +188,22 @@ Konkrete DTO-Klassennamen sind an etablierte Repo-Konventionen anzupassen; für 
 
 #### 1. Relationales Modell (Vorschlag)
 
-| Tabelle / Aggregat    | Wichtige Spalten                                                                                                                                                                                                                                                                                           | Integrität                                                                                                        |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `minadvent_calendars` | `id UUID PK`, `owner_id` (bestehende minFactory-User-Relation), `year INT NOT NULL`, `title VARCHAR(50)`, `recipient_name VARCHAR(50)`, `dedication TEXT NULL`, `version INT/ BIGINT NOT NULL`, `status VARCHAR(10)` (`DRAFT`, `PUBLISHED`, `CLOSED`), `active_token` nullable, `created_at`, `updated_at` | Owner-FK, Index (owner,year), Status-/Tokeninvariante, maximal ein aktiver Token, Jahr nach Create unveränderlich |
-| `minadvent_doors`     | `id UUID PK`, `calendar_id FK`, `day INT`, `status ENUM/VARCHAR`, `text LONGTEXT NOT NULL`, `opened_at DATETIME(3) NULL`, `reaction VARCHAR(10) NULL`                                                                                                                                                      | UNIQUE(calendar_id, day), CHECK day 1–24, pro Kalender genau 24 durch atomare Create-Transaktion                  |
+| Tabelle / Aggregat    | Wichtige Spalten                                                                                                                                                                                                                                                                                             | Integrität                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `minadvent_calendars` | `id UUID PK`, `owner_id` (bestehende minFactory-User-Relation), `year INT NOT NULL`, `title VARCHAR(50)`, `recipient_name VARCHAR(50)`, `dedication TEXT NULL`, `version INT/ BIGINT NOT NULL`, `status VARCHAR(10)` (`DRAFT`, `PUBLISHED`, `ARCHIVED`), `active_token` nullable, `created_at`, `updated_at` | Owner-FK, Index (owner,year), Status-/Tokeninvariante, maximal ein aktiver Token, Jahr nach Create unveränderlich |
+| `minadvent_doors`     | `id UUID PK`, `calendar_id FK`, `day INT`, `status ENUM/VARCHAR`, `text LONGTEXT NOT NULL`, `opened_at DATETIME(3) NULL`, `reaction VARCHAR(10) NULL`                                                                                                                                                        | UNIQUE(calendar_id, day), CHECK day 1–24, pro Kalender genau 24 durch atomare Create-Transaktion                  |
 
 Ein Türchen speichert seinen Text direkt; eine Türchen→Block-Beziehung, Inhaltstypen und Sortierpositionen existieren nicht mehr. `EMPTY` entspricht leerem beziehungsweise ausschließlich aus Whitespace bestehendem Text, `FILLED` nicht-leerem Text, `OPENED` behält den Text bei.
 
 **Genau 24 Türen** entstehen zusammen mit dem Kalender in einer Transaktion. Bei Fehler wird alles zurückgerollt. Delete-Cascade: Kalender → Türchen; Accountlöschung entfernt sämtliche kalenderbezogenen Daten. Owner-FK an bestehende minFactory-Nutzeridentität anpassen, keine separate Empfängertabelle nötig.
 
-Der Shared Token ist bewusst **im Klartext** gespeichert (vereinbarter Soll-Zustand, sicherheitssensibel). Er existiert in `PUBLISHED` und `CLOSED`; bei Widerruf wird er NULL, bei Neupublikation/Rotation atomar ersetzt. Ein einzelnes Tokenfeld am Kalender genügt: UNIQUE für nicht-null Token, keine Tokenhistorie nötig.
+Der Shared Token ist bewusst **im Klartext** gespeichert (vereinbarter Soll-Zustand, sicherheitssensibel). Er existiert in `PUBLISHED` und `ARCHIVED`; bei Widerruf wird er NULL, bei Neupublikation/Rotation atomar ersetzt. Ein einzelnes Tokenfeld am Kalender genügt: UNIQUE für nicht-null Token, keine Tokenhistorie nötig.
 
 #### 2. Globale Version und Zeitfelder
 
 `version` wird beim Erstellen initialisiert (z. B. 1), bei **jeder tatsächlich erfolgreichen Mutation einmal** inkrementiert: Titel/Empfänger, kompletter Türcheninhalt, Reaktionsänderung, Kalenderstatusübergang, erste Öffnung und Veröffentlichungsaktionen. Kein eigener Versionswert für Türchen oder Link. Bloßer GET und erfolgreich wiederholter PUT auf OPENED mit **korrekter** Version verändern nichts. Eine unveränderte Reaktionsauswahl ist ebenfalls idempotent. Explizites Löschen prüft die erwartete Version; nach Löschung existiert kein Objekt zum Inkrementieren.
 
-Der persistierte Status wechselt ausschließlich durch Erstelleraktionen. Die Migration mappt bisher unveröffentlichte Kalender auf `DRAFT` und veröffentlichte Kalender auf `PUBLISHED`; ein früher nur abgeleitet als abgeschlossen geltender Kalender wird nicht automatisch `CLOSED`. Der Statuswechsel `PUBLISHED ↔ CLOSED` behält den vorhandenen Token bei. Widerruf aus `PUBLISHED` setzt Status auf `DRAFT` und Token auf NULL.
+Der persistierte Status wechselt ausschließlich durch Erstelleraktionen. Eine neue versionierte Migration bildet bestehende Statuswerte `CLOSED` auf `ARCHIVED` ab und lässt alle übrigen Werte und Kalenderdaten unverändert; die Down-Migration bildet `ARCHIVED` zurück auf `CLOSED`. Der Statuswechsel `PUBLISHED ↔ ARCHIVED` behält den vorhandenen Token bei. Widerruf aus `PUBLISHED` setzt Status auf `DRAFT` und Token auf NULL.
 
 Die nullable Widmungsspalte wird additiv migriert; bestehende Kalender erhalten `NULL`. Widmungstext bleibt Klartext und wird weder beim Speichern noch in Shared-Antworten als HTML interpretiert.
 
@@ -217,7 +217,7 @@ Zeitstempel `created_at` / `updated_at` UTC, keine einzelnen `openedAt`-Felder. 
 2. Bei der Einführung bestehende MySQL-TypeORM-Konfiguration prüfen. Falls `DB_SYNCHRONIZE` in Entwicklungsumgebungen genutzt wird, für kontrollierte Migrationen und **insbesondere Produktion** deaktivieren bzw. den Deploymentablauf verbindlich klären.
 3. Eine versionierte Migration führt bestehende Inhalte je Türchen nach `position` geordnet mit Absatztrennung zusammen. Textformatierungen werden als Klartext mit Zeilenumbrüchen übernommen, Links als Titel und URL und Gutscheine als Titel und Beschreibung. Die Migration erhält Überlängen und Türchenzustände; anschließend wird die Blocktabelle entfernt.
 
-4. Up-/Down-Anweisungen und die deterministische Statuszuordnung bei der Migration reviewen; für Migrationen keine Unit-Tests anlegen, da TypeORM diese über die Migrations-Discovery laden kann.
+4. Eine neue versionierte Migration ändert `CLOSED` verlustfrei zu `ARCHIVED`; ihre Down-Migration kehrt genau diese Zuordnung um. Historische Migrationen bleiben unverändert. Up-/Down-Anweisungen und betroffene Bestandsdaten prüfen; keine Migration-Unit-Tests anlegen, da TypeORM diese über die Migrations-Discovery laden kann.
 5. FK-Löschkaskaden und die 24-Türchen-Transaktion ausschließlich mit Unit-Tests und gemocktem TypeORM-`QueryRunner`/`EntityManager` abdecken; echte MySQL-Testläufe sind für v1.0.0 nicht vorgesehen.
 
 ---
@@ -234,20 +234,20 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 #### 2. Ersteller-Ansichten
 
-- **Verwaltung:** aktuelle Kalender zuerst, vergangene nach Jahr gruppiert; jeder Kalender zeigt Titel, Jahr und Status (`DRAFT`, `PUBLISHED`, `CLOSED`).
+- **Verwaltung:** aktuelle Kalender zuerst, vergangene nach Jahr gruppiert; jeder Kalender zeigt Titel, Jahr und Status (`DRAFT`, `PUBLISHED`, `ARCHIVED`).
 - **Create-Form:** Titel/Empfängername (je max. 50 Zeichen) und **Pflichtfeld Kalenderjahr**, initial aktuelles Jahr, Vergangenheit/Zukunft erlaubt.
 - **Editor:** 24er-Raster mit `EMPTY`, `FILLED`, `OPENED`, „X von 24 Türchen befüllt“ und geöffneter Gesamtzahl. Jahr nur lesbar, Titel und Empfängername getrennt speicherbar; pro Türchen ein mehrzeiliges Textfeld mit maximal 512 Zeichen. Leere und Whitespace-only Inhalte gelten als `EMPTY`. Ein migrierter überlanger Text bleibt vollständig sichtbar und muss vor dem nächsten Speichern manuell gekürzt werden.
 - **Speichern:** ein einzelner `PUT` speichert den Türchentext. Entwurfsdirty-State, Verlassenwarnung und Bestätigung vor Verwerfen.
-- **Geschlossen:** `CLOSED` sperrt Inhalte, Stammdaten und Freigabeänderungen. Wiederöffnen führt mit unverändertem Token zurück nach `PUBLISHED`; Löschen bleibt aktiv.
-- **Freigabe:** ausdrückliche Veröffentlichung (auch leere Kalender), Kopieren und natives Teilen des Links, Widerruf, Rotation und Wiederveröffentlichung. Schließen/Wiederöffnen erhält den aktiven Link. In `CLOSED` bleiben Freigabeänderungen gesperrt.
+- **Archiviert:** `ARCHIVED` sperrt Inhalte, Stammdaten und Freigabeänderungen. Wiederherstellen führt mit unverändertem Token zurück nach `PUBLISHED`; Löschen bleibt aktiv.
+- **Freigabe:** ausdrückliche Veröffentlichung (auch leere Kalender), Kopieren und natives Teilen des Links, Widerruf, Rotation und Wiederveröffentlichung. Archivieren/Wiederherstellen erhält den aktiven Link. In `ARCHIVED` bleiben Freigabeänderungen gesperrt.
 - **Löschen:** explizite Sicherheitsabfrage, danach Verwaltung aktualisieren.
 
 #### 3. Empfänger-Ansicht
 
-- Anonymous Shared Link, keine Anmeldung. Vor 1.12. des **ausgewählten Jahres** bei `PUBLISHED` nur Titel und Countdown; bei `CLOSED` stets das Raster mit lesbaren `OPENED`-Türchen.
+- Anonymous Shared Link, keine Anmeldung. Vor 1.12. des **ausgewählten Jahres** bei `PUBLISHED` nur Titel und Countdown; bei `ARCHIVED` stets das Raster mit lesbaren `OPENED`-Türchen.
 - Kalenderüberblick enthält Status und Version, **keine Inhalte**. Geöffnete Türchen erhalten grüne, freigegebene ungeöffnete Türchen blaue und gesperrte Türchen gelbe Flächen und Status-Icons; eine gemeinsame Legende erklärt die Icons. `EMPTY` und `FILLED` sind vor dem Öffnen visuell sowie über zugängliche Beschriftungen nicht unterscheidbar. Zeitlich freigegebene leere Türchen zeigen beim Öffnen eine neutrale Rückmeldung.
-- Während des 1.–24. Dezembers im Kalenderjahr wird bei `PUBLISHED` das heutige Türchen zusätzlich mit blauem Rahmen hervorgehoben und das aktuelle Datum unter dem Titel angezeigt; die Statusfläche bleibt dabei erhalten und weder Status noch Öffnungslogik ändern sich. Türchen außerhalb ihres Freigabetags und bei `CLOSED` sind gesperrt und optisch zurückgenommen.
-- Nach erfolgreichem Erstöffnungs-`PUT` (nur `firstOpened: true`) kurze dezente Animation und Inhaltsdialog. Geöffnetes Türchen wiederansehen immer mit **GET ohne Animation**; der Dialog zeigt „Türchen N“, Klartext ohne eingabefeldähnlichen Rahmen und eine bestehende Schließen-Aktion, ohne Vor/Zurück-Navigation oder Fortschrittsanzeige. Eine gespeicherte Reaktion erscheint wie in der Erstellersicht oben links auf dem Türchen. Die fünf kompakten Reaktionsbuttons mit Auswahlzustand bleiben erhalten; Setzen, Ändern und Entfernen sind in `PUBLISHED` möglich, in `CLOSED` bleibt die Reaktion nur lesbar.
+- Während des 1.–24. Dezembers im Kalenderjahr wird bei `PUBLISHED` das heutige Türchen zusätzlich mit blauem Rahmen hervorgehoben und das aktuelle Datum unter dem Titel angezeigt; die Statusfläche bleibt dabei erhalten und weder Status noch Öffnungslogik ändern sich. Türchen außerhalb ihres Freigabetags und bei `ARCHIVED` sind gesperrt und optisch zurückgenommen.
+- Nach erfolgreichem Erstöffnungs-`PUT` (nur `firstOpened: true`) kurze dezente Animation und Inhaltsdialog. Geöffnetes Türchen wiederansehen immer mit **GET ohne Animation**; der Dialog zeigt „Türchen N“, Klartext ohne eingabefeldähnlichen Rahmen und eine bestehende Schließen-Aktion, ohne Vor/Zurück-Navigation oder Fortschrittsanzeige. Eine gespeicherte Reaktion erscheint wie in der Erstellersicht oben links auf dem Türchen. Die fünf kompakten Reaktionsbuttons mit Auswahlzustand bleiben erhalten; Setzen, Ändern und Entfernen sind in `PUBLISHED` möglich, in `ARCHIVED` bleibt die Reaktion nur lesbar.
 - Bei `409 VERSION_CONFLICT` zeigt UI Hinweis und lädt **erst nach ausdrücklicher Bestätigung** den Überblick neu. Tür inzwischen OPENED → GET; weiter FILLED → erneuter Klick erforderlich; kein stiller PUT-Retry. Trifft GET zwischenzeitlich auf wieder geschlossenes Türchen, keine alten Inhalte zeigen, Übersicht nach bestätigter Aktualisierung neu laden.
 - Nach verlorener Öffnungsantwort oder Netzwerkausfall Zustand zunächst durch Übersicht feststellen; keine blinden Wiederholungen. `409`-Fehlercodes differenzieren fachliche Meldungen. Ungültige Links zeigen nur neutrale Nichtverfügbarkeit.
 
@@ -255,8 +255,10 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 Signals für kalenderlokalen Snapshot (`version`, `status`, `published`, Türenstatus) und Lade-/Fehlerzustände; Reactive Forms für Entwürfe und Validierung. Aus OpenAPI generierte Services liefern bestehende RxJS Observables, bei Bedarf an der Konsumstelle in Signals umwandeln. Nach **jeder** bestätigten Mutation lokale globale Version aus Response übernehmen, nicht clientseitig schätzen; weder NgRx noch automatisches Polling oder automatische Netzwerk-Retries.
 
-Bei Ersteller-409 lokale Entwürfe und Fokus erhalten, Dialog zur explizit bestätigten Aktualisierung/Verwerfung; nach Reload gegebenenfalls den Schreibschutz für `CLOSED` darstellen. Normale Aktionen haben Loading, Success, Error und Empty States. Im Layout berücksichtigen, dass ein veröffentlichter Kalender parallel vom Empfänger geändert werden kann.
+Bei Ersteller-409 lokale Entwürfe und Fokus erhalten, Dialog zur explizit bestätigten Aktualisierung/Verwerfung; nach Reload gegebenenfalls den Schreibschutz für `ARCHIVED` darstellen. Normale Aktionen haben Loading, Success, Error und Empty States. Im Layout berücksichtigen, dass ein veröffentlichter Kalender parallel vom Empfänger geändert werden kann.
 
 #### 5. Client-Generierung
 
 Backend-Dekoratoren bilden sämtliche DTOs, Auth-Schemata und Fehlerresponses in Swagger/OpenAPI ab (`server/src/main.ts` exponiert `/openapi-json`). Aktualisiertes JSON in `client/openapi.json` übernehmen und **`npm --prefix client run api`** ausführen; Dateien in `client/src/app/core/generated/` niemals manuell ändern. Diese Dokumentation erstellt keine Clients.
+
+Der API-Wechsel von `CLOSED`/`CALENDAR_CLOSED` zu `ARCHIVED`/`CALENDAR_ARCHIVED` ist nicht rückwärtskompatibel. Backend und Frontend müssen mit dem aktualisierten OpenAPI-Client koordiniert ausgeliefert werden; gemischte Versionen dürfen nicht als kompatibel vorausgesetzt werden.

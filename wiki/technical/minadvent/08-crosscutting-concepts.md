@@ -16,7 +16,7 @@ Ein Kalender besitzt vor **ausdrücklicher Veröffentlichung keinen** Shared Tok
 
 Token steht im Browser-URL-Pfad und ist ein **Bearer Secret**: jeder Besitzer darf den persönlich adressierten Kalender sehen und verfügbare Türen öffnen. Empfängername ist kein Identitätsnachweis. Freigabe-Token nicht in Indexen, Sitemaps, Referer oder Analytics übertragen; `Referrer-Policy: no-referrer`, restriktive Cache-Header (`Cache-Control: no-store`) für geteilte Antworten, CSP und bestehendes Helmet beachten. Keine localStorage-Persistenz des Tokens. Externe Links mit `rel="noopener noreferrer"` öffnen. HTTPS voraussetzen.
 
-Widerruf muss den Token **sofort atomar** invalidieren. In `CLOSED` bleiben Token und Link gültig; Widerruf, Wiederveröffentlichung und Rotation sind bis zum Wiederöffnen gesperrt. Schließen und Wiederöffnen ändern den Token nicht. Widerruf oder Löschung liefern auf dem alten Link einheitlich **404** mit neutralem Text „Dieser Adventskalender ist nicht verfügbar.“ Keine Unterscheidung unbekannt/widerrufen/gelöscht, keine Existenzlecks. Empfängerzugriff niemals durch globalen Firebase-Guard blockieren.
+Widerruf muss den Token **sofort atomar** invalidieren. In `ARCHIVED` bleiben Token und Link gültig; Widerruf, Wiederveröffentlichung und Rotation sind bis zum Wiederherstellen gesperrt. Archivieren und Wiederherstellen ändern den Token nicht. Widerruf oder Löschung liefern auf dem alten Link einheitlich **404** mit neutralem Text „Dieser Adventskalender ist nicht verfügbar.“ Keine Unterscheidung unbekannt/widerrufen/gelöscht, keine Existenzlecks. Empfängerzugriff niemals durch globalen Firebase-Guard blockieren.
 
 #### 3. Abwehrmaßnahmen und Eingaben
 
@@ -24,7 +24,7 @@ Widerruf muss den Token **sofort atomar** invalidieren. In `CLOSED` bleiben Toke
 - Jedes Türchen speichert einen einfachen Text von höchstens 512 Zeichen, keine HTML-Inhalte. Inhalte bei der Darstellung als Text behandeln; Angulars Standard-Sanitization nicht durch generelles Bypass-Trust aushebeln.
 - Textlänge serverseitig durchsetzen. Bestehende formatierte Texte während der Migration in Klartext mit Zeilenumbrüchen umwandeln, nicht als HTML interpretieren.
 - Angemeldete Ersteller-CORS und anonyme Shared-Routen ohne unbeabsichtigte Cross-Origin-Ausweitung prüfen; Content- und Auth-Guards getrennt anwenden.
-- Für PUTs, Linkänderungen und Statuswechsel globale Version und Kalenderstatus in **derselben DB-Transaktion** unter geeigneter Sperre prüfen. Schließen und Erstöffnung dürfen nicht gleichzeitig beide mit veralteten Voraussetzungen durchgehen.
+- Für PUTs, Linkänderungen und Statuswechsel globale Version und Kalenderstatus in **derselben DB-Transaktion** unter geeigneter Sperre prüfen. Archivierung und Erstöffnung dürfen nicht gleichzeitig beide mit veralteten Voraussetzungen durchgehen.
 
 #### 4. Accountlöschung
 
@@ -57,14 +57,14 @@ Für v1.0.0 sind ausschließlich Unit-Tests vorgesehen: Backend mit Jest/ts-jest
 | Veröffentlichung, Widerruf und Rotation | Freigabezustände mit gemocktem Repository ändern          | Tokenzustand, Versionsprüfung, manuelle Statuswechsel und neutrale Fehlercodes; Service-Unit-Tests                                                                                         |
 | Datumsgrenzen in `Europe/Berlin`        | Clock-Mock vor/nach Dezember- und Türchentaggrenzen       | Countdown, Öffnungsfreigabe und Schließfrist entsprechen dem Kalenderjahr; Service-/Mapper-Unit-Tests                                                                                      |
 | Empfängerstatus und Heute-Hervorhebung  | Türchenzustände und aktuelle Datumsgrenzen darstellen     | Grün/blau/gelbe Statusflächen, Icons/Legende, identische EMPTY/FILLED-Vorabdarstellung sowie blauer Heute-Rahmen nur für 1.–24.12. im veröffentlichten Kalenderjahr; Komponenten-Unit-Test |
-| Reaktionen im Inhaltsdialog             | Auswahl, Änderung und Entfernen auslösen                  | ARIA-Auswahlzustand, kompakte Buttons, lesbare Reaktion bei CLOSED und keine redundante Auswahlmeldung; Komponenten-Unit-Test                                                              |
+| Reaktionen im Inhaltsdialog             | Auswahl, Änderung und Entfernen auslösen                  | ARIA-Auswahlzustand, kompakte Buttons, lesbare Reaktion bei ARCHIVED und keine redundante Auswahlmeldung; Komponenten-Unit-Test                                                            |
 | Öffnung und wiederholte PUTs            | Status-/Versionskombinationen über Service-Mocks abbilden | OPENED idempotent ohne Versionszuwachs; veraltete Version immer 409; Service-Unit-Test                                                                                                     |
-| Manueller Kalenderstatus                | Erlaubte und unzulässige Statusübergänge simulieren       | Persistenter Status, Tokenbeibehaltung, Versionsprüfung und CLOSED-Sperren; Service-/Repository-Unit-Test                                                                                  |
+| Manueller Kalenderstatus                | Erlaubte und unzulässige Statusübergänge simulieren       | Persistenter Status, Tokenbeibehaltung, Versionsprüfung und ARCHIVED-Sperren; Service-/Repository-Unit-Test                                                                                |
 | Versionskonflikte                       | Zwei Aufrufe mit derselben erwarteten Version simulieren  | Nur erfolgreiche Mutation verändert Version; stale requests erhalten 409; Service-Unit-Test                                                                                                |
 | Ownership                               | Eigentümer und fremder Nutzer lesen/verändern Ressourcen  | Eigene Kalender sichtbar, Fremdzugriff 403; Service-Unit-Test mit Repository-Mock                                                                                                          |
 | Shared-Link-Fehler                      | Ungültigen oder widerrufenen Token simulieren             | Einheitlicher neutraler 404 ohne Daten; Service-Unit-Test                                                                                                                                  |
 | Kalenderlöschung                        | Gemockte Cascade-/Accountlösch-Responses                  | Zugehörige Daten werden im Domänenablauf entfernt; Service-Unit-Test                                                                                                                       |
-| Migration                               | Versionierte TypeORM-Migration reviewen                   | Vorhandene Veröffentlichung eindeutig auf `DRAFT`/`PUBLISHED` abbilden; keine Migration-Unit-Tests in der Migrations-Discovery anlegen                                                     |
+| Migration                               | Versionierte TypeORM-Migration reviewen                   | Bestehendes `CLOSED` verlustfrei auf `ARCHIVED` und in Down-Migration zurück abbilden; keine Migration-Unit-Tests in der Migrations-Discovery anlegen                                      |
 | Formulare und UI-Zustände               | Angular Forms mit Repository-Mock bedienen                | Pflichtfelder, Grenzen, Loading/Success/Error/Empty und Tastaturfokus; Komponenten-Unit-Test                                                                                               |
 
 #### 3. Review der Architektur
@@ -72,7 +72,7 @@ Für v1.0.0 sind ausschließlich Unit-Tests vorgesehen: Backend mit Jest/ts-jest
 - Repository-Konventionen: Angular Standalone/Signals, TailwindCSS, NestJS-Module, DTO/Domain/Entity-Mapper, TypeORM-Repositories, Firebase/minFactory-Guards, Swagger-Generierung.
 - Fachliche Vollständigkeit: Jahreswahl, 24 Türen, ein Textfeld mit maximal 512 Zeichen, Türchen-Datumsregeln, manuelle Statuswechsel, Bearbeitbarkeit, löschen, keine Sondervorschau; Regeln als isolierte Service-Unit-Tests mit festen Eingaben und Mocks abbilden.
 - Sicherheit: Token-Entropie, Widerruf/Rotation, Caching/Referrer/Logs, Klartextdarstellung, Fremdeigentum und Kontolöschung durch gezielte Unit-Tests der jeweiligen Fachlogik abdecken.
-- Transaktionen: Versions-, Status- und CLOSED-Sperren über Unit-Tests mit gemocktem TypeORM-Manager prüfen; keine echten Datenbank- oder Race-Testläufe voraussetzen.
+- Transaktionen: Versions-, Status- und ARCHIVED-Sperren über Unit-Tests mit gemocktem TypeORM-Manager prüfen; keine echten Datenbank- oder Race-Testläufe voraussetzen.
 - Fehlervertrag: 409 für Versionen/fachliche Regeln, 403 für Rechte, 400 für Formfehler, 404 für Shared Token, getrennte maschinenlesbare Codes.
 - Keine vorgeschriebene unnötige Klassenstruktur und keine neuen Frameworks.
 

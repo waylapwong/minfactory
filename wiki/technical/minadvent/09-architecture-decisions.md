@@ -13,9 +13,9 @@
 5. MySQL/TypeORM mit versionierten Migrationen; Entitäten und Repositories nach bestehenden Feature-Konventionen.
 6. **Eine** globale Kalender-Version für alle Mutationen, keine zusätzlichen Türchen- oder Freigabeversionen.
 7. Versionskontrolle und Statusübergänge werden atomar innerhalb derselben synchronisierten Transaktion geprüft.
-8. Kalenderstatus `DRAFT`, `PUBLISHED` oder `CLOSED` wird persistent gespeichert und ausschließlich manuell geändert; keine automatische Abschlussregel.
-9. `CLOSED` sperrt direkte Inhalts-, Metadaten- und Freigabeänderungen sowie Erstöffnungen. Erlaubt sind nur Wiederöffnen nach `PUBLISHED` und Löschen; vorhandener Link und bereits geöffnete Inhalte bleiben erhalten.
-10. Shared Token frühestens bei ausdrücklicher Veröffentlichung, mindestens 256 Bit Zufall; er bleibt beim Statuswechsel `PUBLISHED ↔ CLOSED` identisch. Widerruf, Rotation und Wiederveröffentlichung sind atomar und im Zustand `CLOSED` gesperrt.
+8. Kalenderstatus `DRAFT`, `PUBLISHED` oder `ARCHIVED` wird persistent gespeichert und ausschließlich manuell geändert; keine automatische Archivierung.
+9. `ARCHIVED` sperrt direkte Inhalts-, Metadaten- und Freigabeänderungen sowie Erstöffnungen. Erlaubt sind nur Wiederherstellen nach `PUBLISHED` und Löschen; vorhandener Link und bereits geöffnete Inhalte bleiben erhalten.
+10. Shared Token frühestens bei ausdrücklicher Veröffentlichung, mindestens 256 Bit Zufall; er bleibt beim Statuswechsel `PUBLISHED ↔ ARCHIVED` identisch. Widerruf, Rotation und Wiederveröffentlichung sind atomar und im Zustand `ARCHIVED` gesperrt.
 11. Ressourcenorientierte REST-Schnittstellen: `PUT` für Erstöffnung und Kalenderstatuswechsel, `GET` ausschließlich für bereits geöffnete Inhalte; kein `/open` oder `/close`-Action-Endpunkt.
 12. Strikte Version **für jeden PUT**, auch bereits `OPENED`: veraltet stets `409 VERSION_CONFLICT`; bei aktueller Version bleibt wiederholtes Öffnen idempotent.
 13. `409` auch für fachliche Regelverletzungen, `403` für Berechtigungen, `400` für strukturelle Fehler, `404` neutral für ungültige Links; stabile maschinenlesbare Fehlercodes.

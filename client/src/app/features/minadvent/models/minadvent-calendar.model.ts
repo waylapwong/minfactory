@@ -3,7 +3,7 @@ export interface MinAdventCalendar {
   id: string;
   dedication: string | null;
   published: boolean;
-  status: 'DRAFT' | 'PUBLISHED' | 'CLOSED';
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
   recipientName: string;
   title: string;
   version: number;

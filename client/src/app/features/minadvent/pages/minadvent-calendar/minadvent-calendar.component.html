@@ -34,7 +34,7 @@
           </div>
           <min-badge [color]="current.status === 'PUBLISHED' ? Color.Green : Color.Gray">
             {{
-              current.status === 'PUBLISHED' ? 'Freigegeben' : current.status === 'CLOSED' ? 'Geschlossen' : 'Entwurf'
+              current.status === 'PUBLISHED' ? 'Freigegeben' : current.status === 'ARCHIVED' ? 'Archiviert' : 'Entwurf'
             }}
           </min-badge>
         </section>
@@ -163,7 +163,7 @@
                     </div>
                   } @else {
                     <p class="text-sm text-gray-600">
-                      Freigabe und Link können erst nach dem Wiederöffnen geändert werden.
+                      Freigabe und Link können erst nach dem Wiederherstellen geändert werden.
                     </p>
                   }
                 </section>
@@ -270,18 +270,42 @@
               </div>
               @if (current.status === 'PUBLISHED') {
                 <min-collapsible [backgroundColor]="Color.Yellow">
-                  <span collapsible-title>Kalender schließen</span>
-                  <min-button [color]="Color.Yellow" (clicked)="openSharingDialog('close')">
-                    Kalender schließen
+                  <span collapsible-title>Kalender archivieren</span>
+                  <min-button [color]="Color.Yellow" (clicked)="openSharingDialog('archive')">
+                    <span class="inline-flex items-center gap-2">
+                      <svg
+                        aria-hidden="true"
+                        class="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M3 4h18v5H3zM5 9v11h14V9M9 13h6" />
+                      </svg>
+                      Kalender archivieren
+                    </span>
                   </min-button>
                 </min-collapsible>
-              } @else if (current.status === 'CLOSED') {
+              } @else if (current.status === 'ARCHIVED') {
                 <section class="flex flex-col gap-3">
                   <min-alert variant="warning">
-                    Der Kalender ist geschlossen. Bereits geöffnete Türchen bleiben über den Link lesbar.
+                    Der Kalender ist archiviert. Bereits geöffnete Türchen bleiben über den Link lesbar.
                   </min-alert>
-                  <min-button [color]="Color.Green" (clicked)="openSharingDialog('reopen')">
-                    Kalender wieder öffnen
+                  <min-button [color]="Color.Green" (clicked)="openSharingDialog('restore')">
+                    <span class="inline-flex items-center gap-2">
+                      <svg
+                        aria-hidden="true"
+                        class="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8v5l3 2" />
+                      </svg>
+                      Kalender wiederherstellen
+                    </span>
                   </min-button>
                 </section>
               }
@@ -343,7 +367,7 @@
             }
 
             <section class="space-y-4">
-              @if (door.status === 'OPENED' || current.status === 'CLOSED') {
+              @if (door.status === 'OPENED' || current.status === 'ARCHIVED') {
                 @if (door.status === 'OPENED' && door.reaction) {
                   <section aria-label="Reaktion des Empfängers" class="py-2 text-center">
                     <p class="mb-2 text-4xl leading-none">{{ door.reaction }}</p>
@@ -355,9 +379,9 @@
                   <p class="rounded-lg border-4 border-gray-300 p-3 break-words whitespace-pre-wrap">{{ door.text }}</p>
                 </section>
 
-                @if (current.status === 'CLOSED') {
+                @if (current.status === 'ARCHIVED') {
                   <min-alert variant="warning">
-                    Der Kalender ist geschlossen. Bereits geöffnete Türchen bleiben über den Link lesbar.
+                    Der Kalender ist archiviert. Bereits geöffnete Türchen bleiben über den Link lesbar.
                   </min-alert>
                 } @else if (canCloseDoor(door)) {
                   <min-alert variant="info">

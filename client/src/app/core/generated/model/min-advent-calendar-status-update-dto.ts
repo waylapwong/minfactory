@@ -16,10 +16,10 @@ export interface MinAdventCalendarStatusUpdateDto {
     expectedVersion: number;
 }
 export namespace MinAdventCalendarStatusUpdateDto {
-    export type StatusEnum = 'PUBLISHED' | 'CLOSED';
+    export type StatusEnum = 'PUBLISHED' | 'ARCHIVED';
     export const StatusEnum = {
         Published: 'PUBLISHED' as StatusEnum,
-        Closed: 'CLOSED' as StatusEnum
+        Archived: 'ARCHIVED' as StatusEnum
     };
 }
 

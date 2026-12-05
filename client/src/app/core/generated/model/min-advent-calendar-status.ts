@@ -11,11 +11,11 @@
  */
 
 
-export type MinAdventCalendarStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED';
+export type MinAdventCalendarStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 
 export const MinAdventCalendarStatus = {
     Draft: 'DRAFT' as MinAdventCalendarStatus,
     Published: 'PUBLISHED' as MinAdventCalendarStatus,
-    Closed: 'CLOSED' as MinAdventCalendarStatus
+    Archived: 'ARCHIVED' as MinAdventCalendarStatus
 };
 
