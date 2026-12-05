@@ -301,7 +301,7 @@ describe('MinAdventCalendarComponent', () => {
       const accessSection: HTMLElement = shareSection.querySelector('[aria-label="Zugriff verwalten"]') as HTMLElement;
       const accessButtons: HTMLButtonElement[] = Array.from(accessSection.querySelectorAll('button'));
 
-      expect(shareSection.textContent).toContain('Der Kalender ist über einen geheimen Link erreichbar.');
+      expect(shareSection.textContent).toContain('Der Kalender ist über einen Freigabelink erreichbar.');
       expect(shareSection.textContent).not.toContain('Freigegeben');
       expect(link.getAttribute('href')).toBe(url);
       expect(link.getAttribute('title')).toBe(url);

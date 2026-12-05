@@ -6,7 +6,7 @@
 
 #### 1. Allgemeines
 
-minAdvent ist ein persönlich gestaltbarer Adventskalender innerhalb von minFactory. Ein angemeldeter **Ersteller** legt beliebig viele voneinander unabhängige Kalender an, gestaltet bis zu 24 Türchen und veröffentlicht jeden Kalender ausdrücklich für **genau einen namentlich angesprochenen Empfänger**. Der Empfänger benötigt keinen Account. Wer den geheimen Shared Link besitzt, kann den Kalender ansehen und freigeschaltete Türchen öffnen; die angegebene Empfängeridentität wird technisch nicht überprüft.
+minAdvent ist ein persönlich gestaltbarer Adventskalender innerhalb von minFactory. Ein angemeldeter **Ersteller** legt beliebig viele voneinander unabhängige Kalender an, gestaltet bis zu 24 Türchen und veröffentlicht jeden Kalender ausdrücklich für **genau einen namentlich angesprochenen Empfänger**. Der Empfänger benötigt keinen Account. Wer den geheimen Freigabelink besitzt, kann den Kalender ansehen und freigeschaltete Türchen öffnen; die angegebene Empfängeridentität wird technisch nicht überprüft.
 
 Die geplante technische Umsetzung ist unter [minAdvent – Technische Spezifikation](../../technical/minadvent/README.md) dokumentiert.
 
@@ -25,7 +25,7 @@ Die Verifikation für v1.0.0 verwendet ausschließlich Unit-Tests mit Mocks; die
 | Rolle                     | Zugang                              | Berechtigungen                                                                                                                                                                                                                           |
 | ------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Ersteller                 | Angemeldeter minFactory-Nutzer      | Eigene Kalender anlegen, Titel und Empfängername ändern, ungeöffnete Türchen bearbeiten, geöffnete Türchen jederzeit schließen und danach bearbeiten, Freigabe verwalten und löschen; jeweils nur soweit der Kalenderzustand es erlaubt. |
-| Empfänger                 | Aktiver Shared Link, ohne Anmeldung | Kalender anzeigen, datumsbedingt verfügbare befüllte Türchen erstmals öffnen und bereits geöffnete Türchen lesen.                                                                                                                        |
+| Empfänger                 | Aktiver Freigabelink, ohne Anmeldung | Kalender anzeigen, datumsbedingt verfügbare befüllte Türchen erstmals öffnen und bereits geöffnete Türchen lesen.                                                                                                                        |
 | Andere angemeldete Nutzer | Kein Eigentümerzugriff              | Dürfen fremde Kalender nicht verwalten. Linkbesitz berechtigt nur zum Empfängerzugriff.                                                                                                                                                  |
 
 Es gibt **keine separate Erstellervorschau**, keinen Testmodus und keine Duplizierungsfunktion. Empfänger können auf geöffnete Türchen mit einer optionalen Emoji-Reaktion antworten. Ein Testkalender ist ein gewöhnlicher Kalender mit denselben Regeln.

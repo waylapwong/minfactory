@@ -176,18 +176,18 @@
 <min-dialog title="Kalender endgültig löschen" [isOpen]="calendarToDelete() !== null" (closed)="closeDeleteDialog()">
   @if (calendarToDelete(); as calendar) {
     <p class="my-4">
-      Möchtest du „{{ calendar.title }}“ für {{ calendar.recipientName }} wirklich unwiderruflich löschen? Der Shared
-      Link wird damit ungültig.
+      Möchtest du „{{ calendar.title }}“ für {{ calendar.recipientName }} wirklich unwiderruflich löschen? Der Freigabelink
+      wird damit ungültig.
     </p>
     @if (deleteError()) {
       <min-alert class="my-3" variant="error">{{ deleteError() }}</min-alert>
     }
     <div class="flex justify-end gap-2">
-      <min-button [color]="Color.Gray" [isDisabled]="isDeleting()" (clicked)="closeDeleteDialog()">
-        Abbrechen
-      </min-button>
       <min-button [color]="Color.Red" [isDisabled]="isDeleting()" (clicked)="confirmDeleteCalendar()">
         {{ isDeleting() ? 'Wird gelöscht …' : 'Endgültig löschen' }}
+      </min-button>
+      <min-button [color]="Color.Gray" [isDisabled]="isDeleting()" (clicked)="closeDeleteDialog()">
+        Abbrechen
       </min-button>
     </div>
   }

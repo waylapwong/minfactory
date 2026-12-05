@@ -257,6 +257,12 @@ describe('MinAdventOverviewComponent', () => {
       expect(component.calendarToDelete()).toBe(calendar);
       expect(component.isCreateDialogOpen()).toBeFalse();
       expect(ROUTING_SERVICE_MOCK.navigateToMinAdventCalendar).not.toHaveBeenCalled();
+
+      const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('[aria-modal="true"]');
+      const dialogButtons: string[] = Array.from(dialog.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+        .map((button) => button.textContent?.trim() ?? '')
+        .filter((text) => text.length > 0);
+      expect(dialogButtons).toEqual(['Endgültig löschen', 'Abbrechen']);
     });
 
     it('confirms deletion with the calendar version and closes the dialog after success', async () => {
