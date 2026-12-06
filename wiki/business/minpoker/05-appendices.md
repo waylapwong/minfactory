@@ -1,5 +1,42 @@
 # 5. Anhänge
 
-In diesem Kapitel sind derzeit keine eigenständigen fachlichen Anforderungen dokumentiert.
+## 5.1 Begriffe
 
-Übergreifende Vorgaben: [minFactory](../minfactory/README.md).
+| Begriff | Bedeutung |
+| --- | --- |
+| Partie | Ein öffentlicher Tisch mit genau einem Turnier und dauerhaftem Partielink bis Löschung |
+| Turnier | Single-Table-Sit-and-Go mit festem Startstack und steigenden Blinds |
+| Hand | Einzelner Pokerdurchlauf vom Austeilen bis zum regulären Ergebnis oder zur Annullierung |
+| Stack | Nicht eingesetzte, einem Spieler zugeordnete Chips |
+| SB / BB | Small Blind / Big Blind |
+| Dealer / Button | Position, von der die Blind- und Zugreihenfolge abgeleitet wird |
+| Heads-up | Spiel mit zwei verbleibenden Spielern |
+| All-in | Einsatz des gesamten verfügbaren Stacks |
+| Sit-out | Vorübergehende Abwesenheit ohne Aufgabe des Sitzplatzes |
+| Main Pot / Side Pot | Hauptpot bzw. zusätzlicher Pot mit eigener Gewinnberechtigung |
+| Showdown | Vergleich der noch gewinnberechtigten Hände |
+| Summary | Dauerhaft lesbares Turnierergebnis bis zur Löschung der Partie |
+
+## 5.2 Handrangfolge
+
+Von höchster zu niedrigster Wertigkeit:
+
+1. Straight Flush (Royal Flush ist der höchste Straight Flush).
+2. Four of a Kind.
+3. Full House.
+4. Flush.
+5. Straight (Ass kann in A-2-3-4-5 als niedrigste Karte zählen).
+6. Three of a Kind.
+7. Two Pair.
+8. One Pair.
+9. High Card.
+
+Bei gleicher Kategorie entscheiden die relevanten Kartenränge und gegebenenfalls Kicker entsprechend den regulären Hold’em-Regeln. Sind die besten fünf Karten gleichwertig, liegt ein Gleichstand vor; Kartenfarben brechen keinen Gleichstand.
+
+## 5.3 Bewusste Vereinfachungen
+
+- Ein Turnier pro Tisch, keine individuellen Parameter.
+- Keine Burn Cards.
+- Gleichzeitiges Ausscheiden durch dieselbe Potverteilung führt zu geteilter Platzierung statt Stack-Tiebreak.
+- Sofortiger Turnierabbruch annulliert eine laufende Hand.
+- Keine öffentlich abrufbare Handhistorie, kein Chat, keine Animationen und keine Soundeffekte.
