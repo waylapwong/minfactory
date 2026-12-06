@@ -1,6 +1,6 @@
 # 3. Spezifische Anforderungen
 
-> Geplanter fachlicher Soll-Zustand. Übergreifende Anforderungen: [minFactory](../minfactory/README.md). Prüffälle: [Verifikation](04-verification.md). Begriffe und offene Details: [Anhänge](05-appendices.md).
+> Geplanter fachlicher Soll-Zustand. Übergreifende Anforderungen: [minFactory](../minfactory/README.md). Prüffälle: [Verifikation](04-verification.md). Begriffe und Vereinfachungen: [Anhänge](05-appendices.md).
 
 ## MP-01 | Identität, Zugang und Rollen
 
@@ -8,7 +8,7 @@
 - Ein Benutzer darf gleichzeitig nur an einer Partie teilnehmen (als Spieler oder Zuschauer). Er darf beliebig viele eigene Partien besitzen und verwalten; reine Verwaltungsfunktionen zählen nicht als Teilnahme.
 - Der Ersteller muss nicht mitspielen. Er behält seine Verwaltungsrechte auch nach Verlassen oder Ausscheiden.
 - Registrierte Benutzer erhalten ihren Accountnamen und Avatar als Vorgabe und dürfen diese für die Partie ändern. Gäste wählen Name und Avatar bei jeder neuen Partie selbst.
-- Spielernamen sind innerhalb der Partie ohne Unterscheidung der Groß-/Kleinschreibung eindeutig. Namen ausgeschiedener Spieler bleiben bis zur Löschung reserviert. Spieler- und Turniername müssen jeweils 1–64 Zeichen enthalten.
+- Spielernamen sind innerhalb der Partie ohne Unterscheidung der Groß-/Kleinschreibung eindeutig. Namen aus einem gestarteten Turnier ausgeschiedener Spieler bleiben bis zur Löschung reserviert. Ein vor dem Start entfernter und anschließend wieder zugelassener Teilnehmer darf seinen bisherigen Namen erneut verwenden, sofern er nicht anderweitig belegt ist. Spieler- und Turniername müssen jeweils 1–64 Zeichen enthalten.
 - Avatare werden aus einer festen Auswahl gewählt; mehrere Teilnehmer dürfen denselben Avatar verwenden.
 - Gastidentität und registrierter Account bleiben getrennt. Eine laufende Gastteilnahme kann nicht mit einem Account verknüpft werden.
 - Pro Teilnehmer ist nur eine verwendbare Verbindung zulässig; die neueste Verbindung ersetzt die bisherige. Ein Gast kann nach Neuladen oder Schließen des Browsers nur bei eindeutiger Wiedererkennung seiner Identität zurückkehren. Ein verlorener Identitätsnachweis berechtigt nicht zur Übernahme des bisherigen Sitzplatzes.
@@ -20,7 +20,7 @@
 - Die öffentliche Übersicht enthält wartende, aktive und pausierte Partien. Beendete und abgebrochene Partien sind nur über ihren Partielink als schreibgeschützte Ergebnisansicht zugänglich.
 - Eine Partie besitzt genau sechs Sitzplätze. Mindestens zwei und höchstens sechs Spieler nehmen an einem Turnier teil; die Zuschauerzahl ist fachlich nicht begrenzt.
 - Neue Teilnehmer sind zunächst Zuschauer. Vor Turnierstart kann ein Zuschauer einen beliebigen freien Sitzplatz belegen. Name, Avatar und Sitzposition sind nach Belegung unveränderlich.
-- Ein belegter Sitzplatz kann nicht durch Wechsel in die Zuschauerrolle freigegeben oder getauscht werden. Ausdrückliches Verlassen der Partie vor Start gibt den Platz frei; ein bloßer Verbindungsabbruch nicht.
+- Ein belegter Sitzplatz kann nicht durch Wechsel in die Zuschauerrolle freigegeben oder getauscht werden. Ausdrückliches Verlassen oder Entfernung durch den Ersteller vor Start gibt den Platz frei; ein bloßer Verbindungsabbruch nicht. Ein vor Start entfernter Teilnehmer darf nach Aufhebung seiner Sperre erneut einen freien Sitzplatz belegen und seinen bisherigen Namen wiederverwenden.
 - Ein Bereitschaftsstatus ist nicht erforderlich. Der Ersteller startet manuell, sobald mindestens zwei sitzende Spieler verbunden sind. Nach dem Start ist kein neuer aktiver Beitritt mehr möglich; weitere Teilnehmer können nur zuschauen.
 - Bei konkurrierender Wahl desselben Sitzplatzes erhält ihn der erste erfolgreiche Teilnehmer. Der andere bleibt Zuschauer und erhält einen verständlichen Hinweis.
 
@@ -52,7 +52,7 @@
 - Jedes Level dauert zehn Minuten aktiver Levelzeit. Bei Ablauf während einer Hand bleiben deren Blinds unverändert; der Timer steht bei null, bis die nächste Hand beginnt. Erst dann beginnt genau das folgende Level mit vollen zehn Minuten. Level werden nicht übersprungen.
 - Nach Ablauf des letzten Levels bleiben die Blinds konstant; anstelle eines Countdowns erscheint der Hinweis „Letztes Level“.
 - Es gibt keine planmäßigen automatischen Turnierpausen. Manuelle Pausen, die automatische Pause bei ausschließlich aussetzenden Spielern und die Wiederherstellungspause sind in MP-08 und MP-09 geregelt.
-- Die aktive Turnierzeit beginnt mit der ersten Pokerhand; Pausen und Serverausfälle zählen nicht dazu.
+- Die aktive Turnierzeit und der Timer des ersten Blind-Levels beginnen mit der ersten Pokerhand, nicht mit der Dealer-Ziehung; Pausen und Serverausfälle zählen nicht dazu.
 
 ## MP-04 | Handbeginn, Karten und Positionen
 
@@ -76,7 +76,7 @@
 
 ## MP-06 | Handabschluss, Showdown und Potverteilung
 
-- Bleibt nur ein nicht gefoldeter Spieler übrig, gewinnt er die Hand ohne Showdown. Es werden keine weiteren Community Cards aufgedeckt. Der Gewinner darf seine beiden Handkarten freiwillig zeigen; der genaue Zeitraum dieser Option ist noch zu bestätigen (siehe Anhänge).
+- Bleibt nur ein nicht gefoldeter Spieler übrig, gewinnt er die Hand ohne Showdown. Es werden keine weiteren Community Cards aufgedeckt. Während der fünfsekündigen Ergebnisanzeige darf der Gewinner freiwillig beide Handkarten für alle sichtbar machen. Der Ergebnis-Timer läuft unverändert weiter.
 - Sobald keine weiteren Einsätze möglich sind und mehrere Spieler noch gewinnberechtigt sind, werden deren Handkarten offengelegt. Fehlende Community Cards werden schrittweise in Abständen von einer Sekunde aufgedeckt (Flop als zusammengehörige Gruppe, dann Turn und River). Im regulären Showdown werden alle noch nicht gefoldeten Hände offengelegt.
 - Es zählt die beste Kombination aus genau fünf der sieben verfügbaren Karten; null, eine oder zwei Handkarten dürfen verwendet werden. Kartenfarben sind gleichwertig. Die Rangfolge und Gleichstandsregeln entsprechen regulärem Texas Hold’em (siehe Anhänge).
 - Nicht gecallte Einsatzanteile werden vor der Potverteilung gesondert zurückgegeben. Alle übrigen Einsätze bilden Main Pot und bei unterschiedlichen All-in-Beträgen Side Pots nach Beitragshöhe. Gefoldete Spieler tragen mit ihren Einsätzen zu den Pots bei, sind jedoch nicht gewinnberechtigt.
@@ -90,7 +90,7 @@
 - Während einer laufenden Hand wird bei freiwilligem Ausscheiden sofort gefoldet; bereits gesetzte Chips verbleiben im Pot, der nicht gesetzte Reststack wird aus dem Turnier entfernt. Ist der Spieler bereits All-in, erfolgt das Ausscheiden erst nach Handabschluss unter Erhalt seiner Gewinnberechtigung. Bei Entfernung durch den Ersteller gelten dieselben spielrelevanten Regeln.
 - Ein ausgeschiedener Spieler wird Zuschauer und sein Sitzplatz frei; ein Wiedereinstieg als Spieler ist ausgeschlossen. Ein durch den Ersteller entfernter Teilnehmer wird gesperrt. Der Ersteller darf diese Sperre aufheben; danach ist nur ein Beitritt als Zuschauer möglich, falls das Turnier bereits begonnen hat.
 - Freiwillige Ausscheidungen und Entfernungen erhalten eine reguläre Platzierung entsprechend der tatsächlichen Reihenfolge; je später das Ausscheiden, desto besser die Platzierung. Gleichzeitig durch dieselbe Potverteilung ausgeschiedene Spieler teilen sich die beste der für diese Gruppe verfügbaren Platzierungen; entsprechende Folgeplätze werden übersprungen (beispielsweise 1, 2, 2, 4).
-- Der letzte verbleibende Spieler mit Chips gewinnt regulär das Turnier. Bleibt kein Spieler übrig, wird das Turnier ohne Gewinner abgebrochen. Die Behandlung eines vorzeitigen Endes mit noch nicht abgeschlossener Hand ist in den Anhängen als offenes Detail ausgewiesen.
+- Der letzte verbleibende Spieler mit Chips gewinnt regulär das Turnier. Verbleibt durch freiwilliges Ausscheiden oder Entfernung nur noch ein Spieler, wird die laufende Hand zunächst nach den regulären Pokerregeln abgeschlossen und der verbleibende Spieler zum Turniersieger erklärt. Die All-in-Ausnahme gilt bis zum Handabschluss; es werden keine zusätzlichen Hände begonnen, wenn das Turnierende feststeht. Bleibt kein Spieler übrig, wird das Turnier ohne Gewinner abgebrochen; für eine noch offene Hand gelten die Rückerstattungs- und Annullierungsregeln in MP-09.
 - Der Ersteller kann selbst ausscheiden, behält aber seine Verwaltungsrechte.
 
 ## MP-08 | Sit-out, Zugzeit und Wiederverbindung
@@ -109,13 +109,13 @@
 | --- | --- | --- |
 | Wartend | Noch nicht gestartet; Sitzplätze belegbar | Aktiv durch Ersteller; Löschung durch Ersteller |
 | Aktiv | Regulärer Turnierablauf | Pausiert; Beendet bei regulärem Sieg; Abgebrochen bei Abbruch |
-| Pausiert | Spielabläufe und Timer eingefroren | Aktiv durch Ersteller bei mindestens einem aktiven Spieler; Abgebrochen bei Abbruch |
+| Pausiert | Spielabläufe und Timer eingefroren | Aktiv durch Ersteller bei mindestens einem aktiven Spieler; Beendet bei regulärem Sieg infolge Ausscheidens; Abgebrochen bei Abbruch |
 | Beendet | Regulärer Abschluss mit Gewinner | Löschung durch Ersteller |
 | Abgebrochen | Vorzeitiger Abschluss ohne Gewinner | Löschung durch Ersteller |
 
 - Der Ersteller darf jederzeit während eines laufenden Turniers pausieren, auch mitten in einer Hand. Sämtliche spielrelevanten Abläufe einschließlich Blind-Timer, Zugzeit, Kartenausgabe und Ergebnisanzeige werden eingefroren. Beim Fortsetzen laufen die verbleibenden Zeiten weiter; es gibt keine neue volle Zugzeit.
-- Der Ersteller darf Teilnehmer entfernen und gesperrte Teilnehmer wieder zulassen. Er darf mehrere eigene Partien unabhängig verwalten.
-- Der Ersteller darf ein aktives oder pausiertes Turnier jederzeit nach Bestätigung der Unwiderruflichkeit sofort abbrechen. Eine laufende Hand wird annulliert; alle Einsätze dieser Hand werden zurückerstattet. Es erfolgt keine Gewinnerermittlung, weitere Kartenaufdeckung oder Potverteilung für die annullierte Hand. Bereits feststehende Turnierplatzierungen bleiben bestehen. Die Hand zählt nicht als abgeschlossen. Der Turnierabbruch kennt keinen Zwischenzustand und ist nicht rückgängig zu machen.
+- Der Ersteller darf Teilnehmer entfernen und gesperrte Teilnehmer wieder zulassen. Er darf mehrere eigene Partien unabhängig verwalten. Freiwilliges Ausscheiden und Entfernen sind auch während einer Pause mit sofortiger Wirkung zulässig, vorbehaltlich der All-in-Ausnahme in MP-07. Wird dadurch das Turnierende erreicht, darf die laufende Hand zum regulären Abschluss abgewickelt und das Turnier unmittelbar beendet werden; andernfalls bleiben die Spielabläufe und Timer eingefroren.
+- Der Ersteller darf ein aktives oder pausiertes Turnier jederzeit nach Bestätigung der Unwiderruflichkeit sofort abbrechen. Eine laufende Hand wird annulliert; alle noch nicht zurückerstatteten Einsätze dieser Hand werden den jeweiligen Spielern zurückerstattet. Rückerstattungen an bereits ausgeschiedene Spieler werden ebenfalls aus dem Turnier entfernt; diese Spieler kehren nicht zurück und behalten ihre Platzierungen. Es erfolgt keine Gewinnerermittlung, weitere Kartenaufdeckung oder Potverteilung für die annullierte Hand. Bereits feststehende Turnierplatzierungen bleiben bestehen. Die Hand zählt nicht als abgeschlossen. Der Turnierabbruch kennt keinen Zwischenzustand und ist nicht rückgängig zu machen.
 - Regulär beendete und abgebrochene Turniere sind endgültig und schreibgeschützt. Ein weiteres Turnier am selben Tisch ist nicht möglich.
 - Nur der Ersteller darf eine wartende, beendete oder abgebrochene Partie nach ausdrücklicher Bestätigung des endgültigen Datenverlusts löschen. Die Partie einschließlich Summary wird dauerhaft unzugänglich; ihr Link ist ungültig.
 
@@ -126,7 +126,8 @@
 - Gegnerische Handkarten werden verdeckt dargestellt, soweit keine berechtigte Aufdeckung erfolgt ist. Gefoldete Spieler erscheinen ausgegraut und ihre Karten sind für andere ausgeblendet. Eigene Karten bleiben nach Fold bis zum Handabschluss sichtbar.
 - Die zuletzt ausgeführte Aktion bleibt bis zur nächsten Wettrunde sichtbar; die eigene aktuelle Handkategorie wird ab dem Flop angezeigt.
 - Die Einsatzwahl bietet Slider, direkte Eingabe und Schnellauswahl Minimum, halber Pot, Pot und Maximum; Werte werden auf den erlaubten Einsatzbereich begrenzt. Halbe Potbeträge werden auf ganze Chips abgerundet. All-in erfolgt über die reguläre Einsatzwahl bzw. Call, nicht über einen gesonderten Aktionsbutton.
-- Chipbeträge können als absolute Chips oder Big Blinds dargestellt werden. Die BB-Anzeige besitzt maximal zwei Nachkommastellen; der tatsächliche Einsatz bleibt ganzzahlig in Chips. Die genaue Zuordnung von Pot-Schnellauswahl und BB-Direkteingabe ist in den Anhängen als offenes Detail ausgewiesen.
+- Chipbeträge können als absolute Chips oder Big Blinds dargestellt werden. Die BB-Anzeige besitzt maximal zwei Nachkommastellen. Die direkte Einsatzeingabe erfolgt unabhängig von der Anzeigeeinheit ausschließlich in ganzen Chips; die Einsatzsteuerung kennzeichnet die Einheit eindeutig.
+- Für die Pot-Schnellauswahl sei P der aktuell sichtbare Gesamtpot einschließlich bereits gesetzter Einsätze, C der noch offene Call-Betrag und E der bisherige eigene Einsatz in der aktuellen Wettrunde. Der zusätzliche Einsatz für Pot beträgt C + (P + C), für halben Pot C + abgerundet((P + C) / 2). Der ausgewählte Gesamteinsatz der Wettrunde ergibt sich jeweils durch Addition von E. Beispiel: P = 300, C = 100 ergibt 500 bzw. 300 zusätzliche Chips. Die Schnellauswahl respektiert den verfügbaren Stack, die Mindest-Raise-Regeln und die aktuelle Raise-Berechtigung; ist keine Bet bzw. kein Raise zulässig, kann die Schnellauswahl keine unzulässige Aktion auslösen.
 - Karten- und Chipbewegungen erfolgen ohne Animationen, als direkte Zustandsänderungen. Zeitversetzte Kartenaufdeckung und Ergebnisanzeige bleiben davon unberührt. Es gibt keine Soundeffekte und keinen Chat.
 
 ## MP-11 | Platzierungen und Turnier-Summary
@@ -143,6 +144,6 @@
 - Ein Verbindungsabbruch zeigt dem Betroffenen den letzten bekannten Spielzustand mit verständlichem Verbindungshinweis; Spielaktionen sind deaktiviert. Nach Wiederverbindung oder bei veraltetem Zustand wird automatisch der gültige Zustand synchronisiert.
 - Abgelehnte Spieleraktionen verändern den gültigen Spielzustand nicht und erzeugen einen verständlichen Hinweis. Mehrfach ausgelöste Aktionen dürfen höchstens einmal wirksam werden. Konkurrieren Aktion und Timeout, zählt die zuerst akzeptierte gültige Aktion; die andere darf keine zusätzliche Zustandsänderung auslösen.
 - Der vollständige Turnierzustand einschließlich Stacks, Karten, Einsätzen, Positionen, Teilnehmern und Restzeiten bleibt bei einem Server-Neustart erhalten. Unterbrochene Turniere werden pausiert wiederhergestellt und müssen durch den Ersteller fortgesetzt werden. Die Ausfallzeit wird nicht zur aktiven Spielzeit gerechnet.
-- Ist keine zuverlässige Wiederherstellung möglich, erfolgt ein als fehlerbedingt gekennzeichneter Abbruch ohne Gewinner. Es dürfen keine Ergebnisse aus unvollständigen oder unzuverlässigen Daten erfunden werden.
+- Ist keine zuverlässige Wiederherstellung möglich, erfolgt ein als fehlerbedingt gekennzeichneter Abbruch ohne Gewinner. Die Summary enthält ausschließlich zuverlässig wiederherstellbare Informationen; fehlende oder unzuverlässige Angaben werden als nicht verfügbar gekennzeichnet. Es dürfen keine Ergebnisse aus unvollständigen oder unzuverlässigen Daten erfunden werden.
 - Bei nicht existierenden oder gelöschten Partien erhält der Benutzer einen verständlichen Hinweis und die Möglichkeit zur Rückkehr in die minPoker-Übersicht.
 - Invarianten: keine unbeabsichtigte Erzeugung oder Vernichtung von Chips; keine doppelte Karte innerhalb einer Hand; keine mehrfach wirksame Aktion; keine unberechtigte private Kartensicht; keine Pokeraktion außerhalb des gültigen Zuges; derselbe gültige öffentliche Spielzustand für alle verbundenen Teilnehmer; keine Bevorteilung durch technische Störungen. Die absichtliche Entfernung des Reststacks beim Ausscheiden ist eine ausdrücklich geregelte Ausnahme.

@@ -51,5 +51,12 @@ Die folgenden fachlichen Prüffälle definieren erwartetes Verhalten des Zielpro
 | V-45 | MP-12 | Nicht zuverlässig wiederherstellbarer Zustand | Fehlerbedingter Abbruch ohne erfundenen Gewinner |
 | V-46 | MP-12 | Veraltete Ansicht, Verbindungsabbruch, ungültiger Link | Synchronisierung bzw. letzte Ansicht mit deaktivierten Aktionen bzw. verständlicher Hinweis |
 | V-47 | MP-01–12 | Folge regulärer Aktionen und Ausscheiden | Chips bleiben erhalten außer ausdrücklich entnommenen Reststacks; keine doppelten Karten, unzulässigen Aktionen oder privaten Datenlecks |
-
-Noch offene fachliche Details (siehe [Anhänge](05-appendices.md)) sind vor ihrer Implementierung zu entscheiden und anschließend mit zusätzlichen Prüffällen abzudecken.
+| V-48 | MP-06 | Gewinner ohne Showdown zeigt beide Karten innerhalb der fünf Sekunden bzw. versucht es danach | Nur innerhalb der Ergebnisanzeige erlaubt; beide Karten öffentlich, Timer unverändert |
+| V-49 | MP-07/09 | Spieler scheidet mit 50 Chips im Pot aus; danach sofortiger Turnierabbruch | 50 Chips zurückerstattet und aus dem Turnier entfernt; Platzierung unverändert, kein Wiedereinstieg |
+| V-50 | MP-07 | Freiwillige Aufgabe lässt nur einen Spieler übrig, laufende Hand offen | Regulärer Handabschluss und Potverteilung; verbleibender Spieler gewinnt; keine weitere Hand |
+| V-51 | MP-07/09 | Freiwilliges Ausscheiden oder Entfernung während Pause | Sofort wirksam, All-in-Ausnahme bleibt gültig; bei feststehendem Turnierende regulärer Abschluss, sonst Timer eingefroren |
+| V-52 | MP-01/02 | Vor Start entfernter Teilnehmer wird freigegeben | Er darf erneut einen freien Sitz belegen und bisherigen Namen verwenden |
+| V-53 | MP-10 | P = 300, C = 100, E = 20; ausreichend Stack und Raise-Recht | Pot bzw. Halbpot zusätzlich 500 bzw. 300 Chips, Gesamteinsatz 520 bzw. 320 Chips |
+| V-54 | MP-10 | Anzeige auf BB umgeschaltet; direkte Eingabe 352 Chips | Eingabeeinheit bleibt Chips; genau 352 Chips als gewählter Gesamteinsatz, sofern zulässig |
+| V-55 | MP-12 | Wiederherstellung scheitert, nur einige Platzierungen sind zuverlässig | Fehlerbedingter Abbruch, verlässliche Platzierungen sichtbar, fehlende Angaben als nicht verfügbar, kein Gewinner |
+| V-56 | MP-03 | Dealer-Ziehung vor erster Hand | Blind-Timer und aktive Turnierzeit beginnen erst mit erster Pokerhand |
