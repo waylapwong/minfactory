@@ -12,6 +12,7 @@
     "lint:ci": "ng lint",
     "ng": "ng",
     "start": "ng serve --open --watch",
+    "start:debug": "ng serve --watch --configuration dev",
     "test": "ng test --code-coverage --watch",
     "test:ci": "ng test --browsers=ChromeHeadless --watch=false"
   },

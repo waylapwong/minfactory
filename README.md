@@ -21,6 +21,16 @@ cd client/ && npm start
 cd server/ && npm start
 ```
 
+## Debugging in VS Code
+
+Open the repository in VS Code and select a configuration in **Run and Debug**:
+
+- **Frontend** starts the Angular development server and launches the integrated Chrome debugger at `http://localhost:4200`.
+- **Backend** starts NestJS in watch mode with the Node.js inspector on port `9229`.
+- **Full Stack** starts both configurations together.
+
+The Angular `dev` configuration and the backend TypeScript compiler both provide source maps. The regular `npm start` scripts are unchanged.
+
 ## Test
 
 ```bash
@@ -38,5 +48,5 @@ cd server/ && npm run lint
 ## Logs
 
 ```bash
-heroku logs --tail 
+heroku logs --tail
 ```
