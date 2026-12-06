@@ -129,7 +129,7 @@
   </div>
 
   <!-- BOARD -->
-  <div class="my-4 flex flex-col items-center rounded-4xl border-8 bg-green-700 p-2">
+  <div class="rounded-4xl my-4 flex flex-col items-center border-8 bg-green-700 p-2">
     <!-- VILLAIN BET SIZES -->
     <div class="grid w-full gap-2 text-sm" [class.grid-cols-3]="isObserver()" [class.grid-cols-5]="!isObserver()">
       @for (seat of topSeats(); track seat.player?.id ?? seat.seatIndex) {

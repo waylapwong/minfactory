@@ -19,14 +19,14 @@
     </section>
   } @else if (calendar(); as current) {
     <header>
-      <h1 class="text-center text-3xl font-bold break-words text-gray-950">{{ current.title }}</h1>
+      <h1 class="break-words text-center text-3xl font-bold text-gray-950">{{ current.title }}</h1>
       @if (todayDateLabel(); as dateLabel) {
         <p class="mt-1 text-center text-base text-gray-700">Heute ist der {{ dateLabel }}.</p>
       }
       @if (current.dedication) {
         <p
           aria-label="Persönliche Widmung"
-          class="mx-auto mt-1 max-w-2xl text-center text-base break-words whitespace-pre-wrap text-gray-700"
+          class="mx-auto mt-1 max-w-2xl whitespace-pre-wrap break-words text-center text-base text-gray-700"
           [textContent]="current.dedication"
         ></p>
       }
@@ -41,19 +41,19 @@
       <section aria-label="Countdown bis zum 1. Dezember" class="mx-auto w-full max-w-xl py-8">
         <dl class="grid grid-cols-4 gap-2 text-center sm:gap-4">
           <div class="border-b-4 border-gray-500 pb-3">
-            <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().days }}</dd>
+            <dd class="text-3xl font-bold tabular-nums text-gray-950">{{ countdown().days }}</dd>
             <dt class="text-sm text-gray-700">Tage</dt>
           </div>
           <div class="border-b-4 border-gray-500 pb-3">
-            <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().hours }}</dd>
+            <dd class="text-3xl font-bold tabular-nums text-gray-950">{{ countdown().hours }}</dd>
             <dt class="text-sm text-gray-700">Stunden</dt>
           </div>
           <div class="border-b-4 border-gray-500 pb-3">
-            <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().minutes }}</dd>
+            <dd class="text-3xl font-bold tabular-nums text-gray-950">{{ countdown().minutes }}</dd>
             <dt class="text-sm text-gray-700">Minuten</dt>
           </div>
           <div class="border-b-4 border-gray-500 pb-3">
-            <dd class="text-3xl font-bold text-gray-950 tabular-nums">{{ countdown().seconds }}</dd>
+            <dd class="text-3xl font-bold tabular-nums text-gray-950">{{ countdown().seconds }}</dd>
             <dt class="text-sm text-gray-700">Sekunden</dt>
           </div>
         </dl>
@@ -86,7 +86,7 @@
             (click)="selectDoor(door.day)"
           >
             @if (door.reaction) {
-              <span aria-hidden="true" class="absolute top-1 left-1 text-lg leading-none">
+              <span aria-hidden="true" class="absolute left-1 top-1 text-lg leading-none">
                 {{ door.reaction }}
               </span>
             }
@@ -216,7 +216,7 @@
     @if (selectedDoor(); as content) {
       <min-dialog [title]="'T&#252;rchen ' + content.day" [isOpen]="true" (closed)="closeDoor()">
         <p
-          class="mb-5 min-w-0 text-base leading-relaxed break-words whitespace-pre-wrap text-neutral-900"
+          class="mb-5 min-w-0 whitespace-pre-wrap break-words text-base leading-relaxed text-neutral-900"
           [class.minadvent-first-open]="animateDoor()"
           [textContent]="content.text"
         ></p>

@@ -1,6 +1,6 @@
 <main class="flex h-full flex-col">
   <header class="relative flex items-center justify-center">
-    <div class="absolute top-0 left-0">
+    <div class="absolute left-0 top-0">
       <min-button
         ariaLabel="Zurück zu minTools"
         title="Zurück zu minTools"
@@ -11,7 +11,7 @@
       </min-button>
     </div>
     <min-h1>Kalender</min-h1>
-    <div class="absolute top-0 right-0">
+    <div class="absolute right-0 top-0">
       <min-button
         ariaLabel="Kalender anlegen"
         title="Kalender anlegen"
@@ -55,7 +55,7 @@
           @for (calendar of group.calendars; track calendar.id) {
             <min-card-button (clicked)="routingService.navigateToMinAdventCalendar(calendar.id)">
               <div class="flex flex-row items-start justify-between">
-                <min-h2 class="grow text-left break-all">{{ calendar.title }}</min-h2>
+                <min-h2 class="grow break-all text-left">{{ calendar.title }}</min-h2>
                 <min-button
                   ariaLabel="Kalender endgültig löschen"
                   title="Kalender endgültig löschen"
@@ -97,7 +97,7 @@
           @for (calendar of archivedCalendars(); track calendar.id) {
             <min-card-button (clicked)="routingService.navigateToMinAdventCalendar(calendar.id)">
               <div class="flex flex-row items-start justify-between">
-                <min-h2 class="grow text-left break-all">{{ calendar.title }}</min-h2>
+                <min-h2 class="grow break-all text-left">{{ calendar.title }}</min-h2>
                 <min-button
                   ariaLabel="Kalender endgültig löschen"
                   title="Kalender endgültig löschen"

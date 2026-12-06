@@ -7,7 +7,7 @@
         <a
           [attr.aria-current]="isInFactory() ? 'page' : null"
           [routerLink]="AppPath.Root"
-          class="inline-flex h-8 items-center rounded px-2 py-1 leading-none font-bold text-gray-700 transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:outline-none active:text-gray-900"
+          class="inline-flex h-8 items-center rounded px-2 py-1 font-bold leading-none text-gray-700 transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 active:text-gray-900"
         >
           <!-- HOME ICON WHEN NOT IN FACTORY CONTEXT (MOBILE + DESKTOP) -->
           @if (!isInFactory()) {
@@ -28,7 +28,7 @@
         <li>
           <a
             [routerLink]="AppPath.MinRps"
-            class="inline-flex h-8 items-center rounded px-2 py-1 leading-none font-bold text-gray-700 transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:outline-none active:text-gray-900"
+            class="inline-flex h-8 items-center rounded px-2 py-1 font-bold leading-none text-gray-700 transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 active:text-gray-900"
             [attr.aria-current]="isInMinRps() ? 'page' : null"
           >
             <min-logo>RPS</min-logo>
@@ -42,7 +42,7 @@
         <li>
           <a
             [routerLink]="AppPath.MinPoker"
-            class="inline-flex h-8 items-center rounded px-2 py-1 leading-none font-bold text-gray-700 transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:outline-none active:text-gray-900"
+            class="inline-flex h-8 items-center rounded px-2 py-1 font-bold leading-none text-gray-700 transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 active:text-gray-900"
             [attr.aria-current]="isInMinPoker() ? 'page' : null"
           >
             <min-logo>Poker</min-logo>
@@ -55,7 +55,7 @@
         <li>
           <a
             [routerLink]="AppPath.MinAdvent"
-            class="inline-flex h-8 items-center rounded px-2 py-1 leading-none font-bold text-gray-700 transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:outline-none active:text-gray-900"
+            class="inline-flex h-8 items-center rounded px-2 py-1 font-bold leading-none text-gray-700 transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 active:text-gray-900"
             [attr.aria-current]="isInMinAdvent() ? 'page' : null"
           >
             <min-logo>Advent</min-logo>
@@ -69,14 +69,14 @@
   <div class="flex flex-row gap-0">
     <min-popover [content]="appVersion()">
       <span
-        class="inline-flex h-8 items-center rounded px-2 py-1 leading-none text-gray-700 transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:outline-none active:text-gray-900"
+        class="inline-flex h-8 items-center rounded px-2 py-1 leading-none text-gray-700 transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 active:text-gray-900"
       >
         <img src="assets/svgs/minfactory/info.svg" alt="Info" class="h-4 w-4" />
       </span>
     </min-popover>
     <!-- ACCOUNT -->
     <a
-      class="inline-flex h-8 items-center rounded px-2 py-1 leading-none font-bold text-gray-700 transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:outline-none active:text-gray-900"
+      class="inline-flex h-8 items-center rounded px-2 py-1 font-bold leading-none text-gray-700 transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 active:text-gray-900"
       [attr.aria-current]="isInRegister() || isInProfile() || isInLogin() ? 'page' : null"
       [routerLink]="accountRouterLink()"
     >

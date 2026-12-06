@@ -60,7 +60,7 @@
               [attr.id]="id() + '-option-' + option.value"
               [attr.aria-pressed]="selectedOption?.value === option.value"
               [attr.aria-disabled]="option.disabled === true"
-              class="flex aspect-square items-center justify-center rounded-lg border-2 border-black bg-white p-1 transition-colors hover:bg-gray-300 focus:ring-1 focus:outline-none"
+              class="flex aspect-square items-center justify-center rounded-lg border-2 border-black bg-white p-1 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-1"
               [class.cursor-not-allowed]="option.disabled === true"
               [class.opacity-50]="option.disabled === true"
               [class.bg-gray-300]="selectedOption?.value === option.value"

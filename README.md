@@ -25,7 +25,15 @@ npm run format:all
 ```
 
 `npm run format` watches the whole repository and formats changed files; leave it running while editing.
-`npm run format:all` formats the root, client, and server once while honoring all three `.prettierignore` files.
+`npm run format:all` formats the root, client, and server once while honoring the root `.prettierignore`.
+
+Run all checks from the repository root:
+
+```bash
+npm run check
+```
+
+This formats the entire repository first, then runs the client and server lint, test, and build checks in parallel.
 
 ## Start
 

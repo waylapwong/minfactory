@@ -2,7 +2,7 @@
   <!-- TITLE -->
   <div class="relative flex items-center justify-center">
     <!-- BACK BUTTON -->
-    <div class="absolute top-0 left-0">
+    <div class="absolute left-0 top-0">
       <min-button ariaLabel="Zurück" title="Zurück" [color]="Color.White" (clicked)="routingService.navigateToMinRps()">
         <img src="assets/svgs/minrps/back.svg" alt="Zurück" class="h-4 w-4" />
       </min-button>
@@ -10,7 +10,7 @@
     <!-- TITLE -->
     <min-h1>Multiplayer</min-h1>
     <!-- NEW GAME BUTTON -->
-    <div class="absolute top-0 right-0">
+    <div class="absolute right-0 top-0">
       <min-button ariaLabel="Neues Spiel" title="Neues Spiel" [color]="Color.Blue" (clicked)="openNewGameDialog()">
         <img src="assets/svgs/minrps/add.svg" alt="Neues Spiel" class="h-4 w-4" />
       </min-button>
@@ -21,7 +21,7 @@
   @for (game of games(); track $index) {
     <min-card-button class="mb-2" (clicked)="navigateToMultiplayerPage(game.id)">
       <div class="flex flex-row items-start justify-between">
-        <min-h2 class="grow text-left break-all">{{ game.name }}</min-h2>
+        <min-h2 class="grow break-all text-left">{{ game.name }}</min-h2>
         <min-button [color]="Color.Red" (clicked)="openDeleteDialog(game.id, $event)">
           <img src="assets/svgs/minrps/delete.svg" alt="Spiel löschen" class="h-4 w-4" />
         </min-button>

@@ -4,10 +4,8 @@
   "scripts": {
     "api": "rimraf src/app/core/generated && openapi-generator-cli generate -c openapi.config.json -o src/app/core/generated",
     "build": "npm run clean && ng build --configuration prod",
-    "check": "npm run format:all && npm run lint:ci && npm run test:ci && npm run build",
+    "check": "npm run lint:ci && npm run test:ci && npm run build",
     "clean": "rimraf dist",
-    "format": "npm --prefix .. run format:client",
-    "format:all": "npm --prefix .. run format:all:client",
     "lint": "ng lint",
     "lint:ci": "ng lint",
     "ng": "ng",
