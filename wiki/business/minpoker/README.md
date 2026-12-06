@@ -1,6 +1,8 @@
-# minpoker – Fachliche Produktspezifikation (SRS)
+# minPoker – Fachliche Produktspezifikation (SRS)
 
-Produktspezifische Dokumentation; gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
+> Geplanter fachlicher Soll-Zustand. Diese Spezifikation beschreibt das Zielprodukt, nicht den aktuellen Implementierungsstand oder den vollständigen Lieferumfang von v0.2.0.
+
+Produktspezifische Anforderungen; gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
 
 ## Kapitel
 
