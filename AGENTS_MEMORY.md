@@ -128,6 +128,7 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 
 ## Bekannte Stolperfallen
 
+- Prettier-Aufrufe laufen über die Root-Skripte; Client-/Server-`format` und `format:all` delegieren dorthin, wobei die Root-Aufrufe die jeweiligen `.prettierignore`-Dateien berücksichtigen.
 - Angular-Test-Doubles müssen dieselbe reaktive API wie ihre echten Services bereitstellen; ein gewöhnlicher Wert ersetzt kein Signal.
 - Socket-Handler müssen mit derselben Funktionsreferenz deregistriert werden, mit der sie registriert wurden.
 - Wiederholte Connect-Aufrufe dürfen keine doppelten Event-Subscriptions verursachen.

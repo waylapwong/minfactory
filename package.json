@@ -4,10 +4,12 @@
   "scripts": {
     "check:client": "npm --prefix client run check",
     "check:server": "npm --prefix server run check",
-    "format": "concurrently --kill-others --names client,server \"npm run format:client\" \"npm run format:server\"",
+    "format": "onchange \"**/*\" --exclude-path .prettierignore -- prettier --write --ignore-unknown --ignore-path .prettierignore --ignore-path client/.prettierignore --ignore-path server/.prettierignore {{changed}}",
     "format:all": "prettier --write . --ignore-path .prettierignore --ignore-path client/.prettierignore --ignore-path server/.prettierignore",
-    "format:client": "npm --prefix client run format",
-    "format:server": "npm --prefix server run format",
+    "format:all:client": "prettier --write client --ignore-path .prettierignore --ignore-path client/.prettierignore",
+    "format:all:server": "prettier --write server --ignore-path .prettierignore --ignore-path server/.prettierignore",
+    "format:client": "onchange \"client/**/*\" --exclude-path .prettierignore -- prettier --write --ignore-unknown --ignore-path .prettierignore --ignore-path client/.prettierignore {{changed}}",
+    "format:server": "onchange \"server/**/*\" --exclude-path .prettierignore -- prettier --write --ignore-unknown --ignore-path .prettierignore --ignore-path server/.prettierignore {{changed}}",
     "start": "concurrently --kill-others --names client,server \"npm run start:client\" \"npm run start:server\"",
     "start:client": "npm --prefix client run start",
     "start:server": "npm --prefix server run start",
@@ -16,7 +18,8 @@
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
-    "prettier": "^3.6.2",
+    "onchange": "^7.1.0",
+    "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.6.14"
   }
 }

@@ -10,8 +10,9 @@
 ## Installation
 
 ```bash
-cd client/ && npm install
-cd server/ && npm install
+npm install
+npm --prefix client install
+npm --prefix server install
 ```
 
 ## Format
@@ -23,7 +24,7 @@ npm run format
 npm run format:all
 ```
 
-`npm run format` starts both client and server format watchers; leave it running while editing.
+`npm run format` watches the whole repository and formats changed files; leave it running while editing.
 `npm run format:all` formats the root, client, and server once while honoring all three `.prettierignore` files.
 
 ## Start
