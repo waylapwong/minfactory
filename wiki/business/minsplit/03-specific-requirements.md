@@ -13,6 +13,7 @@ Die Gruppe besitzt einen **geheimen gemeinsamen Freigabelink**. Wer ihn kennt, k
 #### 2. Namen und Pflege
 
 Nur der Ersteller kann:
+
 - in `AKTIV` Teilnehmer hinzufügen, entfernen und umbenennen;
 - in `IN ABRECHNUNG` Teilnehmer **nur umbenennen**;
 - in `GESCHLOSSEN` keine Teilnehmerdaten ändern.
@@ -22,6 +23,7 @@ Ein Name wird an Anfang/Ende getrimmt, muss danach mindestens ein Zeichen enthal
 #### 3. Teilnehmer entfernen und Ersatz bestimmen
 
 Nur in `AKTIV`; Ersteller und vorletzter verbleibender Teilnehmer sind nicht entfernbar. Beim Entfernen einer Person, die aktuell gültige Ausgaben bezahlt hat, ist ein anderer **verbleibender aktiver Teilnehmer** als Ersatz-Zahler auszuwählen. Die Entfernung besteht fachlich aus **einer unteilbaren Gesamtaktion**:
+
 1. Alle noch gültigen Ausgaben der entfernten Person jeweils einzeln stornieren.
 2. Dieselben Ausgaben mit unverändertem Titel/Betrag und Ersatz als Zahler jeweils **neu anlegen**.
 3. Die Person aus dem Teilnehmerbestand entfernen; danach alle gültigen Kosten rückwirkend gleichmäßig auf die verbleibenden Teilnehmer verteilen.
@@ -31,16 +33,16 @@ Die Gesamtausgabensumme verändert sich nicht. Frühere historische Chronikeintr
 
 #### 4. Zustände und erlaubte Aktionen
 
-| Aktion | AKTIV | IN ABRECHNUNG | GESCHLOSSEN |
-| --- | --- | --- | --- |
-| Ausgaben einzeln erfassen/stornieren | Jeder Linkinhaber | Nein | Nein |
-| Teilnehmer hinzufügen/entfernen | Nur Ersteller | Nein | Nein |
-| Teilnehmer umbenennen | Nur Ersteller | Nur Ersteller | Nein |
-| Ausgleichszahlungen bestätigen/stornieren | Nein | Jeder Linkinhaber | Nein |
-| Übersicht, Chronik, Teilnehmer lesen | Ja | Ja | Ja |
-| Freigabelink erneuern | Ersteller | Ersteller | Ersteller |
-| Phase vorwärts wechseln | Nur Ersteller | Nur Ersteller | Nein |
-| Dauerhaft löschen | Nur Ersteller | Nur Ersteller | Nur Ersteller |
+| Aktion                                    | AKTIV             | IN ABRECHNUNG     | GESCHLOSSEN   |
+| ----------------------------------------- | ----------------- | ----------------- | ------------- |
+| Ausgaben einzeln erfassen/stornieren      | Jeder Linkinhaber | Nein              | Nein          |
+| Teilnehmer hinzufügen/entfernen           | Nur Ersteller     | Nein              | Nein          |
+| Teilnehmer umbenennen                     | Nur Ersteller     | Nur Ersteller     | Nein          |
+| Ausgleichszahlungen bestätigen/stornieren | Nein              | Jeder Linkinhaber | Nein          |
+| Übersicht, Chronik, Teilnehmer lesen      | Ja                | Ja                | Ja            |
+| Freigabelink erneuern                     | Ersteller         | Ersteller         | Ersteller     |
+| Phase vorwärts wechseln                   | Nur Ersteller     | Nur Ersteller     | Nein          |
+| Dauerhaft löschen                         | Nur Ersteller     | Nur Ersteller     | Nur Ersteller |
 
 Der Ersteller setzt `AKTIV → IN ABRECHNUNG` nach ausdrücklichem Warnhinweis, dass weder Ausgaben/Teilnehmerbestand verändert noch die Phase rückgängig gemacht werden können. Der Übergang berechnet und fixiert einmalig die endgültige Verteilung und den Zahlungsplan, auch bei **null Ausgaben** oder **null verrechenbarer Summe**.
 
@@ -86,14 +88,14 @@ Die vorläufige Berechnung in `AKTIV` ist eine unverbindliche Saldenvorschau; de
 
 #### 4. Prüffälle
 
-| Fall | Gültige Ausgaben | Aktive Personen | Verrechenbar | Rest | Konsequenz |
-| --- | --- | --- | --- | --- | --- |
-| Voll teilbar | Anna 6,00 € | 3 | 6,00 € | 0,00 € | Jede Person trägt 2,00 € |
-| Mehrere Zahler | Anna 0,04 €; Ben danach 0,03 € | 5 | 0,05 € | 0,02 € | Anna 0,04 € und Ben 0,01 € berücksichtigt; Ben trägt 0,02 € selbst |
-| Kleinstbetrag | Anna 0,03 € | 5 | 0,00 € | 0,03 € | Kein Zahlungsplan, Anna trägt die 3 Cent selbst |
-| Storno | Anna 10,00 € storniert; Ben 6,00 € gültig | 3 | 6,00 € | 0,00 € | Nur Bens 6,00 € zählen; Ursprungs- und Stornoereignis bleiben |
-| Teilnehmerentfernung | Ben 9,00 €; Ben entfernt, Anna übernimmt | 2 verbleiben | 9,00 € | 0,00 € | Ben-Ausgabe storniert, Anna-Ausgabe neu angelegt; beide tragen 4,50 € |
-| Leere Gruppe | Keine | 2 | 0,00 € | 0,00 € | Übergang zulässig, keine Ausgleichszahlungen |
+| Fall                 | Gültige Ausgaben                          | Aktive Personen | Verrechenbar | Rest   | Konsequenz                                                            |
+| -------------------- | ----------------------------------------- | --------------- | ------------ | ------ | --------------------------------------------------------------------- |
+| Voll teilbar         | Anna 6,00 €                               | 3               | 6,00 €       | 0,00 € | Jede Person trägt 2,00 €                                              |
+| Mehrere Zahler       | Anna 0,04 €; Ben danach 0,03 €            | 5               | 0,05 €       | 0,02 € | Anna 0,04 € und Ben 0,01 € berücksichtigt; Ben trägt 0,02 € selbst    |
+| Kleinstbetrag        | Anna 0,03 €                               | 5               | 0,00 €       | 0,03 € | Kein Zahlungsplan, Anna trägt die 3 Cent selbst                       |
+| Storno               | Anna 10,00 € storniert; Ben 6,00 € gültig | 3               | 6,00 €       | 0,00 € | Nur Bens 6,00 € zählen; Ursprungs- und Stornoereignis bleiben         |
+| Teilnehmerentfernung | Ben 9,00 €; Ben entfernt, Anna übernimmt  | 2 verbleiben    | 9,00 €       | 0,00 € | Ben-Ausgabe storniert, Anna-Ausgabe neu angelegt; beide tragen 4,50 € |
+| Leere Gruppe         | Keine                                     | 2               | 0,00 €       | 0,00 € | Übergang zulässig, keine Ausgleichszahlungen                          |
 
 Beispiel bei fünf Personen und insgesamt 0,06 €: `V=0,05 €`, `r=0,01 €`, pro Person `q=0,01 €`. Die Ausgabe am Ende der Chronologie trägt das eine ignorierte Cent; minSplit erstellt trotzdem Zahlungen für den verrechenbaren Anteil.
 
@@ -120,6 +122,7 @@ Ebenso darf jeder Linkinhaber jede erledigte Ausgleichszahlung **einzeln stornie
 Mit bestätigten Überweisungen wird der Ausgangssaldo aktualisiert: Beim Zahler steigt er um den bestätigten Betrag in Richtung null; beim Empfänger sinkt er um den Betrag in Richtung null. Stornierung kehrt dies um.
 
 Im Tab **Übersicht** während `IN ABRECHNUNG` erscheinen **horizontale Saldenbalken für aktive Teilnehmer** um eine Nullmitte:
+
 - **links**: negativer Saldo, Person schuldet noch Geld;
 - **rechts**: positiver Saldo, Person erhält noch Geld;
 - **null**: keine offene Forderung/Schuld.
@@ -186,20 +189,20 @@ Geschlossene Gruppen bleiben über ihren gültigen Link einsehbar (Übersicht, C
 
 #### 6. Fehler- und Sonderfälle
 
-| Situation | Erwartetes Verhalten |
-| --- | --- |
-| Ungültiger/erneuerter Link | Neutraler Zugriffsfehler, keine Daten preisgeben |
-| Name leer, >20 Zeichen, bereits verwendet (auch andere Großschreibung oder früher entfernter Name) | Verständlicher Validierungshinweis, keine Änderung |
-| Ersteller oder vorletzten aktiven Teilnehmer entfernen | Aktion untersagt, bisherige Gruppe bleibt unverändert |
-| Entfernung/Umbuchung scheitert | Keiner der Teilvorgänge wird übernommen |
-| Ausgabe nicht positiv oder mehr als zwei Nachkommastellen | Keine Buchung, konkrete Eingabemeldung |
-| Ausgabe nach Phasenwechsel erfassen/stornieren | Abweisung, aktueller Zustand anzeigen |
-| Zahlungen vor Abrechnungsphase oder nach Schließen | Abweisung |
-| Bereits bezahlte Zahlung erneut bestätigen bzw. offene Zahlung stornieren | Abweisung ohne Doppelbuchung |
-| Zwei Personen ändern denselben Eintrag gleichzeitig | Nur eine gültige Aktion wird übernommen; keine stillschweigende Überschreibung, Benutzer kann neu laden |
-| Andere Teilnehmer ändern die Gruppe | Sichtbar nach manuellem Neu-/Wiederladen; keine Echtzeitaktualisierung |
-| Leere oder rechnerisch unverrechenbare Gruppe | Keine vorgeschlagenen Zahlungen, verständlicher Hinweis, Abschluss dennoch möglich |
-| Gruppe mit offenen Zahlungen schließen | Zusätzliche ausdrückliche Warnung; nach Schließen keine weitere Buchung |
-| Fehlgeschlagene Aktion/Netzwerkfehler | Verständliche Fehlermeldung, keine unbelegte Erfolgsmeldung; aktueller Stand kann erneut geladen werden |
+| Situation                                                                                          | Erwartetes Verhalten                                                                                    |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Ungültiger/erneuerter Link                                                                         | Neutraler Zugriffsfehler, keine Daten preisgeben                                                        |
+| Name leer, >20 Zeichen, bereits verwendet (auch andere Großschreibung oder früher entfernter Name) | Verständlicher Validierungshinweis, keine Änderung                                                      |
+| Ersteller oder vorletzten aktiven Teilnehmer entfernen                                             | Aktion untersagt, bisherige Gruppe bleibt unverändert                                                   |
+| Entfernung/Umbuchung scheitert                                                                     | Keiner der Teilvorgänge wird übernommen                                                                 |
+| Ausgabe nicht positiv oder mehr als zwei Nachkommastellen                                          | Keine Buchung, konkrete Eingabemeldung                                                                  |
+| Ausgabe nach Phasenwechsel erfassen/stornieren                                                     | Abweisung, aktueller Zustand anzeigen                                                                   |
+| Zahlungen vor Abrechnungsphase oder nach Schließen                                                 | Abweisung                                                                                               |
+| Bereits bezahlte Zahlung erneut bestätigen bzw. offene Zahlung stornieren                          | Abweisung ohne Doppelbuchung                                                                            |
+| Zwei Personen ändern denselben Eintrag gleichzeitig                                                | Nur eine gültige Aktion wird übernommen; keine stillschweigende Überschreibung, Benutzer kann neu laden |
+| Andere Teilnehmer ändern die Gruppe                                                                | Sichtbar nach manuellem Neu-/Wiederladen; keine Echtzeitaktualisierung                                  |
+| Leere oder rechnerisch unverrechenbare Gruppe                                                      | Keine vorgeschlagenen Zahlungen, verständlicher Hinweis, Abschluss dennoch möglich                      |
+| Gruppe mit offenen Zahlungen schließen                                                             | Zusätzliche ausdrückliche Warnung; nach Schließen keine weitere Buchung                                 |
+| Fehlgeschlagene Aktion/Netzwerkfehler                                                              | Verständliche Fehlermeldung, keine unbelegte Erfolgsmeldung; aktueller Stand kann erneut geladen werden |
 
 Die Oberfläche ist mobile-first und minimalistisch; diese Seite legt ausschließlich das fachliche Verhalten fest, **keine** technische API-, Datenbank- oder Implementierungsarchitektur.

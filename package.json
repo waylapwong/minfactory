@@ -2,13 +2,22 @@
   "name": "minfactory",
   "private": true,
   "scripts": {
+    "check": "npm run format:all && concurrently --names client,server \"npm run check:client\" \"npm run check:server\"",
     "check:client": "npm --prefix client run check",
     "check:server": "npm --prefix server run check",
-    "format:client": "npm --prefix client run format",
-    "format:server": "npm --prefix server run format",
+    "format": "onchange \"**/*\" --exclude-path .prettierignore -- prettier --write --ignore-unknown --ignore-path .prettierignore {{changed}}",
+    "format:all": "prettier --write . --ignore-path .prettierignore",
+    "start": "concurrently --kill-others --names client,server \"npm run start:client\" \"npm run start:server\"",
     "start:client": "npm --prefix client run start",
     "start:server": "npm --prefix server run start",
+    "test": "concurrently --names client,server \"npm run test:client\" \"npm run test:server\"",
     "test:client": "npm --prefix client run test",
     "test:server": "npm --prefix server run test"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "onchange": "^7.1.0",
+    "prettier": "^3.8.1",
+    "prettier-plugin-tailwindcss": "^0.6.14"
   }
 }

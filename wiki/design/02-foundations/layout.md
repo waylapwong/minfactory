@@ -13,28 +13,28 @@
 
 Tailwind-Breakpoints sind Mindestbreiten. Ohne Präfix gelten Regeln auf allen Viewports; ein Präfix ergänzt oder überschreibt Regeln ab dem jeweiligen Breakpoint.
 
-| Präfix | Mindestbreite | Typische Orientierung |
-| --- | ---: | --- |
-| – | 0 px | Schmale Viewports und mobile Darstellung |
-| `sm:` | 40 rem / 640 px | Erste größere Umbruchstufe |
-| `md:` | 48 rem / 768 px | Mittlere Viewports |
-| `lg:` | 64 rem / 1024 px | Große Viewports |
-| `xl:` | 80 rem / 1280 px | Sehr große Viewports |
-| `2xl:` | 96 rem / 1536 px | Extra große Viewports |
+| Präfix |    Mindestbreite | Typische Orientierung                    |
+| ------ | ---------------: | ---------------------------------------- |
+| –      |             0 px | Schmale Viewports und mobile Darstellung |
+| `sm:`  |  40 rem / 640 px | Erste größere Umbruchstufe               |
+| `md:`  |  48 rem / 768 px | Mittlere Viewports                       |
+| `lg:`  | 64 rem / 1024 px | Große Viewports                          |
+| `xl:`  | 80 rem / 1280 px | Sehr große Viewports                     |
+| `2xl:` | 96 rem / 1536 px | Extra große Viewports                    |
 
 ### Inhaltsbreiten
 
 Die Werte sind Tailwind-Standardwerte. Die Beispiele zeigen vorhandene Verwendung, keine nachträgliche Vereinheitlichung bestehender Screens.
 
-| Utility | Maximale Breite | Vorhandene Verwendung |
-| --- | ---: | --- |
-| `max-w-sm` | 24 rem / 384 px | minRPS-Inhaltsbereiche |
-| `max-w-md` | 28 rem / 448 px | Login- und Registrierungs-Karten, Snackbar und Dialog |
-| `max-w-lg` | 32 rem / 512 px | minAdvent-Fehlerbereich |
-| `max-w-xl` | 36 rem / 576 px | minAdvent-Countdown |
-| `max-w-3xl` | 48 rem / 768 px | Breiter Dialog |
-| `max-w-4xl` | 56 rem / 896 px | minAdvent-Kalenderseite |
-| `max-w-screen-sm` | 40 rem / 640 px | minFactory-App-Shell |
+| Utility           | Maximale Breite | Vorhandene Verwendung                                 |
+| ----------------- | --------------: | ----------------------------------------------------- |
+| `max-w-sm`        | 24 rem / 384 px | minRPS-Inhaltsbereiche                                |
+| `max-w-md`        | 28 rem / 448 px | Login- und Registrierungs-Karten, Snackbar und Dialog |
+| `max-w-lg`        | 32 rem / 512 px | minAdvent-Fehlerbereich                               |
+| `max-w-xl`        | 36 rem / 576 px | minAdvent-Countdown                                   |
+| `max-w-3xl`       | 48 rem / 768 px | Breiter Dialog                                        |
+| `max-w-4xl`       | 56 rem / 896 px | minAdvent-Kalenderseite                               |
+| `max-w-screen-sm` | 40 rem / 640 px | minFactory-App-Shell                                  |
 
 - `max-w-{size}` verwendet die Tailwind-Breiten-Skala; `max-w-screen-{breakpoint}` entspricht der jeweiligen Breakpoint-Breite.
 - `w-full` füllt den verfügbaren Platz bis zur gesetzten Maximalbreite. `mx-auto` zentriert einen begrenzten Inhaltsbereich.
@@ -42,11 +42,11 @@ Die Werte sind Tailwind-Standardwerte. Die Beispiele zeigen vorhandene Verwendun
 
 ### Anordnungen
 
-| Muster | Grundlage | Bestand |
-| --- | --- | --- |
-| Flex | `flex`, `flex-col`, `flex-row`, `flex-wrap` | Formularaktionen wechseln teilweise mit `sm:flex-row`; Aktionen und Statusgruppen verwenden `flex-wrap`. |
-| Grid | `grid`, `grid-cols-{n}`, responsive Spalten mit Breakpoint-Präfix | Kalenderübersicht wechselt von vier auf sechs Spalten mit `sm:grid-cols-6`; Spielansichten verwenden feature-spezifische Raster. |
-| Inhaltsbereich | `w-full` mit `max-w-*`, optional zentriert | minAdvent-Kalenderseite und minFactory-App-Shell begrenzen ihre Breite unterschiedlich. |
+| Muster         | Grundlage                                                         | Bestand                                                                                                                          |
+| -------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Flex           | `flex`, `flex-col`, `flex-row`, `flex-wrap`                       | Formularaktionen wechseln teilweise mit `sm:flex-row`; Aktionen und Statusgruppen verwenden `flex-wrap`.                         |
+| Grid           | `grid`, `grid-cols-{n}`, responsive Spalten mit Breakpoint-Präfix | Kalenderübersicht wechselt von vier auf sechs Spalten mit `sm:grid-cols-6`; Spielansichten verwenden feature-spezifische Raster. |
+| Inhaltsbereich | `w-full` mit `max-w-*`, optional zentriert                        | minAdvent-Kalenderseite und minFactory-App-Shell begrenzen ihre Breite unterschiedlich.                                          |
 
 ## Verwendung
 

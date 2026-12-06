@@ -1,3 +1,6 @@
+#ROOT IGNORES
+node_modules
+
 # CLIENT IGNORES
 client/.angular
 client/coverage
@@ -12,7 +15,3 @@ server/dist
 server/docs
 server/node_modules
 server/.env
-
-# VISUAL STUDIO CODE
-.vscode/
-.history/

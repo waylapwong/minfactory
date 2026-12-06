@@ -6,67 +6,92 @@
 
 #### Endpunkte
 
-| Methode | Pfad | Zugang | Wirkung |
-| --- | --- | --- | --- |
-| POST | `/minsplit/groups` | Login/Ersteller | Gruppe einschließlich Ersteller und weiteren Teilnehmern anlegen; `version=1`, Freigabelink erzeugen |
-| GET | `/minsplit/groups` | Login/Ersteller | Ausschließlich eigene Gruppen, sortiert ACTIVE, SETTLING, CLOSED |
-| GET | `/minsplit/groups/:id` | Login/Eigentümer | Eigene Gruppe inkl. Status, Version, Teilnehmer, Abrechnungssnapshot und ggf. Link |
-| PUT | `/minsplit/groups/:id/sharing/token` | Login/Eigentümer | Neuen Token erzeugen; alter atomar ungültig |
-| POST | `/minsplit/groups/:id/participants` | Login/Eigentümer | Aktiven Teilnehmer in ACTIVE hinzufügen |
-| PUT | `/minsplit/groups/:id/participants/:participantId` | Login/Eigentümer | Teilnehmername in ACTIVE oder SETTLING ändern |
-| DELETE | `/minsplit/groups/:id/participants/:participantId` | Login/Eigentümer | In ACTIVE entfernen; ggf. `replacementPayerId` und automatische Stornos/Neubuchungen |
-| PUT | `/minsplit/groups/:id/status` | Login/Eigentümer | ACTIVE→SETTLING oder SETTLING→CLOSED |
-| DELETE | `/minsplit/groups/:id` | Login/Eigentümer | Gesamte Gruppe samt Historie löschen |
-| GET | `/minsplit/shared/:token` | Link | Gruppendetails, Version, Teilnehmer, Phasen-/Abrechnungsdaten, berechnete Salden |
-| GET | `/minsplit/shared/:token/history` | Link | Chronik neueste zuerst, aktuelle Namen aufgelöst |
-| POST | `/minsplit/shared/:token/expenses` | Link | Einzelne Ausgabe in ACTIVE erfassen |
-| PUT | `/minsplit/shared/:token/expenses/:expenseId/cancellation` | Link | Einzelne Ausgabe in ACTIVE stornieren |
-| PUT | `/minsplit/shared/:token/settlements/:paymentId/status` | Link | Vorgeschlagene Zahlung in SETTLING bestätigen bzw. stornieren |
+| Methode | Pfad                                                       | Zugang           | Wirkung                                                                                              |
+| ------- | ---------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------- |
+| POST    | `/minsplit/groups`                                         | Login/Ersteller  | Gruppe einschließlich Ersteller und weiteren Teilnehmern anlegen; `version=1`, Freigabelink erzeugen |
+| GET     | `/minsplit/groups`                                         | Login/Ersteller  | Ausschließlich eigene Gruppen, sortiert ACTIVE, SETTLING, CLOSED                                     |
+| GET     | `/minsplit/groups/:id`                                     | Login/Eigentümer | Eigene Gruppe inkl. Status, Version, Teilnehmer, Abrechnungssnapshot und ggf. Link                   |
+| PUT     | `/minsplit/groups/:id/sharing/token`                       | Login/Eigentümer | Neuen Token erzeugen; alter atomar ungültig                                                          |
+| POST    | `/minsplit/groups/:id/participants`                        | Login/Eigentümer | Aktiven Teilnehmer in ACTIVE hinzufügen                                                              |
+| PUT     | `/minsplit/groups/:id/participants/:participantId`         | Login/Eigentümer | Teilnehmername in ACTIVE oder SETTLING ändern                                                        |
+| DELETE  | `/minsplit/groups/:id/participants/:participantId`         | Login/Eigentümer | In ACTIVE entfernen; ggf. `replacementPayerId` und automatische Stornos/Neubuchungen                 |
+| PUT     | `/minsplit/groups/:id/status`                              | Login/Eigentümer | ACTIVE→SETTLING oder SETTLING→CLOSED                                                                 |
+| DELETE  | `/minsplit/groups/:id`                                     | Login/Eigentümer | Gesamte Gruppe samt Historie löschen                                                                 |
+| GET     | `/minsplit/shared/:token`                                  | Link             | Gruppendetails, Version, Teilnehmer, Phasen-/Abrechnungsdaten, berechnete Salden                     |
+| GET     | `/minsplit/shared/:token/history`                          | Link             | Chronik neueste zuerst, aktuelle Namen aufgelöst                                                     |
+| POST    | `/minsplit/shared/:token/expenses`                         | Link             | Einzelne Ausgabe in ACTIVE erfassen                                                                  |
+| PUT     | `/minsplit/shared/:token/expenses/:expenseId/cancellation` | Link             | Einzelne Ausgabe in ACTIVE stornieren                                                                |
+| PUT     | `/minsplit/shared/:token/settlements/:paymentId/status`    | Link             | Vorgeschlagene Zahlung in SETTLING bestätigen bzw. stornieren                                        |
 
 Alle Mutationen **außer initialem POST** verlangen `expectedVersion` im Body. Bei DELETE ist ein JSON-Body mit `expectedVersion` und ggf. `replacementPayerId` vorgesehen. Da Clients/Proxies DELETE-Bodys nicht überall zuverlässig behandeln, darf die Implementierung dieselben Parameter alternativ auf einen expliziten Aktionsendpunkt mit POST legen; die Versionierung/Semantik bleiben identisch. **Für alle Änderungen existiert ein gemeinsamer Fehlervertrag.** Erfolg liefert die neue Gruppen-Version; Löschung liefert 204.
 
 #### DTO-Beispiele
 
 `POST /minsplit/groups`:
+
 ```json
-{"name":"Urlaub","description":"Sommerreise","creatorParticipantName":"Anna","participantNames":["Ben","Clemens"]}
+{
+  "name": "Urlaub",
+  "description": "Sommerreise",
+  "creatorParticipantName": "Anna",
+  "participantNames": ["Ben", "Clemens"]
+}
 ```
+
 Antwort: `{"id":"<uuid>","status":"ACTIVE","version":1,"shareUrl":"<secret-url>"}`.
 
 `POST /minsplit/shared/:token/expenses`:
+
 ```json
-{"expectedVersion":2,"actorParticipantId":"<anna-id>","payerParticipantId":"<ben-id>","title":"Restaurant","amountCents":2350}
+{
+  "expectedVersion": 2,
+  "actorParticipantId": "<anna-id>",
+  "payerParticipantId": "<ben-id>",
+  "title": "Restaurant",
+  "amountCents": 2350
+}
 ```
+
 Antwort: `{"expenseId":"<uuid>","bookingSequence":1,"version":3}`.
 
 `DELETE /minsplit/groups/:id/participants/:participantId`:
+
 ```json
-{"expectedVersion":4,"replacementPayerId":"<remaining-active-id>"}
+{ "expectedVersion": 4, "replacementPayerId": "<remaining-active-id>" }
 ```
+
 Erfordert Ersatz nur bei gültigen Ausgaben des entfernten Zahlers. Erfolgsantwort enthält aktualisierte `version` und aktive Teilnehmer. Gesamte Umbuchung ist ein atomarer Vorgang.
 
 `PUT /minsplit/groups/:id/status`:
+
 ```json
-{"expectedVersion":8,"status":"SETTLING"}
+{ "expectedVersion": 8, "status": "SETTLING" }
 ```
+
 Antwort enthält `version`, `status`, `settlement` mit `totalCents`, `eligibleTotalCents`, `remainderCents`, `shareCents`, `remainderByPayer`, unveränderlichen `payments` und initialen Salden. Wechsel zu CLOSED ist analog mit `status:"CLOSED"`; Hinweis auf offene Zahlungen muss **vor Request im UI** bestätigt werden.
 
 `PUT /minsplit/shared/:token/settlements/:paymentId/status`:
+
 ```json
-{"expectedVersion":11,"actorParticipantId":"<active-id>","status":"CONFIRMED"}
+{ "expectedVersion": 11, "actorParticipantId": "<active-id>", "status": "CONFIRMED" }
 ```
+
 Zum Stornieren `"status":"OPEN"`. Statuswechsel nur aus jeweils anderer gültiger Ausgangslage. Response mit `version`, `payment.status` und aktualisierten Salden/Progress. Ein erneutes CONFIRMED auf CONFIRMED ist Konflikt, **keine** Doppelbestätigung.
 
 `PUT /minsplit/groups/:id/sharing/token`:
+
 ```json
-{"expectedVersion":12}
+{ "expectedVersion": 12 }
 ```
+
 Antwort mit neuer `shareUrl` und `version`. Token nicht in öffentlichen Gruppenantworten anzeigen.
 
 `DELETE /minsplit/groups/:id`:
+
 ```json
-{"expectedVersion":13,"confirmationName":"Urlaub"}
+{ "expectedVersion": 13, "confirmationName": "Urlaub" }
 ```
+
 `confirmationName` muss dem bestehenden Gruppennamen entsprechen (exakt nach der im UI angezeigten Zeichenfolge); zusätzlich UI-Warndialog, danach vollständiges Entfernen aller Daten.
 
 #### Validierung und Zugriff
@@ -77,18 +102,18 @@ Namen: `trim`, 1–20 Zeichen, case-insensitiv eindeutig einschließlich entfern
 
 #### Fehlervertrag
 
-| HTTP | Fehlercode | Bedeutung |
-| --- | --- | --- |
-| 400 | VALIDATION_ERROR | Fehlende/ungültige Felder, Beträge, unzulässige Namen |
-| 401 | AUTH_REQUIRED | Fehlende/ungültige Firebase-Authentifizierung auf Ersteller-Routen |
-| 403 | FORBIDDEN | Nicht Eigentümer oder nicht autorisierte Aktion |
-| 404 | GROUP_UNAVAILABLE | Ungültiger/rotierter/gelöschter Link (neutral, ohne Existenzdetails) |
-| 404 | RESOURCE_NOT_FOUND | Ungültige Ressourcen-ID in gültiger Gruppe |
-| 409 | VERSION_CONFLICT | Gespeicherte Version entspricht `expectedVersion` nicht |
-| 409 | INVALID_GROUP_STATE | Aktion in verbotener Phase oder Rückwärtsübergang |
-| 409 | INVALID_PARTICIPANT_REMOVAL | Ersteller-/Mindestzahl-/Ersatz-Regel verletzt |
-| 409 | PAYMENT_STATE_CONFLICT | Zahlung schon im Zielstatus oder nicht vorgeschlagen |
-| 429 | RATE_LIMITED | Zu viele öffentliche Requests, `Retry-After` |
+| HTTP | Fehlercode                  | Bedeutung                                                            |
+| ---- | --------------------------- | -------------------------------------------------------------------- |
+| 400  | VALIDATION_ERROR            | Fehlende/ungültige Felder, Beträge, unzulässige Namen                |
+| 401  | AUTH_REQUIRED               | Fehlende/ungültige Firebase-Authentifizierung auf Ersteller-Routen   |
+| 403  | FORBIDDEN                   | Nicht Eigentümer oder nicht autorisierte Aktion                      |
+| 404  | GROUP_UNAVAILABLE           | Ungültiger/rotierter/gelöschter Link (neutral, ohne Existenzdetails) |
+| 404  | RESOURCE_NOT_FOUND          | Ungültige Ressourcen-ID in gültiger Gruppe                           |
+| 409  | VERSION_CONFLICT            | Gespeicherte Version entspricht `expectedVersion` nicht              |
+| 409  | INVALID_GROUP_STATE         | Aktion in verbotener Phase oder Rückwärtsübergang                    |
+| 409  | INVALID_PARTICIPANT_REMOVAL | Ersteller-/Mindestzahl-/Ersatz-Regel verletzt                        |
+| 409  | PAYMENT_STATE_CONFLICT      | Zahlung schon im Zielstatus oder nicht vorgeschlagen                 |
+| 429  | RATE_LIMITED                | Zu viele öffentliche Requests, `Retry-After`                         |
 
 Fehlerobjekt folgt dem bestehenden minFactory-Fehlermodell mit stabilem `code` und ggf. `requestId`; niemals Token, Gruppendaten oder Teilnehmernamen in neutralen Fehlermeldungen. Bei einem Versionskonflikt weder automatische Wiederholung noch Merge. Antworttypen und Swagger-Dekoratoren ermöglichen die Generierung des Angular-Clients aus `client/openapi.json`, ohne dessen generierte Dateien manuell zu ändern.
 
@@ -100,13 +125,13 @@ Fehlerobjekt folgt dem bestehenden minFactory-Fehlermodell mit stabilem `code` u
 
 #### Relationales Modell
 
-| Tabelle | Felder (fachlicher Kern) | Integrität |
-| --- | --- | --- |
-| `minsplit_groups` | `id UUID PK`, `creator_id FK` (minFactory-User), `name`, `description NULL`, `status ACTIVE/SETTLING/CLOSED`, `version BIGINT=1`, `share_token UNIQUE`, `next_booking_sequence BIGINT=1`, `next_event_sequence BIGINT=1`, `created_at`, `updated_at` | Index `creator_id,status`; Tokenrotation atomar, genau ein gültiger Token je Gruppe |
-| `minsplit_participants` | `id UUID PK`, `group_id FK`, `name VARCHAR(20)`, `normalized_name VARCHAR(20)`, `join_sequence BIGINT`, `is_active BOOL`, `is_creator BOOL` | UNIQUE(`group_id,normalized_name`), UNIQUE(`group_id,join_sequence`); entfernte Datensätze **behalten** (Namen reserviert, Referenzen gültig), Ersteller immer aktiv |
-| `minsplit_expenses` | `id UUID PK`, `group_id FK`, `payer_id FK`, `title`, `amount_cents BIGINT`, `booking_sequence BIGINT`, `cancelled_at NULL`, `replacement_for_expense_id NULL`, `created_at` | `amount_cents > 0`, UNIQUE(`group_id,booking_sequence`); stornierte Buchungen bleiben für Chronik |
-| `minsplit_settlements` | `id UUID PK`, `group_id FK`, `position INT`, `debtor_id FK`, `creditor_id FK`, `amount_cents BIGINT`, `is_confirmed BOOL` | UNIQUE(`group_id,position`), `amount_cents > 0`; Planzeilen nach Fixierung unveränderlich, **nur** Bezahlstatus schaltbar |
-| `minsplit_history` | `id UUID PK`, `group_id FK`, `event_sequence BIGINT`, `operation_id UUID`, `actor_participant_id FK`, `event_type`, `subject_id`, `details JSON`, `created_at` | UNIQUE(`group_id,event_sequence`); append-only, niemals still ändern |
+| Tabelle                 | Felder (fachlicher Kern)                                                                                                                                                                                                                             | Integrität                                                                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minsplit_groups`       | `id UUID PK`, `creator_id FK` (minFactory-User), `name`, `description NULL`, `status ACTIVE/SETTLING/CLOSED`, `version BIGINT=1`, `share_token UNIQUE`, `next_booking_sequence BIGINT=1`, `next_event_sequence BIGINT=1`, `created_at`, `updated_at` | Index `creator_id,status`; Tokenrotation atomar, genau ein gültiger Token je Gruppe                                                                                  |
+| `minsplit_participants` | `id UUID PK`, `group_id FK`, `name VARCHAR(20)`, `normalized_name VARCHAR(20)`, `join_sequence BIGINT`, `is_active BOOL`, `is_creator BOOL`                                                                                                          | UNIQUE(`group_id,normalized_name`), UNIQUE(`group_id,join_sequence`); entfernte Datensätze **behalten** (Namen reserviert, Referenzen gültig), Ersteller immer aktiv |
+| `minsplit_expenses`     | `id UUID PK`, `group_id FK`, `payer_id FK`, `title`, `amount_cents BIGINT`, `booking_sequence BIGINT`, `cancelled_at NULL`, `replacement_for_expense_id NULL`, `created_at`                                                                          | `amount_cents > 0`, UNIQUE(`group_id,booking_sequence`); stornierte Buchungen bleiben für Chronik                                                                    |
+| `minsplit_settlements`  | `id UUID PK`, `group_id FK`, `position INT`, `debtor_id FK`, `creditor_id FK`, `amount_cents BIGINT`, `is_confirmed BOOL`                                                                                                                            | UNIQUE(`group_id,position`), `amount_cents > 0`; Planzeilen nach Fixierung unveränderlich, **nur** Bezahlstatus schaltbar                                            |
+| `minsplit_history`      | `id UUID PK`, `group_id FK`, `event_sequence BIGINT`, `operation_id UUID`, `actor_participant_id FK`, `event_type`, `subject_id`, `details JSON`, `created_at`                                                                                       | UNIQUE(`group_id,event_sequence`); append-only, niemals still ändern                                                                                                 |
 
 **Gruppensnapshot der Schlussabrechnung:** `total_cents`, `eligible_total_cents`, `remainder_cents`, `share_cents` in `minsplit_groups` nach Statusübergang unveränderlich speichern; die Restverteilung je Zahler in einer klar definierten `remainder_by_payer`-JSON-Struktur oder einer schlanken Kindtabelle persistieren, um die einmalige Berechnung unverändert wiedergeben zu können. Nur technische Snapshots, **keine** getrennt fortzuschreibenden aktuellen Salden. Für eine 0-Cent-Gruppe sind alle Summen null.
 
@@ -140,13 +165,13 @@ Eigenständiges, lazy geladenes `client/src/app/features/minsplit/` mit Standalo
 
 #### Ansichten
 
-| Ort | Inhalt |
-| --- | --- |
-| Erstellergruppenübersicht | Eigene Gruppen in ACTIVE, SETTLING, CLOSED gruppiert; 3-Punkte-Löschen nach Eingabe des exakten Gruppennamens |
-| **Übersicht** (Gruppentab) | **Ganz oben** lokal gemerkte aktive handelnde Person, wechselbar; gruppenphasenabhängige Diagramme und Aktionen |
-| **Chronik** | Einzelereignisse neueste zuerst, dynamisch aktuelle Namen, Rename mit Alt-/Neuname, Storno/Neuverbuchung getrennt |
-| **Teilnehmer** | Aktive Personen; Ersteller kann in ACTIVE hinzufügen/umbenennen/entfernen, in SETTLING umbenennen, in CLOSED nur lesen |
-| **Einstellungen** | Nur beim authentifizierten Ersteller; Link kopieren/erneuern, irreversiblen Phasenwechsel mit Warnung auslösen, dauerhaft löschen |
+| Ort                        | Inhalt                                                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Erstellergruppenübersicht  | Eigene Gruppen in ACTIVE, SETTLING, CLOSED gruppiert; 3-Punkte-Löschen nach Eingabe des exakten Gruppennamens                     |
+| **Übersicht** (Gruppentab) | **Ganz oben** lokal gemerkte aktive handelnde Person, wechselbar; gruppenphasenabhängige Diagramme und Aktionen                   |
+| **Chronik**                | Einzelereignisse neueste zuerst, dynamisch aktuelle Namen, Rename mit Alt-/Neuname, Storno/Neuverbuchung getrennt                 |
+| **Teilnehmer**             | Aktive Personen; Ersteller kann in ACTIVE hinzufügen/umbenennen/entfernen, in SETTLING umbenennen, in CLOSED nur lesen            |
+| **Einstellungen**          | Nur beim authentifizierten Ersteller; Link kopieren/erneuern, irreversiblen Phasenwechsel mit Warnung auslösen, dauerhaft löschen |
 
 **ACTIVE:** Kreisdiagramm der tatsächlich gezahlten gültigen Ausgaben pro **aktivem** Zahler, gesamte gültige Ausgaben in der Mitte, darunter unverbindliche Salden je Person ohne konkreten Empfänger. Ausgaben-Modal mit Titel, beliebigem aktivem Zahler und Betrag; Storno über zugehörige Aktion. Keine Ausgleichszahlungen.
 

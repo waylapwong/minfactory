@@ -19,7 +19,7 @@
           [class.pt-3]="selectedIndex() === index"
           [disabled]="tab.disabled()"
           [id]="getTabId(index)"
-          class="relative bottom-[-4px] z-10 min-w-32 flex-1 cursor-pointer rounded-t-lg border-4 border-black px-4 font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-50"
+          class="relative bottom-[-4px] z-10 min-w-32 flex-1 cursor-pointer whitespace-nowrap rounded-t-lg border-4 border-black px-4 font-bold focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-50"
           role="tab"
           type="button"
           (click)="selectTab(index)"

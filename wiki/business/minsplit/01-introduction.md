@@ -19,11 +19,11 @@ Alle Detailseiten gelten gemeinsam. Beträge werden fachlich in **ganzen Cent** 
 
 #### 3. Rollen und Berechtigungen
 
-| Rolle | Zugang | Befugnis |
-| --- | --- | --- |
-| Ersteller | minFactory-Account | Eigene Gruppen erstellen/verwalten, Teilnehmer pflegen, Links erneuern, Status wechseln und Gruppen löschen; ist stets aktiver Teilnehmer |
-| Teilnehmer | Gemeinsamer geheimer Gruppenlink ohne Account | Aktive Person in der Übersicht wählen; in `AKTIV` jede Ausgabe erfassen/stornieren; in `IN ABRECHNUNG` jede vorgeschlagene Zahlung bestätigen/stornieren; Chronik/Übersicht lesen |
-| Nicht berechtigte Person | Kein gültiger Link und kein Eigentümerrecht | Kein Zugriff |
+| Rolle                    | Zugang                                        | Befugnis                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ersteller                | minFactory-Account                            | Eigene Gruppen erstellen/verwalten, Teilnehmer pflegen, Links erneuern, Status wechseln und Gruppen löschen; ist stets aktiver Teilnehmer                                         |
+| Teilnehmer               | Gemeinsamer geheimer Gruppenlink ohne Account | Aktive Person in der Übersicht wählen; in `AKTIV` jede Ausgabe erfassen/stornieren; in `IN ABRECHNUNG` jede vorgeschlagene Zahlung bestätigen/stornieren; Chronik/Übersicht lesen |
+| Nicht berechtigte Person | Kein gültiger Link und kein Eigentümerrecht   | Kein Zugriff                                                                                                                                                                      |
 
 Die ausgewählte handelnde Person ist eine **Selbstauskunft**, kein Identitätsbeweis und **keine** Berechtigung zur Gruppenadministration. Ein Linkinhaber darf grundsätzlich unter jeder auswählbaren aktiven Person handeln. Administrative Vorgänge erfordern stets den authentifizierten Ersteller.
 

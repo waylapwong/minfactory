@@ -1,0 +1,34 @@
+{
+  "compounds": [
+    {
+      "configurations": ["Frontend", "Backend"],
+      "name": "Full Stack",
+      "stopAll": true
+    }
+  ],
+  "configurations": [
+    {
+      "address": "localhost",
+      "name": "Backend",
+      "outFiles": ["${workspaceFolder}/server/dist/**/*.js"],
+      "port": 9229,
+      "postDebugTask": "server: stop",
+      "preLaunchTask": "server: debug",
+      "request": "attach",
+      "restart": true,
+      "sourceMaps": true,
+      "type": "node"
+    },
+    {
+      "name": "Frontend",
+      "postDebugTask": "client: stop",
+      "preLaunchTask": "client: debug",
+      "request": "launch",
+      "sourceMaps": true,
+      "type": "chrome",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/client"
+    }
+  ],
+  "version": "0.2.0"
+}

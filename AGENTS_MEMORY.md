@@ -128,6 +128,7 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 
 ## Bekannte Stolperfallen
 
+- Prettier-Aufrufe und die gemeinsame Konfiguration liegen im Root; Client-/Server-`format`-Skripte delegieren dorthin, und `npm run check` formatiert zuerst das gesamte Repository, bevor Client- und Server-Checks parallel starten.
 - Angular-Test-Doubles müssen dieselbe reaktive API wie ihre echten Services bereitstellen; ein gewöhnlicher Wert ersetzt kein Signal.
 - Socket-Handler müssen mit derselben Funktionsreferenz deregistriert werden, mit der sie registriert wurden.
 - Wiederholte Connect-Aufrufe dürfen keine doppelten Event-Subscriptions verursachen.
@@ -135,7 +136,7 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 - Native Buttons lösen bei Keyboard-Aktivierung bereits Click-Ereignisse aus; zusätzliche manuelle Aktivierung kann doppelte Aktionen verursachen.
 - Gemeinsame Mock-Objekte können Zustand zwischen Tests behalten und müssen entsprechend zurückgesetzt werden.
 - OpenAPI-Artefakte müssen aus dem Backend generiert werden; manuelle Anpassungen können bei der nächsten Generierung verloren gehen.
-- Der Befehl `npm run check` führt `format:all` aus und kann dadurch auch nicht auftragsbezogene Dateien formatieren.
+- Der Root-Befehl `npm run check` formatiert vor den Tests das gesamte Repository und kann dadurch auch nicht auftragsbezogene Dateien ändern.
 
 ## Pflegehinweise
 

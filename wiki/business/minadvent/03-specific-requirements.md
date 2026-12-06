@@ -16,7 +16,7 @@ Jeder Kalender hat genau einen persistenten Status:
 
 | Status      | Bedeutung                                                                                         | Erlaubte Statuswechsel                                          |
 | ----------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `DRAFT`     | Privat; kein aktiver Freigabelink                                                                  | Manuell veröffentlichen → `PUBLISHED`                           |
+| `DRAFT`     | Privat; kein aktiver Freigabelink                                                                 | Manuell veröffentlichen → `PUBLISHED`                           |
 | `PUBLISHED` | Über den aktiven Link erreichbar; zeitlich freigegebene Türchen können erstmals geöffnet werden   | Manuell archivieren → `ARCHIVED`; Freigabe widerrufen → `DRAFT` |
 | `ARCHIVED`  | Link bleibt gültig; bereits geöffnete Türchen bleiben lesbar, neue Türchenöffnungen sind gesperrt | Manuell wiederherstellen → `PUBLISHED`                          |
 
@@ -113,12 +113,12 @@ Beim Ersteller führt `409 VERSION_CONFLICT` zu einer verständlichen Meldung; l
 
 #### 5. Fachliche Fehler und Rückmeldungen
 
-| Fehlerart                                           | Status  | Beispielcode / Verhalten                                                                                                                 |
-| --------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Veraltete globale Version                           | **409** | `VERSION_CONFLICT`, Vorrang bei `PUT`                                                                                                    |
-| Fachliche Regelverletzung / Zustandskonflikt        | **409** | `CALENDAR_ARCHIVED`, `INVALID_STATUS_TRANSITION`, `DOOR_EMPTY`, `DOOR_NOT_YET_UNLOCKED`, `DOOR_NOT_OPENED`, Inhalts- und Feldvalidierung |
-| Unzureichende Berechtigung                          | **403** | Fremden Kalender bearbeiten                                                                                                              |
-| Formal fehlerhafter Request                         | **400** | Ungültige JSON-Struktur, Türchennummer außerhalb 1–24                                                                                    |
+| Fehlerart                                            | Status  | Beispielcode / Verhalten                                                                                                                 |
+| ---------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Veraltete globale Version                            | **409** | `VERSION_CONFLICT`, Vorrang bei `PUT`                                                                                                    |
+| Fachliche Regelverletzung / Zustandskonflikt         | **409** | `CALENDAR_ARCHIVED`, `INVALID_STATUS_TRANSITION`, `DOOR_EMPTY`, `DOOR_NOT_YET_UNLOCKED`, `DOOR_NOT_OPENED`, Inhalts- und Feldvalidierung |
+| Unzureichende Berechtigung                           | **403** | Fremden Kalender bearbeiten                                                                                                              |
+| Formal fehlerhafter Request                          | **400** | Ungültige JSON-Struktur, Türchennummer außerhalb 1–24                                                                                    |
 | Ungültiger, ersetzter oder widerrufener Freigabelink | **404** | Einheitlich: „Dieser Adventskalender ist nicht verfügbar.“                                                                               |
 
 Jeder Fehler besitzt einen **stabilen maschinenlesbaren Code**, anhand dessen das Frontend eine passende Meldung zeigt. Der Status `403` ist Berechtigungsproblemen vorbehalten; fachliche Regeln werden nicht durch Einführung von `422` behandelt. Ungültige Tokens liefern keine Informationen über Existenz oder Fortschritt des Kalenders.
@@ -185,7 +185,7 @@ Das Frontend zeigt eine verständliche Meldung und aktualisiert den Überblick *
 | Empfänger-Öffnung und Ersteller-Speichern gleichzeitig | Beide nutzen dieselbe alte Version                | Genau eine Änderung erfolgreich; andere erhält `409 VERSION_CONFLICT`, keine Teilmutation.                                 |
 | Linkwiderruf und Empfänger-Öffnung gleichzeitig        | Gleichzeitige Requests                            | Erste erfolgreiche Änderung gewinnt: anderer Request 409 oder bei bereits invalidem Link neutrale Nicht-verfügbar-Meldung. |
 | Andere Person verwaltet fremden Kalender               | Mutation                                          | **403 Forbidden**.                                                                                                         |
-| Ungültiger/widerrufener Freigabelink                    | Lese- oder Öffnungszugriff                        | **404**, neutral „Dieser Adventskalender ist nicht verfügbar.“                                                             |
+| Ungültiger/widerrufener Freigabelink                   | Lese- oder Öffnungszugriff                        | **404**, neutral „Dieser Adventskalender ist nicht verfügbar.“                                                             |
 | Aktive Freigabe, Status `ARCHIVED`                     | Widerruf/Rotation/Neuveröffentlichung             | **409 CALENDAR_ARCHIVED**; erst wiederherstellen, dann Freigabe ändern.                                                    |
 
 Die globale Versionsprüfung und die Statusübergänge werden bei schreibenden Requests **innerhalb derselben atomaren und synchronisierten Datenbanktransaktion** ermittelt. Das gilt auch für Reaktionsänderungen: nur `OPENED`-Türchen in `PUBLISHED` können geändert werden; `ARCHIVED` bleibt lesbar. Fachliche und Versionsfehler verwenden `409` mit unterscheidbaren **maschinenlesbaren Fehlercodes**. `403` bezeichnet Berechtigungsmängel, `400` strukturell ungültige Requests, `404` ungültige Freigabelinks. Implementierungsspezifische Schritte und Payloads werden in [#176](https://github.com/waylapwong/minfactory/issues/176) dokumentiert.

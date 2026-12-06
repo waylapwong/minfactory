@@ -1,6 +1,6 @@
 ---
 name: address-pr-review-comments
-description: "Use when the user provides a GitHub pull request link and asks to address, fix, or work through its review comments. Inspect all open review threads, implement and verify applicable feedback, then resolve only comments that have actually been addressed or clearly clarified."
+description: 'Use when the user provides a GitHub pull request link and asks to address, fix, or work through its review comments. Inspect all open review threads, implement and verify applicable feedback, then resolve only comments that have actually been addressed or clearly clarified.'
 ---
 
 # Address Pull Request Review Comments
