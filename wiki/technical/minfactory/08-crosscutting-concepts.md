@@ -2,7 +2,6 @@
 
 ## Architektur | Home
 
-
 #### 1. Konzepte
 
 ##### 1.1 Rollierendes Agentengedächtnis
@@ -34,11 +33,9 @@ Das gemeinsame Gedächtnis in `agents-memory.md` bewahrt bestätigtes, langfrist
 
 So bleibt das Gedächtnis klein, überprüfbar und bei späteren Aufgaben direkt nutzbar.
 
-
 ---
 
 ## Authentication und Authorization
-
 
 Firebase Authentication prüft die Identität des Bearers-Tokens. Für authentifizierte HTTP-Requests lädt `MinFactoryUserGuard` den zugehörigen minFactory-Domänenbenutzer und legt ihn als `request.user` ab; Controller verwenden dafür `@User()`. Die Benutzerregistrierung darf vorübergehend einen noch nicht persistierten Domänenbenutzer bereitstellen.
 

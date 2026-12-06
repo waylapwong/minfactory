@@ -7,7 +7,7 @@ body:
     id: description
     attributes:
       label: Beschreibung
-      value: "_____"
+      value: '_____'
     validations:
       required: true
 
@@ -38,7 +38,7 @@ body:
     id: expected_behavior
     attributes:
       label: Erwartetes Verhalten
-      value: "_____"
+      value: '_____'
     validations:
       required: true
 
@@ -46,6 +46,6 @@ body:
     id: actual_behavior
     attributes:
       label: Tatsächliches Verhalten
-      value: "_____"
+      value: '_____'
     validations:
       required: true

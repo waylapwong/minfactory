@@ -21,7 +21,7 @@
     "migration:show": "node --env-file=.env -r ts-node/register ./node_modules/typeorm/cli.js migration:show -d src/data-source.ts",
     "migration:show:dist": "node ./node_modules/typeorm/cli.js migration:show -d dist/src/data-source.js",
     "start": "nest start --watch",
-    "start:debug": "nest start --debug --watch",
+    "debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main.js",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./jest.config.json --colors --coverage --watchAll",
     "test:ci": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./jest.config.json --ci --colors",

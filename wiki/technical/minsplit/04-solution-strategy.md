@@ -10,11 +10,11 @@ Neues Feature `server/src/features/minsplit/` mit NestJS-Modul im bestehenden `F
 
 #### Gruppenphasen
 
-| Von | Nach | Voraussetzungen und Wirkung |
-| --- | --- | --- |
-| ACTIVE | SETTLING | Nur Ersteller mit aktueller Gruppenversion; Warnung und Bestätigung im UI. Berechnet `T,r,V,q`, fixiert Ausgleichsplan und Rest-Cent-Anteile **einmalig**. Weitere Ausgaben-/Bestandsänderungen verboten, Umbenennen erlaubt. |
-| SETTLING | CLOSED | Nur Ersteller mit aktueller Version; Warnung, zusätzlich bei offenen Zahlungen. Plan und offener Zahlungsstatus werden eingefroren, **auch wenn Zahlungen offen bleiben**. |
-| CLOSED | – | Keine fachlichen Mutationen oder Rückkehr; Linkrotation und Löschung sind separate administrative Verwaltungsaktionen. |
+| Von      | Nach     | Voraussetzungen und Wirkung                                                                                                                                                                                                   |
+| -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ACTIVE   | SETTLING | Nur Ersteller mit aktueller Gruppenversion; Warnung und Bestätigung im UI. Berechnet `T,r,V,q`, fixiert Ausgleichsplan und Rest-Cent-Anteile **einmalig**. Weitere Ausgaben-/Bestandsänderungen verboten, Umbenennen erlaubt. |
+| SETTLING | CLOSED   | Nur Ersteller mit aktueller Version; Warnung, zusätzlich bei offenen Zahlungen. Plan und offener Zahlungsstatus werden eingefroren, **auch wenn Zahlungen offen bleiben**.                                                    |
+| CLOSED   | –        | Keine fachlichen Mutationen oder Rückkehr; Linkrotation und Löschung sind separate administrative Verwaltungsaktionen.                                                                                                        |
 
 In ACTIVE dürfen Linkinhaber Ausgaben erfassen/stornieren und Ersteller Teilnehmer pflegen; **keine** Abrechnungszahlungen. In SETTLING dürfen Linkinhaber genau vorgeschlagene Zahlungen bestätigen/stornieren, Ersteller zusätzlich umbenennen. Alle Zustände sind lesbar.
 
@@ -23,6 +23,7 @@ In ACTIVE dürfen Linkinhaber Ausgaben erfassen/stornieren und Ersteller Teilneh
 `group.version` beginnt nach Create bei **1**. Jeder **erfolgreiche tatsächlich zustandsändernde Request** verlangt `expectedVersion` und erhöht die Version **exakt einmal**. Dazu gehören Statuswechsel, Hinzufügen/Umbenennen/Entfernen, einzelne Ausgabenaktionen, Zahlungsbestätigung/-storno, Linkrotation und Löschung (bei Löschung keine fortbestehende Ressource/Version). Reine GETs und lokale Personenauswahl sind keine Mutationen. Fehlgeschlagene oder wegen fachlicher Konflikte abgelehnte Requests ändern nichts.
 
 Einzelner transaktionaler Ablauf für alle Gruppenmutationen:
+
 1. Anonymen Token bzw. authentifizierten Nutzer identifizieren; für Ersteller Owner-Berechtigung, für öffentliche Änderungen eine **aktive** handelnde Teilnehmer-ID prüfen.
 2. Innerhalb **einer** MySQL/TypeORM-Transaktion die Gruppenzeile über `SELECT ... FOR UPDATE` sperren und Token/Eigentümerschaft erneut prüfen (besonders relevant bei Linkrotation).
 3. **Zuerst `expectedVersion`** mit gespeicherter Version vergleichen, dann Status-, Ressourcen- und Geschäftsregeln; bei Konflikt Transaktion abbrechen.
@@ -36,6 +37,7 @@ Einzelner transaktionaler Ablauf für alle Gruppenmutationen:
 Beträge ausschließlich als positive Ganzzahl in Cent und mit sicherem Integerbereich; **keine Gleitkommarechnung**, bei Überlauf Eingabe/Operation zurückweisen. In ACTIVE ergibt sich die vorläufige Ausgabe-/Saldendarstellung aus gültigen Ausgaben und aktiven Teilnehmern; endgültige Teilbarkeit/Reste sind erst in SETTLING bindend.
 
 Final bei `ACTIVE → SETTLING`:
+
 - `T = Σ amountCents` aller nicht stornierten Ausgaben; `n = #aktive Teilnehmer >= 2`.
 - `r = T % n`, `V = T-r`, `q = V/n`.
 - Vom zuletzt gebuchten gültigen Aufwand absteigend nach **gruppenweit eindeutiger** `bookingSequence` exakt `r` Cent abziehen; stornierte Buchungen überspringen. Der betroffene Zahler trägt diese Cent privat; Namen/Beträge für Hinweis erhalten.

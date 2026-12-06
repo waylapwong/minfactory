@@ -1,3 +1,6 @@
+#ROOT IGNORES
+node_modules
+
 # CLIENT IGNORES
 client/.angular
 client/coverage

@@ -7,7 +7,7 @@ body:
     id: description
     attributes:
       label: User Story
-      value: "Als **[_____]** möchte ich **[_____]**, damit **[_____]**."
+      value: 'Als **[_____]** möchte ich **[_____]**, damit **[_____]**.'
     validations:
       required: true
 

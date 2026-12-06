@@ -4,11 +4,19 @@
   "scripts": {
     "check:client": "npm --prefix client run check",
     "check:server": "npm --prefix server run check",
+    "format": "concurrently --kill-others --names client,server \"npm run format:client\" \"npm run format:server\"",
+    "format:all": "prettier --write . --ignore-path .prettierignore --ignore-path client/.prettierignore --ignore-path server/.prettierignore",
     "format:client": "npm --prefix client run format",
     "format:server": "npm --prefix server run format",
+    "start": "concurrently --kill-others --names client,server \"npm run start:client\" \"npm run start:server\"",
     "start:client": "npm --prefix client run start",
     "start:server": "npm --prefix server run start",
     "test:client": "npm --prefix client run test",
     "test:server": "npm --prefix server run test"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prettier": "^3.6.2",
+    "prettier-plugin-tailwindcss": "^0.6.14"
   }
 }

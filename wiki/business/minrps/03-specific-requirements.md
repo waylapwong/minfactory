@@ -15,11 +15,11 @@ Diese Dokumentation beschreibt ausschließlich den im Repository implementierten
 
 Pro Runde wählt jede spielende Partei genau eine der drei Gesten:
 
-| Geste | Gewinnt gegen | Verliert gegen |
-| --- | --- | --- |
-| Stein | Schere | Papier |
-| Papier | Stein | Schere |
-| Schere | Papier | Stein |
+| Geste  | Gewinnt gegen | Verliert gegen |
+| ------ | ------------- | -------------- |
+| Stein  | Schere        | Papier         |
+| Papier | Stein         | Schere         |
+| Schere | Papier        | Stein          |
 
 Gleiche Gesten führen zum **Unentschieden**. Andernfalls gewinnt die Geste, die die gegnerische schlägt. Ein Ergebnis kann erst ermittelt werden, wenn **beide Spielerplätze belegt** und **beide Gesten gewählt** sind. Solange noch kein Ergebnis vorliegt, wird intern der Zustand `None` verwendet; mögliche abgeschlossene Ergebnisse sind Sieg von Spieler 1, Sieg von Spieler 2 oder Unentschieden.
 

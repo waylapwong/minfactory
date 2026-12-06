@@ -10,9 +10,7 @@
 <min-tabs ariaLabel="Profile settings">
   <ng-template minTab label="Profile">Profile content</ng-template>
   <ng-template minTab label="Security" icon="🔒">Security content</ng-template>
-  <ng-template minTab label="Billing" [disabled]="isBillingDisabled"
-    >Billing content</ng-template
-  >
+  <ng-template minTab label="Billing" [disabled]="isBillingDisabled">Billing content</ng-template>
 </min-tabs>
 ```
 
@@ -22,9 +20,7 @@ Für ein individuelles Tab-Label wird eine Template-Referenz übergeben. Das erf
 <ng-template #profileLabel><min-logo>Profile</min-logo></ng-template>
 
 <min-tabs ariaLabel="Profile settings">
-  <ng-template minTab label="Profile" [labelTemplate]="profileLabel"
-    >Profile content</ng-template
-  >
+  <ng-template minTab label="Profile" [labelTemplate]="profileLabel">Profile content</ng-template>
 </min-tabs>
 ```
 

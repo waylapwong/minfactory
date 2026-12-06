@@ -1,67 +1,67 @@
 {
-  "version": "2.0.0",
+  "inputs": [
+    {
+      "args": "client: debug",
+      "command": "workbench.action.tasks.terminate",
+      "id": "terminateClientTask",
+      "type": "command"
+    },
+    {
+      "args": "server: debug",
+      "command": "workbench.action.tasks.terminate",
+      "id": "terminateServerTask",
+      "type": "command"
+    }
+  ],
   "tasks": [
     {
-      "label": "client: debug",
-      "type": "npm",
-      "script": "start:debug",
-      "path": "client",
       "isBackground": true,
+      "label": "client: debug",
+      "path": "client",
       "problemMatcher": {
-        "owner": "custom",
-        "pattern": {
-          "regexp": "^$"
-        },
         "background": {
           "activeOnStart": true,
           "beginsPattern": ".",
           "endsPattern": "Local:\\s+http://localhost:4200/"
-        }
-      }
-    },
-    {
-      "label": "server: debug",
-      "type": "npm",
-      "script": "start:debug",
-      "path": "server",
-      "isBackground": true,
-      "problemMatcher": {
+        },
         "owner": "custom",
         "pattern": {
           "regexp": "^$"
-        },
+        }
+      },
+      "script": "debug",
+      "type": "npm"
+    },
+    {
+      "isBackground": true,
+      "label": "server: debug",
+      "path": "server",
+      "problemMatcher": {
         "background": {
           "activeOnStart": true,
           "beginsPattern": ".",
           "endsPattern": "Debugger listening on ws://127.0.0.1:9229"
+        },
+        "owner": "custom",
+        "pattern": {
+          "regexp": "^$"
         }
-      }
+      },
+      "script": "debug",
+      "type": "npm"
     },
     {
-      "label": "client: stop",
-      "type": "shell",
       "command": "echo ${input:terminateClientTask}",
-      "problemMatcher": []
+      "label": "client: stop",
+      "problemMatcher": [],
+      "type": "shell"
     },
     {
-      "label": "server: stop",
-      "type": "shell",
       "command": "echo ${input:terminateServerTask}",
-      "problemMatcher": []
+      "label": "server: stop",
+      "problemMatcher": [],
+      "type": "shell"
     }
   ],
-  "inputs": [
-    {
-      "id": "terminateClientTask",
-      "type": "command",
-      "command": "workbench.action.tasks.terminate",
-      "args": "client: debug"
-    },
-    {
-      "id": "terminateServerTask",
-      "type": "command",
-      "command": "workbench.action.tasks.terminate",
-      "args": "server: debug"
-    }
-  ]
+  "version": "2.0.0"
 }
