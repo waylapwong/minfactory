@@ -9,7 +9,7 @@ describe('MinFactoryUserRepository', () => {
   let repository: MinFactoryUserRepository;
 
   beforeEach(() => {
-    MINFACTORY_API_SERVICE_MOCK.createMinFactoryUser.calls.reset();
+    MINFACTORY_API_SERVICE_MOCK.createMinFactoryUser.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -34,7 +34,7 @@ describe('MinFactoryUserRepository', () => {
         email: 'user@example.com',
         role: MinFactoryUserDto.RoleEnum.User,
       };
-      MINFACTORY_API_SERVICE_MOCK.createMinFactoryUser.and.returnValue(of(userDto) as any);
+      MINFACTORY_API_SERVICE_MOCK.createMinFactoryUser.mockReturnValue(of(userDto) as any);
 
       const result = await repository.create();
 
@@ -45,7 +45,7 @@ describe('MinFactoryUserRepository', () => {
 
   describe('delete()', () => {
     it('should call deleteMinFactoryUserMe via API service', async () => {
-      MINFACTORY_API_SERVICE_MOCK.deleteMinFactoryUserMe.and.returnValue(of(undefined) as any);
+      MINFACTORY_API_SERVICE_MOCK.deleteMinFactoryUserMe.mockReturnValue(of(undefined) as any);
 
       await repository.delete();
 
@@ -61,7 +61,7 @@ describe('MinFactoryUserRepository', () => {
         email: 'user@example.com',
         role: MinFactoryUserDto.RoleEnum.User,
       };
-      MINFACTORY_API_SERVICE_MOCK.getMinFactoryUserMe.and.returnValue(of(userDto) as any);
+      MINFACTORY_API_SERVICE_MOCK.getMinFactoryUserMe.mockReturnValue(of(userDto) as any);
 
       const result = await repository.get();
 

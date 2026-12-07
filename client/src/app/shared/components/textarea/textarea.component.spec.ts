@@ -47,11 +47,11 @@ describe('TextareaComponent', () => {
     fixture.detectChanges();
 
     const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
-    expect(textarea.hasAttribute('maxlength')).toBeFalse();
+    expect(textarea.hasAttribute('maxlength')).toBe(false);
   });
 
   it('should forward input changes', () => {
-    const valueChanged = jasmine.createSpy('valueChanged');
+    const valueChanged = vi.fn().mockName('valueChanged');
     component.valueChanged.subscribe(valueChanged);
     const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
     textarea.value = 'Text';

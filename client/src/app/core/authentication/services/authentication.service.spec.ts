@@ -9,8 +9,8 @@ describe('AuthenticationService', () => {
 
   beforeEach(() => {
     FIREBASE_AUTH_MOCK.currentUser = null;
-    FIREBASE_AUTH_MOCK.onAuthStateChanged.calls.reset();
-    FIREBASE_AUTH_MOCK.signOut.calls.reset();
+    FIREBASE_AUTH_MOCK.onAuthStateChanged.mockClear();
+    FIREBASE_AUTH_MOCK.signOut.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -28,33 +28,36 @@ describe('AuthenticationService', () => {
 
   it('should update auth signals when auth state changes', () => {
     const currentUser = {
-      getIdToken: jasmine.createSpy('getIdToken').and.resolveTo('firebase-token'),
+      getIdToken: vi.fn().mockName('getIdToken').mockResolvedValue('firebase-token'),
     } as unknown as FirebaseUser;
 
     FIREBASE_AUTH_MOCK.emitAuthStateChanged(currentUser);
 
     expect(service.currentUser()).toBe(currentUser);
-    expect(service.isAuthenticated()).toBeTrue();
+    expect(service.isAuthenticated()).toBe(true);
   });
 
   it('should return null when no current user exists', async () => {
     FIREBASE_AUTH_MOCK.emitAuthStateChanged(null);
 
-    await expectAsync(service.getIdToken()).toBeResolvedTo(null);
+    await expect(service.getIdToken()).resolves.toEqual(null);
   });
 
   it('should return the firebase id token of the current user', async () => {
-    const getIdToken = jasmine.createSpy('getIdToken').and.resolveTo('firebase-token');
+    const getIdToken = vi.fn().mockName('getIdToken').mockResolvedValue('firebase-token');
     FIREBASE_AUTH_MOCK.currentUser = { getIdToken } as unknown as FirebaseUser;
     FIREBASE_AUTH_MOCK.emitAuthStateChanged(FIREBASE_AUTH_MOCK.currentUser);
 
-    await expectAsync(service.getIdToken(true)).toBeResolvedTo('firebase-token');
-    expect(getIdToken).toHaveBeenCalledOnceWith(true);
+    await expect(service.getIdToken(true)).resolves.toEqual('firebase-token');
+    expect(getIdToken).toHaveBeenCalledTimes(1);
+    expect(getIdToken).toHaveBeenCalledWith(true);
   });
 
   it('should sign out through firebase auth', async () => {
     await service.signOut();
 
-    expect(FIREBASE_AUTH_MOCK.signOut).toHaveBeenCalledOnceWith();
+    expect(FIREBASE_AUTH_MOCK.signOut).toHaveBeenCalledTimes(1);
+
+    expect(FIREBASE_AUTH_MOCK.signOut).toHaveBeenCalledWith();
   });
 });

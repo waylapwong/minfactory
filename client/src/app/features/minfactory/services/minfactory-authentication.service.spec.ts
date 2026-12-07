@@ -11,28 +11,28 @@ describe('MinFactoryAuthenticationService', () => {
   let service: MinFactoryAuthenticationService;
 
   beforeEach(() => {
-    AUTHENTICATION_SERVICE_MOCK.loginWithEmailAndPassword.calls.reset();
-    AUTHENTICATION_SERVICE_MOCK.loginWithEmailAndPassword.and.resolveTo();
-    AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.calls.reset();
-    AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.and.resolveTo();
-    AUTHENTICATION_SERVICE_MOCK.signOut.calls.reset();
-    AUTHENTICATION_SERVICE_MOCK.signOut.and.resolveTo();
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.calls.reset();
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.and.resolveTo('firebase-token');
+    AUTHENTICATION_SERVICE_MOCK.loginWithEmailAndPassword.mockClear();
+    AUTHENTICATION_SERVICE_MOCK.loginWithEmailAndPassword.mockResolvedValue(undefined);
+    AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.mockClear();
+    AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.mockResolvedValue(undefined);
+    AUTHENTICATION_SERVICE_MOCK.signOut.mockClear();
+    AUTHENTICATION_SERVICE_MOCK.signOut.mockResolvedValue(undefined);
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockClear();
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue('firebase-token');
     AUTHENTICATION_SERVICE_MOCK.setCurrentUser({ email: 'user@example.com' } as any);
 
-    MINFACTORY_USER_REPOSITORY_MOCK.get.calls.reset();
-    MINFACTORY_USER_REPOSITORY_MOCK.get.and.callFake(async () => ({
+    MINFACTORY_USER_REPOSITORY_MOCK.get.mockClear();
+    MINFACTORY_USER_REPOSITORY_MOCK.get.mockImplementation(async () => ({
       createdAt: '2026-03-19T10:00:00.000Z',
       email: 'user@example.com',
     }));
-    MINFACTORY_USER_REPOSITORY_MOCK.create.calls.reset();
-    MINFACTORY_USER_REPOSITORY_MOCK.create.and.callFake(async () => ({
+    MINFACTORY_USER_REPOSITORY_MOCK.create.mockClear();
+    MINFACTORY_USER_REPOSITORY_MOCK.create.mockImplementation(async () => ({
       createdAt: '2026-03-19T10:00:00.000Z',
       email: 'user@example.com',
     }));
-    MINFACTORY_USER_REPOSITORY_MOCK.delete.calls.reset();
-    MINFACTORY_USER_REPOSITORY_MOCK.delete.and.resolveTo();
+    MINFACTORY_USER_REPOSITORY_MOCK.delete.mockClear();
+    MINFACTORY_USER_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -65,20 +65,18 @@ describe('MinFactoryAuthenticationService', () => {
     });
 
     it('should not fetch minfactory user when firebase login fails', async () => {
-      AUTHENTICATION_SERVICE_MOCK.loginWithEmailAndPassword.and.returnValue(
-        Promise.reject(new Error('Ungültige Anmeldedaten.')),
-      );
+      AUTHENTICATION_SERVICE_MOCK.loginWithEmailAndPassword.mockRejectedValue(new Error('Ungültige Anmeldedaten.'));
 
-      await expectAsync(service.loginUser('user@example.com', 'wrongpassword')).toBeRejectedWithError(
+      await expect(service.loginUser('user@example.com', 'wrongpassword')).rejects.toThrowError(
         'Ungültige Anmeldedaten.',
       );
       expect(MINFACTORY_USER_REPOSITORY_MOCK.get).not.toHaveBeenCalled();
     });
 
     it('should throw error when fetching user fails', async () => {
-      MINFACTORY_USER_REPOSITORY_MOCK.get.and.returnValue(Promise.reject(new Error('Benutzer nicht gefunden.')));
+      MINFACTORY_USER_REPOSITORY_MOCK.get.mockRejectedValue(new Error('Benutzer nicht gefunden.'));
 
-      await expectAsync(service.loginUser('user@example.com', 'password123')).toBeRejectedWithError(
+      await expect(service.loginUser('user@example.com', 'password123')).rejects.toThrowError(
         'Benutzer nicht gefunden.',
       );
     });
@@ -99,8 +97,8 @@ describe('MinFactoryAuthenticationService', () => {
     });
 
     it('should continue registration when firebase email already exists but current user matches', async () => {
-      AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.and.returnValue(
-        Promise.reject(new Error('Diese E-Mail-Adresse wird bereits verwendet.')),
+      AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.mockRejectedValue(
+        new Error('Diese E-Mail-Adresse wird bereits verwendet.'),
       );
 
       const result = await service.registerUser('user@example.com', 'password123');
@@ -111,20 +109,16 @@ describe('MinFactoryAuthenticationService', () => {
     });
 
     it('should not create minfactory user when firebase registration fails', async () => {
-      AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.and.returnValue(
-        Promise.reject(new Error('firebase failed')),
-      );
+      AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.mockRejectedValue(new Error('firebase failed'));
 
-      await expectAsync(service.registerUser('user@example.com', 'password123')).toBeRejectedWithError(
-        'firebase failed',
-      );
+      await expect(service.registerUser('user@example.com', 'password123')).rejects.toThrowError('firebase failed');
       expect(MINFACTORY_USER_REPOSITORY_MOCK.create).not.toHaveBeenCalled();
     });
 
     it('should fail fast when no id token is available after registration', async () => {
-      AUTHENTICATION_SERVICE_MOCK.getIdToken.and.returnValue(Promise.resolve(null));
+      AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue(null);
 
-      await expectAsync(service.registerUser('user@example.com', 'password123')).toBeRejectedWithError(
+      await expect(service.registerUser('user@example.com', 'password123')).rejects.toThrowError(
         'Konto erstellt, aber keine gueltige Session vorhanden. Bitte erneut versuchen.',
       );
       expect(MINFACTORY_USER_REPOSITORY_MOCK.create).not.toHaveBeenCalled();
@@ -132,11 +126,11 @@ describe('MinFactoryAuthenticationService', () => {
 
     it('should not continue email-already-in-use flow when current user does not match', async () => {
       AUTHENTICATION_SERVICE_MOCK.setCurrentUser({ email: 'other@example.com' } as any);
-      AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.and.returnValue(
-        Promise.reject(new Error('Diese E-Mail-Adresse wird bereits verwendet.')),
+      AUTHENTICATION_SERVICE_MOCK.registerWithEmailAndPassword.mockRejectedValue(
+        new Error('Diese E-Mail-Adresse wird bereits verwendet.'),
       );
 
-      await expectAsync(service.registerUser('user@example.com', 'password123')).toBeRejectedWithError(
+      await expect(service.registerUser('user@example.com', 'password123')).rejects.toThrowError(
         'Diese E-Mail-Adresse wird bereits verwendet.',
       );
       expect(MINFACTORY_USER_REPOSITORY_MOCK.create).not.toHaveBeenCalled();
@@ -155,9 +149,9 @@ describe('MinFactoryAuthenticationService', () => {
     });
 
     it('should throw error when firebase sign out fails', async () => {
-      AUTHENTICATION_SERVICE_MOCK.signOut.and.returnValue(Promise.reject(new Error('Sign out failed.')));
+      AUTHENTICATION_SERVICE_MOCK.signOut.mockRejectedValue(new Error('Sign out failed.'));
 
-      await expectAsync(service.logoutUser()).toBeRejectedWithError('Sign out failed.');
+      await expect(service.logoutUser()).rejects.toThrowError('Sign out failed.');
     });
   });
 

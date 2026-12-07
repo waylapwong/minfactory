@@ -97,12 +97,13 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 
 - Unit-Tests liegen neben den getesteten Quelldateien als `*.spec.ts`.
 - Test-Doubles liegen in den bestehenden feature-spezifischen beziehungsweise gemeinsamen `mocks/`-Verzeichnissen.
-- Frontend-Mocks verwenden Jasmine-Spies; Backend-Mocks verwenden Jest-Mocks.
+- Frontend-Mocks verwenden Vitest-Mocks (`vi.fn()`); Backend-Mocks verwenden Jest-Mocks.
 - Mutable Mock-Zustände und Spy-Aufrufhistorien vor Tests zurücksetzen, damit Tests unabhängig voneinander bleiben.
 - Neue Tests an den benachbarten Tests derselben Schicht orientieren.
 
 ### Angular
 
+- Frontend-Tests verwenden den Angular-Builder `@angular/build:unit-test` mit Vitest und happy-dom; Runner-Konfiguration und Setup stehen in `client/vitest.config.ts` und `client/src/test-console-silencer.ts`.
 - Angular-Tests verwenden `TestBed` und bei Component-Tests `ComponentFixture`.
 - Viele bestehende Angular-Tests registrieren `provideZonelessChangeDetection()`.
 - `MinRpsMultiplayerService.spec.ts` ist eine Referenz für Socket-Service-Tests mit zentralisiertem Repository-Mock.

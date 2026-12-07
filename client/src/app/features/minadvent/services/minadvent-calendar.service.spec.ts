@@ -9,15 +9,15 @@ describe('MinAdventCalendarService', () => {
   let service: MinAdventCalendarService;
 
   beforeEach(() => {
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.create.calls.reset();
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.delete.calls.reset();
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.get.calls.reset();
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.calls.reset();
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.getSharedCalendar.calls.reset();
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.update.calls.reset();
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoor.calls.reset();
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoorStatus.calls.reset();
-    MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus.calls.reset();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.create.mockClear();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.delete.mockClear();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.get.mockClear();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockClear();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.getSharedCalendar.mockClear();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.update.mockClear();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoor.mockClear();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoorStatus.mockClear();
+    MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -38,8 +38,8 @@ describe('MinAdventCalendarService', () => {
 
   describe('createCalendar()', () => {
     it('should map a created calendar and add it to the start of the cache', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto({ id: 'existing' })]);
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.create.and.resolveTo(createMinAdventCalendarDto({ id: 'created' }));
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockResolvedValue([createMinAdventCalendarDto({ id: 'existing' })]);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.create.mockResolvedValue(createMinAdventCalendarDto({ id: 'created' }));
       await service.loadCalendars();
 
       const result = await service.createCalendar({ recipientName: 'Alex', title: 'Neu', year: 2026 });
@@ -56,7 +56,7 @@ describe('MinAdventCalendarService', () => {
 
   describe('getCalendar()', () => {
     it('should get and map a calendar by id', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.get.and.resolveTo(createMinAdventCalendarDto());
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.get.mockResolvedValue(createMinAdventCalendarDto());
 
       const result = await service.getCalendar('calendar-id');
 
@@ -67,11 +67,11 @@ describe('MinAdventCalendarService', () => {
 
   describe('deleteCalendar()', () => {
     it('removes a calendar from the cached list after the repository confirms deletion', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockResolvedValue([
         createMinAdventCalendarDto({ id: 'to-delete', version: 4 }),
         createMinAdventCalendarDto({ id: 'keep' }),
       ]);
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.delete.and.resolveTo(undefined);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
       await service.loadCalendars();
 
       await service.deleteCalendar('to-delete', 4);
@@ -81,11 +81,11 @@ describe('MinAdventCalendarService', () => {
     });
 
     it('keeps the cached calendar when deletion fails', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto({ id: 'to-delete' })]);
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.delete.and.rejectWith(new Error('Version conflict'));
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockResolvedValue([createMinAdventCalendarDto({ id: 'to-delete' })]);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.delete.mockRejectedValue(new Error('Version conflict'));
       await service.loadCalendars();
 
-      await expectAsync(service.deleteCalendar('to-delete', 1)).toBeRejected();
+      await expect(service.deleteCalendar('to-delete', 1)).rejects.toThrow();
 
       expect(service.calendars().map((calendar) => calendar.id)).toEqual(['to-delete']);
     });
@@ -93,7 +93,7 @@ describe('MinAdventCalendarService', () => {
 
   describe('getSharedCalendar()', () => {
     it('should pass the shared token to the repository', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
 
       const result = await service.getSharedCalendar('shared-token');
 
@@ -106,7 +106,7 @@ describe('MinAdventCalendarService', () => {
     it('should load and map calendars into the signal cache', async () => {
       const first = createMinAdventCalendarDto({ id: 'first-calendar' });
       const second = createMinAdventCalendarDto({ id: 'second-calendar' });
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([first, second]);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockResolvedValue([first, second]);
 
       await service.loadCalendars();
 
@@ -117,8 +117,10 @@ describe('MinAdventCalendarService', () => {
 
   describe('updateCalendar()', () => {
     it('should replace the matching cached calendar when updating it', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto()]);
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.update.and.resolveTo(createMinAdventCalendarDto({ title: 'Aktualisiert' }));
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockResolvedValue([createMinAdventCalendarDto()]);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.update.mockResolvedValue(
+        createMinAdventCalendarDto({ title: 'Aktualisiert' }),
+      );
       await service.loadCalendars();
 
       const result = await service.updateCalendar('calendar-id', { expectedVersion: 1, title: 'Aktualisiert' });
@@ -129,15 +131,15 @@ describe('MinAdventCalendarService', () => {
       });
 
       expect(result.title).toBe('Aktualisiert');
-      expect(service.calendars()).toHaveSize(1);
+      expect(service.calendars()).toHaveLength(1);
       expect(service.calendars()[0].title).toBe('Aktualisiert');
     });
   });
 
   describe('updateStatus()', () => {
     it('updates the calendar status and version in the cache', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto()]);
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus.and.resolveTo(
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockResolvedValue([createMinAdventCalendarDto()]);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.updateStatus.mockResolvedValue(
         createMinAdventCalendarDto({ status: 'ARCHIVED', published: true, version: 2 }),
       );
       await service.loadCalendars();
@@ -155,8 +157,8 @@ describe('MinAdventCalendarService', () => {
 
   describe('updateDoor()', () => {
     it('adopts the door status and global version in the calendar cache', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto()]);
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoor.and.resolveTo({
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockResolvedValue([createMinAdventCalendarDto()]);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoor.mockResolvedValue({
         day: 1,
         status: 'FILLED',
         version: 2,
@@ -180,8 +182,8 @@ describe('MinAdventCalendarService', () => {
 
   describe('closeDoor()', () => {
     it('sets the door back to FILLED and updates the cached version', async () => {
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.and.resolveTo([createMinAdventCalendarDto()]);
-      MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoorStatus.and.resolveTo({
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.getAll.mockResolvedValue([createMinAdventCalendarDto()]);
+      MINADVENT_CALENDAR_REPOSITORY_MOCK.updateDoorStatus.mockResolvedValue({
         day: 2,
         status: 'FILLED',
         version: 2,

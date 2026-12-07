@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -16,7 +17,7 @@ import { MinRpsMultiplayerComponent } from './minrps-multiplayer.component';
 describe('MinRpsMultiplayerComponent', () => {
   let component: MinRpsMultiplayerComponent;
   let fixture: ComponentFixture<MinRpsMultiplayerComponent>;
-  let clipboardWriteTextSpy: jasmine.Spy;
+  let clipboardWriteTextSpy: Mock;
 
   const createViewModel = (overrides: Partial<MinRpsMultiplayerViewModel> = {}): MinRpsMultiplayerViewModel => {
     const vm = new MinRpsMultiplayerViewModel();
@@ -35,7 +36,7 @@ describe('MinRpsMultiplayerComponent', () => {
   };
 
   beforeEach(async () => {
-    clipboardWriteTextSpy = jasmine.createSpy('writeText').and.returnValue(Promise.resolve());
+    clipboardWriteTextSpy = vi.fn().mockName('writeText').mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
@@ -43,17 +44,17 @@ describe('MinRpsMultiplayerComponent', () => {
       },
     });
 
-    MINRPS_GAME_SERVICE_MOCK.gameExistByID.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToMinRpsOverview.calls.reset();
+    MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToMinRpsOverview.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel());
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.connect.calls.reset();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.disconnect.calls.reset();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.joinGame.calls.reset();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.leaveGame.calls.reset();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame.calls.reset();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.selectMove.calls.reset();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.setGameId.calls.reset();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.playGame.calls.reset();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.connect.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.disconnect.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.joinGame.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.leaveGame.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.selectMove.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.setGameId.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.playGame.mockClear();
 
     const mockActivatedRoute = {
       snapshot: {
@@ -62,7 +63,7 @@ describe('MinRpsMultiplayerComponent', () => {
       queryParams: of({ id: 'test-id' }),
     };
 
-    MINRPS_GAME_SERVICE_MOCK.gameExistByID.and.returnValue(Promise.resolve(true));
+    MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
       imports: [MinRpsMultiplayerComponent],
@@ -110,13 +111,13 @@ describe('MinRpsMultiplayerComponent', () => {
     });
 
     it('should navigate away if game does not exist', async () => {
-      MINRPS_GAME_SERVICE_MOCK.gameExistByID.and.returnValue(Promise.resolve(false));
+      MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockResolvedValue(false);
       await component['checkGameExists']('non-existent-id');
       expect(ROUTING_SERVICE_MOCK.navigateToMinRpsOverview).toHaveBeenCalled();
     });
 
     it('should not navigate away if game exists', async () => {
-      MINRPS_GAME_SERVICE_MOCK.gameExistByID.and.returnValue(Promise.resolve(true));
+      MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockResolvedValue(true);
       await component['checkGameExists']('test-id');
       expect(ROUTING_SERVICE_MOCK.navigateToMinRpsOverview).not.toHaveBeenCalled();
     });
@@ -136,7 +137,7 @@ describe('MinRpsMultiplayerComponent', () => {
     it('should resolve any pending canDeactivate promise with false', async () => {
       const promise = component.canDeactivate();
       component.ngOnDestroy();
-      await expectAsync(promise).toBeResolvedTo(false);
+      await expect(promise).resolves.toEqual(false);
     });
   });
 
@@ -192,7 +193,7 @@ describe('MinRpsMultiplayerComponent', () => {
         '[data-testid="result-history-item"]',
       );
 
-      expect(historyItems).toHaveSize(2);
+      expect(historyItems).toHaveLength(2);
     });
   });
 
@@ -317,14 +318,14 @@ describe('MinRpsMultiplayerComponent', () => {
     it('should resolve previous pending promise with false when called again', async () => {
       const firstPromise = component.canDeactivate();
       component.canDeactivate();
-      await expectAsync(firstPromise).toBeResolvedTo(false);
+      await expect(firstPromise).resolves.toEqual(false);
     });
 
     it('should resolve immediately with true when game is non-existent', async () => {
-      MINRPS_GAME_SERVICE_MOCK.gameExistByID.and.returnValue(Promise.resolve(false));
+      MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockResolvedValue(false);
       await component['checkGameExists']('non-existent-id');
       const result = component.canDeactivate();
-      await expectAsync(result).toBeResolvedTo(true);
+      await expect(result).resolves.toEqual(true);
       expect(component.isLeaveDialogOpen()).toBe(false);
     });
   });
@@ -340,7 +341,7 @@ describe('MinRpsMultiplayerComponent', () => {
     it('should resolve canDeactivate promise with true', async () => {
       const promise = component.canDeactivate();
       component.confirmLeave();
-      await expectAsync(promise).toBeResolvedTo(true);
+      await expect(promise).resolves.toEqual(true);
     });
   });
 
@@ -355,7 +356,7 @@ describe('MinRpsMultiplayerComponent', () => {
     it('should resolve canDeactivate promise with false', async () => {
       const promise = component.canDeactivate();
       component.cancelLeave();
-      await expectAsync(promise).toBeResolvedTo(false);
+      await expect(promise).resolves.toEqual(false);
     });
   });
 

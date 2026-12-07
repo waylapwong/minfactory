@@ -26,10 +26,10 @@ describe('MinRpsGameService', () => {
     });
 
   beforeEach(() => {
-    MINRPS_GAME_REPOSITORY_MOCK.create.calls.reset();
-    MINRPS_GAME_REPOSITORY_MOCK.delete.calls.reset();
-    MINRPS_GAME_REPOSITORY_MOCK.get.calls.reset();
-    MINRPS_GAME_REPOSITORY_MOCK.getAll.calls.reset();
+    MINRPS_GAME_REPOSITORY_MOCK.create.mockClear();
+    MINRPS_GAME_REPOSITORY_MOCK.delete.mockClear();
+    MINRPS_GAME_REPOSITORY_MOCK.get.mockClear();
+    MINRPS_GAME_REPOSITORY_MOCK.getAll.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -54,7 +54,7 @@ describe('MinRpsGameService', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_GAME_REPOSITORY_MOCK.create.and.returnValue(Promise.resolve(mockDto));
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
 
       await service.createGame('Test Game');
 
@@ -77,7 +77,9 @@ describe('MinRpsGameService', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_GAME_REPOSITORY_MOCK.create.and.returnValues(Promise.resolve(mockDto1), Promise.resolve(mockDto2));
+      MINRPS_GAME_REPOSITORY_MOCK.create
+        .mockReturnValueOnce(Promise.resolve(mockDto1))
+        .mockReturnValueOnce(Promise.resolve(mockDto2));
 
       await service.createGame('Test Game 1');
       await service.createGame('Test Game 2');
@@ -98,8 +100,8 @@ describe('MinRpsGameService', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_GAME_REPOSITORY_MOCK.create.and.returnValue(Promise.resolve(mockDto));
-      MINRPS_GAME_REPOSITORY_MOCK.delete.and.returnValue(Promise.resolve());
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
+      MINRPS_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
 
       await service.createGame('Test Game');
       await service.deleteGame('test-id');
@@ -130,12 +132,11 @@ describe('MinRpsGameService', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_GAME_REPOSITORY_MOCK.create.and.returnValues(
-        Promise.resolve(mockDto1),
-        Promise.resolve(mockDto2),
-        Promise.resolve(mockDto3),
-      );
-      MINRPS_GAME_REPOSITORY_MOCK.delete.and.returnValue(Promise.resolve());
+      MINRPS_GAME_REPOSITORY_MOCK.create
+        .mockReturnValueOnce(Promise.resolve(mockDto1))
+        .mockReturnValueOnce(Promise.resolve(mockDto2))
+        .mockReturnValueOnce(Promise.resolve(mockDto3));
+      MINRPS_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
 
       await service.createGame('Test Game 1');
       await service.createGame('Test Game 2');
@@ -156,8 +157,8 @@ describe('MinRpsGameService', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_GAME_REPOSITORY_MOCK.create.and.returnValue(Promise.resolve(mockDto));
-      MINRPS_GAME_REPOSITORY_MOCK.delete.and.returnValue(Promise.reject(createNotFoundError()));
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
+      MINRPS_GAME_REPOSITORY_MOCK.delete.mockRejectedValue(createNotFoundError());
 
       await service.createGame('Test Game');
       await service.deleteGame('test-id');
@@ -174,12 +175,12 @@ describe('MinRpsGameService', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_GAME_REPOSITORY_MOCK.create.and.returnValue(Promise.resolve(mockDto));
-      MINRPS_GAME_REPOSITORY_MOCK.delete.and.returnValue(Promise.reject(createInternalServerError()));
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
+      MINRPS_GAME_REPOSITORY_MOCK.delete.mockRejectedValue(createInternalServerError());
 
       await service.createGame('Test Game');
 
-      await expectAsync(service.deleteGame('test-id')).toBeRejected();
+      await expect(service.deleteGame('test-id')).rejects.toThrow();
       expect(service.games().length).toBe(1);
     });
   });
@@ -193,7 +194,7 @@ describe('MinRpsGameService', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_GAME_REPOSITORY_MOCK.get.and.returnValue(Promise.resolve(mockDto));
+      MINRPS_GAME_REPOSITORY_MOCK.get.mockResolvedValue(mockDto);
 
       const exists = await service.gameExistByID('test-id');
 
@@ -201,7 +202,7 @@ describe('MinRpsGameService', () => {
     });
 
     it('should return false if game does not exist', async () => {
-      MINRPS_GAME_REPOSITORY_MOCK.get.and.returnValue(Promise.reject(createNotFoundError()));
+      MINRPS_GAME_REPOSITORY_MOCK.get.mockRejectedValue(createNotFoundError());
 
       const exists = await service.gameExistByID('test-id');
 
@@ -209,9 +210,9 @@ describe('MinRpsGameService', () => {
     });
 
     it('should rethrow non-not-found errors', async () => {
-      MINRPS_GAME_REPOSITORY_MOCK.get.and.returnValue(Promise.reject(createInternalServerError()));
+      MINRPS_GAME_REPOSITORY_MOCK.get.mockRejectedValue(createInternalServerError());
 
-      await expectAsync(service.gameExistByID('test-id')).toBeRejected();
+      await expect(service.gameExistByID('test-id')).rejects.toThrow();
     });
   });
 
@@ -233,7 +234,7 @@ describe('MinRpsGameService', () => {
           playerCount: 0,
         },
       ];
-      MINRPS_GAME_REPOSITORY_MOCK.getAll.and.returnValue(Promise.resolve(mockDtos));
+      MINRPS_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue(mockDtos);
 
       await service.refreshGames();
 

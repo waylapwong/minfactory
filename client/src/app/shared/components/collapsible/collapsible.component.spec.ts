@@ -5,7 +5,7 @@ import { CollapsibleComponent } from './collapsible.component';
 
 @Component({
   template: `
-    <min-collapsible [backgroundColor]="backgroundColor">
+    <min-collapsible>
       <span collapsible-title>Gefahrenzone</span>
       <button type="button">Account löschen</button>
     </min-collapsible>
@@ -32,7 +32,7 @@ describe('CollapsibleComponent', () => {
     const details: HTMLDetailsElement = fixture.nativeElement.querySelector('details');
     const summary: HTMLElement = fixture.nativeElement.querySelector('summary');
 
-    expect(details.open).toBeFalse();
+    expect(details.open).toBe(false);
     expect(summary.textContent).toContain('Gefahrenzone');
     expect(summary.tabIndex).toBe(0);
     expect(details.querySelector('button')?.textContent).toContain('Account löschen');
@@ -43,10 +43,10 @@ describe('CollapsibleComponent', () => {
     const summary: HTMLElement = fixture.nativeElement.querySelector('summary');
 
     summary.click();
-    expect(details.open).toBeTrue();
+    expect(details.open).toBe(true);
 
     summary.click();
-    expect(details.open).toBeFalse();
+    expect(details.open).toBe(false);
   });
 
   it('should apply each supported background color', () => {
@@ -64,7 +64,7 @@ describe('CollapsibleComponent', () => {
       colorFixture.detectChanges();
 
       const card: HTMLDivElement = colorFixture.nativeElement.querySelector('min-card > div');
-      expect(card.classList.contains(expectedClass)).toBeTrue();
+      expect(card.classList.contains(expectedClass)).toBe(true);
       colorFixture.destroy();
     }
   });

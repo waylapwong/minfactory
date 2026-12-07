@@ -29,11 +29,11 @@ describe('MinRpsPayloadMapper', () => {
       expect(domain.player1.id).toBe('player-1');
       expect(domain.player1.name).toBe('Alice');
       expect(domain.player1.move).toBe(MinRpsMove.Rock);
-      expect(domain.player1.hasSelectedMove).toBeTrue();
+      expect(domain.player1.hasSelectedMove).toBe(true);
       expect(domain.player2.id).toBe('player-2');
       expect(domain.player2.name).toBe('Bob');
       expect(domain.player2.move).toBe(MinRpsMove.None);
-      expect(domain.player2.hasSelectedMove).toBeFalse();
+      expect(domain.player2.hasSelectedMove).toBe(false);
       expect(domain.result).toBe(MinRpsResult.Player1);
       expect(domain.resultHistory).toEqual([MinRpsResult.Player1, MinRpsResult.Draw]);
     });

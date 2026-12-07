@@ -27,9 +27,9 @@ describe('AppComponent', () => {
     }).compileComponents();
 
     AUTHENTICATION_SERVICE_MOCK.setCurrentUser(null);
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.calls.reset();
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockClear();
     MINFACTORY_USER_SERVICE_MOCK.setProfile(null);
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.and.callFake(async (): Promise<void> => {
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockImplementation(async (): Promise<void> => {
       if (MINFACTORY_USER_SERVICE_MOCK.profileViewModel()) {
         return;
       }
@@ -74,7 +74,7 @@ describe('AppComponent', () => {
   });
 
   it('should silently catch error when ensureProfileLoaded fails', async () => {
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.and.rejectWith(new Error('profile load failed'));
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockRejectedValue(new Error('profile load failed'));
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
 
@@ -99,7 +99,7 @@ describe('AppComponent', () => {
     contextService.app.set(AppName.MinFactory);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.isInMinFactory()).toBeTrue();
+    expect(fixture.componentInstance.isInMinFactory()).toBe(true);
   });
 
   it('should return false for isInMinFactory when app is not MinFactory', () => {
@@ -108,6 +108,6 @@ describe('AppComponent', () => {
     contextService.app.set(AppName.MinRps);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.isInMinFactory()).toBeFalse();
+    expect(fixture.componentInstance.isInMinFactory()).toBe(false);
   });
 });

@@ -7,5 +7,5 @@ export const MINADVENT_ACTIVATED_ROUTE_MOCK = {
 };
 
 export const MINADVENT_ROUTER_MOCK = {
-  navigate: jasmine.createSpy('navigate').and.resolveTo(true),
+  navigate: vi.fn().mockName('navigate').mockResolvedValue(true),
 };

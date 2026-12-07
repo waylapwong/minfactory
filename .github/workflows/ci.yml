@@ -30,23 +30,6 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: ${{ matrix.app.path }}/package-lock.json
-      - name: Set up Chrome
-        if: matrix.app.name == 'Frontend'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libnss3 \
-            libxss1 \
-            libasound2t64 \
-            libatk1.0-0 \
-            libatk-bridge2.0-0 \
-            libcups2 \
-            libxkbcommon0 \
-            libxcomposite1 \
-            libxrandr2 \
-            libgbm1 \
-            libgtk-3-0 \
-            fonts-liberation
       - name: Install Dependencies
         run: npm ci
       - name: Lint

@@ -38,7 +38,7 @@ describe('RequestIdInterceptor', () => {
 
     const request = httpTestingController.expectOne('/api/test');
 
-    expect(request.request.headers.has('X-Request-Id')).toBeTrue();
+    expect(request.request.headers.has('X-Request-Id')).toBe(true);
 
     request.flush({});
     await responsePromise;

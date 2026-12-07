@@ -23,7 +23,7 @@ describe('CardButtonComponent', () => {
 
   describe('emitClosed()', () => {
     it('should emit closed event', () => {
-      const spy = jasmine.createSpy('closed');
+      const spy = vi.fn().mockName('closed');
       component.closed.subscribe(spy);
       component.emitClosed();
       expect(spy).toHaveBeenCalled();
@@ -33,13 +33,13 @@ describe('CardButtonComponent', () => {
   describe('closeOnEscape()', () => {
     it('should emit closed when the dialog is open', () => {
       fixture.componentRef.setInput('isOpen', true);
-      const spy = jasmine.createSpy('closed');
+      const spy = vi.fn().mockName('closed');
       component.closed.subscribe(spy);
       const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
 
       component.closeOnEscape(event);
 
-      expect(event.defaultPrevented).toBeTrue();
+      expect(event.defaultPrevented).toBe(true);
       expect(spy).toHaveBeenCalled();
     });
   });

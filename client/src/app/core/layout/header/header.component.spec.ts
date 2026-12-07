@@ -77,7 +77,7 @@ describe('HeaderComponent', () => {
   describe('isInMinAdvent computed signal', () => {
     it('should return true when app is MinAdvent', () => {
       contextService.app.set(AppName.MinAdvent);
-      expect(component.isInMinAdvent()).toBeTrue();
+      expect(component.isInMinAdvent()).toBe(true);
     });
   });
 
@@ -169,7 +169,7 @@ describe('HeaderComponent', () => {
 
     it('should render account icon when user is authenticated', () => {
       AUTHENTICATION_SERVICE_MOCK.setCurrentUser({
-        getIdToken: jasmine.createSpy('getIdToken').and.resolveTo('firebase-token'),
+        getIdToken: vi.fn().mockName('getIdToken').mockResolvedValue('firebase-token'),
       } as unknown as FirebaseUser);
       fixture.detectChanges();
 
@@ -191,7 +191,7 @@ describe('HeaderComponent', () => {
 
     it('should return profile route when user is authenticated', () => {
       AUTHENTICATION_SERVICE_MOCK.setCurrentUser({
-        getIdToken: jasmine.createSpy('getIdToken').and.resolveTo('token'),
+        getIdToken: vi.fn().mockName('getIdToken').mockResolvedValue('token'),
       } as unknown as FirebaseUser);
       fixture.detectChanges();
       expect(component.accountRouterLink()).toEqual(['', 'profile']);
@@ -207,19 +207,19 @@ describe('HeaderComponent', () => {
 
   describe('isInProfile', () => {
     it('should return false when not on profile route', () => {
-      expect(component.isInProfile()).toBeFalse();
+      expect(component.isInProfile()).toBe(false);
     });
   });
 
   describe('isInRegister', () => {
     it('should return false when not on register route', () => {
-      expect(component.isInRegister()).toBeFalse();
+      expect(component.isInRegister()).toBe(false);
     });
   });
 
   describe('isInLogin', () => {
     it('should return false when not on login route', () => {
-      expect(component.isInLogin()).toBeFalse();
+      expect(component.isInLogin()).toBe(false);
     });
   });
 });

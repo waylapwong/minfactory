@@ -11,22 +11,22 @@ describe('leaveGameGuard', () => {
 
   it('should call canDeactivate on the component', async () => {
     const mockComponent: CanLeaveGame = {
-      canDeactivate: jasmine.createSpy('canDeactivate').and.returnValue(Promise.resolve(true)),
+      canDeactivate: vi.fn().mockName('canDeactivate').mockResolvedValue(true),
     };
 
     const result = leaveGameGuard(mockComponent as any, null as any, null as any, null as any);
 
     expect(mockComponent.canDeactivate).toHaveBeenCalled();
-    await expectAsync(result as Promise<boolean>).toBeResolvedTo(true);
+    await expect(result as Promise<boolean>).resolves.toEqual(true);
   });
 
   it('should return false when canDeactivate resolves to false', async () => {
     const mockComponent: CanLeaveGame = {
-      canDeactivate: jasmine.createSpy('canDeactivate').and.returnValue(Promise.resolve(false)),
+      canDeactivate: vi.fn().mockName('canDeactivate').mockResolvedValue(false),
     };
 
     const result = leaveGameGuard(mockComponent as any, null as any, null as any, null as any);
 
-    await expectAsync(result as Promise<boolean>).toBeResolvedTo(false);
+    await expect(result as Promise<boolean>).resolves.toEqual(false);
   });
 });

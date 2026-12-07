@@ -10,7 +10,7 @@ describe('MinRpsSingleplayerService', () => {
   const PUFFER_TIME = 2000;
 
   beforeEach(() => {
-    MINRPS_PLAY_REPOSITORY_MOCK.play.calls.reset();
+    MINRPS_PLAY_REPOSITORY_MOCK.play.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -58,13 +58,11 @@ describe('MinRpsSingleplayerService', () => {
     });
 
     it('should reset result history when requested', async () => {
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(
-        Promise.resolve({
-          player1Move: MinRpsMove.Rock,
-          player2Move: MinRpsMove.Scissors,
-          result: MinRpsResult.Player1,
-        }),
-      );
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue({
+        player1Move: MinRpsMove.Rock,
+        player2Move: MinRpsMove.Scissors,
+        result: MinRpsResult.Player1,
+      });
 
       await service.playGame(MinRpsMove.Rock);
       service.setupNewGame(true);
@@ -75,11 +73,11 @@ describe('MinRpsSingleplayerService', () => {
 
   describe('playGame()', () => {
     beforeEach(() => {
-      jasmine.clock().install();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
     });
 
     it('should set player1Move from player1SelectedMove', async () => {
@@ -88,7 +86,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Scissors,
         result: MinRpsResult.Player1,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Rock);
 
@@ -102,7 +100,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Rock,
         result: MinRpsResult.Player1,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Paper);
 
@@ -117,7 +115,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Paper,
         result: MinRpsResult.Player1,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Scissors);
 
@@ -134,7 +132,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Paper,
         result: MinRpsResult.Player2,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Rock);
 
@@ -149,7 +147,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Rock,
         result: MinRpsResult.Draw,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Rock);
 
@@ -164,13 +162,13 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Scissors,
         result: MinRpsResult.Player1,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Rock);
 
       expect(service.game().result).toBe(MinRpsResult.Player1);
 
-      jasmine.clock().tick(PUFFER_TIME);
+      vi.advanceTimersByTime(PUFFER_TIME);
 
       const game = service.game();
       expect(game.player1Move).toBe(MinRpsMove.None);
@@ -185,11 +183,11 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Scissors,
         result: MinRpsResult.Player1,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Rock);
 
-      jasmine.clock().tick(PUFFER_TIME - 100);
+      vi.advanceTimersByTime(PUFFER_TIME - 100);
 
       const game = service.game();
       expect(game.result).toBe(MinRpsResult.Player1);
@@ -210,7 +208,7 @@ describe('MinRpsSingleplayerService', () => {
         { player1Move: MinRpsMove.Rock, player2Move: MinRpsMove.Scissors, result: MinRpsResult.Player1 },
         { player1Move: MinRpsMove.Rock, player2Move: MinRpsMove.Rock, result: MinRpsResult.Draw },
       ];
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.callFake(async () => mockResults.shift() as MinRpsPlayResultDto);
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockImplementation(async () => mockResults.shift() as MinRpsPlayResultDto);
 
       for (let i = 0; i < 11; i++) {
         await service.playGame(MinRpsMove.Rock);
@@ -236,7 +234,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Paper,
         result: MinRpsResult.Player2,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Rock);
 
@@ -252,7 +250,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Scissors,
         result: MinRpsResult.Player2,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Paper);
 
@@ -268,7 +266,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Rock,
         result: MinRpsResult.Player2,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Scissors);
 
@@ -284,7 +282,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.None,
         result: MinRpsResult.None,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Rock);
 
@@ -299,7 +297,7 @@ describe('MinRpsSingleplayerService', () => {
         player2Move: MinRpsMove.Scissors,
         result: MinRpsResult.Player1,
       };
-      MINRPS_PLAY_REPOSITORY_MOCK.play.and.returnValue(Promise.resolve(mockResult));
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockResolvedValue(mockResult);
 
       await service.playGame(MinRpsMove.Rock);
 

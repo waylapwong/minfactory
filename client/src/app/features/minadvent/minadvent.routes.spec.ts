@@ -13,9 +13,9 @@ describe('MINADVENT_ROUTES', () => {
       (route) => route.path === MinAdventPath.Root || route.path === MinAdventPath.Calendar,
     );
 
-    expect(privateRoutes).toHaveSize(2);
+    expect(privateRoutes).toHaveLength(2);
     for (const route of privateRoutes) {
-      expect(route.canActivate).toHaveSize(2);
+      expect(route.canActivate).toHaveLength(2);
       expect(route.data?.['role']).toBe('admin');
     }
   });

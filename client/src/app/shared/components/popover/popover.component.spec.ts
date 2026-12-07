@@ -30,7 +30,7 @@ describe('PopoverComponent', () => {
     const popover: HTMLElement | null = fixture.nativeElement.querySelector('[role="tooltip"]');
 
     expect(popover).not.toBeNull();
-    expect(popover?.classList.contains('opacity-0')).toBeFalse();
+    expect(popover?.classList.contains('opacity-0')).toBe(false);
     expect(popover?.textContent?.trim()).toBe('Hilfetext');
   });
 
@@ -42,7 +42,7 @@ describe('PopoverComponent', () => {
     const popover: HTMLElement | null = fixture.nativeElement.querySelector('[role="tooltip"]');
 
     expect(popover).not.toBeNull();
-    expect(popover?.classList.contains('opacity-0')).toBeTrue();
+    expect(popover?.classList.contains('opacity-0')).toBe(true);
   });
 
   it('should toggle pinned state and visibility on click', () => {
@@ -51,14 +51,14 @@ describe('PopoverComponent', () => {
     host.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
 
-    expect(component.isPinnedByClick()).toBeTrue();
-    expect(component.isVisible()).toBeTrue();
+    expect(component.isPinnedByClick()).toBe(true);
+    expect(component.isVisible()).toBe(true);
 
     host.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
 
-    expect(component.isPinnedByClick()).toBeFalse();
-    expect(component.isVisible()).toBeFalse();
+    expect(component.isPinnedByClick()).toBe(false);
+    expect(component.isVisible()).toBe(false);
   });
 
   it('should close on escape key', () => {
@@ -69,8 +69,8 @@ describe('PopoverComponent', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
 
-    expect(component.isPinnedByClick()).toBeFalse();
-    expect(component.isVisible()).toBeFalse();
+    expect(component.isPinnedByClick()).toBe(false);
+    expect(component.isVisible()).toBe(false);
   });
 
   it('should close on outside click', () => {
@@ -81,8 +81,8 @@ describe('PopoverComponent', () => {
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
 
-    expect(component.isPinnedByClick()).toBeFalse();
-    expect(component.isVisible()).toBeFalse();
+    expect(component.isPinnedByClick()).toBe(false);
+    expect(component.isVisible()).toBe(false);
   });
 
   it('should not open when disabled', () => {
@@ -92,7 +92,7 @@ describe('PopoverComponent', () => {
     component.onMouseEnter();
     fixture.detectChanges();
 
-    expect(component.isVisible()).toBeFalse();
+    expect(component.isVisible()).toBe(false);
   });
 
   it('should keep popover pinned for keyboard activation sequence', () => {
@@ -102,8 +102,8 @@ describe('PopoverComponent', () => {
     host.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
 
-    expect(component.isPinnedByClick()).toBeTrue();
-    expect(component.isVisible()).toBeTrue();
+    expect(component.isPinnedByClick()).toBe(true);
+    expect(component.isVisible()).toBe(true);
   });
 
   describe('onFocusOut()', () => {
@@ -115,7 +115,7 @@ describe('PopoverComponent', () => {
       component.onFocusOut(focusEvent);
       fixture.detectChanges();
 
-      expect(component.isVisible()).toBeFalse();
+      expect(component.isVisible()).toBe(false);
     });
 
     it('should keep popover open when focus moves within the host element', () => {
@@ -129,7 +129,7 @@ describe('PopoverComponent', () => {
       component.onFocusOut(focusEvent);
       fixture.detectChanges();
 
-      expect(component.isVisible()).toBeTrue();
+      expect(component.isVisible()).toBe(true);
     });
 
     it('should keep popover open when pinned and focus moves outside', () => {
@@ -141,7 +141,7 @@ describe('PopoverComponent', () => {
       component.onFocusOut(focusEvent);
       fixture.detectChanges();
 
-      expect(component.isVisible()).toBeTrue();
+      expect(component.isVisible()).toBe(true);
     });
 
     it('should handle null relatedTarget in onFocusOut', () => {
@@ -152,7 +152,7 @@ describe('PopoverComponent', () => {
       component.onFocusOut(focusEvent);
       fixture.detectChanges();
 
-      expect(component.isVisible()).toBeFalse();
+      expect(component.isVisible()).toBe(false);
     });
   });
 
@@ -166,8 +166,8 @@ describe('PopoverComponent', () => {
       component.onDocumentClick(nonNodeEvent);
       fixture.detectChanges();
 
-      expect(component.isVisible()).toBeTrue();
-      expect(component.isPinnedByClick()).toBeTrue();
+      expect(component.isVisible()).toBe(true);
+      expect(component.isPinnedByClick()).toBe(true);
     });
 
     it('should not close popover when document click is inside host element', () => {
@@ -182,7 +182,7 @@ describe('PopoverComponent', () => {
       component.onDocumentClick(insideEvent);
       fixture.detectChanges();
 
-      expect(component.isVisible()).toBeTrue();
+      expect(component.isVisible()).toBe(true);
     });
   });
 });

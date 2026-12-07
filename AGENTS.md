@@ -158,7 +158,7 @@ Referenzimplementierungen:
 
 - Für neue oder geänderte Logik Unit-Tests ergänzen.
 - Bestehende Testmethodik des jeweiligen Projekts verwenden:
-  - Frontend: Jasmine, Karma und Angular TestBed.
+  - Frontend: Vitest und Angular TestBed.
   - Backend: Jest und bei Bedarf NestJS TestingModule.
 - Bestehende Mock-Strukturen verwenden.
 - Keine Inline-Mocks; bestehende zentralisierte Test-Doubles bevorzugen.

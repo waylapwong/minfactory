@@ -6,23 +6,33 @@ const cachedProfile: WritableSignal<MinFactoryProfileViewModel | null> = signal(
 
 export const MINFACTORY_USER_SERVICE_MOCK = {
   profileViewModel: computed((): MinFactoryProfileViewModel | null => cachedProfile()),
-  setProfile: jasmine
-    .createSpy('setProfile')
-    .and.callFake((profile: MinFactoryProfileViewModel | null) => cachedProfile.set(profile)),
-  loadProfile: jasmine.createSpy('loadProfile').and.callFake(async (): Promise<void> => {
-    MINFACTORY_USER_SERVICE_MOCK.setProfile({
-      createdAt: '19. März 2026',
-      email: 'user@example.com',
-      role: MinFactoryRole.User,
-    } as MinFactoryProfileViewModel);
-  }),
-  clearUserCache: jasmine.createSpy('clearUserCache').and.callFake(() => {
-    MINFACTORY_USER_SERVICE_MOCK.setProfile(null);
-  }),
-  ensureProfileLoaded: jasmine.createSpy('ensureProfileLoaded').and.callFake(async (): Promise<void> => {
-    if (cachedProfile()) {
-      return;
-    }
-    await MINFACTORY_USER_SERVICE_MOCK.loadProfile();
-  }),
+  setProfile: vi
+    .fn()
+    .mockName('setProfile')
+    .mockImplementation((profile: MinFactoryProfileViewModel | null) => cachedProfile.set(profile)),
+  loadProfile: vi
+    .fn()
+    .mockName('loadProfile')
+    .mockImplementation(async (): Promise<void> => {
+      MINFACTORY_USER_SERVICE_MOCK.setProfile({
+        createdAt: '19. März 2026',
+        email: 'user@example.com',
+        role: MinFactoryRole.User,
+      } as MinFactoryProfileViewModel);
+    }),
+  clearUserCache: vi
+    .fn()
+    .mockName('clearUserCache')
+    .mockImplementation(() => {
+      MINFACTORY_USER_SERVICE_MOCK.setProfile(null);
+    }),
+  ensureProfileLoaded: vi
+    .fn()
+    .mockName('ensureProfileLoaded')
+    .mockImplementation(async (): Promise<void> => {
+      if (cachedProfile()) {
+        return;
+      }
+      await MINFACTORY_USER_SERVICE_MOCK.loadProfile();
+    }),
 };

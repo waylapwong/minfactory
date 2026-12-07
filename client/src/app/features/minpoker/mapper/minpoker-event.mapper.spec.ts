@@ -43,7 +43,7 @@ describe('MinPokerEventMapper', () => {
       const domain = MinPokerEventMapper.toDomain(event);
 
       expect(domain.players.length).toBe(4);
-      expect(domain.players.every((p) => p === null)).toBeTrue();
+      expect(domain.players.every((p) => p === null)).toBe(true);
     });
 
     it('should place players at the correct seat index', () => {
@@ -64,10 +64,10 @@ describe('MinPokerEventMapper', () => {
 
       const domain = MinPokerEventMapper.toDomain(event);
 
-      expect(domain.players[0]).toEqual(jasmine.objectContaining({ id: 'p1', name: 'Alice', seat: 0, stack: 200 }));
+      expect(domain.players[0]).toEqual(expect.objectContaining({ id: 'p1', name: 'Alice', seat: 0, stack: 200 }));
       expect(domain.players[1]).toBeNull();
       expect(domain.players[2]).toBeNull();
-      expect(domain.players[3]).toEqual(jasmine.objectContaining({ id: 'p2', name: 'Bob', seat: 3, stack: 150 }));
+      expect(domain.players[3]).toEqual(expect.objectContaining({ id: 'p2', name: 'Bob', seat: 3, stack: 150 }));
       expect(domain.players[4]).toBeNull();
       expect(domain.players[5]).toBeNull();
     });

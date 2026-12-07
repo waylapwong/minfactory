@@ -9,8 +9,8 @@ describe('MinFactoryUserService', () => {
   let service: MinFactoryUserService;
 
   beforeEach(() => {
-    MINFACTORY_USER_REPOSITORY_MOCK.get.calls.reset();
-    MINFACTORY_USER_REPOSITORY_MOCK.get.and.callFake(async () => ({
+    MINFACTORY_USER_REPOSITORY_MOCK.get.mockClear();
+    MINFACTORY_USER_REPOSITORY_MOCK.get.mockImplementation(async () => ({
       createdAt: '2026-03-19T10:00:00.000Z',
       email: 'user@example.com',
     }));
@@ -36,12 +36,10 @@ describe('MinFactoryUserService', () => {
 
   describe('loadProfile()', () => {
     it('should map repository dto to cached profile viewmodel', async () => {
-      MINFACTORY_USER_REPOSITORY_MOCK.get.and.returnValue(
-        Promise.resolve({
-          createdAt: '2026-03-19T10:00:00.000Z',
-          email: 'user@example.com',
-        }),
-      );
+      MINFACTORY_USER_REPOSITORY_MOCK.get.mockResolvedValue({
+        createdAt: '2026-03-19T10:00:00.000Z',
+        email: 'user@example.com',
+      });
 
       await service.loadProfile();
 
@@ -51,9 +49,9 @@ describe('MinFactoryUserService', () => {
     });
 
     it('should throw error when repository fails', async () => {
-      MINFACTORY_USER_REPOSITORY_MOCK.get.and.returnValue(Promise.reject(new Error('Unauthorized')));
+      MINFACTORY_USER_REPOSITORY_MOCK.get.mockRejectedValue(new Error('Unauthorized'));
 
-      await expectAsync(service.loadProfile()).toBeRejectedWithError('Unauthorized');
+      await expect(service.loadProfile()).rejects.toThrowError('Unauthorized');
     });
   });
 
@@ -77,7 +75,7 @@ describe('MinFactoryUserService', () => {
 
     it('should not reload profile when cache already exists', async () => {
       await service.loadProfile();
-      MINFACTORY_USER_REPOSITORY_MOCK.get.calls.reset();
+      MINFACTORY_USER_REPOSITORY_MOCK.get.mockClear();
 
       await service.ensureProfileLoaded();
 
@@ -86,7 +84,7 @@ describe('MinFactoryUserService', () => {
 
     it('should discard a stale profile request and load the current profile after the cache is cleared', async () => {
       let resolveStaleProfile!: (profile: MinFactoryUserDto) => void;
-      MINFACTORY_USER_REPOSITORY_MOCK.get.and.returnValue(
+      MINFACTORY_USER_REPOSITORY_MOCK.get.mockReturnValue(
         new Promise<MinFactoryUserDto>((resolve) => {
           resolveStaleProfile = resolve;
         }),
@@ -94,7 +92,7 @@ describe('MinFactoryUserService', () => {
       const staleProfileRequest = service.ensureProfileLoaded();
 
       service.clearUserCache();
-      MINFACTORY_USER_REPOSITORY_MOCK.get.and.resolveTo({
+      MINFACTORY_USER_REPOSITORY_MOCK.get.mockResolvedValue({
         id: 'current',
         createdAt: '2026-03-19T10:00:00.000Z',
         email: 'current@example.com',

@@ -1,5 +1,5 @@
 export const MINPOKER_API_SERVICE_MOCK = {
-  getAllMinPokerGames: jasmine.createSpy('getAllMinPokerGames'),
-  createMinPokerGame: jasmine.createSpy('createMinPokerGame'),
-  deleteMinPokerGame: jasmine.createSpy('deleteMinPokerGame'),
+  getAllMinPokerGames: vi.fn().mockName('getAllMinPokerGames'),
+  createMinPokerGame: vi.fn().mockName('createMinPokerGame'),
+  deleteMinPokerGame: vi.fn().mockName('deleteMinPokerGame'),
 };

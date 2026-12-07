@@ -4,8 +4,8 @@ import { MinRpsSingleplayerViewModel } from '../models/viewmodels/minrps-singlep
 const gameSignal = signal(new MinRpsSingleplayerViewModel());
 
 export const MINRPS_SINGLEPLAYER_SERVICE_MOCK = {
-  playGame: jasmine.createSpy('playGame'),
-  selectMove: jasmine.createSpy('selectMove'),
-  setupNewGame: jasmine.createSpy('setupNewGame'),
+  playGame: vi.fn().mockName('playGame'),
+  selectMove: vi.fn().mockName('selectMove'),
+  setupNewGame: vi.fn().mockName('setupNewGame'),
   game: gameSignal.asReadonly(),
 };

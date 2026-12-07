@@ -32,7 +32,7 @@ describe('MinPokerDomainMapper', () => {
 
       const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'player-1');
 
-      expect(viewModel.isObserver).toBeTrue();
+      expect(viewModel.isObserver).toBe(true);
     });
 
     it('should mark hero as observer when heroId is not seated', () => {
@@ -42,7 +42,7 @@ describe('MinPokerDomainMapper', () => {
 
       const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'player-2');
 
-      expect(viewModel.isObserver).toBeTrue();
+      expect(viewModel.isObserver).toBe(true);
     });
 
     it('should mark hero as not observer when heroId is in players', () => {
@@ -52,7 +52,7 @@ describe('MinPokerDomainMapper', () => {
 
       const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'player-1');
 
-      expect(viewModel.isObserver).toBeFalse();
+      expect(viewModel.isObserver).toBe(false);
     });
 
     it('should map hand to view model', () => {
@@ -87,9 +87,9 @@ describe('MinPokerDomainMapper', () => {
 
       const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, '');
 
-      expect(viewModel.seats[0]).toEqual(jasmine.objectContaining({ id: 'p1', name: 'Alice', seat: 0, stack: 200 }));
+      expect(viewModel.seats[0]).toEqual(expect.objectContaining({ id: 'p1', name: 'Alice', seat: 0, stack: 200 }));
       expect(viewModel.seats[1]).toBeNull();
-      expect(viewModel.seats[2]).toEqual(jasmine.objectContaining({ id: 'p2', name: 'Bob', seat: 2, stack: 150 }));
+      expect(viewModel.seats[2]).toEqual(expect.objectContaining({ id: 'p2', name: 'Bob', seat: 2, stack: 150 }));
     });
 
     it('should create a copy of hand array', () => {
@@ -161,7 +161,7 @@ describe('MinPokerDomainMapper', () => {
       const viewModel = MinPokerDomainMapper.toPublicGamesVm(domains);
 
       expect(viewModel.games).toEqual([
-        jasmine.objectContaining({
+        expect.objectContaining({
           bigBlind: 100,
           createdAt: new Date('2026-01-01T18:00:00.000Z'),
           id: 'game-1',
@@ -171,7 +171,7 @@ describe('MinPokerDomainMapper', () => {
           playerCount: 4,
           smallBlind: 50,
         }),
-        jasmine.objectContaining({
+        expect.objectContaining({
           bigBlind: 20,
           createdAt: new Date('2026-01-02T18:00:00.000Z'),
           id: 'game-2',

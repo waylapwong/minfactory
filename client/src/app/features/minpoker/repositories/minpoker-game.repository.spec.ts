@@ -9,8 +9,8 @@ describe('MinPokerGameRepository', () => {
   let repository: MinPokerGameRepository;
 
   beforeEach(() => {
-    MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames.calls.reset();
-    MINPOKER_API_SERVICE_MOCK.createMinPokerGame.calls.reset();
+    MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames.mockClear();
+    MINPOKER_API_SERVICE_MOCK.createMinPokerGame.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -56,7 +56,7 @@ describe('MinPokerGameRepository', () => {
         },
       ];
 
-      MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames.and.returnValue(of(mockDtos) as any);
+      MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames.mockReturnValue(of(mockDtos) as any);
 
       const result = await repository.getAll('public');
 
@@ -80,7 +80,7 @@ describe('MinPokerGameRepository', () => {
         visibility: 'private',
       };
 
-      MINPOKER_API_SERVICE_MOCK.createMinPokerGame.and.returnValue(of(mockDto) as any);
+      MINPOKER_API_SERVICE_MOCK.createMinPokerGame.mockReturnValue(of(mockDto) as any);
 
       const result = await repository.create('New Game', 'private');
 
@@ -91,7 +91,7 @@ describe('MinPokerGameRepository', () => {
 
   describe('delete()', () => {
     it('should call API delete with game id', async () => {
-      MINPOKER_API_SERVICE_MOCK.deleteMinPokerGame.and.returnValue(of(undefined) as any);
+      MINPOKER_API_SERVICE_MOCK.deleteMinPokerGame.mockReturnValue(of(undefined) as any);
 
       await repository.delete('game-id-1');
 

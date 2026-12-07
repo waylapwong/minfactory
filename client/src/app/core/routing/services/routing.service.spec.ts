@@ -12,7 +12,7 @@ describe('RoutingService', () => {
   let service: RoutingService;
 
   beforeEach(() => {
-    ROUTER_MOCK.navigate.calls.reset();
+    ROUTER_MOCK.navigate.mockClear();
 
     TestBed.configureTestingModule({
       providers: [

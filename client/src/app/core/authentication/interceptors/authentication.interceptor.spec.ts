@@ -21,8 +21,8 @@ describe('AuthenticationInterceptor', () => {
 
   beforeEach(() => {
     AUTHENTICATION_SERVICE_MOCK.setCurrentUser(null);
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.calls.reset();
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.and.resolveTo('firebase-token');
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockClear();
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue('firebase-token');
 
     TestBed.configureTestingModule({
       providers: [
@@ -49,7 +49,9 @@ describe('AuthenticationInterceptor', () => {
 
     const request = httpTestingController.expectOne(`${ENVIRONMENT.API_BASE_PATH}/minfactory`);
 
-    expect(AUTHENTICATION_SERVICE_MOCK.getIdToken).toHaveBeenCalledOnceWith();
+    expect(AUTHENTICATION_SERVICE_MOCK.getIdToken).toHaveBeenCalledTimes(1);
+
+    expect(AUTHENTICATION_SERVICE_MOCK.getIdToken).toHaveBeenCalledWith();
     expect(request.request.headers.get('Authorization')).toBe('Bearer firebase-token');
 
     request.flush({});
@@ -57,7 +59,7 @@ describe('AuthenticationInterceptor', () => {
   });
 
   it('should not attach a header when no firebase token exists', async () => {
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.and.resolveTo(null);
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue(null);
 
     const responsePromise = firstValueFrom(httpClient.get(`${ENVIRONMENT.API_BASE_PATH}/minfactory`));
 
@@ -65,7 +67,7 @@ describe('AuthenticationInterceptor', () => {
 
     const request = httpTestingController.expectOne(`${ENVIRONMENT.API_BASE_PATH}/minfactory`);
 
-    expect(request.request.headers.has('Authorization')).toBeFalse();
+    expect(request.request.headers.has('Authorization')).toBe(false);
 
     request.flush({});
     await responsePromise;
@@ -76,7 +78,7 @@ describe('AuthenticationInterceptor', () => {
     const request = httpTestingController.expectOne('/assets/config.json');
 
     expect(AUTHENTICATION_SERVICE_MOCK.getIdToken).not.toHaveBeenCalled();
-    expect(request.request.headers.has('Authorization')).toBeFalse();
+    expect(request.request.headers.has('Authorization')).toBe(false);
 
     request.flush({});
     await responsePromise;
@@ -101,7 +103,7 @@ describe('AuthenticationInterceptor', () => {
   });
 
   it('should proceed without token when getIdToken throws', async () => {
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.and.rejectWith(new Error('token error'));
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockRejectedValue(new Error('token error'));
 
     const responsePromise = firstValueFrom(httpClient.get(`${ENVIRONMENT.API_BASE_PATH}/minfactory`));
 
@@ -110,7 +112,7 @@ describe('AuthenticationInterceptor', () => {
 
     const request = httpTestingController.expectOne(`${ENVIRONMENT.API_BASE_PATH}/minfactory`);
 
-    expect(request.request.headers.has('Authorization')).toBeFalse();
+    expect(request.request.headers.has('Authorization')).toBe(false);
 
     request.flush({});
     await responsePromise;

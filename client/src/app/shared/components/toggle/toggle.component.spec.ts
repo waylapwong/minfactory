@@ -30,34 +30,34 @@ describe('ToggleComponent', () => {
     it('should set the FormControl value to false', () => {
       component.formControlInput().setValue(true);
       component.setValue(false);
-      expect(component.formControlInput().value).toBeFalse();
+      expect(component.formControlInput().value).toBe(false);
     });
 
     it('should mark the control as dirty', () => {
       component.setValue(false);
-      expect(component.formControlInput().dirty).toBeTrue();
+      expect(component.formControlInput().dirty).toBe(true);
     });
 
     it('should mark the control as touched', () => {
       component.setValue(false);
-      expect(component.formControlInput().touched).toBeTrue();
+      expect(component.formControlInput().touched).toBe(true);
     });
   });
 
   describe('setValue(true)', () => {
     it('should set the FormControl value to true', () => {
       component.setValue(true);
-      expect(component.formControlInput().value).toBeTrue();
+      expect(component.formControlInput().value).toBe(true);
     });
 
     it('should mark the control as dirty', () => {
       component.setValue(true);
-      expect(component.formControlInput().dirty).toBeTrue();
+      expect(component.formControlInput().dirty).toBe(true);
     });
 
     it('should mark the control as touched', () => {
       component.setValue(true);
-      expect(component.formControlInput().touched).toBeTrue();
+      expect(component.formControlInput().touched).toBe(true);
     });
   });
 
@@ -66,7 +66,7 @@ describe('ToggleComponent', () => {
       const control = new FormControl<boolean>({ value: false, disabled: true });
       fixture.componentRef.setInput('formControlInput', control);
       component.setValue(true);
-      expect(component.formControlInput().value).toBeFalse();
+      expect(component.formControlInput().value).toBe(false);
     });
   });
 
@@ -135,7 +135,7 @@ describe('ToggleComponent', () => {
       fixture.detectChanges();
       const buttons = fixture.nativeElement.querySelectorAll('button');
       buttons[0].click();
-      expect(component.formControlInput().value).toBeFalse();
+      expect(component.formControlInput().value).toBe(false);
     });
   });
 
@@ -145,7 +145,7 @@ describe('ToggleComponent', () => {
       fixture.detectChanges();
       const buttons = fixture.nativeElement.querySelectorAll('button');
       buttons[1].click();
-      expect(component.formControlInput().value).toBeTrue();
+      expect(component.formControlInput().value).toBe(true);
     });
   });
 });

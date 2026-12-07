@@ -21,8 +21,9 @@ describe('MinFactoryProfileComponent', () => {
   };
 
   const settleLogout = async (): Promise<void> => {
-    const logoutPromise: Promise<unknown> | undefined =
-      MINFACTORY_AUTHENTICATION_SERVICE_MOCK.logoutUser.calls.mostRecent()?.returnValue as Promise<unknown> | undefined;
+    const logoutPromise: Promise<unknown> | undefined = vi
+      .mocked(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.logoutUser)
+      .mock.results.at(-1)?.value as Promise<unknown> | undefined;
 
     try {
       await logoutPromise;
@@ -34,24 +35,24 @@ describe('MinFactoryProfileComponent', () => {
   };
 
   beforeEach(async () => {
-    MINFACTORY_USER_SERVICE_MOCK.setProfile.calls.reset();
-    MINFACTORY_USER_SERVICE_MOCK.clearUserCache.calls.reset();
+    MINFACTORY_USER_SERVICE_MOCK.setProfile.mockClear();
+    MINFACTORY_USER_SERVICE_MOCK.clearUserCache.mockClear();
     MINFACTORY_USER_SERVICE_MOCK.clearUserCache();
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.calls.reset();
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.and.callFake(async (): Promise<void> => {
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockClear();
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockImplementation(async (): Promise<void> => {
       MINFACTORY_USER_SERVICE_MOCK.setProfile({
         createdAt: '19. März 2026',
         email: 'user@example.com',
         role: MinFactoryRole.User,
       });
     });
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount.calls.reset();
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount.and.resolveTo();
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.logoutUser.calls.reset();
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.logoutUser.and.resolveTo();
-    ROUTING_SERVICE_MOCK.navigateToLogin.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToHomePage.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToApps.calls.reset();
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount.mockClear();
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount.mockResolvedValue(undefined);
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.logoutUser.mockClear();
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.logoutUser.mockResolvedValue(undefined);
+    ROUTING_SERVICE_MOCK.navigateToLogin.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToHomePage.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToApps.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinFactoryProfileComponent],
@@ -111,16 +112,16 @@ describe('MinFactoryProfileComponent', () => {
     const summary: HTMLElement = fixture.nativeElement.querySelector('min-collapsible summary');
     const card: HTMLDivElement = fixture.nativeElement.querySelector('min-collapsible min-card > div');
 
-    expect(details.open).toBeFalse();
+    expect(details.open).toBe(false);
     expect(summary.textContent).toContain('Gefahrenzone');
-    expect(card.classList.contains('bg-red-100')).toBeTrue();
-    expect(component.isDeleteDialogOpen()).toBeFalse();
+    expect(card.classList.contains('bg-red-100')).toBe(true);
+    expect(component.isDeleteDialogOpen()).toBe(false);
 
     summary.click();
     fixture.detectChanges();
 
-    expect(details.open).toBeTrue();
-    expect(component.isDeleteDialogOpen()).toBeFalse();
+    expect(details.open).toBe(true);
+    expect(component.isDeleteDialogOpen()).toBe(false);
     expect(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount).not.toHaveBeenCalled();
   });
 
@@ -137,12 +138,12 @@ describe('MinFactoryProfileComponent', () => {
     deleteButton.click();
     fixture.detectChanges();
 
-    expect(component.isDeleteDialogOpen()).toBeTrue();
+    expect(component.isDeleteDialogOpen()).toBe(true);
     expect(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount).not.toHaveBeenCalled();
   });
 
   it('should navigate to login when profile loading fails with unauthorized error', async () => {
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.and.returnValue(Promise.reject(new Error('401 Unauthorized')));
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockRejectedValue(new Error('401 Unauthorized'));
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -151,7 +152,7 @@ describe('MinFactoryProfileComponent', () => {
   });
 
   it('should navigate to login when profile loading fails with HttpErrorResponse 401', async () => {
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.and.callFake(async () => {
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockImplementation(async () => {
       throw new HttpErrorResponse({ status: 401 });
     });
 
@@ -162,7 +163,7 @@ describe('MinFactoryProfileComponent', () => {
   });
 
   it('should navigate to login when profile loading fails with HttpErrorResponse non-401', async () => {
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.and.callFake(async () => {
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockImplementation(async () => {
       throw new HttpErrorResponse({ status: 500 });
     });
 
@@ -174,7 +175,7 @@ describe('MinFactoryProfileComponent', () => {
   });
 
   it('should navigate to login when profile loading fails with "unauthorized" message', async () => {
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.and.callFake(async () => {
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockImplementation(async () => {
       throw new Error('unauthorized access');
     });
 
@@ -185,7 +186,7 @@ describe('MinFactoryProfileComponent', () => {
   });
 
   it('should navigate to login when profile loading fails with "unauthenticated" message', async () => {
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.and.callFake(async () => {
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockImplementation(async () => {
       throw new Error('unauthenticated user');
     });
 
@@ -196,7 +197,7 @@ describe('MinFactoryProfileComponent', () => {
   });
 
   it('should set profile error request state when profile loading fails', async () => {
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.and.returnValue(Promise.reject(new Error('Server down')));
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockRejectedValue(new Error('Server down'));
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -211,7 +212,7 @@ describe('MinFactoryProfileComponent', () => {
   it('should reload profile when reloadProfile is called', async () => {
     fixture.detectChanges();
     await fixture.whenStable();
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.calls.reset();
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockClear();
 
     component.reloadProfile();
     await fixture.whenStable();
@@ -243,7 +244,7 @@ describe('MinFactoryProfileComponent', () => {
 
     it('should set error state when logout fails', async () => {
       const errorMessage = 'Logout fehlgeschlagen.';
-      MINFACTORY_AUTHENTICATION_SERVICE_MOCK.logoutUser.and.returnValue(Promise.reject(new Error(errorMessage)));
+      MINFACTORY_AUTHENTICATION_SERVICE_MOCK.logoutUser.mockRejectedValue(new Error(errorMessage));
 
       component.logout();
       await settleLogout();
@@ -260,10 +261,9 @@ describe('MinFactoryProfileComponent', () => {
 
   describe('deleteAccount()', () => {
     const settleDeleteAccount = async (): Promise<void> => {
-      const deletePromise: Promise<unknown> | undefined =
-        MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount.calls.mostRecent()?.returnValue as
-          | Promise<unknown>
-          | undefined;
+      const deletePromise: Promise<unknown> | undefined = vi
+        .mocked(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount)
+        .mock.results.at(-1)?.value as Promise<unknown> | undefined;
 
       try {
         await deletePromise;
@@ -277,14 +277,14 @@ describe('MinFactoryProfileComponent', () => {
     it('should open delete dialog when openDeleteDialog is called', () => {
       component.openDeleteDialog();
 
-      expect(component.isDeleteDialogOpen()).toBeTrue();
+      expect(component.isDeleteDialogOpen()).toBe(true);
     });
 
     it('should close delete dialog when closeDeleteDialog is called', () => {
       component.openDeleteDialog();
       component.closeDeleteDialog();
 
-      expect(component.isDeleteDialogOpen()).toBeFalse();
+      expect(component.isDeleteDialogOpen()).toBe(false);
     });
 
     it('should delete account and navigate to home page on success', async () => {
@@ -301,7 +301,7 @@ describe('MinFactoryProfileComponent', () => {
       component.deleteAccount();
       await settleDeleteAccount();
 
-      expect(component.isDeleteDialogOpen()).toBeFalse();
+      expect(component.isDeleteDialogOpen()).toBe(false);
     });
 
     it('should set delete request state to loading while deletion is in progress', () => {
@@ -319,7 +319,7 @@ describe('MinFactoryProfileComponent', () => {
 
     it('should set delete request state to error when deletion fails', async () => {
       const errorMessage = 'Löschen fehlgeschlagen.';
-      MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount.and.returnValue(Promise.reject(new Error(errorMessage)));
+      MINFACTORY_AUTHENTICATION_SERVICE_MOCK.deleteAccount.mockRejectedValue(new Error(errorMessage));
 
       component.deleteAccount();
       await settleDeleteAccount();

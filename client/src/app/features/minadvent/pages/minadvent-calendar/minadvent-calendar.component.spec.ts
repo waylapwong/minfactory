@@ -14,15 +14,15 @@ describe('MinAdventCalendarComponent', () => {
 
   beforeEach(async () => {
     MINADVENT_ACTIVATED_ROUTE_MOCK.snapshot.paramMap = convertToParamMap({});
-    MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.getSharing.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.updateSharing.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.rotateSharingToken.calls.reset();
+    MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.getSharing.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.updateSharing.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.rotateSharingToken.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinAdventCalendarComponent],
@@ -150,7 +150,7 @@ describe('MinAdventCalendarComponent', () => {
 
   describe('ngOnInit()', () => {
     it('loads an existing calendar and populates its metadata form', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.and.resolveTo(createMinAdventCalendar());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.mockResolvedValue(createMinAdventCalendar());
       MINADVENT_ACTIVATED_ROUTE_MOCK.snapshot.paramMap = convertToParamMap({ id: 'calendar-id' });
 
       component.ngOnInit();
@@ -164,19 +164,19 @@ describe('MinAdventCalendarComponent', () => {
         title: 'Adventskalender',
         year: 2026,
       });
-      expect(component.isLoading()).toBeFalse();
+      expect(component.isLoading()).toBe(false);
     });
 
     it('disables metadata fields for an archived calendar', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.and.resolveTo(createMinAdventCalendar({ status: 'ARCHIVED' }));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.mockResolvedValue(createMinAdventCalendar({ status: 'ARCHIVED' }));
       MINADVENT_ACTIVATED_ROUTE_MOCK.snapshot.paramMap = convertToParamMap({ id: 'calendar-id' });
 
       component.ngOnInit();
       await fixture.whenStable();
 
-      expect(component.form.controls.title.disabled).toBeTrue();
-      expect(component.form.controls.recipientName.disabled).toBeTrue();
-      expect(component.form.controls.dedication.disabled).toBeTrue();
+      expect(component.form.controls.title.disabled).toBe(true);
+      expect(component.form.controls.recipientName.disabled).toBe(true);
+      expect(component.form.controls.dedication.disabled).toBe(true);
     });
   });
 
@@ -189,7 +189,7 @@ describe('MinAdventCalendarComponent', () => {
       const tabs: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button[role="tab"]');
       const initialUrl = window.location.href;
 
-      expect(tabs).toHaveSize(3);
+      expect(tabs).toHaveLength(3);
       expect(tabs[0].textContent).toContain('Türchen');
       expect(tabs[0].getAttribute('aria-selected')).toBe('true');
 
@@ -245,8 +245,8 @@ describe('MinAdventCalendarComponent', () => {
         ) as NodeListOf<HTMLButtonElement>,
       ).filter((button) => button.textContent?.toLocaleLowerCase().includes('speichern'));
 
-      expect(saveButtons).toHaveSize(3);
-      expect(saveButtons.every((button) => button.classList.contains('bg-blue-300'))).toBeTrue();
+      expect(saveButtons).toHaveLength(3);
+      expect(saveButtons.every((button) => button.classList.contains('bg-blue-300'))).toBe(true);
     });
 
     it('removes redundant tab headings and keeps the year setting concise', () => {
@@ -268,7 +268,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(headings).not.toContain('Einstellungen');
       expect(settings.textContent).toContain('Kalenderjahr 2026');
       expect(settings.textContent).not.toContain('unveränderlich');
-      expect(dedication.rows).toBe(3);
+      expect(dedication.getAttribute('rows')).toBe('3');
     });
 
     it('uses a restrained destructive variant for revoking the sharing link', () => {
@@ -437,11 +437,11 @@ describe('MinAdventCalendarComponent', () => {
       expect(shareSection.querySelector('a')?.getAttribute('href')).toBe(
         'https://example.test/minadvent/shared/archived-calendar',
       );
-      expect(primaryActions.querySelectorAll('button')).toHaveSize(2);
+      expect(primaryActions.querySelectorAll('button')).toHaveLength(2);
       expect(accessSection.textContent).toContain(
         'Freigabe und Link können erst nach dem Wiederherstellen geändert werden.',
       );
-      expect(accessSection.querySelectorAll('button')).toHaveSize(0);
+      expect(accessSection.querySelectorAll('button')).toHaveLength(0);
       expect(shareSection.textContent).not.toContain('Archiviert');
     });
 
@@ -459,7 +459,7 @@ describe('MinAdventCalendarComponent', () => {
         'min-collapsible min-card > div',
       ) as HTMLDivElement;
 
-      expect(details.open).toBeFalse();
+      expect(details.open).toBe(false);
       expect(archiveButton.classList).toContain('bg-yellow-300');
       expect(archiveButton.textContent).toContain('Kalender archivieren');
       expect(archiveButton.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
@@ -468,7 +468,7 @@ describe('MinAdventCalendarComponent', () => {
       details.querySelector('summary')?.click();
       fixture.detectChanges();
 
-      expect(details.open).toBeTrue();
+      expect(details.open).toBe(true);
 
       archiveButton.click();
       fixture.detectChanges();
@@ -537,7 +537,7 @@ describe('MinAdventCalendarComponent', () => {
       const dedication = 'For Alex\n\nWith love';
       component.calendar.set(current);
       component.form.controls.dedication.setValue(dedication);
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.resolveTo(
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.mockResolvedValue(
         createMinAdventCalendar({ ...current, dedication, version: 5 }),
       );
 
@@ -555,7 +555,7 @@ describe('MinAdventCalendarComponent', () => {
       const current = createMinAdventCalendar({ dedication: 'Previous note', version: 4 });
       component.calendar.set(current);
       component.form.controls.dedication.setValue(' \n ');
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.resolveTo(
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.mockResolvedValue(
         createMinAdventCalendar({ ...current, dedication: null, version: 5 }),
       );
 
@@ -573,7 +573,7 @@ describe('MinAdventCalendarComponent', () => {
       const dedication = 'My unsaved note';
       component.calendar.set(current);
       component.form.controls.dedication.setValue(dedication);
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.rejectWith(
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.mockRejectedValue(
         new HttpErrorResponse({ status: 409, error: { code: 'VERSION_CONFLICT' } }),
       );
 
@@ -591,7 +591,7 @@ describe('MinAdventCalendarComponent', () => {
       let resolveUpdate!: (calendar: ReturnType<typeof createMinAdventCalendar>) => void;
       component.calendar.set(current);
       component.form.controls.dedication.setValue(submittedDedication);
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.returnValue(
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.mockReturnValue(
         new Promise((resolve) => {
           resolveUpdate = resolve;
         }),
@@ -604,22 +604,22 @@ describe('MinAdventCalendarComponent', () => {
 
       expect(component.calendar()?.dedication).toBe(submittedDedication);
       expect(component.form.controls.dedication.value).toBe(newerDedication);
-      expect(component.hasUnsavedDedicationChanges()).toBeTrue();
+      expect(component.hasUnsavedDedicationChanges()).toBe(true);
     });
 
     it('does not save overlong values or allow editing archived calendars', async () => {
       component.calendar.set(createMinAdventCalendar());
       component.form.controls.dedication.setValue('😀'.repeat(512));
-      expect(component.isDedicationFormValid()).toBeTrue();
+      expect(component.isDedicationFormValid()).toBe(true);
 
       component.form.controls.dedication.setValue('A'.repeat(513));
-      expect(component.isDedicationFormValid()).toBeFalse();
+      expect(component.isDedicationFormValid()).toBe(false);
       await component.saveDedication();
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
 
       component.calendar.set(createMinAdventCalendar({ status: 'ARCHIVED' }));
       component.form.controls.dedication.setValue('New note');
-      expect(component.isDedicationSaveDisabled()).toBeTrue();
+      expect(component.isDedicationSaveDisabled()).toBe(true);
       await component.saveDedication();
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
     });
@@ -637,9 +637,9 @@ describe('MinAdventCalendarComponent', () => {
     it('asks before leaving when a dedication draft is unsaved', () => {
       component.calendar.set(createMinAdventCalendar({ dedication: null }));
       component.form.controls.dedication.setValue('Unsaved note');
-      const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
-      expect(component.canDeactivate()).toBeFalse();
+      expect(component.canDeactivate()).toBe(false);
       expect(confirmSpy).toHaveBeenCalledWith('Ungespeicherte Widmungsänderungen verwerfen?');
     });
 
@@ -650,7 +650,7 @@ describe('MinAdventCalendarComponent', () => {
 
       component.warnBeforeUnload(event);
 
-      expect(event.defaultPrevented).toBeTrue();
+      expect(event.defaultPrevented).toBe(true);
     });
   });
 
@@ -672,7 +672,7 @@ describe('MinAdventCalendarComponent', () => {
       component.calendar.set(calendar);
       component.selectDoor(calendar.doors[1]);
       fixture.detectChanges();
-      expect(component.doorText.disabled).toBeTrue();
+      expect(component.doorText.disabled).toBe(true);
       const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
       const closeButton: HTMLButtonElement = dialog.querySelector('footer button') as HTMLButtonElement;
       expect(dialog.querySelector('textarea#door-text')).toBeNull();
@@ -682,7 +682,7 @@ describe('MinAdventCalendarComponent', () => {
       );
       expect(closeButton.textContent).toContain('Türchen wieder schließen');
       expect(closeButton.classList).toContain('bg-blue-300');
-      MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.mockResolvedValue({
         day: 2,
         status: 'FILLED',
         version: 2,
@@ -693,7 +693,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor).toHaveBeenCalledWith('calendar-id', 2, 1);
       expect(component.selectedDoor()?.status).toBe('FILLED');
       expect(component.doorText.value).toBe('Opened text');
-      expect(component.doorText.enabled).toBeTrue();
+      expect(component.doorText.enabled).toBe(true);
       expect(component.calendar()?.version).toBe(2);
       expect(component.selectedDoor()?.openedAt).toBeNull();
       fixture.detectChanges();
@@ -707,7 +707,7 @@ describe('MinAdventCalendarComponent', () => {
       component.calendar.set(calendar);
       component.selectDoor(calendar.doors[1]);
 
-      expect(component.canCloseDoor(calendar.doors[1])).toBeFalse();
+      expect(component.canCloseDoor(calendar.doors[1])).toBe(false);
       await component.closeDoor();
 
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor).not.toHaveBeenCalled();
@@ -720,7 +720,7 @@ describe('MinAdventCalendarComponent', () => {
       });
       component.calendar.set(calendar);
       component.selectDoor(calendar.doors[0]);
-      MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.and.rejectWith(
+      MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.mockRejectedValue(
         Object.assign(new Error('Request failed'), { status: 500 }),
       );
 
@@ -731,7 +731,7 @@ describe('MinAdventCalendarComponent', () => {
       const closeButton: HTMLButtonElement | null = dialog.querySelector('footer button') as HTMLButtonElement | null;
       expect(dialog.textContent).toContain('Das Türchen konnte nicht geschlossen werden.');
       expect(dialog.querySelector('textarea#door-text')).toBeNull();
-      expect(closeButton?.disabled).toBeFalse();
+      expect(closeButton?.disabled).toBe(false);
     });
   });
 
@@ -740,7 +740,7 @@ describe('MinAdventCalendarComponent', () => {
       const calendar = createMinAdventCalendar();
       component.calendar.set(calendar);
       component.openSharingDialog('publish');
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateSharing.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateSharing.mockResolvedValue({
         published: true,
         status: 'PUBLISHED',
         sharedUrl: '/minadvent/shared/secret-token',
@@ -750,14 +750,14 @@ describe('MinAdventCalendarComponent', () => {
       await component.confirmSharingAction();
 
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateSharing).toHaveBeenCalledWith(calendar.id, true, calendar.version);
-      expect(component.calendar()?.published).toBeTrue();
+      expect(component.calendar()?.published).toBe(true);
       expect(component.calendar()?.version).toBe(2);
       expect(component.sharedUrl()).toBe(`${window.location.origin}/minadvent/shared/secret-token`);
     });
 
     it('archives a published calendar with its current version', async () => {
       const calendar = createMinAdventCalendar({ published: true, status: 'PUBLISHED', version: 5 });
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.mockResolvedValue({
         ...calendar,
         status: 'ARCHIVED',
         version: 6,
@@ -780,7 +780,7 @@ describe('MinAdventCalendarComponent', () => {
     it('restores an archived calendar as published without replacing its link', async () => {
       const calendar = createMinAdventCalendar({ published: true, status: 'ARCHIVED', version: 5 });
       component.calendar.set(calendar);
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateStatus.mockResolvedValue({
         ...calendar,
         status: 'PUBLISHED',
         version: 6,
@@ -802,7 +802,7 @@ describe('MinAdventCalendarComponent', () => {
   describe('saveTitle()', () => {
     it('saves a changed title using the calendar version', async () => {
       const calendar = createMinAdventCalendar();
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.resolveTo({ ...calendar, title: 'Neuer Titel' });
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.mockResolvedValue({ ...calendar, title: 'Neuer Titel' });
       component.calendar.set(calendar);
       component.form.controls.title.setValue('Neuer Titel');
 
@@ -822,7 +822,7 @@ describe('MinAdventCalendarComponent', () => {
 
       await component.saveTitle();
 
-      expect(component.isTitleSaveDisabled()).toBeTrue();
+      expect(component.isTitleSaveDisabled()).toBe(true);
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
     });
   });
@@ -830,7 +830,7 @@ describe('MinAdventCalendarComponent', () => {
   describe('saveRecipient()', () => {
     it('saves a changed recipient using the calendar version', async () => {
       const calendar = createMinAdventCalendar();
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.and.resolveTo({ ...calendar, recipientName: 'Sam' });
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar.mockResolvedValue({ ...calendar, recipientName: 'Sam' });
       component.calendar.set(calendar);
       component.form.controls.recipientName.setValue('Sam');
 
@@ -858,7 +858,7 @@ describe('MinAdventCalendarComponent', () => {
 
       expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('Türchen 1');
       expect(textarea).toBeTruthy();
-      expect(textarea.rows).toBe(3);
+      expect(textarea.getAttribute('rows')).toBe('3');
       expect(textarea.placeholder).toBe('Was möchtest du hinter diesem Türchen verstecken?');
       expect(dialog.textContent).toContain('/ 512 Zeichen');
       expect(fixture.nativeElement.querySelector('min-advent-select')).toBeNull();
@@ -907,8 +907,8 @@ describe('MinAdventCalendarComponent', () => {
       const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
       const footerButtons: HTMLButtonElement[] = Array.from(dialog.querySelectorAll('footer button'));
 
-      expect(footerButtons[0].disabled).toBeTrue();
-      expect(footerButtons[1].disabled).toBeTrue();
+      expect(footerButtons[0].disabled).toBe(true);
+      expect(footerButtons[1].disabled).toBe(true);
       expect(footerButtons[0].textContent).toContain('Speichert …');
     });
 
@@ -941,12 +941,12 @@ describe('MinAdventCalendarComponent', () => {
 
       const textarea = fixture.nativeElement.querySelector('textarea#door-text') as HTMLTextAreaElement;
       expect(textarea.value).toBe(text);
-      expect(component.isDoorFormValid()).toBeFalse();
+      expect(component.isDoorFormValid()).toBe(false);
 
       component.doorText.setValue('x'.repeat(512));
 
-      expect(component.isDoorFormValid()).toBeTrue();
-      expect(component.isDoorSaveDisabled()).toBeFalse();
+      expect(component.isDoorFormValid()).toBe(true);
+      expect(component.isDoorSaveDisabled()).toBe(false);
     });
 
     it('treats whitespace-only drafts as empty and retains newlines in submitted text', async () => {
@@ -961,12 +961,12 @@ describe('MinAdventCalendarComponent', () => {
       component.doorText.setValue(' \n\t ');
       component.updateDoorField();
 
-      expect(component.hasUnsavedDoorChanges()).toBeFalse();
-      expect(component.isDoorSaveDisabled()).toBeTrue();
+      expect(component.hasUnsavedDoorChanges()).toBe(false);
+      expect(component.isDoorSaveDisabled()).toBe(true);
 
       component.doorText.setValue('First line\n\nSecond line');
       component.updateDoorField();
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.mockResolvedValue({
         day: 1,
         status: 'FILLED',
         version: 2,
@@ -1002,8 +1002,8 @@ describe('MinAdventCalendarComponent', () => {
       component.selectDoor(calendar.doors[0]);
       component.doorText.setValue('');
       component.updateDoorField();
-      const confirmSpy = spyOn(window, 'confirm');
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.and.resolveTo({
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.mockResolvedValue({
         day: 1,
         status: 'EMPTY',
         version: 2,
@@ -1029,23 +1029,23 @@ describe('MinAdventCalendarComponent', () => {
       component.selectDoor(calendar.doors[0]);
       component.doorText.setValue('Keep this');
       component.updateDoorField();
-      MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.and.rejectWith(
+      MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor.mockRejectedValue(
         Object.assign(new Error('Version conflict'), { status: 409, error: { code: 'VERSION_CONFLICT' } }),
       );
-      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.and.resolveTo(refreshedCalendar);
+      MINADVENT_CALENDAR_SERVICE_MOCK.getCalendar.mockResolvedValue(refreshedCalendar);
 
       await component.saveDoor();
 
       expect(component.doorConflictError()).toContain('Der Kalender wurde geändert.');
       expect(component.doorText.value).toBe('Keep this');
-      expect(component.hasUnsavedDoorChanges()).toBeTrue();
+      expect(component.hasUnsavedDoorChanges()).toBe(true);
       await component.reloadDoorAfterConflict();
 
       expect(component.calendar()?.version).toBe(2);
       expect(component.selectedDoor()?.status).toBe('OPENED');
       expect(component.doorText.value).toBe('Server content');
-      expect(component.doorText.disabled).toBeTrue();
-      expect(component.hasUnsavedDoorChanges()).toBeFalse();
+      expect(component.doorText.disabled).toBe(true);
+      expect(component.hasUnsavedDoorChanges()).toBe(false);
     });
 
     it('warns before discarding an unsaved draft', () => {
@@ -1054,7 +1054,7 @@ describe('MinAdventCalendarComponent', () => {
       component.selectDoor(calendar.doors[0]);
       component.doorText.setValue('Draft');
       component.updateDoorField();
-      const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
       component.selectDoor(calendar.doors[1]);
 
