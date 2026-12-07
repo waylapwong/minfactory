@@ -1,14 +1,4 @@
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  Signal,
-  WritableSignal,
-  computed,
-  inject,
-  signal,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, inject, signal } from '@angular/core';
 import { AppPath } from '../../../../app.routes';
 import { MinRpsMove, MinRpsResult } from '../../../../core/generated';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
@@ -28,7 +18,6 @@ import { MinRpsSingleplayerService } from '../../services/minrps-singleplayer.se
   templateUrl: './minrps-singleplayer.component.html',
   styleUrls: ['./minrps-singleplayer.component.scss'],
   host: { class: 'block h-full' },
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ButtonComponent,
     DialogComponent,

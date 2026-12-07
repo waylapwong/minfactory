@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ContextService } from '../../core/context/services/context.service';
 import { AppName } from '../../shared/enums/app-name.enum';
@@ -8,7 +8,6 @@ import { AppName } from '../../shared/enums/app-name.enum';
   templateUrl: './minrps.component.html',
   styleUrls: ['./minrps.component.scss'],
   host: { class: 'block h-full' },
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterOutlet],
 })
 export class MinRpsComponent implements OnInit {

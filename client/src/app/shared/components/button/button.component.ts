@@ -1,20 +1,10 @@
-import {
-  Component,
-  InputSignal,
-  OutputEmitterRef,
-  Signal,
-  computed,
-  input,
-  output,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, InputSignal, OutputEmitterRef, Signal, computed, input, output } from '@angular/core';
 import { Color } from '../../enums/color.enum';
 
 @Component({
   selector: 'min-button',
   imports: [],
   templateUrl: './button.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./button.component.scss'],
 })
 export class ButtonComponent {

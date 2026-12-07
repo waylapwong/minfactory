@@ -8,7 +8,6 @@ import {
   Provider,
   importProvidersFrom,
   provideBrowserGlobalErrorListeners,
-  provideZonelessChangeDetection,
 } from '@angular/core';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
@@ -49,7 +48,6 @@ registerLocaleData(localeDe);
 export const APP_CONFIG: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection(),
     provideRouter(APP_ROUTES),
     provideHttpClient(withXhr(), withInterceptorsFromDi()),
     importProvidersFrom(ApiModule),

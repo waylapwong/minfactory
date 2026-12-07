@@ -1,14 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  Signal,
-  WritableSignal,
-  computed,
-  signal,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { LoggerService } from '../../../../core/logging/services/logger.service';
@@ -31,7 +22,6 @@ import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.
   templateUrl: './minpoker-game.component.html',
   styleUrls: ['./minpoker-game.component.scss'],
   host: { class: 'block h-full w-full' },
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ButtonComponent,
     DecimalPipe,

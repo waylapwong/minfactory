@@ -167,11 +167,11 @@ describe('HeaderComponent', () => {
       expect(icon?.getAttribute('src')).toContain('assets/svgs/minfactory/login.svg');
     });
 
-    it('should render account icon when user is authenticated', () => {
+    it('should render account icon after authentication changes without manual change detection', async () => {
       AUTHENTICATION_SERVICE_MOCK.setCurrentUser({
         getIdToken: vi.fn().mockName('getIdToken').mockResolvedValue('firebase-token'),
       } as unknown as FirebaseUser);
-      fixture.detectChanges();
+      await fixture.whenStable();
 
       const links = fixture.nativeElement.querySelectorAll('a');
       const accountLink: HTMLAnchorElement = links[links.length - 1];
