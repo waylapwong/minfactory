@@ -1,3 +1,7 @@
+# Development
+
+Angular 22 requires Node.js `^22.22.3`, `^24.15.0`, or `^26.0.0`. Use one of these versions for local development; CI currently uses Node.js 24.
+
 # Firebase
 
 Firebase wird im Frontend nur fuer Authentication verwendet.

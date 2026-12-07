@@ -1,10 +1,11 @@
 import { NgClass } from '@angular/common';
-import { Component, InputSignal, input } from '@angular/core';
+import { Component, InputSignal, input, ChangeDetectionStrategy } from '@angular/core';
 import { MinRpsResult } from '../../../../core/generated';
 
 @Component({
   selector: 'minrps-result-history',
   templateUrl: './minrps-result-history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass],
 })
 export class MinRpsResultHistoryComponent {

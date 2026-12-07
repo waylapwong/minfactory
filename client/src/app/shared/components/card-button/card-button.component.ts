@@ -1,9 +1,10 @@
-import { Component, InputSignal, OutputEmitterRef, input, output } from '@angular/core';
+import { Component, InputSignal, OutputEmitterRef, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'min-card-button',
   templateUrl: './card-button.component.html',
   styleUrls: ['./card-button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class CardButtonComponent {

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, HostListener, OnInit, computed, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
@@ -22,6 +22,7 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
   selector: 'min-advent-calendar',
   templateUrl: './minadvent-calendar.component.html',
   host: { class: 'block min-h-full w-full' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     AlertComponent,
     BadgeComponent,

@@ -1,10 +1,21 @@
-import { Component, ElementRef, HostListener, InputSignal, WritableSignal, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  InputSignal,
+  WritableSignal,
+  inject,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 @Component({
   selector: 'min-popover',
   standalone: true,
   imports: [],
   templateUrl: './popover.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./popover.component.scss'],
 })
 export class PopoverComponent {

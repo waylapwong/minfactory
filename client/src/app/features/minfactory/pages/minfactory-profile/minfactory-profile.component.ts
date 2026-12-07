@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, Signal, WritableSignal, computed, signal } from '@angular/core';
+import { Component, OnInit, Signal, WritableSignal, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { CardComponent } from '../../../../shared/components/card/card.component';
@@ -17,6 +17,7 @@ import { MinFactoryUserService } from '../../services/minfactory-user.service';
   templateUrl: './minfactory-profile.component.html',
   styleUrls: ['./minfactory-profile.component.scss'],
   host: { class: 'block h-full w-full' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CardComponent, CollapsibleComponent, ButtonComponent, DialogComponent, H2Component],
 })
 export class MinFactoryProfileComponent implements OnInit {
