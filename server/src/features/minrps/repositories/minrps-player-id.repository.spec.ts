@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinRpsPlayerIdRepository } from './minrps-player-id.repository';
+import { MinRpsPlayerIdRepository } from './minrps-player-id.repository.js';
 
 describe('MinRpsPlayerIdRepository', () => {
   let service: MinRpsPlayerIdRepository;

@@ -1,11 +1,11 @@
-import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
-import { MinAdventDoor } from '../models/domains/minadvent-door';
-import { MinAdventCalendarDto } from '../models/dtos/minadvent-calendar.dto';
-import { MinAdventDoorDto } from '../models/dtos/minadvent-door.dto';
-import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
-import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventDoorUpdateResponseDto } from '../models/dtos/minadvent-door-update-response.dto';
-import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
+import { MinAdventCalendar } from '../models/domains/minadvent-calendar.js';
+import { MinAdventDoor } from '../models/domains/minadvent-door.js';
+import { MinAdventCalendarDto } from '../models/dtos/minadvent-calendar.dto.js';
+import { MinAdventDoorDto } from '../models/dtos/minadvent-door.dto.js';
+import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity.js';
+import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity.js';
+import { MinAdventDoorUpdateResponseDto } from '../models/dtos/minadvent-door-update-response.dto.js';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum.js';
 
 export class MinAdventDomainMapper {
   public static toDoorEntities(domain: MinAdventCalendar, calendarId: string): MinAdventDoorEntity[] {

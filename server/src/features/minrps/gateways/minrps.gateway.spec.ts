@@ -1,20 +1,20 @@
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
-import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload';
-import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload';
-import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
-import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
-import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service';
-import { MINRPS_MULTIPLAYER_SERVICE_MOCK } from '../mocks/minrps-multiplayer.service.mock';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
+import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload.js';
+import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
+import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
+import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service.js';
+import { MINRPS_MULTIPLAYER_SERVICE_MOCK } from '../mocks/minrps-multiplayer.service.mock.js';
 import {
   MINRPS_SERVER_MOCK,
   MINRPS_SERVER_TO_EXCEPT_EMIT_MOCK,
   MINRPS_SERVER_TO_EXCEPT_MOCK,
-} from '../mocks/minrps-server.mock';
-import { MINRPS_SOCKET_MOCK } from '../mocks/minrps-socket.mock';
-import { MinRpsGateway } from './minrps.gateway';
+} from '../mocks/minrps-server.mock.js';
+import { MINRPS_SOCKET_MOCK } from '../mocks/minrps-socket.mock.js';
+import { MinRpsGateway } from './minrps.gateway.js';
 
 describe('MinRpsGateway', () => {
   let gateway: MinRpsGateway;

@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { LoggerService } from './logger.service';
+import { LoggerService } from './logger.service.js';
 
 describe('LoggerService', () => {
   let logger: LoggerService;

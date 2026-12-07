@@ -1,7 +1,7 @@
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
-import { MinRpsRoomSystem } from './minrps-room.system';
+import { MinRpsRoomSystem } from './minrps-room.system.js';
 
 describe('MinRpsRoomSystem', () => {
   let system: MinRpsRoomSystem;

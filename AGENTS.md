@@ -98,6 +98,12 @@ Referenzimplementierungen:
 - Bei laufenden Spielen oder schützenswerten Zuständen vorhandene CanDeactivate-Patterns berücksichtigen.
 - Feature-Root-Components mit separaten HTML-Templates und Router-Outlets entsprechend bestehenden Patterns umsetzen.
 
+### Runtime, Firebase und Authentifizierung
+
+- Für Angular 22 eine in `client/package.json` unterstützte Node.js-Version verwenden: `^22.22.3`, `^24.15.0` oder `^26.0.0`.
+- Vor dem lokalen Start die Firebase-Platzhalter in `client/src/environments/environment.ts` und `client/src/environments/environment.dev.ts` mit der Konfiguration des Firebase-Projekts ersetzen.
+- Backend-Requests nutzen den bestehenden Authentication-Interceptor, der den Firebase-ID-Token als `Authorization: Bearer <token>` ergänzt. Keine parallele manuelle Token-Behandlung einführen.
+
 ### UI und Styling
 
 - Für neue Styles TailwindCSS statt SCSS verwenden.
@@ -125,6 +131,29 @@ Referenzimplementierungen:
 - Persistenzzugriffe über Repositories kapseln.
 - TypeORM-Entities nicht mit Domain Objects gleichsetzen.
 - Bestehende Request-ID- und Logging-Konventionen fortführen.
+
+### Runtime, ESM und Migrationen
+
+- Das Backend benötigt Node.js `>=24.15.0 <25` und verwendet native ECMAScript Modules.
+- TypeScript 6 verwendet `module: "nodenext"`, `moduleResolution: "nodenext"` und `rootDir: "."`; der Build-Output liegt dadurch unter `server/dist/src/`.
+- Relative Imports in TypeScript-Quellen verwenden `.js`-Endungen. TypeORM-Relations verwenden `Relation<T>`, damit zyklische ESM-Imports nicht durch Decorator-Metadaten vorzeitig ausgewertet werden.
+- Firebase Admin über `firebase-admin/app` und `firebase-admin/auth` importieren, nicht über den CommonJS-Namespace.
+- Backend-Tests verwenden Vitest und SWC; NestJS-Decorator-Metadaten müssen für Dependency-Injection erhalten bleiben.
+- Die Anwendung führt beim Start keine Migrationen aus und synchronisiert kein Schema (`migrationsRun: false`, `synchronize: false`); `DB_SYNCHRONIZE` wird nicht verwendet. Schemaänderungen erfolgen explizit über TypeORM-Migrationsskripte.
+- TypeScript-Migrationsskripte verwenden den ESM-fähigen TypeORM-CLI-Loader und laden `server/.env`. `:dist`-Skripte verwenden kompiliertes JavaScript und erwarten Datenbankvariablen aus der Laufzeitumgebung.
+- Übliche Migrationsbefehle:
+
+  ```sh
+  npm --prefix server run migration:create -- src/core/migrations/Name
+  npm --prefix server run migration:generate -- src/core/migrations/Name
+  npm --prefix server run migration:show
+  npm --prefix server run migration:run
+  npm --prefix server run migration:revert
+  ```
+  
+- Für eine neue Datenbank zuerst eine leere Datenbank samt Anwendungsbenutzer anlegen und anschließend die Umgebungsvariablen darauf konfigurieren. Vor jedem Migrationslauf das tatsächliche Ziel prüfen und `migration:show` ausführen.
+- `migration:show` und `migration:run` ausdrücklich ausführen und Tabellen sowie Migrationshistorie vor Datenimporten verifizieren. Die initiale Migrationsserie ist nur für eine leere Datenbank vorgesehen; sie darf nicht auf die alte Datenbank oder auf Datenbanken mit früherer MinAdvent-Migrationshistorie angewendet werden.
+- Beim Datenimport Benutzer vor abhängigen minPoker- und minAdvent-Datensätzen importieren. Bei Datenbankwechseln Tabellen und Migrationshistorie nach dem Import verifizieren; die alte Datenbank erst ablösen, wenn Export und Import überprüft wurden.
 
 ## Multiplayer
 
@@ -172,6 +201,7 @@ Referenzimplementierungen:
 - Zufalls- oder zeitabhängiges Verhalten für deterministische Tests kontrollieren.
 - Flaky Tests und unnötige Abhängigkeiten von Ausführungsreihenfolgen vermeiden.
 - Keine zusätzlichen API-, Integrations-, Regressions- oder E2E-Tests ohne ausdrückliche Anforderung einführen.
+- Für Datenbankmigrationen keine Tests ergänzen; insbesondere keine `*.spec.ts`-Dateien im Migrationsverzeichnis ablegen, da TypeORM sie über die Migrations-Discovery laden kann.
 
 ### Verifikation
 
@@ -228,7 +258,7 @@ Vor Abschluss einer Implementierung prüfen:
 
 ## Agent Memory
 
-Das gemeinsame Projektgedächtnis für Codex und Copilot liegt in `./agents-memory.md`.
+Das gemeinsame Projektgedächtnis für Codex und Copilot liegt in `./AGENTS_MEMORY.md`.
 
 Es bewahrt wiederkehrende Repository-Patterns, konkrete Implementierungsreferenzen und langfristig nützliche Erkenntnisse.
 
@@ -246,7 +276,7 @@ Es bewahrt wiederkehrende Repository-Patterns, konkrete Implementierungsreferenz
 
 ### Selbstständig lernen
 
-- Neue, nicht offensichtliche und langfristig nützliche Erkenntnisse eigenständig in `agents-memory.md` ergänzen.
+- Neue, nicht offensichtliche und langfristig nützliche Erkenntnisse eigenständig in `AGENTS_MEMORY.md` ergänzen.
 - Keine ausdrückliche Bestätigung für eine begründete Memory-Aktualisierung einholen.
 - Nur tatsächlich belegte Erkenntnisse speichern.
 

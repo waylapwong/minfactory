@@ -1,11 +1,11 @@
 import { CanActivate, ExecutionContext, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
-import { RequestWithIdentity } from '../../../core/authentication/models/request-with-identity';
-import { ALLOW_WITHOUT_ACCOUNT } from '../../../core/authorization/decorators/allow-unregistered-user.decorator';
-import { MinFactoryUserIdentityMapper } from '../mapper/minfactory-user-identity.mapper';
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserService } from '../services/minfactory-user.service';
+import { RequestWithIdentity } from '../../../core/authentication/models/request-with-identity.js';
+import { ALLOW_WITHOUT_ACCOUNT } from '../../../core/authorization/decorators/allow-unregistered-user.decorator.js';
+import { MinFactoryUserIdentityMapper } from '../mapper/minfactory-user-identity.mapper.js';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserService } from '../services/minfactory-user.service.js';
 
 @Injectable()
 export class MinFactoryUserGuard implements CanActivate {

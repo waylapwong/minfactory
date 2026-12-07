@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
 
 @Injectable()
 export class MinFactoryUserRepository {

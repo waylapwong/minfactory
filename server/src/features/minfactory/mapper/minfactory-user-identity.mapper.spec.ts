@@ -1,6 +1,6 @@
-import { FirebaseIdentityDto } from '../../../core/authentication/models/firebase-identity.dto';
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserIdentityMapper } from './minfactory-user-identity.mapper';
+import { FirebaseIdentityDto } from '../../../core/authentication/models/firebase-identity.dto.js';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserIdentityMapper } from './minfactory-user-identity.mapper.js';
 
 describe('MinFactoryUserIdentityMapper', () => {
   it('maps Firebase identity claims to a domain user', () => {

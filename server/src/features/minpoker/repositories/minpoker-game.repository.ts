@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
 
 @Injectable()
 export class MinPokerGameRepository {

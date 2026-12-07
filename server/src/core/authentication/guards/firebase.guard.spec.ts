@@ -1,7 +1,7 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
-import { AUTHENTICATION_SERVICE_MOCK } from '../mocks/authentication.service.mock';
-import { AuthenticationService } from '../services/authentication.service';
-import { FirebaseGuard } from './firebase.guard';
+import { AUTHENTICATION_SERVICE_MOCK } from '../mocks/authentication.service.mock.js';
+import { AuthenticationService } from '../services/authentication.service.js';
+import { FirebaseGuard } from './firebase.guard.js';
 
 function createExecutionContext(authorization?: string): ExecutionContext {
   const request = {

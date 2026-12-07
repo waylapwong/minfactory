@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinRpsSingleplayerService } from './minrps-singleplayer.service';
-import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
-import { MinRpsResult } from '../models/enums/minrps-game-result.enum';
+import { MinRpsSingleplayerService } from './minrps-singleplayer.service.js';
+import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
 
 describe('MinRpsSingleplayerService', () => {
   let service: MinRpsSingleplayerService;

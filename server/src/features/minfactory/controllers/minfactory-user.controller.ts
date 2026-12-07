@@ -1,25 +1,25 @@
 import { AuthorizationGuard, Can } from '@nestjs/authorization';
 import { Controller, Delete, Get, Headers, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { User } from '../../../core/authentication/decorators/user.decorator';
-import { FirebaseGuard } from '../../../core/authentication/guards/firebase.guard';
-import { UserRolePolicy } from '../../../core/authorization/policies/user-role.policy';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { API_200 } from '../../../shared/decorators/api-200.decorator';
-import { API_201 } from '../../../shared/decorators/api-201.decorator';
-import { API_204 } from '../../../shared/decorators/api-204.decorator';
-import { API_400 } from '../../../shared/decorators/api-400.decorator';
-import { API_401 } from '../../../shared/decorators/api-401.decorator';
-import { API_404 } from '../../../shared/decorators/api-404.decorator';
-import { API_409 } from '../../../shared/decorators/api-409.decorator';
-import { API_500 } from '../../../shared/decorators/api-500.decorator';
-import { API_HEADER_REQUEST_ID } from '../../../shared/decorators/api-request-id.decorator';
-import { MinApp } from '../../../shared/enums/minapp.enum';
-import { AllowWithoutAccount } from '../../../core/authorization/decorators/allow-unregistered-user.decorator';
-import { MinFactoryUserGuard } from '../guards/minfactory-user.guard';
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto';
-import { MinFactoryUserService } from '../services/minfactory-user.service';
+import { User } from '../../../core/authentication/decorators/user.decorator.js';
+import { FirebaseGuard } from '../../../core/authentication/guards/firebase.guard.js';
+import { UserRolePolicy } from '../../../core/authorization/policies/user-role.policy.js';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { API_200 } from '../../../shared/decorators/api-200.decorator.js';
+import { API_201 } from '../../../shared/decorators/api-201.decorator.js';
+import { API_204 } from '../../../shared/decorators/api-204.decorator.js';
+import { API_400 } from '../../../shared/decorators/api-400.decorator.js';
+import { API_401 } from '../../../shared/decorators/api-401.decorator.js';
+import { API_404 } from '../../../shared/decorators/api-404.decorator.js';
+import { API_409 } from '../../../shared/decorators/api-409.decorator.js';
+import { API_500 } from '../../../shared/decorators/api-500.decorator.js';
+import { API_HEADER_REQUEST_ID } from '../../../shared/decorators/api-request-id.decorator.js';
+import { MinApp } from '../../../shared/enums/minapp.enum.js';
+import { AllowWithoutAccount } from '../../../core/authorization/decorators/allow-unregistered-user.decorator.js';
+import { MinFactoryUserGuard } from '../guards/minfactory-user.guard.js';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto.js';
+import { MinFactoryUserService } from '../services/minfactory-user.service.js';
 
 @Controller('minfactory/users')
 @ApiTags(MinApp.MinFactory)

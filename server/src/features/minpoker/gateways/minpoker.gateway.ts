@@ -8,29 +8,29 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { MinFactoryUserService } from '../../minfactory/services/minfactory-user.service';
-import { Namespace } from '../../../shared/enums/namespace.enum';
-import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command';
-import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command';
-import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command';
-import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.command';
-import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command';
-import { MinPokerStartCommand } from '../models/commands/minpoker-start.command';
-import { MinPokerCommand } from '../models/enums/minpoker-command.enum';
-import { MinPokerEvent } from '../models/enums/minpoker-event.enum';
-import { MinPokerConnectedEvent } from '../models/events/minpoker-connected.event';
-import { MinPokerDisconnectedEvent } from '../models/events/minpoker-disconnected.event';
-import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event';
-import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event';
-import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.repository';
+import { AuthenticationService } from '../../../core/authentication/services/authentication.service.js';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinFactoryUserService } from '../../minfactory/services/minfactory-user.service.js';
+import { Namespace } from '../../../shared/enums/namespace.enum.js';
+import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
+import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
+import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
+import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.command.js';
+import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
+import { MinPokerStartCommand } from '../models/commands/minpoker-start.command.js';
+import { MinPokerCommand } from '../models/enums/minpoker-command.enum.js';
+import { MinPokerEvent } from '../models/enums/minpoker-event.enum.js';
+import { MinPokerConnectedEvent } from '../models/events/minpoker-connected.event.js';
+import { MinPokerDisconnectedEvent } from '../models/events/minpoker-disconnected.event.js';
+import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
+import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
+import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.repository.js';
 import {
   MinPokerDisconnectResult,
   MinPokerSeatResult,
   MinPokerStartResult,
   MinPokerTournamentService,
-} from '../services/minpoker-tournament.service';
+} from '../services/minpoker-tournament.service.js';
 import { DecodedIdToken } from 'firebase-admin/auth';
 
 @WebSocketGateway({

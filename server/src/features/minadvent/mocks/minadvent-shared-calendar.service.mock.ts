@@ -1,9 +1,9 @@
-import { MinAdventSharedCalendarDto } from '../models/dtos/minadvent-shared-calendar.dto';
-import { MinAdventSharedDoorContentDto } from '../models/dtos/minadvent-shared-door-content.dto';
-import { MinAdventSharedDoorOpenResponseDto } from '../models/dtos/minadvent-shared-door-open-response.dto';
-import { MinAdventSharedDoorOpenDto } from '../models/dtos/minadvent-shared-door-open.dto';
-import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto';
-import { MinAdventSharedDoorReactionUpdateResponseDto } from '../models/dtos/minadvent-shared-door-reaction-update-response.dto';
+import { MinAdventSharedCalendarDto } from '../models/dtos/minadvent-shared-calendar.dto.js';
+import { MinAdventSharedDoorContentDto } from '../models/dtos/minadvent-shared-door-content.dto.js';
+import { MinAdventSharedDoorOpenResponseDto } from '../models/dtos/minadvent-shared-door-open-response.dto.js';
+import { MinAdventSharedDoorOpenDto } from '../models/dtos/minadvent-shared-door-open.dto.js';
+import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto.js';
+import { MinAdventSharedDoorReactionUpdateResponseDto } from '../models/dtos/minadvent-shared-door-reaction-update-response.dto.js';
 
 export class MinAdventSharedCalendarServiceMock {
   public getSharedCalendar = vi

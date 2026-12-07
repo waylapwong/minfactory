@@ -1,10 +1,10 @@
-import * as firebase from 'firebase-admin';
+import { cert, getApp, getApps, initializeApp, type App } from 'firebase-admin/app';
 import { Injectable } from '@nestjs/common';
-import { DecodedIdToken } from 'firebase-admin/auth';
+import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
 
 @Injectable()
 export class AuthenticationService {
-  private readonly firebaseApp: firebase.app.App;
+  private readonly firebaseApp: App;
 
   constructor() {
     const projectId: string = this.getRequiredEnvironmentVariable('FIREBASE_PROJECT_ID');
@@ -12,10 +12,10 @@ export class AuthenticationService {
     const privateKey: string = this.getRequiredPrivateKey();
 
     this.firebaseApp =
-      firebase.apps.length > 0
-        ? firebase.app()
-        : firebase.initializeApp({
-            credential: firebase.credential.cert({
+      getApps().length > 0
+        ? getApp()
+        : initializeApp({
+            credential: cert({
               projectId,
               clientEmail,
               privateKey,
@@ -24,11 +24,11 @@ export class AuthenticationService {
   }
 
   public async deleteUser(uid: string): Promise<void> {
-    await this.firebaseApp.auth().deleteUser(uid);
+    await getAuth(this.firebaseApp).deleteUser(uid);
   }
 
   public async verifyIdToken(firebaseIdToken: string): Promise<DecodedIdToken> {
-    return await this.firebaseApp.auth().verifyIdToken(firebaseIdToken);
+    return await getAuth(this.firebaseApp).verifyIdToken(firebaseIdToken);
   }
 
   private getRequiredEnvironmentVariable(name: string): string {

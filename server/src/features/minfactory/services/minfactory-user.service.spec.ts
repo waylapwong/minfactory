@@ -1,13 +1,13 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock';
-import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
-import { UserRole } from '../../../core/authorization/enums/user-role.enum';
-import { MINFACTORY_USER_REPOSITORY_MOCK } from '../mocks/minfactory-user.repository.mock';
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity';
-import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository';
-import { MinFactoryUserService } from './minfactory-user.service';
+import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock.js';
+import { AuthenticationService } from '../../../core/authentication/services/authentication.service.js';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MINFACTORY_USER_REPOSITORY_MOCK } from '../mocks/minfactory-user.repository.mock.js';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
+import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository.js';
+import { MinFactoryUserService } from './minfactory-user.service.js';
 
 describe('MinFactoryUserService', () => {
   let userService: MinFactoryUserService;

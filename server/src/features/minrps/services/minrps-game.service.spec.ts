@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsPlayer } from '../models/domains/minrps-player';
-import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto';
-import { MinRpsGameEntity } from '../models/entities/minrps-game.entity';
-import { MinRpsGameRepository } from '../repositories/minrps-game.repository';
-import { MINRPS_GAME_REPOSITORY_MOCK } from '../mocks/minrps-game.repository.mock';
-import { MinRpsMatchRepository } from '../repositories/minrps-match.repository';
-import { MINRPS_MATCH_REPOSITORY_MOCK } from '../mocks/minrps-match.repository.mock';
-import { MinRpsGameService } from './minrps-game.service';
-import { MinRpsGameNotFoundException } from '../errors/exceptions/minrps-game-not-found.exceptions';
-import { MinRpsGameSaveFailedException } from '../errors/exceptions/minrps-game-save-failed.exceptions';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsPlayer } from '../models/domains/minrps-player.js';
+import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
+import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
+import { MinRpsGameRepository } from '../repositories/minrps-game.repository.js';
+import { MINRPS_GAME_REPOSITORY_MOCK } from '../mocks/minrps-game.repository.mock.js';
+import { MinRpsMatchRepository } from '../repositories/minrps-match.repository.js';
+import { MINRPS_MATCH_REPOSITORY_MOCK } from '../mocks/minrps-match.repository.mock.js';
+import { MinRpsGameService } from './minrps-game.service.js';
+import { MinRpsGameNotFoundException } from '../errors/exceptions/minrps-game-not-found.exceptions.js';
+import { MinRpsGameSaveFailedException } from '../errors/exceptions/minrps-game-save-failed.exceptions.js';
 
 describe('MinRpsGameService', () => {
   let service: MinRpsGameService;

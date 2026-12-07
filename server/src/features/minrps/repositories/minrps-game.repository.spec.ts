@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { MINRPS_GAME_TYPEORM_REPOSITORY_MOCK } from '../mocks/minrps-game.typeorm-repository.mock';
-import { MinRpsGameEntity } from '../models/entities/minrps-game.entity';
-import { MinRpsGameRepository } from './minrps-game.repository';
+import { MINRPS_GAME_TYPEORM_REPOSITORY_MOCK } from '../mocks/minrps-game.typeorm-repository.mock.js';
+import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
+import { MinRpsGameRepository } from './minrps-game.repository.js';
 
 describe('MinRpsGameRepository', () => {
   let repository: MinRpsGameRepository;

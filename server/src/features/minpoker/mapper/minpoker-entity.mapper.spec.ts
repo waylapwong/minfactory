@@ -1,8 +1,8 @@
-import { MinPokerGame } from '../models/domains/minpoker-game';
-import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity';
-import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactory-user.entity';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum';
-import { MinPokerEntityMapper } from './minpoker-entity.mapper';
+import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactory-user.entity.js';
+import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerEntityMapper } from './minpoker-entity.mapper.js';
 
 describe('MinPokerEntityMapper', () => {
   describe('toDomain()', () => {

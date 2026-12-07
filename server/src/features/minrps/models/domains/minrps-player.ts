@@ -1,4 +1,4 @@
-import { MinRpsMove } from '../enums/minrps-move.enum';
+import { MinRpsMove } from '../enums/minrps-move.enum.js';
 
 export class MinRpsPlayer {
   public id: string = '';

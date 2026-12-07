@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Request } from 'express';
-import { RequestWithIdentity } from '../models/request-with-identity';
-import { AuthenticationService } from '../services/authentication.service';
+import { RequestWithIdentity } from '../models/request-with-identity.js';
+import { AuthenticationService } from '../services/authentication.service.js';
 import { DecodedIdToken } from 'firebase-admin/auth';
 
 @Injectable()

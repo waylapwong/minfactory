@@ -1,8 +1,8 @@
-import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception';
-import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
-import { MinPokerDeck } from './minpoker-deck';
-import { MinPokerGame } from './minpoker-game';
-import { MinPokerPlayer } from './minpoker-player';
+import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception.js';
+import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
+import { MinPokerDeck } from './minpoker-deck.js';
+import { MinPokerGame } from './minpoker-game.js';
+import { MinPokerPlayer } from './minpoker-player.js';
 
 describe('MinPokerGame', () => {
   afterEach(() => vi.clearAllMocks());

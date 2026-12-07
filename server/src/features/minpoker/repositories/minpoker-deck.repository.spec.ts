@@ -1,5 +1,5 @@
-import { MinPokerDeck } from '../models/domains/minpoker-deck';
-import { MinPokerDeckRepository } from './minpoker-deck.repository';
+import { MinPokerDeck } from '../models/domains/minpoker-deck.js';
+import { MinPokerDeckRepository } from './minpoker-deck.repository.js';
 
 describe('MinPokerDeckRepository', () => {
   let repository: MinPokerDeckRepository;

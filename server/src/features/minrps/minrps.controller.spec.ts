@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinRpsController } from './minrps.controller';
+import { MinRpsController } from './minrps.controller.js';
 
 describe('MinRpsController', () => {
   let controller: MinRpsController;

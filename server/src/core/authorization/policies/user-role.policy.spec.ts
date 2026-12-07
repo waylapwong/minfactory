@@ -1,6 +1,6 @@
-import { MinFactoryUser } from '../../../features/minfactory/models/domains/minfactory-user';
-import { UserRole } from '../enums/user-role.enum';
-import { UserRolePolicy } from './user-role.policy';
+import { MinFactoryUser } from '../../../features/minfactory/models/domains/minfactory-user.js';
+import { UserRole } from '../enums/user-role.enum.js';
+import { UserRolePolicy } from './user-role.policy.js';
 
 describe('UserRolePolicy', () => {
   const policy = new UserRolePolicy();

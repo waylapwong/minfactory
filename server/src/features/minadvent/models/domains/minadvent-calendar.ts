@@ -1,5 +1,5 @@
-import { MinAdventDoor } from './minadvent-door';
-import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum';
+import { MinAdventDoor } from './minadvent-door.js';
+import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum.js';
 
 export class MinAdventCalendar {
   public activeToken: string | null = null;

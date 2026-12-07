@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsInt, Min } from 'class-validator';
-import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum';
+import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum.js';
 
 export class MinAdventCalendarStatusUpdateDto {
   @ApiProperty({ enum: [MinAdventCalendarStatus.Published, MinAdventCalendarStatus.Archived] })

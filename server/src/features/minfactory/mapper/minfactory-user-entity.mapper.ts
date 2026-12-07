@@ -1,5 +1,5 @@
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
 
 export class MinFactoryUserEntityMapper {
   public static entityToDomain(entity: MinFactoryUserEntity): MinFactoryUser {

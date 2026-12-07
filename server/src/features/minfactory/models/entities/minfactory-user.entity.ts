@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { UserRole } from '../../../../core/authorization/enums/user-role.enum';
+import { UserRole } from '../../../../core/authorization/enums/user-role.enum.js';
 
 @Entity({ name: 'minfactory_users' })
 export class MinFactoryUserEntity {

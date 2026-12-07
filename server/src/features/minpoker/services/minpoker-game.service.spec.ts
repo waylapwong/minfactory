@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthorizationService } from '@nestjs/authorization';
-import { UserRole } from '../../../core/authorization/enums/user-role.enum';
-import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user';
-import { AUTHORIZATION_SERVICE_MOCK } from '../mocks/authorization.service.mock';
-import { MINPOKER_GAME_REPOSITORY_MOCK } from '../mocks/minpoker-game.repository.mock';
-import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto';
-import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum';
-import { MinPokerGameRepository } from '../repositories/minpoker-game.repository';
-import { MinPokerGamePolicy } from '../policies/minpoker-game.policy';
-import { MinPokerGameService } from './minpoker-game.service';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
+import { AUTHORIZATION_SERVICE_MOCK } from '../mocks/authorization.service.mock.js';
+import { MINPOKER_GAME_REPOSITORY_MOCK } from '../mocks/minpoker-game.repository.mock.js';
+import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto.js';
+import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
+import { MinPokerGamePolicy } from '../policies/minpoker-game.policy.js';
+import { MinPokerGameService } from './minpoker-game.service.js';
 
 describe('MinPokerGameService', () => {
   let service: MinPokerGameService;

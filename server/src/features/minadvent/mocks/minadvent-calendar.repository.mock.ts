@@ -1,6 +1,6 @@
-import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
-import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
-import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto';
+import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity.js';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum.js';
+import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto.js';
 
 export class MinAdventCalendarRepositoryMock {
   public create = vi

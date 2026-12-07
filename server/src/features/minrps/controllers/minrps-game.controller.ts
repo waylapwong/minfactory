@@ -1,19 +1,19 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { API_200 } from '../../../shared/decorators/api-200.decorator';
-import { API_201 } from '../../../shared/decorators/api-201.decorator';
-import { API_204 } from '../../../shared/decorators/api-204.decorator';
-import { API_400 } from '../../../shared/decorators/api-400.decorator';
-import { API_404 } from '../../../shared/decorators/api-404.decorator';
-import { API_500 } from '../../../shared/decorators/api-500.decorator';
-import { API_PARAM_ID } from '../../../shared/decorators/api-param-id.decorator';
-import { API_HEADER_REQUEST_ID } from '../../../shared/decorators/api-request-id.decorator';
-import { MinApp } from '../../../shared/enums/minapp.enum';
-import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto';
-import { MinRpsErrorDto } from '../models/dtos/minrps-error.dto';
-import { MinRpsGameDto } from '../models/dtos/minrps-game.dto';
-import { MinRpsGameService } from '../services/minrps-game.service';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { API_200 } from '../../../shared/decorators/api-200.decorator.js';
+import { API_201 } from '../../../shared/decorators/api-201.decorator.js';
+import { API_204 } from '../../../shared/decorators/api-204.decorator.js';
+import { API_400 } from '../../../shared/decorators/api-400.decorator.js';
+import { API_404 } from '../../../shared/decorators/api-404.decorator.js';
+import { API_500 } from '../../../shared/decorators/api-500.decorator.js';
+import { API_PARAM_ID } from '../../../shared/decorators/api-param-id.decorator.js';
+import { API_HEADER_REQUEST_ID } from '../../../shared/decorators/api-request-id.decorator.js';
+import { MinApp } from '../../../shared/enums/minapp.enum.js';
+import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
+import { MinRpsErrorDto } from '../models/dtos/minrps-error.dto.js';
+import { MinRpsGameDto } from '../models/dtos/minrps-game.dto.js';
+import { MinRpsGameService } from '../services/minrps-game.service.js';
 
 @Controller('minrps/games')
 @ApiTags(MinApp.MinRps)

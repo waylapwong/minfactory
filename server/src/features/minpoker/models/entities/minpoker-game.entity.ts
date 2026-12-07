@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { MinFactoryUserEntity } from '../../../minfactory/models/entities/minfactory-user.entity';
-import { MinPokerGameVisibility } from '../enums/minpoker-game-visibility.enum';
+import { MinFactoryUserEntity } from '../../../minfactory/models/entities/minfactory-user.entity.js';
+import { MinPokerGameVisibility } from '../enums/minpoker-game-visibility.enum.js';
 
 @Entity({ name: 'minpoker_games' })
 export class MinPokerGameEntity {

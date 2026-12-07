@@ -12,21 +12,21 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { API_200 } from '../../../shared/decorators/api-200.decorator';
-import { API_400 } from '../../../shared/decorators/api-400.decorator';
-import { API_429 } from '../../../shared/decorators/api-429.decorator';
-import { API_404 } from '../../../shared/decorators/api-404.decorator';
-import { API_409 } from '../../../shared/decorators/api-409.decorator';
-import { API_500 } from '../../../shared/decorators/api-500.decorator';
-import { MinApp } from '../../../shared/enums/minapp.enum';
-import { MinAdventSharedThrottlerGuard } from '../guards/minadvent-shared-throttler.guard';
-import { MinAdventSharedCalendarDto } from '../models/dtos/minadvent-shared-calendar.dto';
-import { MinAdventSharedDoorContentDto } from '../models/dtos/minadvent-shared-door-content.dto';
-import { MinAdventSharedDoorOpenResponseDto } from '../models/dtos/minadvent-shared-door-open-response.dto';
-import { MinAdventSharedDoorOpenDto } from '../models/dtos/minadvent-shared-door-open.dto';
-import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto';
-import { MinAdventSharedDoorReactionUpdateResponseDto } from '../models/dtos/minadvent-shared-door-reaction-update-response.dto';
-import { MinAdventCalendarService } from '../services/minadvent-calendar.service';
+import { API_200 } from '../../../shared/decorators/api-200.decorator.js';
+import { API_400 } from '../../../shared/decorators/api-400.decorator.js';
+import { API_429 } from '../../../shared/decorators/api-429.decorator.js';
+import { API_404 } from '../../../shared/decorators/api-404.decorator.js';
+import { API_409 } from '../../../shared/decorators/api-409.decorator.js';
+import { API_500 } from '../../../shared/decorators/api-500.decorator.js';
+import { MinApp } from '../../../shared/enums/minapp.enum.js';
+import { MinAdventSharedThrottlerGuard } from '../guards/minadvent-shared-throttler.guard.js';
+import { MinAdventSharedCalendarDto } from '../models/dtos/minadvent-shared-calendar.dto.js';
+import { MinAdventSharedDoorContentDto } from '../models/dtos/minadvent-shared-door-content.dto.js';
+import { MinAdventSharedDoorOpenResponseDto } from '../models/dtos/minadvent-shared-door-open-response.dto.js';
+import { MinAdventSharedDoorOpenDto } from '../models/dtos/minadvent-shared-door-open.dto.js';
+import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto.js';
+import { MinAdventSharedDoorReactionUpdateResponseDto } from '../models/dtos/minadvent-shared-door-reaction-update-response.dto.js';
+import { MinAdventCalendarService } from '../services/minadvent-calendar.service.js';
 
 @Controller('minadvent/shared')
 @UseGuards(MinAdventSharedThrottlerGuard)

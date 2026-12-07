@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthenticationModule } from './authentication/authentication.module';
+import { AuthenticationModule } from './authentication/authentication.module.js';
 
 @Module({
   imports: [
@@ -14,8 +14,8 @@ import { AuthenticationModule } from './authentication/authentication.module';
     }),
     TypeOrmModule.forRoot({
       database: process.env.DB_DATABASE,
-      entities: [__dirname + '/../**/*.entity{.ts,.js}'],
-      migrations: [__dirname + '/migrations/*{.ts,.js}'],
+      entities: [import.meta.dirname + '/../**/*.entity{.ts,.js}'],
+      migrations: [import.meta.dirname + '/migrations/*{.ts,.js}'],
       migrationsRun: false,
       host: process.env.DB_HOST,
       password: process.env.DB_PASSWORD,

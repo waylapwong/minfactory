@@ -1,7 +1,7 @@
 import { Policy } from '@nestjs/authorization';
-import { MinFactoryUser } from '../../../features/minfactory/models/domains/minfactory-user';
-import { USER_ROLE_LEVEL } from '../constants/user-role-level.constant';
-import { UserRole } from '../enums/user-role.enum';
+import { MinFactoryUser } from '../../../features/minfactory/models/domains/minfactory-user.js';
+import { USER_ROLE_LEVEL } from '../constants/user-role-level.constant.js';
+import { UserRole } from '../enums/user-role.enum.js';
 
 @Policy()
 export class UserRolePolicy {

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsInt, Min } from 'class-validator';
-import { MinAdventReaction } from '../enums/minadvent-reaction.enum';
+import { MinAdventReaction } from '../enums/minadvent-reaction.enum.js';
 
 export class MinAdventSharedDoorReactionUpdateDto {
   @ApiProperty({ minimum: 1 })

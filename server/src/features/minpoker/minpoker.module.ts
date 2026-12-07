@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { MinPokerGameController } from './controllers/minpoker-game.controller';
-import { MinPokerGateway } from './gateways/minpoker.gateway';
-import { MinPokerController } from './minpoker.controller';
-import { MinPokerGameEntity } from './models/entities/minpoker-game.entity';
-import { MinPokerDeckRepository } from './repositories/minpoker-deck.repository';
-import { MinPokerGameRepository } from './repositories/minpoker-game.repository';
-import { MinPokerMatchRepository } from './repositories/minpoker-match.repository';
-import { MinPokerPlayerIdRepository } from './repositories/minpoker-player-id.repository';
-import { MinPokerGameService } from './services/minpoker-game.service';
-import { MinPokerTournamentService } from './services/minpoker-tournament.service';
-import { MinPokerRoomSystem } from './systems/minpoker-room.system';
-import { MinFactoryModule } from '../minfactory/minfactory.module';
-import { MinPokerGamePolicy } from './policies/minpoker-game.policy';
+import { MinPokerGameController } from './controllers/minpoker-game.controller.js';
+import { MinPokerGateway } from './gateways/minpoker.gateway.js';
+import { MinPokerController } from './minpoker.controller.js';
+import { MinPokerGameEntity } from './models/entities/minpoker-game.entity.js';
+import { MinPokerDeckRepository } from './repositories/minpoker-deck.repository.js';
+import { MinPokerGameRepository } from './repositories/minpoker-game.repository.js';
+import { MinPokerMatchRepository } from './repositories/minpoker-match.repository.js';
+import { MinPokerPlayerIdRepository } from './repositories/minpoker-player-id.repository.js';
+import { MinPokerGameService } from './services/minpoker-game.service.js';
+import { MinPokerTournamentService } from './services/minpoker-tournament.service.js';
+import { MinPokerRoomSystem } from './systems/minpoker-room.system.js';
+import { MinFactoryModule } from '../minfactory/minfactory.module.js';
+import { MinPokerGamePolicy } from './policies/minpoker-game.policy.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([MinPokerGameEntity]), MinFactoryModule],

@@ -1,6 +1,6 @@
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
-import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
+import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity.js';
+import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity.js';
 
 export class MinAdventCalendarTransactionMock {
   public readonly calendar = Object.assign(new MinAdventCalendarEntity(), {

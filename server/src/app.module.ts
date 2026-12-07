@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { CoreModule } from './core/core.module';
-import { FeaturesModule } from './features/features.module';
+import { AppController } from './app.controller.js';
+import { CoreModule } from './core/core.module.js';
+import { FeaturesModule } from './features/features.module.js';
 
 @Module({
   imports: [CoreModule, FeaturesModule],

@@ -87,7 +87,7 @@
               "**/*.viewmodel.ts"
             ],
             "coverageReporters": ["html", "text-summary"],
-            "reporters": ["verbose"],
+            "reporters": ["tree"],
             "runnerConfig": "vitest.config.ts",
             "setupFiles": ["src/test-console-silencer.ts"],
             "tsConfig": "tsconfig.spec.json"

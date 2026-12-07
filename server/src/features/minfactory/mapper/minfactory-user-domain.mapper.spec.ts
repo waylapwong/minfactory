@@ -1,7 +1,7 @@
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto';
-import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity';
-import { MinFactoryUserDomainMapper } from './minfactory-user-domain.mapper';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto.js';
+import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
+import { MinFactoryUserDomainMapper } from './minfactory-user-domain.mapper.js';
 
 describe('MinFactoryUserDomainMapper', () => {
   describe('domainToDto', () => {

@@ -1,6 +1,6 @@
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto';
-import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto.js';
+import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
 
 export class MinFactoryUserDomainMapper {
   public static domainToDto(domain: MinFactoryUser): MinFactoryUserDto {

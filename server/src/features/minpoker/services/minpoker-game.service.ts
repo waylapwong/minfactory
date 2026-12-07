@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user';
-import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper';
-import { MinPokerDtoMapper } from '../mapper/minpoker-dto.mapper';
-import { MinPokerEntityMapper } from '../mapper/minpoker-entity.mapper';
-import { MinPokerGame } from '../models/domains/minpoker-game';
-import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto';
-import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto';
-import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum';
-import { MinPokerGamePolicy } from '../policies/minpoker-game.policy';
-import { MinPokerGameRepository } from '../repositories/minpoker-game.repository';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
+import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper.js';
+import { MinPokerDtoMapper } from '../mapper/minpoker-dto.mapper.js';
+import { MinPokerEntityMapper } from '../mapper/minpoker-entity.mapper.js';
+import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto.js';
+import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
+import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerGamePolicy } from '../policies/minpoker-game.policy.js';
+import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
 
 @Injectable()
 export class MinPokerGameService {

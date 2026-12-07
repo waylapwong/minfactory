@@ -1,37 +1,50 @@
-import * as admin from 'firebase-admin';
-import { AuthenticationService } from './authentication.service';
+import * as adminApp from 'firebase-admin/app';
+import * as adminAuth from 'firebase-admin/auth';
+import { AuthenticationService } from './authentication.service.js';
 
-vi.mock('firebase-admin', () => {
+const firebaseMocks = vi.hoisted(() => {
+  const apps: unknown[] = [];
   const auth = {
+    deleteUser: vi.fn(),
     verifyIdToken: vi.fn(),
   };
-  const app = {
-    auth: vi.fn(() => auth),
-  };
+  const app = {};
 
   return {
-    __esModule: true,
-    apps: [],
-    app: vi.fn(() => app),
-    credential: {
-      cert: vi.fn((config) => config),
-    },
+    app,
+    apps,
+    auth,
+    cert: vi.fn((config) => config),
+    getApp: vi.fn(() => app),
+    getApps: vi.fn(() => apps),
+    getAuth: vi.fn(() => auth),
     initializeApp: vi.fn(() => app),
   };
 });
+
+vi.mock('firebase-admin/app', () => ({
+  cert: firebaseMocks.cert,
+  getApp: firebaseMocks.getApp,
+  getApps: firebaseMocks.getApps,
+  initializeApp: firebaseMocks.initializeApp,
+}));
+
+vi.mock('firebase-admin/auth', () => ({
+  getAuth: firebaseMocks.getAuth,
+}));
 
 describe('AuthenticationService', () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    firebaseMocks.apps.length = 0;
     process.env = {
       ...originalEnv,
       FIREBASE_PROJECT_ID: 'minfactory-test',
       FIREBASE_CLIENT_EMAIL: 'firebase-admin@example.com',
       FIREBASE_PRIVATE_KEY: String.raw`line-1\nline-2`,
     };
-    (admin.apps as unknown as unknown[]).length = 0;
   });
 
   afterAll(() => {
@@ -42,8 +55,8 @@ describe('AuthenticationService', () => {
     const service = new AuthenticationService();
 
     expect(service).toBeInstanceOf(AuthenticationService);
-    expect(admin.initializeApp).toHaveBeenCalledTimes(1);
-    expect(admin.credential.cert).toHaveBeenCalledWith({
+    expect(adminApp.initializeApp).toHaveBeenCalledTimes(1);
+    expect(adminApp.cert).toHaveBeenCalledWith({
       projectId: 'minfactory-test',
       clientEmail: 'firebase-admin@example.com',
       privateKey: 'line-1\nline-2',
@@ -51,13 +64,13 @@ describe('AuthenticationService', () => {
   });
 
   it('should reuse existing firebase app when one already exists', () => {
-    (admin.apps as unknown as unknown[]).push({});
+    firebaseMocks.apps.push({});
 
     const service = new AuthenticationService();
 
     expect(service).toBeInstanceOf(AuthenticationService);
-    expect(admin.app).toHaveBeenCalledTimes(1);
-    expect(admin.initializeApp).not.toHaveBeenCalled();
+    expect(adminApp.getApp).toHaveBeenCalledTimes(1);
+    expect(adminApp.initializeApp).not.toHaveBeenCalled();
   });
 
   it('should throw when firebase project id is missing', () => {
@@ -81,7 +94,7 @@ describe('AuthenticationService', () => {
   describe('verifyFirebaseIdToken()', () => {
     it('should call verifyIdToken with the given token and return the decoded token', async () => {
       const service = new AuthenticationService();
-      const mockAuth = (admin.app() as any).auth();
+      const mockAuth = adminAuth.getAuth(firebaseMocks.app as any) as any;
       const decodedToken = { uid: 'firebase-uid', email: 'user@example.com' };
       mockAuth.verifyIdToken.mockResolvedValue(decodedToken);
 
@@ -95,8 +108,8 @@ describe('AuthenticationService', () => {
   describe('deleteUser()', () => {
     it('should call auth deleteUser with the given uid', async () => {
       const service = new AuthenticationService();
-      const mockAuth = (admin.app() as any).auth();
-      mockAuth.deleteUser = vi.fn().mockResolvedValue(undefined);
+      const mockAuth = adminAuth.getAuth(firebaseMocks.app as any) as any;
+      mockAuth.deleteUser.mockResolvedValue(undefined);
 
       await service.deleteUser('firebase-uid-123');
 

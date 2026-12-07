@@ -8,17 +8,17 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { Namespace } from '../../../shared/enums/namespace.enum';
-import { MinRpsMatchCommand } from '../models/enums/minrps-match-command.enum';
-import { MinRpsMatchEvent } from '../models/enums/minrps-match-event.enum';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
-import { MinRpsMatchConnectedPayload } from '../models/payloads/minrps-match-connected.payload';
-import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload';
-import type { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload';
-import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
-import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
-import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
-import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service';
+import { Namespace } from '../../../shared/enums/namespace.enum.js';
+import { MinRpsMatchCommand } from '../models/enums/minrps-match-command.enum.js';
+import { MinRpsMatchEvent } from '../models/enums/minrps-match-event.enum.js';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsMatchConnectedPayload } from '../models/payloads/minrps-match-connected.payload.js';
+import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
+import type { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload.js';
+import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
+import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
+import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload.js';
+import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service.js';
 
 @WebSocketGateway({
   cors: { origin: '*' },

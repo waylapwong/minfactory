@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { MinPokerGame } from '../models/domains/minpoker-game';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinPokerGame } from '../models/domains/minpoker-game.js';
 
 @Injectable()
 export class MinPokerMatchRepository {
