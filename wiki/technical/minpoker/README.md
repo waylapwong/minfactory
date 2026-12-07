@@ -1,6 +1,8 @@
-# minpoker – Technische Architekturdokumentation (arc42)
+# minPoker – Technische Architekturdokumentation (arc42)
 
-Produktspezifische Dokumentation; gemeinsame Architekturkonzepte sind unter [minFactory](../minfactory/README.md) dokumentiert.
+> **Status:** Zielarchitektur als Entwurf für Review in #312. Ist-Analyse auf Basis von main, Commit [1343a24](https://github.com/waylapwong/minfactory/commit/1343a249aea1b125eda7c1f844904cf1df62aaa5). Die Zielarchitektur ist noch nicht implementiert und beschreibt nicht den Lieferumfang von v0.2.0.
+
+Verbindliche Produktanforderungen: [minPoker SRS](../../business/minpoker/README.md). Gemeinsame Architekturkonzepte: [minFactory](../minfactory/README.md). Gestaltung: [minDesign](../../design/README.md).
 
 ## Kapitel
 
