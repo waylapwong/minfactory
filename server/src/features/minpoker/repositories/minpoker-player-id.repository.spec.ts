@@ -7,7 +7,7 @@ describe('MinPokerPlayerIdRepository', () => {
     repository = new MinPokerPlayerIdRepository();
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('save()', () => {
     it('should save a socket-to-playerId mapping', () => {

@@ -1,6 +1,6 @@
 export const MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK = {
-  save: jest.fn(),
-  find: jest.fn(),
-  findOne: jest.fn(),
-  delete: jest.fn(),
+  save: vi.fn(),
+  find: vi.fn(),
+  findOne: vi.fn(),
+  delete: vi.fn(),
 };

@@ -5,7 +5,7 @@ import { MinPokerGame } from './minpoker-game';
 import { MinPokerPlayer } from './minpoker-player';
 
 describe('MinPokerGame', () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('constructor', () => {
     it('should have default values', () => {

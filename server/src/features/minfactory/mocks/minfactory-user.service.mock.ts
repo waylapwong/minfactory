@@ -1,6 +1,6 @@
 export const MINFACTORY_USER_SERVICE_MOCK = {
-  createUser: jest.fn(),
-  deleteMe: jest.fn(),
-  getMe: jest.fn(),
-  findByFirebaseUid: jest.fn(),
+  createUser: vi.fn(),
+  deleteMe: vi.fn(),
+  getMe: vi.fn(),
+  findByFirebaseUid: vi.fn(),
 };

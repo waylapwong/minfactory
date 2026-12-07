@@ -1,9 +1,9 @@
 export const MINRPS_MULTIPLAYER_SERVICE_MOCK = {
-  handleConnection: jest.fn(),
-  handleDisconnect: jest.fn(),
-  joinMatch: jest.fn(),
-  leaveMatch: jest.fn(),
-  seatPlayer: jest.fn(),
-  playMatch: jest.fn(),
-  resetMatch: jest.fn(),
+  handleConnection: vi.fn(),
+  handleDisconnect: vi.fn(),
+  joinMatch: vi.fn(),
+  leaveMatch: vi.fn(),
+  seatPlayer: vi.fn(),
+  playMatch: vi.fn(),
+  resetMatch: vi.fn(),
 };

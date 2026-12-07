@@ -7,7 +7,7 @@ import { MinAdventSharedThrottlerGuard } from './minadvent-shared-throttler.guar
 function createContext(
   method: string,
   ip: string,
-  setHeader = jest.fn(),
+  setHeader = vi.fn(),
   handler: (...args: never[]) => unknown = MinAdventSharedController.prototype.get,
 ): ExecutionContext {
   const request = { method, ip, socket: { remoteAddress: ip }, headers: {} };
@@ -38,11 +38,11 @@ describe('MinAdventSharedThrottlerGuard', () => {
 
   afterEach(async () => {
     await testingModule.close();
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('sets no-store and no-referrer headers', async () => {
-    const setHeader = jest.fn();
+    const setHeader = vi.fn();
 
     await expect(guard.canActivate(createContext('GET', '192.0.2.1', setHeader))).resolves.toBe(true);
     expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
@@ -50,7 +50,7 @@ describe('MinAdventSharedThrottlerGuard', () => {
   });
 
   it('uses the configured throttler and returns the neutral 429 response', async () => {
-    const setHeader = jest.fn();
+    const setHeader = vi.fn();
     const context = createContext('GET', '192.0.2.1', setHeader);
 
     await guard.canActivate(context);
@@ -68,7 +68,7 @@ describe('MinAdventSharedThrottlerGuard', () => {
   });
 
   it('uses the PUT route override instead of the default limit', async () => {
-    const context = createContext('PUT', '192.0.2.1', jest.fn(), MinAdventSharedController.prototype.openDoor);
+    const context = createContext('PUT', '192.0.2.1', vi.fn(), MinAdventSharedController.prototype.openDoor);
 
     for (let request = 0; request < 10; request += 1) {
       await expect(guard.canActivate(context)).resolves.toBe(true);
@@ -87,13 +87,13 @@ describe('MinAdventSharedThrottlerGuard', () => {
   });
 
   it('resets the request window after one minute', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-10-21T12:00:00.000Z'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-21T12:00:00.000Z'));
     const context = createContext('GET', '192.0.2.1');
 
     await guard.canActivate(context);
     await guard.canActivate(context);
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
   });

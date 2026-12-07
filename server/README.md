@@ -3,7 +3,7 @@
 ## Runtime
 
 - Use Node.js 24.15 or newer within the 24.x line.
-- The application remains CommonJS. NestJS 12 packages are ESM-only, so Jest scripts enable Node's `--experimental-vm-modules` support.
+- The application remains CommonJS. Backend tests run with Vitest and use SWC to emit test modules with NestJS decorator metadata.
 
 ## TypeScript
 

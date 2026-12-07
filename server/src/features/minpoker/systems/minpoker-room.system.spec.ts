@@ -1,15 +1,16 @@
+import type { Mock } from 'vitest';
 import { MinPokerRoomSystem } from './minpoker-room.system';
 
 describe('MinPokerRoomSystem', () => {
   let system: MinPokerRoomSystem;
-  let socket: { id: string; join: jest.Mock; leave: jest.Mock };
+  let socket: { id: string; join: Mock; leave: Mock };
 
   beforeEach(() => {
     system = new MinPokerRoomSystem();
-    socket = { id: 'socket-1', join: jest.fn(), leave: jest.fn() };
+    socket = { id: 'socket-1', join: vi.fn(), leave: vi.fn() };
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('addPlayerToRoom()', () => {
     it('should call socket.join and track the player in the room', () => {
@@ -20,7 +21,7 @@ describe('MinPokerRoomSystem', () => {
     });
 
     it('should not create a duplicate room entry when room already exists', () => {
-      const socket2 = { id: 'socket-2', join: jest.fn(), leave: jest.fn() };
+      const socket2 = { id: 'socket-2', join: vi.fn(), leave: vi.fn() };
 
       system.addPlayerToRoom(socket as any, 'room-1');
       system.addPlayerToRoom(socket2 as any, 'room-1');
@@ -70,7 +71,7 @@ describe('MinPokerRoomSystem', () => {
 
   describe('removePlayerFromAllRooms()', () => {
     it('should remove player from all rooms they are in', () => {
-      const socket2 = { id: 'socket-2', join: jest.fn(), leave: jest.fn() };
+      const socket2 = { id: 'socket-2', join: vi.fn(), leave: vi.fn() };
       system.addPlayerToRoom(socket as any, 'room-1');
       system.addPlayerToRoom(socket as any, 'room-2');
       system.addPlayerToRoom(socket2 as any, 'room-1');
@@ -82,7 +83,7 @@ describe('MinPokerRoomSystem', () => {
     });
 
     it('should skip rooms where the player is not present', () => {
-      const socket2 = { id: 'socket-2', join: jest.fn(), leave: jest.fn() };
+      const socket2 = { id: 'socket-2', join: vi.fn(), leave: vi.fn() };
       system.addPlayerToRoom(socket2 as any, 'room-1');
       system.addPlayerToRoom(socket as any, 'room-2');
 

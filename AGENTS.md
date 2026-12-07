@@ -159,7 +159,7 @@ Referenzimplementierungen:
 - Für neue oder geänderte Logik Unit-Tests ergänzen.
 - Bestehende Testmethodik des jeweiligen Projekts verwenden:
   - Frontend: Vitest und Angular TestBed.
-  - Backend: Jest und bei Bedarf NestJS TestingModule.
+  - Backend: Vitest und bei Bedarf NestJS TestingModule.
 - Bestehende Mock-Strukturen verwenden.
 - Keine Inline-Mocks; bestehende zentralisierte Test-Doubles bevorzugen.
 - Neue wiederverwendbare Mocks im passenden `mocks/`-Verzeichnis ablegen.

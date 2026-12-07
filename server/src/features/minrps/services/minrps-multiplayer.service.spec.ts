@@ -1,3 +1,4 @@
+import type { Mocked } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
@@ -16,7 +17,7 @@ describe('MinRpsMultiplayerService', () => {
   let service: MinRpsMultiplayerService;
   let playerIdRepository: MinRpsPlayerIdRepository;
   let roomSystem: MinRpsRoomSystem;
-  let mockSocket: jest.Mocked<Socket>;
+  let mockSocket: Mocked<Socket>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -29,8 +30,8 @@ describe('MinRpsMultiplayerService', () => {
 
     mockSocket = {
       id: 'test-socket-id',
-      join: jest.fn(),
-      leave: jest.fn(),
+      join: vi.fn(),
+      leave: vi.fn(),
     } as any;
   });
 

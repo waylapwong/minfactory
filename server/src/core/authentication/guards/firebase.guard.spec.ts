@@ -24,7 +24,7 @@ describe('FirebaseGuard', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should allow request and attach Firebase identity when token is valid', async () => {

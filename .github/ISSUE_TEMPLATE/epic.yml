@@ -6,7 +6,7 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: User Story
+      label: User Story (Epic)
       value: 'Als **[_____]** möchte ich **[_____]**, damit **[_____]**.'
     validations:
       required: true

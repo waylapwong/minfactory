@@ -25,7 +25,7 @@ describe('MinRpsSingleplayerController', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should be defined', () => {

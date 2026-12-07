@@ -12,42 +12,42 @@ export class MinAdventCalendarTransactionMock {
     version: 1,
   });
   public readonly calendarQueryBuilder = {
-    setLock: jest.fn().mockReturnThis(),
-    where: jest.fn().mockReturnThis(),
-    getOne: jest.fn().mockImplementation(() => Promise.resolve(this.calendar)),
+    setLock: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    getOne: vi.fn().mockImplementation(() => Promise.resolve(this.calendar)),
   };
   public readonly doors: MinAdventDoorEntity[] = [];
   public readonly calendarRepository = {
-    create: jest.fn((value: Partial<MinAdventCalendarEntity>) => value),
-    save: jest.fn().mockResolvedValue(this.calendar),
-    update: jest.fn().mockResolvedValue({ affected: 1 }),
-    delete: jest.fn().mockResolvedValue({ affected: 1 }),
-    findOne: jest.fn().mockResolvedValue({ ...this.calendar, doors: [] }),
-    createQueryBuilder: jest.fn(() => this.calendarQueryBuilder),
+    create: vi.fn((value: Partial<MinAdventCalendarEntity>) => value),
+    save: vi.fn().mockResolvedValue(this.calendar),
+    update: vi.fn().mockResolvedValue({ affected: 1 }),
+    delete: vi.fn().mockResolvedValue({ affected: 1 }),
+    findOne: vi.fn().mockResolvedValue({ ...this.calendar, doors: [] }),
+    createQueryBuilder: vi.fn(() => this.calendarQueryBuilder),
   };
   public readonly calendarTypeOrmRepository = this.calendarRepository as unknown as Repository<MinAdventCalendarEntity>;
   public readonly doorQueryBuilder = {
-    setLock: jest.fn().mockReturnThis(),
-    where: jest.fn().mockReturnThis(),
-    getMany: jest.fn().mockImplementation(() => Promise.resolve(this.doors)),
-    getOne: jest.fn().mockImplementation(() => Promise.resolve(this.doors[0] ?? null)),
+    setLock: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    getMany: vi.fn().mockImplementation(() => Promise.resolve(this.doors)),
+    getOne: vi.fn().mockImplementation(() => Promise.resolve(this.doors[0] ?? null)),
   };
   public readonly doorRepository = {
-    create: jest.fn((value: Partial<MinAdventDoorEntity>) => value),
-    find: jest.fn().mockImplementation(() => Promise.resolve(this.doors)),
-    findOne: jest
+    create: vi.fn((value: Partial<MinAdventDoorEntity>) => value),
+    find: vi.fn().mockImplementation(() => Promise.resolve(this.doors)),
+    findOne: vi
       .fn()
       .mockImplementation(({ where }: { where: { calendarId: string; day: number } }) =>
         Promise.resolve(
           this.doors.find((door) => door.calendarId === where.calendarId && door.day === where.day) ?? null,
         ),
       ),
-    save: jest.fn().mockResolvedValue([]),
-    update: jest.fn().mockResolvedValue({ affected: 1 }),
-    createQueryBuilder: jest.fn(() => this.doorQueryBuilder),
+    save: vi.fn().mockResolvedValue([]),
+    update: vi.fn().mockResolvedValue({ affected: 1 }),
+    createQueryBuilder: vi.fn(() => this.doorQueryBuilder),
   };
   public readonly manager = {
-    getRepository: jest.fn((entity: typeof MinAdventCalendarEntity | typeof MinAdventDoorEntity) => {
+    getRepository: vi.fn((entity: typeof MinAdventCalendarEntity | typeof MinAdventDoorEntity) => {
       if (entity === MinAdventCalendarEntity) {
         return this.calendarRepository;
       }
@@ -55,7 +55,7 @@ export class MinAdventCalendarTransactionMock {
     }),
   };
   public readonly dataSource = {
-    transaction: jest.fn((action: (manager: EntityManager) => Promise<MinAdventCalendarEntity | null>) =>
+    transaction: vi.fn((action: (manager: EntityManager) => Promise<MinAdventCalendarEntity | null>) =>
       action(this.manager as unknown as EntityManager),
     ),
   } as unknown as DataSource;
