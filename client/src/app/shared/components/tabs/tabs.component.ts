@@ -1,20 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  InputSignal,
-  Signal,
-  computed,
-  contentChildren,
-  input,
-  signal,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, InputSignal, Signal, computed, contentChildren, input, signal } from '@angular/core';
 import { TabDirective } from './tab.directive';
 
 @Component({
   selector: 'min-tabs',
   imports: [NgTemplateOutlet],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './tabs.component.html',
 })
 export class TabsComponent {

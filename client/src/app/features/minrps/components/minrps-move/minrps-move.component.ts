@@ -1,10 +1,9 @@
-import { Component, InputSignal, OutputEmitterRef, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, InputSignal, OutputEmitterRef, input, output } from '@angular/core';
 
 @Component({
   selector: 'minrps-move',
   templateUrl: './minrps-move.component.html',
   styleUrls: ['./minrps-move.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class MinRpsMoveComponent {

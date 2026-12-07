@@ -1,14 +1,4 @@
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  Signal,
-  WritableSignal,
-  computed,
-  inject,
-  signal,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MinRpsMove, MinRpsResult } from '../../../../core/generated';
@@ -32,7 +22,6 @@ import { MinRpsMultiplayerService } from '../../services/minrps-multiplayer.serv
   templateUrl: './minrps-multiplayer.component.html',
   styleUrls: ['./minrps-multiplayer.component.scss'],
   host: { class: 'block h-full' },
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ButtonComponent,
     DividerComponent,

@@ -50,6 +50,12 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 - Bei Zustandsänderungen an Signal-basierten Objekten werden neue Objektinstanzen beziehungsweise aktualisierte Collections gesetzt, damit Änderungen zuverlässig sichtbar werden.
 - `MinPokerGameService` stellt `myGamesVm` und `publicGamesVm` als Angular Signals bereit.
 
+### Zoneless und Change Detection
+
+- Angular-22-Komponenten verwenden das standardmäßige OnPush-Verhalten, indem sie `changeDetection` weglassen; `Eager` nur bei begründetem Bedarf verwenden und die Ausnahme dokumentieren.
+- Asynchrone UI-Änderungen aus Firebase, HTTP, Socket.IO oder Timern über Signals, `AsyncPipe` oder Angular-Outputs signalisieren, nicht auf Zone.js verlassen.
+- `provideZonelessChangeDetection()` ist in der Angular-22-Runtime-Konfiguration nicht erforderlich. Tests können den Provider ausdrücklich registrieren und asynchrone Darstellung mit `fixture.whenStable()` statt manuellem `detectChanges()` nach dem Update verifizieren.
+
 ### API-Zugriff
 
 - `MinFactoryUserRepository` kapselt den generierten `MinFactoryApiService`.

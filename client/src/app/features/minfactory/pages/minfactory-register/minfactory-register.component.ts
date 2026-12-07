@@ -1,4 +1,4 @@
-import { Component, OnDestroy, WritableSignal, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, WritableSignal, signal } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
@@ -14,7 +14,6 @@ import { MinFactoryAuthenticationService } from '../../services/minfactory-authe
   templateUrl: './minfactory-register.component.html',
   styleUrl: './minfactory-register.component.scss',
   host: { class: 'block h-full w-full' },
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, CardComponent, H1Component, InputComponent, ButtonComponent, SnackbarComponent],
 })
 export class MinFactoryRegisterComponent implements OnDestroy {

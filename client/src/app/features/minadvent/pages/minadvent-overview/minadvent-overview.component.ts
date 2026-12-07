@@ -1,4 +1,4 @@
-import { Component, OnInit, Signal, computed, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Signal, computed, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
@@ -17,7 +17,6 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
   selector: 'min-advent-overview',
   templateUrl: './minadvent-overview.component.html',
   host: { class: 'block min-h-full w-full' },
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     AlertComponent,
     BadgeComponent,

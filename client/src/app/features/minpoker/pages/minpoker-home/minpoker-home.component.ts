@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
 import { H1Component } from '../../../../shared/components/h1/h1.component';
@@ -11,7 +11,6 @@ import { Color } from '../../../../shared/enums/color.enum';
   templateUrl: './minpoker-home.component.html',
   styleUrls: ['./minpoker-home.component.scss'],
   host: { class: 'block h-full w-full' },
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CardButtonComponent, H2Component, LogoComponent, H1Component],
 })
 export class MinPokerHomeComponent {

@@ -1,11 +1,10 @@
-import { Component, InputSignal, Signal, computed, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, InputSignal, Signal, computed, input } from '@angular/core';
 import { LogoComponent } from '../logo/logo.component';
 
 @Component({
   selector: 'min-playing-card',
   templateUrl: './playing-card.component.html',
   styleUrls: ['./playing-card.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [LogoComponent],
 })
 export class PlayingCardComponent {

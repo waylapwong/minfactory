@@ -1,19 +1,9 @@
-import {
-  Component,
-  InputSignal,
-  OnDestroy,
-  OutputEmitterRef,
-  effect,
-  input,
-  output,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, InputSignal, OnDestroy, OutputEmitterRef, effect, input, output } from '@angular/core';
 
 @Component({
   selector: 'min-snackbar',
   imports: [],
   templateUrl: './snackbar.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./snackbar.component.scss'],
 })
 export class SnackbarComponent implements OnDestroy {

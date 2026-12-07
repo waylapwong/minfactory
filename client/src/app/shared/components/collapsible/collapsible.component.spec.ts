@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection, ChangeDetectionStrategy } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Color } from '../../enums/color.enum';
 import { CollapsibleComponent } from './collapsible.component';
@@ -10,7 +10,6 @@ import { CollapsibleComponent } from './collapsible.component';
       <button type="button">Account löschen</button>
     </min-collapsible>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CollapsibleComponent],
 })
 class CollapsibleTestHostComponent {}

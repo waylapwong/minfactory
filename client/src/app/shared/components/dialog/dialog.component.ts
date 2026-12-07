@@ -1,12 +1,4 @@
-import {
-  Component,
-  HostListener,
-  InputSignal,
-  OutputEmitterRef,
-  input,
-  output,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, HostListener, InputSignal, OutputEmitterRef, input, output } from '@angular/core';
 import { Color } from '../../enums/color.enum';
 import { ButtonComponent } from '../button/button.component';
 import { H2Component } from '../h2/h2.component';
@@ -15,7 +7,6 @@ import { H2Component } from '../h2/h2.component';
   selector: 'min-dialog',
   templateUrl: './dialog.component.html',
   styleUrls: ['./dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonComponent, H2Component],
 })
 export class DialogComponent {

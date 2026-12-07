@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, Signal, computed, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal, computed, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MinAdventSharedCalendarDto } from '../../../../core/generated/model/min-advent-shared-calendar-dto';
 import { MinAdventSharedDoorContentDto } from '../../../../core/generated/model/min-advent-shared-door-content-dto';
@@ -47,7 +47,6 @@ import { MinAdventCalendarService } from '../../services/minadvent-calendar.serv
     `,
   ],
   imports: [AlertComponent, ButtonComponent, CardButtonComponent, DialogComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'block min-h-full w-full' },
 })
 export class MinAdventSharedCalendarComponent implements OnInit, OnDestroy {
