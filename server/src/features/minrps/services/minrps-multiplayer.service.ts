@@ -1,19 +1,19 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Socket } from 'socket.io';
-import { GameRuleException } from '../../../shared/exceptions/game-rule.exception';
-import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper';
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsPlayer } from '../models/domains/minrps-player';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
-import { MinRpsMatchConnectedPayload } from '../models/payloads/minrps-match-connected.payload';
-import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload';
-import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload';
-import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
-import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
-import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
-import { MinRpsMatchRepository } from '../repositories/minrps-match.repository';
-import { MinRpsPlayerIdRepository } from '../repositories/minrps-player-id.repository';
-import { MinRpsRoomSystem } from '../systems/minrps-room.system';
+import { GameRuleException } from '../../../shared/exceptions/game-rule.exception.js';
+import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper.js';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsPlayer } from '../models/domains/minrps-player.js';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsMatchConnectedPayload } from '../models/payloads/minrps-match-connected.payload.js';
+import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
+import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload.js';
+import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
+import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
+import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload.js';
+import { MinRpsMatchRepository } from '../repositories/minrps-match.repository.js';
+import { MinRpsPlayerIdRepository } from '../repositories/minrps-player-id.repository.js';
+import { MinRpsRoomSystem } from '../systems/minrps-room.system.js';
 
 @Injectable()
 export class MinRpsMultiplayerService {

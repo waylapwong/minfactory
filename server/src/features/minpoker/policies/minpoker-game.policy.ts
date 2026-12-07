@@ -1,6 +1,6 @@
 import { Policy } from '@nestjs/authorization';
-import { UserRole } from '../../../core/authorization/enums/user-role.enum';
-import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
 
 @Policy()
 export class MinPokerGamePolicy {

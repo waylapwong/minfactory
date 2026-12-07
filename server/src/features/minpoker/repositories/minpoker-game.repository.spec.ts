@@ -1,9 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK } from '../mocks/minpoker-game.typeorm-repository.mock';
-import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity';
-import { MinPokerGameRepository } from './minpoker-game.repository';
+import { MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK } from '../mocks/minpoker-game.typeorm-repository.mock.js';
+import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinPokerGameRepository } from './minpoker-game.repository.js';
 
 describe('MinPokerGameRepository', () => {
   let repository: MinPokerGameRepository;

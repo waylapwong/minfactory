@@ -1,12 +1,12 @@
 import type { Mocked } from 'vitest';
 import { ExecutionContext, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ALLOW_WITHOUT_ACCOUNT } from '../../../core/authorization/decorators/allow-unregistered-user.decorator';
-import { UserRole } from '../../../core/authorization/enums/user-role.enum';
-import { MINFACTORY_USER_SERVICE_MOCK } from '../mocks/minfactory-user.service.mock';
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserService } from '../services/minfactory-user.service';
-import { MinFactoryUserGuard } from './minfactory-user.guard';
+import { ALLOW_WITHOUT_ACCOUNT } from '../../../core/authorization/decorators/allow-unregistered-user.decorator.js';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MINFACTORY_USER_SERVICE_MOCK } from '../mocks/minfactory-user.service.mock.js';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserService } from '../services/minfactory-user.service.js';
+import { MinFactoryUserGuard } from './minfactory-user.guard.js';
 
 function createExecutionContext(identity?: { email: string; uid: string }): ExecutionContext {
   const request = {

@@ -1,11 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MINRPS_SINGLEPLAYER_SERVICE_MOCK } from '../mocks/minrps-singleplayer.service.mock';
-import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto';
-import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto';
-import { MinRpsResult } from '../models/enums/minrps-game-result.enum';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
-import { MinRpsSingleplayerService } from '../services/minrps-singleplayer.service';
-import { MinRpsSingleplayerController } from './minrps-singleplayer.controller';
+import { MINRPS_SINGLEPLAYER_SERVICE_MOCK } from '../mocks/minrps-singleplayer.service.mock.js';
+import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto.js';
+import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
+import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsSingleplayerService } from '../services/minrps-singleplayer.service.js';
+import { MinRpsSingleplayerController } from './minrps-singleplayer.controller.js';
 
 describe('MinRpsSingleplayerController', () => {
   let controller: MinRpsSingleplayerController;

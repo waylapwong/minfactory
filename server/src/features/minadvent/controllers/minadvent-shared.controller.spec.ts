@@ -1,6 +1,6 @@
-import { MinAdventSharedCalendarServiceMock } from '../mocks/minadvent-shared-calendar.service.mock';
-import { MinAdventCalendarService } from '../services/minadvent-calendar.service';
-import { MinAdventSharedController } from './minadvent-shared.controller';
+import { MinAdventSharedCalendarServiceMock } from '../mocks/minadvent-shared-calendar.service.mock.js';
+import { MinAdventCalendarService } from '../services/minadvent-calendar.service.js';
+import { MinAdventSharedController } from './minadvent-shared.controller.js';
 
 describe('MinAdventSharedController', () => {
   let controller: MinAdventSharedController;

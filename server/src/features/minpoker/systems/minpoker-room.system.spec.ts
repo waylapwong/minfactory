@@ -1,5 +1,5 @@
 import type { Mock } from 'vitest';
-import { MinPokerRoomSystem } from './minpoker-room.system';
+import { MinPokerRoomSystem } from './minpoker-room.system.js';
 
 describe('MinPokerRoomSystem', () => {
   let system: MinPokerRoomSystem;

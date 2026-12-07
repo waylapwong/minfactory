@@ -1,5 +1,5 @@
 import * as admin from 'firebase-admin';
-import { AuthenticationService } from './authentication.service';
+import { AuthenticationService } from './authentication.service.js';
 
 vi.mock('firebase-admin', () => {
   const auth = {

@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
-import { MinRpsErrorDto } from '../../models/dtos/minrps-error.dto';
-import { MinRpsErrorCode } from '../error-codes/minrps-error-codes';
+import { MinRpsErrorDto } from '../../models/dtos/minrps-error.dto.js';
+import { MinRpsErrorCode } from '../error-codes/minrps-error-codes.js';
 
 export class MinRpsGameNotFoundException extends MinRpsErrorDto {
   constructor(gameId: string, requestId: string) {

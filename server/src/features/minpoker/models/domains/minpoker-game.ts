@@ -1,8 +1,8 @@
-import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception';
-import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
-import { MinPokerGameVisibility } from '../enums/minpoker-game-visibility.enum';
-import { MinPokerDeck } from './minpoker-deck';
-import { MinPokerPlayer } from './minpoker-player';
+import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception.js';
+import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
+import { MinPokerGameVisibility } from '../enums/minpoker-game-visibility.enum.js';
+import { MinPokerDeck } from './minpoker-deck.js';
+import { MinPokerPlayer } from './minpoker-player.js';
 
 export class MinPokerGame {
   public bigBlind: number = 2;

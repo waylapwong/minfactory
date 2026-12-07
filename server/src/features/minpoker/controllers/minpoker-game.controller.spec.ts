@@ -1,21 +1,21 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { FirebaseGuard } from '../../../core/authentication/guards/firebase.guard';
-import { AUTHENTICATION_GUARD_MOCK } from '../../../core/authentication/mocks/authentication.guard.mock';
-import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock';
-import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
-import { UserRole } from '../../../core/authorization/enums/user-role.enum';
-import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user';
-import { MinFactoryUserGuard } from '../../minfactory/guards/minfactory-user.guard';
-import { MINFACTORY_USER_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-user.service.mock';
-import { MinFactoryUserService } from '../../minfactory/services/minfactory-user.service';
-import { UserRolePolicy } from '../../../core/authorization/policies/user-role.policy';
-import { MINPOKER_GAME_SERVICE_MOCK } from '../mocks/minpoker-game.service.mock';
-import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto';
-import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum';
-import { MinPokerGameService } from '../services/minpoker-game.service';
-import { MinPokerGameController } from './minpoker-game.controller';
+import { FirebaseGuard } from '../../../core/authentication/guards/firebase.guard.js';
+import { AUTHENTICATION_GUARD_MOCK } from '../../../core/authentication/mocks/authentication.guard.mock.js';
+import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock.js';
+import { AuthenticationService } from '../../../core/authentication/services/authentication.service.js';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
+import { MinFactoryUserGuard } from '../../minfactory/guards/minfactory-user.guard.js';
+import { MINFACTORY_USER_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-user.service.mock.js';
+import { MinFactoryUserService } from '../../minfactory/services/minfactory-user.service.js';
+import { UserRolePolicy } from '../../../core/authorization/policies/user-role.policy.js';
+import { MINPOKER_GAME_SERVICE_MOCK } from '../mocks/minpoker-game.service.mock.js';
+import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto.js';
+import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
+import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerGameService } from '../services/minpoker-game.service.js';
+import { MinPokerGameController } from './minpoker-game.controller.js';
 
 describe('MinPokerGameController', () => {
   let controller: MinPokerGameController;

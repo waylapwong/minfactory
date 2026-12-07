@@ -1,4 +1,4 @@
-import { MinPokerPlayerIdRepository } from './minpoker-player-id.repository';
+import { MinPokerPlayerIdRepository } from './minpoker-player-id.repository.js';
 
 describe('MinPokerPlayerIdRepository', () => {
   let repository: MinPokerPlayerIdRepository;

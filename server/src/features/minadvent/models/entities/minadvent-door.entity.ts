@@ -1,7 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { MinAdventCalendarEntity } from './minadvent-calendar.entity';
-import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum';
-import { MinAdventReaction } from '../enums/minadvent-reaction.enum';
+import { MinAdventCalendarEntity } from './minadvent-calendar.entity.js';
+import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum.js';
+import { MinAdventReaction } from '../enums/minadvent-reaction.enum.js';
 
 @Entity({ name: 'minadvent_doors' })
 export class MinAdventDoorEntity {

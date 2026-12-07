@@ -1,4 +1,4 @@
-import { UserRole } from '../../../../core/authorization/enums/user-role.enum';
+import { UserRole } from '../../../../core/authorization/enums/user-role.enum.js';
 
 export class MinFactoryUser {
   public createdAt: Date = new Date();

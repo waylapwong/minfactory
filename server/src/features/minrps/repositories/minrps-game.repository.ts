@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DeleteResult, Repository } from 'typeorm';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { MinRpsGameEntity } from '../models/entities/minrps-game.entity';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
 
 @Injectable()
 export class MinRpsGameRepository {

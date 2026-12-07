@@ -1,7 +1,7 @@
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsPlayer } from '../models/domains/minrps-player';
-import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto';
-import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsPlayer } from '../models/domains/minrps-player.js';
+import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
+import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
 
 export class MinRpsDtoMapper {
   public static createDtoToDomain(dto: MinRpsCreateGameDto): MinRpsGame {

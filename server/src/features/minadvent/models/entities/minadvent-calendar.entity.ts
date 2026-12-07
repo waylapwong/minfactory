@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum';
-import { MinAdventDoorEntity } from './minadvent-door.entity';
+import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum.js';
+import { MinAdventDoorEntity } from './minadvent-door.entity.js';
 
 @Entity({ name: 'minadvent_calendars' })
 export class MinAdventCalendarEntity {

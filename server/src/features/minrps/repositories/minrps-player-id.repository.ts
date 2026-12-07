@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { LoggerService } from '../../../core/logging/services/logger.service';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
 
 @Injectable()
 export class MinRpsPlayerIdRepository {

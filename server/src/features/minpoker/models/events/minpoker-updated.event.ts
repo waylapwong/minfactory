@@ -1,4 +1,4 @@
-import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
+import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
 
 export class MinPokerUpdatedEvent {
   public bigBlind!: number;

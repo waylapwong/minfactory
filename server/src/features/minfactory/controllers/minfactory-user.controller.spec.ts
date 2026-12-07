@@ -1,18 +1,18 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Test, TestingModule } from '@nestjs/testing';
-import { FirebaseGuard } from '../../../core/authentication/guards/firebase.guard';
-import { AUTHENTICATION_GUARD_MOCK } from '../../../core/authentication/mocks/authentication.guard.mock';
-import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock';
-import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
-import { MINFACTORY_USER_SERVICE_MOCK } from '../mocks/minfactory-user.service.mock';
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { UserRole } from '../../../core/authorization/enums/user-role.enum';
-import { MinFactoryUserGuard } from '../guards/minfactory-user.guard';
-import { UserRolePolicy } from '../../../core/authorization/policies/user-role.policy';
-import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto';
-import { MinFactoryUserService } from '../services/minfactory-user.service';
-import { MinFactoryUserController } from './minfactory-user.controller';
+import { FirebaseGuard } from '../../../core/authentication/guards/firebase.guard.js';
+import { AUTHENTICATION_GUARD_MOCK } from '../../../core/authentication/mocks/authentication.guard.mock.js';
+import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock.js';
+import { AuthenticationService } from '../../../core/authentication/services/authentication.service.js';
+import { MINFACTORY_USER_SERVICE_MOCK } from '../mocks/minfactory-user.service.mock.js';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MinFactoryUserGuard } from '../guards/minfactory-user.guard.js';
+import { UserRolePolicy } from '../../../core/authorization/policies/user-role.policy.js';
+import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto.js';
+import { MinFactoryUserService } from '../services/minfactory-user.service.js';
+import { MinFactoryUserController } from './minfactory-user.controller.js';
 
 describe('MinFactoryUserController', () => {
   let userController: MinFactoryUserController;

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum';
+import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum.js';
 
 export class MinAdventDoorUpdateResponseDto {
   @ApiProperty({ minimum: 1, maximum: 24 })

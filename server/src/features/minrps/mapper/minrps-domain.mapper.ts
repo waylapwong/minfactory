@@ -1,10 +1,10 @@
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsGameDto } from '../models/dtos/minrps-game.dto';
-import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto';
-import { MinRpsGameEntity } from '../models/entities/minrps-game.entity';
-import { MinRpsResult } from '../models/enums/minrps-game-result.enum';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
-import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsGameDto } from '../models/dtos/minrps-game.dto.js';
+import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto.js';
+import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
+import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload.js';
 
 export class MinRpsDomainMapper {
   public static toDto(domain: MinRpsGame): MinRpsGameDto {

@@ -1,11 +1,11 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { MinFactoryUserDomainMapper } from '../mapper/minfactory-user-domain.mapper';
-import { MinFactoryUserEntityMapper } from '../mapper/minfactory-user-entity.mapper';
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto';
-import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity';
-import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository';
-import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
+import { MinFactoryUserDomainMapper } from '../mapper/minfactory-user-domain.mapper.js';
+import { MinFactoryUserEntityMapper } from '../mapper/minfactory-user-entity.mapper.js';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto.js';
+import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
+import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository.js';
+import { AuthenticationService } from '../../../core/authentication/services/authentication.service.js';
 
 @Injectable()
 export class MinFactoryUserService {

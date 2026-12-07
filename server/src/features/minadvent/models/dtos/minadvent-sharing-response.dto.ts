@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum';
+import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum.js';
 
 export class MinAdventSharingResponseDto {
   @ApiProperty()

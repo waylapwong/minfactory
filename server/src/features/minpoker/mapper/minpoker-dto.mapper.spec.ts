@@ -1,7 +1,7 @@
-import { MinPokerGame } from '../models/domains/minpoker-game';
-import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum';
-import { MinPokerDtoMapper } from './minpoker-dto.mapper';
+import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto.js';
+import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerDtoMapper } from './minpoker-dto.mapper.js';
 
 describe('MinPokerDtoMapper', () => {
   describe('toDomain()', () => {

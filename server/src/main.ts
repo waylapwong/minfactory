@@ -2,9 +2,9 @@ import { ClassSerializerInterceptor, INestApplication, ValidationPipe } from '@n
 import { NestFactory, Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
-import * as packageJson from '../package.json';
-import { AppModule } from './app.module';
-import { MinApp } from './shared/enums/minapp.enum';
+import packageJson from '../package.json' with { type: 'json' };
+import { AppModule } from './app.module.js';
+import { MinApp } from './shared/enums/minapp.enum.js';
 
 async function bootstrap() {
   // APPLICATION

@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinPokerController } from './minpoker.controller';
+import { MinPokerController } from './minpoker.controller.js';
 
 describe('MinPokerController', () => {
   let controller: MinPokerController;

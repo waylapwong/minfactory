@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsMatchRepository } from './minrps-match.repository';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsMatchRepository } from './minrps-match.repository.js';
 
 describe('MinRpsMatchRepository', () => {
   let repository: MinRpsMatchRepository;

@@ -1,6 +1,6 @@
-import { UserRole } from '../../../core/authorization/enums/user-role.enum';
-import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user';
-import { MinPokerGamePolicy } from './minpoker-game.policy';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
+import { MinPokerGamePolicy } from './minpoker-game.policy.js';
 
 describe('MinPokerGamePolicy', () => {
   const policy = new MinPokerGamePolicy();

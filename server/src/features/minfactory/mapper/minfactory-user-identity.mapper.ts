@@ -1,5 +1,5 @@
-import { FirebaseIdentityDto } from '../../../core/authentication/models/firebase-identity.dto';
-import { MinFactoryUser } from '../models/domains/minfactory-user';
+import { FirebaseIdentityDto } from '../../../core/authentication/models/firebase-identity.dto.js';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
 
 export class MinFactoryUserIdentityMapper {
   public static identityToDomain(identity: FirebaseIdentityDto): MinFactoryUser {

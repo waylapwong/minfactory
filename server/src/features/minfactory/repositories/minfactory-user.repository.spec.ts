@@ -1,10 +1,10 @@
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity';
-import { UserRole } from '../../../core/authorization/enums/user-role.enum';
-import { MINFACTORY_USER_TYPEORM_REPOSITORY_MOCK } from '../mocks/minfactory-user.typeorm-repository.mock';
-import { MinFactoryUserRepository } from './minfactory-user.repository';
+import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MINFACTORY_USER_TYPEORM_REPOSITORY_MOCK } from '../mocks/minfactory-user.typeorm-repository.mock.js';
+import { MinFactoryUserRepository } from './minfactory-user.repository.js';
 
 describe('MinFactoryUserRepository', () => {
   let userRepository: MinFactoryUserRepository;

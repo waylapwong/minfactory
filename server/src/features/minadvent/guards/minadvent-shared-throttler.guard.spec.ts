@@ -1,8 +1,8 @@
 import { ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { MinAdventSharedController } from '../controllers/minadvent-shared.controller';
-import { MinAdventSharedThrottlerGuard } from './minadvent-shared-throttler.guard';
+import { MinAdventSharedController } from '../controllers/minadvent-shared.controller.js';
+import { MinAdventSharedThrottlerGuard } from './minadvent-shared-throttler.guard.js';
 
 function createContext(
   method: string,

@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { MinRpsGameSaveFailedException } from '../errors/exceptions/minrps-game-save-failed.exceptions';
-import { MinRpsGameNotFoundException } from '../errors/exceptions/minrps-game-not-found.exceptions';
-import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper';
-import { MinRpsDtoMapper } from '../mapper/minrps-dto.mapper';
-import { MinRpsEntityMapper } from '../mapper/minrps-entity.mapper';
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto';
-import { MinRpsGameDto } from '../models/dtos/minrps-game.dto';
-import { MinRpsGameEntity } from '../models/entities/minrps-game.entity';
-import { MinRpsGameRepository } from '../repositories/minrps-game.repository';
-import { MinRpsMatchRepository } from '../repositories/minrps-match.repository';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinRpsGameSaveFailedException } from '../errors/exceptions/minrps-game-save-failed.exceptions.js';
+import { MinRpsGameNotFoundException } from '../errors/exceptions/minrps-game-not-found.exceptions.js';
+import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper.js';
+import { MinRpsDtoMapper } from '../mapper/minrps-dto.mapper.js';
+import { MinRpsEntityMapper } from '../mapper/minrps-entity.mapper.js';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
+import { MinRpsGameDto } from '../models/dtos/minrps-game.dto.js';
+import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
+import { MinRpsGameRepository } from '../repositories/minrps-game.repository.js';
+import { MinRpsMatchRepository } from '../repositories/minrps-match.repository.js';
 
 @Injectable()
 export class MinRpsGameService {

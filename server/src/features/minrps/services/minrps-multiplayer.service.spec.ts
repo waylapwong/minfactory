@@ -2,16 +2,16 @@ import type { Mocked } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
-import { MinRpsResult } from '../models/enums/minrps-game-result.enum';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
-import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload';
-import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload';
-import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
-import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
-import { MinRpsMatchRepository } from '../repositories/minrps-match.repository';
-import { MinRpsPlayerIdRepository } from '../repositories/minrps-player-id.repository';
-import { MinRpsRoomSystem } from '../systems/minrps-room.system';
-import { MinRpsMultiplayerService } from './minrps-multiplayer.service';
+import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
+import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload.js';
+import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
+import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
+import { MinRpsMatchRepository } from '../repositories/minrps-match.repository.js';
+import { MinRpsPlayerIdRepository } from '../repositories/minrps-player-id.repository.js';
+import { MinRpsRoomSystem } from '../systems/minrps-room.system.js';
+import { MinRpsMultiplayerService } from './minrps-multiplayer.service.js';
 
 describe('MinRpsMultiplayerService', () => {
   let service: MinRpsMultiplayerService;

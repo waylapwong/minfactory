@@ -1,6 +1,6 @@
-import { MinFactoryUser } from '../models/domains/minfactory-user';
-import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity';
-import { MinFactoryUserEntityMapper } from './minfactory-user-entity.mapper';
+import { MinFactoryUser } from '../models/domains/minfactory-user.js';
+import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
+import { MinFactoryUserEntityMapper } from './minfactory-user-entity.mapper.js';
 
 describe('MinFactoryUserEntityMapper', () => {
   describe('entityToDomain', () => {

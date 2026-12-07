@@ -1,5 +1,5 @@
-import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum';
-import { MinAdventReaction } from '../enums/minadvent-reaction.enum';
+import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum.js';
+import { MinAdventReaction } from '../enums/minadvent-reaction.enum.js';
 
 export class MinAdventDoor {
   public day: number = 1;

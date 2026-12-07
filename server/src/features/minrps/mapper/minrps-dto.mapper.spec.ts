@@ -1,8 +1,8 @@
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto';
-import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
-import { MinRpsDtoMapper } from './minrps-dto.mapper';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
+import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsDtoMapper } from './minrps-dto.mapper.js';
 
 describe('MinRpsDtoMapper', () => {
   describe('createDtoToDomain()', () => {

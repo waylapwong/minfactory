@@ -1,9 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MINRPS_GAME_SERVICE_MOCK } from '../mocks/minrps-game.service.mock';
-import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto';
-import { MinRpsGameDto } from '../models/dtos/minrps-game.dto';
-import { MinRpsGameService } from '../services/minrps-game.service';
-import { MinRpsGameController } from './minrps-game.controller';
+import { MINRPS_GAME_SERVICE_MOCK } from '../mocks/minrps-game.service.mock.js';
+import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
+import { MinRpsGameDto } from '../models/dtos/minrps-game.dto.js';
+import { MinRpsGameService } from '../services/minrps-game.service.js';
+import { MinRpsGameController } from './minrps-game.controller.js';
 
 describe('MinRpsGameController', () => {
   let controller: MinRpsGameController;

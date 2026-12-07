@@ -1,11 +1,11 @@
 import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
-import { MinAdventCalendarTransactionMock } from '../mocks/minadvent-calendar-transaction.mock';
-import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
-import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
-import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
-import { MinAdventReaction } from '../models/enums/minadvent-reaction.enum';
-import { MinAdventCalendarRepository } from './minadvent-calendar.repository';
+import { MinAdventCalendarTransactionMock } from '../mocks/minadvent-calendar-transaction.mock.js';
+import { MinAdventCalendar } from '../models/domains/minadvent-calendar.js';
+import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity.js';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum.js';
+import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum.js';
+import { MinAdventReaction } from '../models/enums/minadvent-reaction.enum.js';
+import { MinAdventCalendarRepository } from './minadvent-calendar.repository.js';
 
 describe('MinAdventCalendarRepository', () => {
   let transaction: MinAdventCalendarTransactionMock;

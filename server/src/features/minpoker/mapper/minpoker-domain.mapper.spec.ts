@@ -1,11 +1,11 @@
-import { MinPokerGame } from '../models/domains/minpoker-game';
-import { MinPokerPlayer } from '../models/domains/minpoker-player';
-import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto';
-import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum';
-import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event';
-import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event';
-import { MinPokerDomainMapper } from './minpoker-domain.mapper';
+import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
+import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
+import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
+import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
+import { MinPokerDomainMapper } from './minpoker-domain.mapper.js';
 
 describe('MinPokerDomainMapper', () => {
   describe('toDto()', () => {

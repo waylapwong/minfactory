@@ -7,7 +7,7 @@ export default new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  entities: [__dirname + '/**/*.entity{.ts,.js}'],
-  migrations: [__dirname + '/core/migrations/*{.ts,.js}'],
+  entities: [import.meta.dirname + '/**/*.entity{.ts,.js}'],
+  migrations: [import.meta.dirname + '/core/migrations/*{.ts,.js}'],
   synchronize: false,
 });

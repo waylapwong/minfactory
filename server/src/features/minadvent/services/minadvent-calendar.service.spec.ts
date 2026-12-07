@@ -1,12 +1,12 @@
 import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
-import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user';
-import { MinAdventCalendarRepositoryMock } from '../mocks/minadvent-calendar.repository.mock';
-import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
-import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
-import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
-import { MinAdventReaction } from '../models/enums/minadvent-reaction.enum';
-import { MinAdventCalendarService } from './minadvent-calendar.service';
+import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
+import { MinAdventCalendarRepositoryMock } from '../mocks/minadvent-calendar.repository.mock.js';
+import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity.js';
+import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity.js';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum.js';
+import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum.js';
+import { MinAdventReaction } from '../models/enums/minadvent-reaction.enum.js';
+import { MinAdventCalendarService } from './minadvent-calendar.service.js';
 
 describe('MinAdventCalendarService', () => {
   let service: MinAdventCalendarService;

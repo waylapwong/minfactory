@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinFactoryController } from './minfactory.controller';
+import { MinFactoryController } from './minfactory.controller.js';
 
 describe('MinFactoryController', () => {
   let controller: MinFactoryController;

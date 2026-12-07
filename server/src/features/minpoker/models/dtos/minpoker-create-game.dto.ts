@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsString, MaxLength, MinLength } from 'class-validator';
-import { MinPokerGameVisibility } from '../enums/minpoker-game-visibility.enum';
+import { MinPokerGameVisibility } from '../enums/minpoker-game-visibility.enum.js';
 
 export class MinPokerCreateGameDto {
   @ApiProperty({

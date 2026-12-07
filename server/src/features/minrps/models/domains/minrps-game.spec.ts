@@ -1,8 +1,8 @@
-import { MinRpsResult } from '../enums/minrps-game-result.enum';
-import { MinRpsMove } from '../enums/minrps-move.enum';
-import { MinRpsGame } from './minrps-game';
-import { MinRpsPlayer } from './minrps-player';
-import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception';
+import { MinRpsResult } from '../enums/minrps-game-result.enum.js';
+import { MinRpsMove } from '../enums/minrps-move.enum.js';
+import { MinRpsGame } from './minrps-game.js';
+import { MinRpsPlayer } from './minrps-player.js';
+import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception.js';
 
 describe('MinRpsGame', () => {
   let game: MinRpsGame;

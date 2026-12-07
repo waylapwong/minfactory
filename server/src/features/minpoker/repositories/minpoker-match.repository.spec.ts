@@ -1,5 +1,5 @@
-import { MinPokerGame } from '../models/domains/minpoker-game';
-import { MinPokerMatchRepository } from './minpoker-match.repository';
+import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerMatchRepository } from './minpoker-match.repository.js';
 
 describe('MinPokerMatchRepository', () => {
   let repository: MinPokerMatchRepository;

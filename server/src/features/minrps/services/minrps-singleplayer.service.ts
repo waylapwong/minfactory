@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper';
-import { MinRpsDtoMapper } from '../mapper/minrps-dto.mapper';
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsPlayer } from '../models/domains/minrps-player';
-import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto';
-import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto';
-import { MinRpsResult } from '../models/enums/minrps-game-result.enum';
-import { MinRpsMove } from '../models/enums/minrps-move.enum';
+import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper.js';
+import { MinRpsDtoMapper } from '../mapper/minrps-dto.mapper.js';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsPlayer } from '../models/domains/minrps-player.js';
+import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto.js';
+import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
+import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
+import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
 
 @Injectable()
 export class MinRpsSingleplayerService {

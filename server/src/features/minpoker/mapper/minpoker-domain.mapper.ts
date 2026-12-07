@@ -1,9 +1,9 @@
-import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactory-user.entity';
-import { MinPokerGame } from '../models/domains/minpoker-game';
-import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto';
-import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity';
-import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event';
-import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event';
+import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactory-user.entity.js';
+import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
+import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
+import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
 
 export class MinPokerDomainMapper {
   public static toDto(domain: MinPokerGame): MinPokerGameDto {

@@ -1,4 +1,4 @@
-import { MinPokerDeck } from './minpoker-deck';
+import { MinPokerDeck } from './minpoker-deck.js';
 
 describe('MinPokerDeck', () => {
   it('should have 52 cards initially', () => {

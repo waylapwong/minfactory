@@ -1,8 +1,8 @@
-import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
-import { MinAdventDoor } from '../models/domains/minadvent-door';
-import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
-import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
+import { MinAdventCalendar } from '../models/domains/minadvent-calendar.js';
+import { MinAdventDoor } from '../models/domains/minadvent-door.js';
+import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity.js';
+import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity.js';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum.js';
 
 export class MinAdventEntityMapper {
   public static toDomain(entity: MinAdventCalendarEntity): MinAdventCalendar {

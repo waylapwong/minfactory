@@ -3,11 +3,13 @@
 ## Runtime
 
 - Use Node.js 24.15 or newer within the 24.x line.
-- The application remains CommonJS. Backend tests run with Vitest and use SWC to emit test modules with NestJS decorator metadata.
+- The application and compiled output use native ECMAScript modules (ESM). Backend tests run with Vitest and use SWC to emit test modules with NestJS decorator metadata.
 
 ## TypeScript
 
 TypeScript 6 requires an explicit `rootDir`. The backend uses `.` to preserve the existing `dist/src` output layout.
+
+Use `.js` extensions in relative TypeScript imports. NodeNext resolves these to the corresponding TypeScript sources during compilation and preserves valid Node.js ESM imports in the output.
 
 ## Migrations
 
@@ -23,7 +25,7 @@ npm --prefix server run migration:run
 npm --prefix server run migration:revert
 ```
 
-The non-production migration scripts load `server/.env` automatically, so there is no need to source it in each terminal. The `:dist` scripts use the compiled files and expect database variables to be provided by the deployment environment.
+The non-production migration scripts use TypeORM's ESM-aware TypeScript CLI and load `server/.env` automatically, so there is no need to source it in each terminal. The `:dist` scripts use the compiled ESM files and expect database variables to be provided by the deployment environment.
 
 There is exactly one initial migration per feature: minFactory users, minRPS games, minPoker games, and the complete minAdvent schema. The minAdvent migration creates its three tables with the current entity column lengths. Migration timestamps order the user table before minPoker and minAdvent, which reference it.
 

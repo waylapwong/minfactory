@@ -1,6 +1,6 @@
-import { MinRpsGame } from '../models/domains/minrps-game';
-import { MinRpsGameEntity } from '../models/entities/minrps-game.entity';
-import { MinRpsEntityMapper } from './minrps-entity.mapper';
+import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
+import { MinRpsEntityMapper } from './minrps-entity.mapper.js';
 
 describe('MinRpsEntityMapper', () => {
   describe('toDomain()', () => {

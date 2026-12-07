@@ -1,5 +1,5 @@
-import { MinPokerGame } from '../models/domains/minpoker-game';
-import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity';
+import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 
 export class MinPokerEntityMapper {
   public static toDomain(entity: MinPokerGameEntity): MinPokerGame {

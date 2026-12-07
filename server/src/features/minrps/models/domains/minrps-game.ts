@@ -1,7 +1,7 @@
-import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception';
-import { MinRpsResult } from '../enums/minrps-game-result.enum';
-import { MinRpsMove } from '../enums/minrps-move.enum';
-import { MinRpsPlayer } from './minrps-player';
+import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception.js';
+import { MinRpsResult } from '../enums/minrps-game-result.enum.js';
+import { MinRpsMove } from '../enums/minrps-move.enum.js';
+import { MinRpsPlayer } from './minrps-player.js';
 
 export class MinRpsGame {
   private readonly RESULT_HISTORY_LIMIT = 10;

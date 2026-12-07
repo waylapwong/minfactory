@@ -1,13 +1,13 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
-import { MinAdventDomainMapper } from '../mapper/minadvent-domain.mapper';
-import { MinAdventEntityMapper } from '../mapper/minadvent-entity.mapper';
-import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
-import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity';
-import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity';
-import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
-import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum';
+import { MinAdventDomainMapper } from '../mapper/minadvent-domain.mapper.js';
+import { MinAdventEntityMapper } from '../mapper/minadvent-entity.mapper.js';
+import { MinAdventCalendar } from '../models/domains/minadvent-calendar.js';
+import { MinAdventCalendarEntity } from '../models/entities/minadvent-calendar.entity.js';
+import { MinAdventDoorEntity } from '../models/entities/minadvent-door.entity.js';
+import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum.js';
+import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-status.enum.js';
 
 @Injectable()
 export class MinAdventCalendarRepository {

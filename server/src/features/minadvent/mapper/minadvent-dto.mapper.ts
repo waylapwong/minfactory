@@ -1,8 +1,8 @@
-import { MinAdventCalendar } from '../models/domains/minadvent-calendar';
-import { MinAdventDoor } from '../models/domains/minadvent-door';
-import { MinAdventCalendarCreateDto } from '../models/dtos/minadvent-calendar-create.dto';
-import { MinAdventCalendarUpdateDto } from '../models/dtos/minadvent-calendar-update.dto';
-import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum';
+import { MinAdventCalendar } from '../models/domains/minadvent-calendar.js';
+import { MinAdventDoor } from '../models/domains/minadvent-door.js';
+import { MinAdventCalendarCreateDto } from '../models/dtos/minadvent-calendar-create.dto.js';
+import { MinAdventCalendarUpdateDto } from '../models/dtos/minadvent-calendar-update.dto.js';
+import { MinAdventDoorStatus } from '../models/enums/minadvent-door-status.enum.js';
 
 export class MinAdventDtoMapper {
   public static applyMetadataUpdate(dto: MinAdventCalendarUpdateDto, domain: MinAdventCalendar): MinAdventCalendar {

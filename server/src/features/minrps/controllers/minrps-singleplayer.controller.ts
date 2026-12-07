@@ -1,15 +1,15 @@
 import { Body, Controller, Headers, HttpCode, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { LoggerService } from '../../../core/logging/services/logger.service';
-import { API_201 } from '../../../shared/decorators/api-201.decorator';
-import { API_400 } from '../../../shared/decorators/api-400.decorator';
-import { API_409 } from '../../../shared/decorators/api-409.decorator';
-import { API_500 } from '../../../shared/decorators/api-500.decorator';
-import { API_HEADER_REQUEST_ID } from '../../../shared/decorators/api-request-id.decorator';
-import { MinApp } from '../../../shared/enums/minapp.enum';
-import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto';
-import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto';
-import { MinRpsSingleplayerService } from '../services/minrps-singleplayer.service';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { API_201 } from '../../../shared/decorators/api-201.decorator.js';
+import { API_400 } from '../../../shared/decorators/api-400.decorator.js';
+import { API_409 } from '../../../shared/decorators/api-409.decorator.js';
+import { API_500 } from '../../../shared/decorators/api-500.decorator.js';
+import { API_HEADER_REQUEST_ID } from '../../../shared/decorators/api-request-id.decorator.js';
+import { MinApp } from '../../../shared/enums/minapp.enum.js';
+import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto.js';
+import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
+import { MinRpsSingleplayerService } from '../services/minrps-singleplayer.service.js';
 
 @Controller('minrps')
 @ApiTags(MinApp.MinRps)

@@ -1,5 +1,5 @@
 import { BadRequestException, ExecutionContext } from '@nestjs/common';
-import { RequestIdGuard } from './request-id.guard';
+import { RequestIdGuard } from './request-id.guard.js';
 
 function createExecutionContext(requestId?: string | string[]): ExecutionContext {
   const request = {
