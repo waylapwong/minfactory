@@ -117,6 +117,11 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 
 ## Testing
 
+### Backend linting
+
+- Server linting uses Oxlint with the TypeScript plugin and type-aware checks through `oxlint-tsgolint`; `lint:ci` is non-fixing while `lint` enables `--fix`.
+- Prettier remains the repository-wide formatter; Oxlint does not replace formatting checks.
+
 ### Allgemeine Patterns
 
 - Unit-Tests liegen neben den getesteten Quelldateien als `*.spec.ts`.
