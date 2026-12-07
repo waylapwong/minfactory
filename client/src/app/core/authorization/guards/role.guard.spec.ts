@@ -21,11 +21,11 @@ describe('roleGuard', () => {
 
     router = TestBed.inject(Router);
 
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.calls.reset();
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.calls.reset();
-    MINFACTORY_USER_SERVICE_MOCK.clearUserCache.calls.reset();
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockClear();
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockClear();
+    MINFACTORY_USER_SERVICE_MOCK.clearUserCache.mockClear();
     MINFACTORY_USER_SERVICE_MOCK.setProfile(null);
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.and.callFake(async (): Promise<void> => {
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockImplementation(async (): Promise<void> => {
       if (MINFACTORY_USER_SERVICE_MOCK.profileViewModel()) {
         return;
       }
@@ -38,7 +38,7 @@ describe('roleGuard', () => {
 
     const result = await TestBed.runInInjectionContext(() => roleGuard(route, {} as never));
 
-    expect(result).toBeTrue();
+    expect(result).toBe(true);
   });
 
   it('should allow route when user has the required Admin role', async () => {
@@ -51,7 +51,7 @@ describe('roleGuard', () => {
 
     const result = await TestBed.runInInjectionContext(() => roleGuard(route, {} as never));
 
-    expect(result).toBeTrue();
+    expect(result).toBe(true);
   });
 
   it('should allow route when user has the required User role', async () => {
@@ -64,7 +64,7 @@ describe('roleGuard', () => {
 
     const result = await TestBed.runInInjectionContext(() => roleGuard(route, {} as never));
 
-    expect(result).toBeTrue();
+    expect(result).toBe(true);
   });
 
   it('should allow route when Admin user accesses a User-only route (hierarchy)', async () => {
@@ -77,7 +77,7 @@ describe('roleGuard', () => {
 
     const result = await TestBed.runInInjectionContext(() => roleGuard(route, {} as never));
 
-    expect(result).toBeTrue();
+    expect(result).toBe(true);
   });
 
   it('should redirect to root when user has User role but Admin is required', async () => {
@@ -90,7 +90,7 @@ describe('roleGuard', () => {
 
     const result = await TestBed.runInInjectionContext(() => roleGuard(route, {} as never));
 
-    expect(result instanceof UrlTree).toBeTrue();
+    expect(result instanceof UrlTree).toBe(true);
     expect(router.serializeUrl(result as UrlTree)).toBe('/');
     expect(router.createUrlTree([AppPath.Root])).toEqual(result as UrlTree);
   });
@@ -101,7 +101,7 @@ describe('roleGuard', () => {
     const result = await TestBed.runInInjectionContext(() => roleGuard(route, {} as never));
 
     expect(MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded).toHaveBeenCalled();
-    expect(result instanceof UrlTree).toBeTrue();
+    expect(result instanceof UrlTree).toBe(true);
   });
 
   it('should not reload profile when profile is already loaded', async () => {
@@ -118,12 +118,12 @@ describe('roleGuard', () => {
   });
 
   it('should redirect to root when ensureProfileLoaded throws', async () => {
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.and.returnValue(Promise.reject(new Error('load failed')));
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockRejectedValue(new Error('load failed'));
     const route = { data: { role: MinFactoryRole.Admin } } as unknown as ActivatedRouteSnapshot;
 
     const result = await TestBed.runInInjectionContext(() => roleGuard(route, {} as never));
 
-    expect(result instanceof UrlTree).toBeTrue();
+    expect(result instanceof UrlTree).toBe(true);
     expect(router.serializeUrl(result as UrlTree)).toBe('/');
   });
 });

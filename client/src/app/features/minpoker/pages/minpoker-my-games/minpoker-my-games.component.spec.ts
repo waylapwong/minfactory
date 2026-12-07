@@ -13,11 +13,11 @@ describe('MinPokerMyGamesComponent', () => {
   let resolveLoadGames: (() => void) | null;
 
   beforeEach(async () => {
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.calls.reset();
-    MINPOKER_GAME_SERVICE_MOCK.createGame.calls.reset();
-    MINPOKER_GAME_SERVICE_MOCK.createGame.and.resolveTo();
+    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockClear();
+    MINPOKER_GAME_SERVICE_MOCK.createGame.mockClear();
+    MINPOKER_GAME_SERVICE_MOCK.createGame.mockResolvedValue(undefined);
     resolveLoadGames = null;
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.and.callFake(
+    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockImplementation(
       () =>
         new Promise<void>((resolve: () => void) => {
           resolveLoadGames = resolve;
@@ -55,7 +55,7 @@ describe('MinPokerMyGamesComponent', () => {
   });
 
   it('should expose loading state while games are loading', () => {
-    expect(component.isLoading()).toBeTrue();
+    expect(component.isLoading()).toBe(true);
   });
 
   it('should disable loading state after games loaded', async () => {
@@ -63,20 +63,20 @@ describe('MinPokerMyGamesComponent', () => {
 
     await fixture.whenStable();
 
-    expect(component.isLoading()).toBeFalse();
+    expect(component.isLoading()).toBe(false);
   });
 
   it('should expose error state when games loading fails', async () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.and.rejectWith(new Error('Server down'));
+    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue(new Error('Server down'));
 
     component.loadGames();
     await fixture.whenStable();
 
-    expect(component.isLoading()).toBeFalse();
-    expect(component.isError()).toBeTrue();
+    expect(component.isLoading()).toBe(false);
+    expect(component.isError()).toBe(true);
     expect(component.errorMessage()).toBe('Server down');
   });
 
@@ -85,15 +85,15 @@ describe('MinPokerMyGamesComponent', () => {
       component.openNewGameDialog();
       fixture.detectChanges();
 
-      expect(component.isNewGameDialogOpen()).toBeTrue();
+      expect(component.isNewGameDialogOpen()).toBe(true);
 
       component.newGameName.setValue('Ab');
-      expect(component.newGameFormGroup.valid).toBeTrue();
+      expect(component.newGameFormGroup.valid).toBe(true);
 
       await component.createGame();
 
       expect(MINPOKER_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Ab', 'private');
-      expect(component.isNewGameDialogOpen()).toBeFalse();
+      expect(component.isNewGameDialogOpen()).toBe(false);
     });
 
     it('should not create game if form invalid', async () => {
@@ -101,12 +101,12 @@ describe('MinPokerMyGamesComponent', () => {
       fixture.detectChanges();
 
       component.newGameName.setValue('A'); // too short
-      expect(component.newGameFormGroup.invalid).toBeTrue();
+      expect(component.newGameFormGroup.invalid).toBe(true);
 
       await component.createGame();
 
       expect(MINPOKER_GAME_SERVICE_MOCK.createGame).not.toHaveBeenCalled();
-      expect(component.isNewGameDialogOpen()).toBeTrue();
+      expect(component.isNewGameDialogOpen()).toBe(true);
     });
 
     it('should show error when createGame rejects', async () => {
@@ -114,11 +114,11 @@ describe('MinPokerMyGamesComponent', () => {
       fixture.detectChanges();
 
       component.newGameName.setValue('Valid Name');
-      MINPOKER_GAME_SERVICE_MOCK.createGame.and.rejectWith(new Error('Create failed'));
+      MINPOKER_GAME_SERVICE_MOCK.createGame.mockRejectedValue(new Error('Create failed'));
 
       await component.createGame();
 
-      expect(component.isError()).toBeTrue();
+      expect(component.isError()).toBe(true);
       expect(component.errorMessage()).toBe('Create failed');
     });
 
@@ -127,11 +127,11 @@ describe('MinPokerMyGamesComponent', () => {
       fixture.detectChanges();
 
       component.newGameName.setValue('Valid Name');
-      MINPOKER_GAME_SERVICE_MOCK.createGame.and.rejectWith('unexpected');
+      MINPOKER_GAME_SERVICE_MOCK.createGame.mockRejectedValue('unexpected');
 
       await component.createGame();
 
-      expect(component.isError()).toBeTrue();
+      expect(component.isError()).toBe(true);
       expect(component.errorMessage()).toBe('Spiel konnte nicht erstellt werden.');
     });
   });
@@ -140,19 +140,19 @@ describe('MinPokerMyGamesComponent', () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.and.rejectWith('unexpected');
+    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue('unexpected');
 
     component.loadGames();
     await fixture.whenStable();
 
-    expect(component.isLoading()).toBeFalse();
-    expect(component.isError()).toBeTrue();
+    expect(component.isLoading()).toBe(false);
+    expect(component.isError()).toBe(true);
     expect(component.errorMessage()).toBe('Spiele konnten nicht geladen werden. Bitte versuche es erneut.');
   });
 
   describe('navigateToGame()', () => {
     it('should call routingService.navigateToMinPokerGame with the game id', () => {
-      ROUTING_SERVICE_MOCK.navigateToMinPokerGame.calls.reset();
+      ROUTING_SERVICE_MOCK.navigateToMinPokerGame.mockClear();
 
       component.navigateToGame('some-game-id');
 
@@ -162,15 +162,15 @@ describe('MinPokerMyGamesComponent', () => {
 
   describe('delete game dialog', () => {
     beforeEach(() => {
-      MINPOKER_GAME_SERVICE_MOCK.deleteGame.calls.reset();
-      MINPOKER_GAME_SERVICE_MOCK.deleteGame.and.resolveTo();
+      MINPOKER_GAME_SERVICE_MOCK.deleteGame.mockClear();
+      MINPOKER_GAME_SERVICE_MOCK.deleteGame.mockResolvedValue(undefined);
     });
 
     it('should open delete dialog when openDeleteDialog is called', () => {
       const event: MouseEvent = new MouseEvent('click');
       component.openDeleteDialog('game-1', event);
 
-      expect(component.isDeleteDialogOpen()).toBeTrue();
+      expect(component.isDeleteDialogOpen()).toBe(true);
     });
 
     it('should close delete dialog and clear gameIdToDelete when cancelDeleteGame is called', () => {
@@ -179,7 +179,7 @@ describe('MinPokerMyGamesComponent', () => {
 
       component.cancelDeleteGame();
 
-      expect(component.isDeleteDialogOpen()).toBeFalse();
+      expect(component.isDeleteDialogOpen()).toBe(false);
     });
 
     it('should call deleteGame and close dialog when confirmDeleteGame is called with a valid gameId', async () => {
@@ -189,28 +189,28 @@ describe('MinPokerMyGamesComponent', () => {
       await component.confirmDeleteGame();
 
       expect(MINPOKER_GAME_SERVICE_MOCK.deleteGame).toHaveBeenCalledWith('game-1');
-      expect(component.isDeleteDialogOpen()).toBeFalse();
+      expect(component.isDeleteDialogOpen()).toBe(false);
     });
 
     it('should show error when deleteGame rejects with an Error', async () => {
       const event: MouseEvent = new MouseEvent('click');
       component.openDeleteDialog('game-1', event);
-      MINPOKER_GAME_SERVICE_MOCK.deleteGame.and.rejectWith(new Error('Delete failed'));
+      MINPOKER_GAME_SERVICE_MOCK.deleteGame.mockRejectedValue(new Error('Delete failed'));
 
       await component.confirmDeleteGame();
 
-      expect(component.isError()).toBeTrue();
+      expect(component.isError()).toBe(true);
       expect(component.errorMessage()).toBe('Delete failed');
     });
 
     it('should show fallback error message when deleteGame rejects with non-Error', async () => {
       const event: MouseEvent = new MouseEvent('click');
       component.openDeleteDialog('game-1', event);
-      MINPOKER_GAME_SERVICE_MOCK.deleteGame.and.rejectWith('unexpected error');
+      MINPOKER_GAME_SERVICE_MOCK.deleteGame.mockRejectedValue('unexpected error');
 
       await component.confirmDeleteGame();
 
-      expect(component.isError()).toBeTrue();
+      expect(component.isError()).toBe(true);
       expect(component.errorMessage()).toBe('Spiel konnte nicht gelöscht werden.');
     });
 
@@ -218,7 +218,7 @@ describe('MinPokerMyGamesComponent', () => {
       await component.confirmDeleteGame();
 
       expect(MINPOKER_GAME_SERVICE_MOCK.deleteGame).not.toHaveBeenCalled();
-      expect(component.isDeleteDialogOpen()).toBeFalse();
+      expect(component.isDeleteDialogOpen()).toBe(false);
     });
   });
 });

@@ -2,9 +2,10 @@ import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/c
 import { Observable } from 'rxjs';
 
 export const AUTHENTICATION_INTERCEPTOR_MOCK: HttpInterceptor = {
-  intercept: jasmine
-    .createSpy('intercept')
-    .and.callFake(
+  intercept: vi
+    .fn()
+    .mockName('intercept')
+    .mockImplementation(
       (request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> => next.handle(request),
     ),
 };

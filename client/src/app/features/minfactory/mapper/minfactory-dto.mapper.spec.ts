@@ -16,7 +16,7 @@ describe('MinFactoryDtoMapper', () => {
       const domain: MinFactoryUser = MinFactoryDtoMapper.userDtoToDomain(dto);
 
       expect(domain).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'user-id-123',
           email: 'user@example.com',
           role: MinFactoryRole.User,
@@ -35,8 +35,8 @@ describe('MinFactoryDtoMapper', () => {
 
       const domain: MinFactoryUser = MinFactoryDtoMapper.userDtoToDomain(dto);
 
-      expect(domain instanceof MinFactoryUser).toBeTrue();
-      expect(domain.createdAt instanceof Date).toBeTrue();
+      expect(domain instanceof MinFactoryUser).toBe(true);
+      expect(domain.createdAt instanceof Date).toBe(true);
     });
   });
 });

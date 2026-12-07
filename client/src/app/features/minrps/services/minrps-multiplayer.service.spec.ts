@@ -16,11 +16,11 @@ describe('MinRpsMultiplayerService', () => {
   let service: MinRpsMultiplayerService;
 
   beforeEach(() => {
-    MINRPS_SOCKET_REPOSITORY_MOCK.connect.calls.reset();
-    MINRPS_SOCKET_REPOSITORY_MOCK.disconnect.calls.reset();
-    MINRPS_SOCKET_REPOSITORY_MOCK.on.calls.reset();
-    MINRPS_SOCKET_REPOSITORY_MOCK.off.calls.reset();
-    MINRPS_SOCKET_REPOSITORY_MOCK.emit.calls.reset();
+    MINRPS_SOCKET_REPOSITORY_MOCK.connect.mockClear();
+    MINRPS_SOCKET_REPOSITORY_MOCK.disconnect.mockClear();
+    MINRPS_SOCKET_REPOSITORY_MOCK.on.mockClear();
+    MINRPS_SOCKET_REPOSITORY_MOCK.off.mockClear();
+    MINRPS_SOCKET_REPOSITORY_MOCK.emit.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -45,8 +45,8 @@ describe('MinRpsMultiplayerService', () => {
     it('should subscribe to Connected and Updated events', () => {
       service.connect();
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(MinRpsMatchEvent.Connected, jasmine.any(Function));
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(MinRpsMatchEvent.Updated, jasmine.any(Function));
+      expect(MINRPS_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(MinRpsMatchEvent.Connected, expect.any(Function));
+      expect(MINRPS_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(MinRpsMatchEvent.Updated, expect.any(Function));
     });
 
     it('should only subscribe once even when called multiple times', () => {
@@ -77,8 +77,8 @@ describe('MinRpsMultiplayerService', () => {
       service.connect();
       service.disconnect();
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(MinRpsMatchEvent.Connected, jasmine.any(Function));
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(MinRpsMatchEvent.Updated, jasmine.any(Function));
+      expect(MINRPS_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(MinRpsMatchEvent.Connected, expect.any(Function));
+      expect(MINRPS_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(MinRpsMatchEvent.Updated, expect.any(Function));
     });
 
     it('should not unsubscribe if not connected', () => {
@@ -107,13 +107,13 @@ describe('MinRpsMultiplayerService', () => {
     it('should emit Leave command', () => {
       service.leaveGame();
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinRpsMatchCommand.Leave, jasmine.any(Object));
+      expect(MINRPS_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinRpsMatchCommand.Leave, expect.any(Object));
     });
 
     it('should emit Leave command as MinRpsMatchLeavePayload', () => {
       service.leaveGame();
 
-      const emitArgs = MINRPS_SOCKET_REPOSITORY_MOCK.emit.calls.mostRecent().args;
+      const emitArgs = vi.mocked(MINRPS_SOCKET_REPOSITORY_MOCK.emit).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinRpsMatchCommand.Leave);
       expect(emitArgs[1]).toBeInstanceOf(MinRpsMatchLeavePayload);
     });
@@ -123,13 +123,13 @@ describe('MinRpsMultiplayerService', () => {
     it('should emit Play command', () => {
       service.playGame(MinRpsMove.Rock);
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinRpsMatchCommand.Play, jasmine.any(Object));
+      expect(MINRPS_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinRpsMatchCommand.Play, expect.any(Object));
     });
 
     it('should emit Play command as MinRpsMatchPlayPayload', () => {
       service.playGame(MinRpsMove.Rock);
 
-      const emitArgs = MINRPS_SOCKET_REPOSITORY_MOCK.emit.calls.mostRecent().args;
+      const emitArgs = vi.mocked(MINRPS_SOCKET_REPOSITORY_MOCK.emit).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinRpsMatchCommand.Play);
       expect(emitArgs[1]).toBeInstanceOf(MinRpsMatchPlayPayload);
     });
@@ -139,13 +139,13 @@ describe('MinRpsMultiplayerService', () => {
     it('should emit Seat command', () => {
       service.seatGame('player-1', 1);
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinRpsMatchCommand.Seat, jasmine.any(Object));
+      expect(MINRPS_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinRpsMatchCommand.Seat, expect.any(Object));
     });
 
     it('should emit Seat command as MinRpsMatchSeatPayload', () => {
       service.seatGame('player-1', 1);
 
-      const emitArgs = MINRPS_SOCKET_REPOSITORY_MOCK.emit.calls.mostRecent().args;
+      const emitArgs = vi.mocked(MINRPS_SOCKET_REPOSITORY_MOCK.emit).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinRpsMatchCommand.Seat);
       expect(emitArgs[1]).toBeInstanceOf(MinRpsMatchSeatPayload);
     });
@@ -176,9 +176,9 @@ describe('MinRpsMultiplayerService', () => {
 
       service.connect();
 
-      const updatedCb = MINRPS_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinRpsMatchEvent.Updated)!.args[1];
+      const updatedCb = vi
+        .mocked(MINRPS_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinRpsMatchEvent.Updated)![1];
       updatedCb(updatedPayload);
 
       expect(service.game().result).toBe(MinRpsResult.Player1);
@@ -196,9 +196,9 @@ describe('MinRpsMultiplayerService', () => {
 
       service.connect();
 
-      const connectedCb = MINRPS_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinRpsMatchEvent.Connected)!.args[1];
+      const connectedCb = vi
+        .mocked(MINRPS_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinRpsMatchEvent.Connected)![1];
       connectedCb(connectedPayload);
 
       expect(service.playerId()).toBe('player-123');
@@ -212,15 +212,15 @@ describe('MinRpsMultiplayerService', () => {
 
       service.connect();
 
-      const connectedCb = MINRPS_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinRpsMatchEvent.Connected)!.args[1];
+      const connectedCb = vi
+        .mocked(MINRPS_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinRpsMatchEvent.Connected)![1];
       connectedCb(connectedPayload);
 
       expect(service.playerId()).toBe('player-42');
       expect(MINRPS_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(
         MinRpsMatchCommand.Join,
-        jasmine.objectContaining({
+        expect.objectContaining({
           matchId: 'match-42',
           playerId: 'player-42',
         }),
@@ -247,9 +247,9 @@ describe('MinRpsMultiplayerService', () => {
 
       service.connect();
 
-      const updatedCb = MINRPS_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinRpsMatchEvent.Updated)!.args[1];
+      const updatedCb = vi
+        .mocked(MINRPS_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinRpsMatchEvent.Updated)![1];
       updatedCb(updatedPayload);
 
       expect(service.game().result).toBe(MinRpsResult.Player2);
@@ -285,20 +285,20 @@ describe('MinRpsMultiplayerService', () => {
 
       service.connect();
 
-      const connectedCb = MINRPS_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinRpsMatchEvent.Connected)!.args[1];
+      const connectedCb = vi
+        .mocked(MINRPS_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinRpsMatchEvent.Connected)![1];
       connectedCb(connectedPayload);
 
-      const updatedCb = MINRPS_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinRpsMatchEvent.Updated)!.args[1];
+      const updatedCb = vi
+        .mocked(MINRPS_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinRpsMatchEvent.Updated)![1];
       updatedCb(updatedPayload);
 
-      MINRPS_SOCKET_REPOSITORY_MOCK.emit.calls.reset();
+      MINRPS_SOCKET_REPOSITORY_MOCK.emit.mockClear();
       service.playGame(MinRpsMove.Rock);
 
-      const emitArgs = MINRPS_SOCKET_REPOSITORY_MOCK.emit.calls.mostRecent().args;
+      const emitArgs = vi.mocked(MINRPS_SOCKET_REPOSITORY_MOCK.emit).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinRpsMatchCommand.Play);
       const payload = emitArgs[1] as MinRpsMatchPlayPayload;
       expect(payload.playerId).toBe('player-2');

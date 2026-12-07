@@ -1,6 +1,6 @@
 export const MINRPS_ROUTING_SERVICE_MOCK = {
-  navigateToMinRps: jasmine.createSpy('navigateToMinRps'),
-  navigateToMinRpsSingleplayer: jasmine.createSpy('navigateToMinRpsSingleplayer'),
-  navigateToMinRpsOverview: jasmine.createSpy('navigateToMinRpsOverview'),
-  navigateToMinRpsMultiplayer: jasmine.createSpy('navigateToMinRpsMultiplayer'),
+  navigateToMinRps: vi.fn().mockName('navigateToMinRps'),
+  navigateToMinRpsSingleplayer: vi.fn().mockName('navigateToMinRpsSingleplayer'),
+  navigateToMinRpsOverview: vi.fn().mockName('navigateToMinRpsOverview'),
+  navigateToMinRpsMultiplayer: vi.fn().mockName('navigateToMinRpsMultiplayer'),
 };

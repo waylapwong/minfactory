@@ -89,7 +89,7 @@ describe('AlertComponent', () => {
   it('should not render a close control', () => {
     const alert: HTMLElement = fixture.nativeElement.querySelector('min-alert > div');
 
-    expect(alert.querySelectorAll('button')).toHaveSize(1);
+    expect(alert.querySelectorAll('button')).toHaveLength(1);
     expect(alert.querySelector('button')?.textContent).toContain('Retry');
   });
 });

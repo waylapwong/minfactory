@@ -1,7 +1,7 @@
 export const MINRPS_API_SERVICE_MOCK = {
-  createMinRpsGame: jasmine.createSpy('createMinRpsGame'),
-  deleteMinRpsGame: jasmine.createSpy('deleteMinRpsGame'),
-  getMinRpsGame: jasmine.createSpy('getMinRpsGame'),
-  getAllMinRpsGames: jasmine.createSpy('getAllMinRpsGames'),
-  playMinRpsGame: jasmine.createSpy('playMinRpsGame'),
+  createMinRpsGame: vi.fn().mockName('createMinRpsGame'),
+  deleteMinRpsGame: vi.fn().mockName('deleteMinRpsGame'),
+  getMinRpsGame: vi.fn().mockName('getMinRpsGame'),
+  getAllMinRpsGames: vi.fn().mockName('getAllMinRpsGames'),
+  playMinRpsGame: vi.fn().mockName('playMinRpsGame'),
 };

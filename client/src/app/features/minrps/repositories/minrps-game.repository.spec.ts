@@ -9,10 +9,10 @@ describe('MinRpsGameRepository', () => {
   let repository: MinRpsGameRepository;
 
   beforeEach(() => {
-    MINRPS_API_SERVICE_MOCK.createMinRpsGame.calls.reset();
-    MINRPS_API_SERVICE_MOCK.deleteMinRpsGame.calls.reset();
-    MINRPS_API_SERVICE_MOCK.getMinRpsGame.calls.reset();
-    MINRPS_API_SERVICE_MOCK.getAllMinRpsGames.calls.reset();
+    MINRPS_API_SERVICE_MOCK.createMinRpsGame.mockClear();
+    MINRPS_API_SERVICE_MOCK.deleteMinRpsGame.mockClear();
+    MINRPS_API_SERVICE_MOCK.getMinRpsGame.mockClear();
+    MINRPS_API_SERVICE_MOCK.getAllMinRpsGames.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -37,7 +37,7 @@ describe('MinRpsGameRepository', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_API_SERVICE_MOCK.createMinRpsGame.and.returnValue(of(mockDto) as any);
+      MINRPS_API_SERVICE_MOCK.createMinRpsGame.mockReturnValue(of(mockDto) as any);
 
       const result = await repository.create('Test Game');
 
@@ -48,7 +48,7 @@ describe('MinRpsGameRepository', () => {
 
   describe('delete()', () => {
     it('should delete a game via API service', async () => {
-      MINRPS_API_SERVICE_MOCK.deleteMinRpsGame.and.returnValue(of(undefined) as any);
+      MINRPS_API_SERVICE_MOCK.deleteMinRpsGame.mockReturnValue(of(undefined) as any);
 
       await repository.delete('test-id');
 
@@ -65,7 +65,7 @@ describe('MinRpsGameRepository', () => {
         observerCount: 0,
         playerCount: 0,
       };
-      MINRPS_API_SERVICE_MOCK.getMinRpsGame.and.returnValue(of(mockDto) as any);
+      MINRPS_API_SERVICE_MOCK.getMinRpsGame.mockReturnValue(of(mockDto) as any);
 
       const result = await repository.get('test-id');
 
@@ -92,7 +92,7 @@ describe('MinRpsGameRepository', () => {
           playerCount: 2,
         },
       ];
-      MINRPS_API_SERVICE_MOCK.getAllMinRpsGames.and.returnValue(of(mockDtos) as any);
+      MINRPS_API_SERVICE_MOCK.getAllMinRpsGames.mockReturnValue(of(mockDtos) as any);
 
       const result = await repository.getAll();
 

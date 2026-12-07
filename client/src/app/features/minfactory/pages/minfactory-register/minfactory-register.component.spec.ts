@@ -16,10 +16,9 @@ describe('MinFactoryRegisterComponent', () => {
   };
 
   const settleRegistration = async (): Promise<void> => {
-    const registerPromise: Promise<unknown> | undefined =
-      MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.calls.mostRecent()?.returnValue as
-        | Promise<unknown>
-        | undefined;
+    const registerPromise: Promise<unknown> | undefined = vi
+      .mocked(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser)
+      .mock.results.at(-1)?.value as Promise<unknown> | undefined;
 
     try {
       await registerPromise;
@@ -31,12 +30,12 @@ describe('MinFactoryRegisterComponent', () => {
   };
 
   beforeEach(async () => {
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.calls.reset();
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.and.callFake(
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.mockClear();
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.mockImplementation(
       async () => ({ email: 'user@example.com', createdAt: new Date() }) as any,
     );
-    ROUTING_SERVICE_MOCK.navigateToHomePage.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToLogin.calls.reset();
+    ROUTING_SERVICE_MOCK.navigateToHomePage.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToLogin.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinFactoryRegisterComponent],
@@ -59,7 +58,7 @@ describe('MinFactoryRegisterComponent', () => {
   it('should not submit invalid form', () => {
     component.submitRegistration();
 
-    expect(component.registerForm.invalid).toBeTrue();
+    expect(component.registerForm.invalid).toBe(true);
     expect(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser).not.toHaveBeenCalled();
     expect(ROUTING_SERVICE_MOCK.navigateToHomePage).not.toHaveBeenCalled();
   });
@@ -72,13 +71,13 @@ describe('MinFactoryRegisterComponent', () => {
 
     component.submitRegistration();
 
-    expect(component.registerForm.invalid).toBeTrue();
+    expect(component.registerForm.invalid).toBe(true);
     expect(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser).not.toHaveBeenCalled();
     expect(ROUTING_SERVICE_MOCK.navigateToHomePage).not.toHaveBeenCalled();
   });
 
   it('should submit valid form and call register service', async () => {
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.and.returnValue(Promise.resolve());
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.mockResolvedValue(undefined);
 
     component.emailControl.setValue('user@example.com');
     component.passwordControl.setValue('password123');
@@ -88,12 +87,12 @@ describe('MinFactoryRegisterComponent', () => {
     await settleRegistration();
 
     expect(MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser).toHaveBeenCalledWith('user@example.com', 'password123');
-    expect(component.isSubmitting()).toBeTrue();
+    expect(component.isSubmitting()).toBe(true);
   });
 
   it('should display error message when register service fails', async () => {
     const errorMessage = 'Diese E-Mail-Adresse wird bereits verwendet.';
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.and.returnValue(Promise.reject(new Error(errorMessage)));
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.mockRejectedValue(new Error(errorMessage));
 
     component.emailControl.setValue('user@example.com');
     component.passwordControl.setValue('password123');
@@ -102,8 +101,8 @@ describe('MinFactoryRegisterComponent', () => {
     component.submitRegistration();
     await settleRegistration();
 
-    expect(component.isSubmitting()).toBeFalse();
-    expect(component.isSnackbarOpen()).toBeTrue();
+    expect(component.isSubmitting()).toBe(false);
+    expect(component.isSnackbarOpen()).toBe(true);
     expect(component.snackbarMessage()).toBe(errorMessage);
     expect(ROUTING_SERVICE_MOCK.navigateToHomePage).not.toHaveBeenCalled();
   });
@@ -119,11 +118,11 @@ describe('MinFactoryRegisterComponent', () => {
       component.emailControl.setValue('user@example.com');
       component.passwordControl.setValue('password123');
       component.confirmPasswordControl.setValue('password123');
-      expect(component.canSubmit()).toBeTrue();
+      expect(component.canSubmit()).toBe(true);
     });
 
     it('should return false when form is invalid', () => {
-      expect(component.canSubmit()).toBeFalse();
+      expect(component.canSubmit()).toBe(false);
     });
 
     it('should return false when already submitting', () => {
@@ -131,7 +130,7 @@ describe('MinFactoryRegisterComponent', () => {
       component.passwordControl.setValue('password123');
       component.confirmPasswordControl.setValue('password123');
       component.isSubmitting.set(true);
-      expect(component.canSubmit()).toBeFalse();
+      expect(component.canSubmit()).toBe(false);
     });
   });
 
@@ -142,7 +141,7 @@ describe('MinFactoryRegisterComponent', () => {
 
       component.closeSnackbar();
 
-      expect(component.isSnackbarOpen()).toBeFalse();
+      expect(component.isSnackbarOpen()).toBe(false);
       expect(component.snackbarMessage()).toBe('');
     });
   });
@@ -150,13 +149,13 @@ describe('MinFactoryRegisterComponent', () => {
   describe('hasConfirmPasswordRequiredError()', () => {
     it('should return true when confirmPassword is empty and touched', () => {
       component.confirmPasswordControl.markAsTouched();
-      expect(component.hasConfirmPasswordRequiredError()).toBeTrue();
+      expect(component.hasConfirmPasswordRequiredError()).toBe(true);
     });
 
     it('should return false when confirmPassword has value', () => {
       component.confirmPasswordControl.setValue('abc');
       component.confirmPasswordControl.markAsTouched();
-      expect(component.hasConfirmPasswordRequiredError()).toBeFalse();
+      expect(component.hasConfirmPasswordRequiredError()).toBe(false);
     });
   });
 
@@ -164,25 +163,25 @@ describe('MinFactoryRegisterComponent', () => {
     it('should return true when email is invalid and touched', () => {
       component.emailControl.setValue('not-an-email');
       component.emailControl.markAsTouched();
-      expect(component.hasEmailFormatError()).toBeTrue();
+      expect(component.hasEmailFormatError()).toBe(true);
     });
 
     it('should return false when not touched', () => {
       component.emailControl.setValue('not-an-email');
-      expect(component.hasEmailFormatError()).toBeFalse();
+      expect(component.hasEmailFormatError()).toBe(false);
     });
   });
 
   describe('hasEmailRequiredError()', () => {
     it('should return true when email is empty and dirty', () => {
       component.emailControl.markAsDirty();
-      expect(component.hasEmailRequiredError()).toBeTrue();
+      expect(component.hasEmailRequiredError()).toBe(true);
     });
 
     it('should return false when email has value', () => {
       component.emailControl.setValue('user@example.com');
       component.emailControl.markAsTouched();
-      expect(component.hasEmailRequiredError()).toBeFalse();
+      expect(component.hasEmailRequiredError()).toBe(false);
     });
   });
 
@@ -190,13 +189,13 @@ describe('MinFactoryRegisterComponent', () => {
     it('should return true when password is too short and dirty', () => {
       component.passwordControl.setValue('short');
       component.passwordControl.markAsDirty();
-      expect(component.hasPasswordMinLengthError()).toBeTrue();
+      expect(component.hasPasswordMinLengthError()).toBe(true);
     });
 
     it('should return false when password meets min length', () => {
       component.passwordControl.setValue('longpass');
       component.passwordControl.markAsDirty();
-      expect(component.hasPasswordMinLengthError()).toBeFalse();
+      expect(component.hasPasswordMinLengthError()).toBe(false);
     });
   });
 
@@ -205,27 +204,27 @@ describe('MinFactoryRegisterComponent', () => {
       component.passwordControl.setValue('password123');
       component.confirmPasswordControl.setValue('different');
       component.confirmPasswordControl.markAsTouched();
-      expect(component.hasPasswordMismatchError()).toBeTrue();
+      expect(component.hasPasswordMismatchError()).toBe(true);
     });
 
     it('should return false when passwords match', () => {
       component.passwordControl.setValue('password123');
       component.confirmPasswordControl.setValue('password123');
       component.confirmPasswordControl.markAsTouched();
-      expect(component.hasPasswordMismatchError()).toBeFalse();
+      expect(component.hasPasswordMismatchError()).toBe(false);
     });
   });
 
   describe('hasPasswordRequiredError()', () => {
     it('should return true when password is empty and touched', () => {
       component.passwordControl.markAsTouched();
-      expect(component.hasPasswordRequiredError()).toBeTrue();
+      expect(component.hasPasswordRequiredError()).toBe(true);
     });
 
     it('should return false when password has value', () => {
       component.passwordControl.setValue('abc');
       component.passwordControl.markAsTouched();
-      expect(component.hasPasswordRequiredError()).toBeFalse();
+      expect(component.hasPasswordRequiredError()).toBe(false);
     });
   });
 
@@ -235,8 +234,8 @@ describe('MinFactoryRegisterComponent', () => {
     });
 
     it('should clear redirect timeout on destroy', async () => {
-      jasmine.clock().install();
-      MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.and.returnValue(Promise.resolve());
+      vi.useFakeTimers();
+      MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.mockResolvedValue(undefined);
 
       component.emailControl.setValue('user@example.com');
       component.passwordControl.setValue('password123');
@@ -245,8 +244,8 @@ describe('MinFactoryRegisterComponent', () => {
       await settleRegistration();
 
       component.ngOnDestroy();
-      jasmine.clock().tick(1000);
-      jasmine.clock().uninstall();
+      vi.advanceTimersByTime(1000);
+      vi.useRealTimers();
     });
   });
 
@@ -263,7 +262,7 @@ describe('MinFactoryRegisterComponent', () => {
   });
 
   it('should show fallback error message when registration rejects with non-Error', async () => {
-    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.and.rejectWith('unexpected');
+    MINFACTORY_AUTHENTICATION_SERVICE_MOCK.registerUser.mockRejectedValue('unexpected');
 
     component.emailControl.setValue('user@example.com');
     component.passwordControl.setValue('password123');

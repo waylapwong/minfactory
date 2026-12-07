@@ -28,7 +28,7 @@ describe('CardComponent', () => {
 
     const card: HTMLDivElement = fixture.nativeElement.querySelector('div');
 
-    expect(card.classList.contains('bg-red-100')).toBeTrue();
-    expect(card.classList.contains('bg-white')).toBeFalse();
+    expect(card.classList.contains('bg-red-100')).toBe(true);
+    expect(card.classList.contains('bg-white')).toBe(false);
   });
 });

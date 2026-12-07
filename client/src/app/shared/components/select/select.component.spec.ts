@@ -46,21 +46,21 @@ describe('SelectComponent', () => {
       const control = new FormControl('', (c) => (c.value ? null : { required: true }));
       fixture.componentRef.setInput('formControlInput', control);
       control.markAsTouched();
-      expect(component.isFormControlInvalid()).toBeTrue();
+      expect(component.isFormControlInvalid()).toBe(true);
     });
 
     it('should return true when control is invalid and dirty', () => {
       const control = new FormControl('', (c) => (c.value ? null : { required: true }));
       fixture.componentRef.setInput('formControlInput', control);
       control.markAsDirty();
-      expect(component.isFormControlInvalid()).toBeTrue();
+      expect(component.isFormControlInvalid()).toBe(true);
     });
 
     it('should return false when control is valid', () => {
       const control = new FormControl('man-1.svg');
       fixture.componentRef.setInput('formControlInput', control);
       control.markAsTouched();
-      expect(component.isFormControlInvalid()).toBeFalse();
+      expect(component.isFormControlInvalid()).toBe(false);
     });
   });
 
@@ -78,7 +78,7 @@ describe('SelectComponent', () => {
     it('should set isOpen to false', () => {
       component.isOpen.set(true);
       component.closeDropdown();
-      expect(component.isOpen()).toBeFalse();
+      expect(component.isOpen()).toBe(false);
     });
   });
 
@@ -86,24 +86,24 @@ describe('SelectComponent', () => {
     it('should toggle isOpen from false to true', () => {
       component.isOpen.set(false);
       component.onToggleDropdown();
-      expect(component.isOpen()).toBeTrue();
+      expect(component.isOpen()).toBe(true);
     });
 
     it('should toggle isOpen from true to false', () => {
       component.isOpen.set(true);
       component.onToggleDropdown();
-      expect(component.isOpen()).toBeFalse();
+      expect(component.isOpen()).toBe(false);
     });
   });
 
   describe('selectOption()', () => {
     it('should set value, emit change, and close dropdown for a normal option', () => {
-      const valueChanged = jasmine.createSpy('valueChanged');
+      const valueChanged = vi.fn().mockName('valueChanged');
       component.valueChanged.subscribe(valueChanged);
       component.isOpen.set(true);
       component.selectOption(testOptions[0]);
       expect(component.formControlInput().value).toBe('man-1.svg');
-      expect(component.isOpen()).toBeFalse();
+      expect(component.isOpen()).toBe(false);
       expect(valueChanged).toHaveBeenCalledWith('man-1.svg');
     });
 
@@ -111,7 +111,7 @@ describe('SelectComponent', () => {
       component.isOpen.set(true);
       component.selectOption(testOptions[1]);
       expect(component.formControlInput().value).toBe('');
-      expect(component.isOpen()).toBeTrue();
+      expect(component.isOpen()).toBe(true);
     });
   });
 
@@ -121,20 +121,20 @@ describe('SelectComponent', () => {
       const outsideNode = document.createElement('div');
       document.body.appendChild(outsideNode);
       component.onDocumentClick({ target: outsideNode } as unknown as MouseEvent);
-      expect(component.isOpen()).toBeFalse();
+      expect(component.isOpen()).toBe(false);
       document.body.removeChild(outsideNode);
     });
 
     it('should not close dropdown when clicking inside the element', () => {
       component.isOpen.set(true);
       component.onDocumentClick({ target: fixture.nativeElement } as unknown as MouseEvent);
-      expect(component.isOpen()).toBeTrue();
+      expect(component.isOpen()).toBe(true);
     });
 
     it('should not close dropdown when target is not a Node', () => {
       component.isOpen.set(true);
       component.onDocumentClick({ target: null } as unknown as MouseEvent);
-      expect(component.isOpen()).toBeTrue();
+      expect(component.isOpen()).toBe(true);
     });
   });
 
@@ -142,7 +142,7 @@ describe('SelectComponent', () => {
     it('should close dropdown', () => {
       component.isOpen.set(true);
       component.onEscapeKey();
-      expect(component.isOpen()).toBeFalse();
+      expect(component.isOpen()).toBe(false);
     });
   });
 });

@@ -7,7 +7,7 @@ describe('SnackbarComponent', () => {
   let fixture: ComponentFixture<SnackbarComponent>;
 
   beforeEach(async () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
 
     await TestBed.configureTestingModule({
       imports: [SnackbarComponent],
@@ -20,7 +20,7 @@ describe('SnackbarComponent', () => {
   });
 
   afterEach(() => {
-    jasmine.clock().uninstall();
+    vi.useRealTimers();
   });
 
   it('should create', () => {
@@ -48,22 +48,22 @@ describe('SnackbarComponent', () => {
   });
 
   it('should emit closed after 3 seconds when open', () => {
-    const closedSpy = jasmine.createSpy('closed');
+    const closedSpy = vi.fn().mockName('closed');
     component.closed.subscribe(closedSpy);
 
     fixture.componentRef.setInput('isOpen', true);
     fixture.componentRef.setInput('message', 'Spiel-Link kopiert');
     fixture.detectChanges();
 
-    jasmine.clock().tick(2999);
+    vi.advanceTimersByTime(2999);
     expect(closedSpy).not.toHaveBeenCalled();
 
-    jasmine.clock().tick(1);
+    vi.advanceTimersByTime(1);
     expect(closedSpy).toHaveBeenCalled();
   });
 
   it('should emit closed when close button is clicked', () => {
-    const closedSpy = jasmine.createSpy('closed');
+    const closedSpy = vi.fn().mockName('closed');
     component.closed.subscribe(closedSpy);
 
     fixture.componentRef.setInput('isOpen', true);

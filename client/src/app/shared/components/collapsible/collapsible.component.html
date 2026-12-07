@@ -1,6 +1,7 @@
 <min-card [backgroundColor]="backgroundColor()">
   <details class="group">
     <summary
+      tabindex="0"
       class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-md marker:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
     >
       <min-h2><ng-content select="[collapsible-title]"></ng-content></min-h2>

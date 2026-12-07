@@ -14,7 +14,7 @@ import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.
 import { MinPokerGameComponent } from './minpoker-game.component';
 
 const ACTIVATED_ROUTE_MOCK = {
-  snapshot: { paramMap: { get: jasmine.createSpy('get').and.returnValue('game-id-1') } },
+  snapshot: { paramMap: { get: vi.fn().mockName('get').mockReturnValue('game-id-1') } },
 };
 
 describe('MinPokerGameComponent', () => {
@@ -22,17 +22,17 @@ describe('MinPokerGameComponent', () => {
   let fixture: ComponentFixture<MinPokerGameComponent>;
 
   beforeEach(async () => {
-    ACTIVATED_ROUTE_MOCK.snapshot.paramMap.get.calls.reset();
-    ACTIVATED_ROUTE_MOCK.snapshot.paramMap.get.and.returnValue('game-id-1');
+    ACTIVATED_ROUTE_MOCK.snapshot.paramMap.get.mockClear();
+    ACTIVATED_ROUTE_MOCK.snapshot.paramMap.get.mockReturnValue('game-id-1');
 
     MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(new MinPokerGameVm());
     MINPOKER_MULTIPLAYER_PLAYER_ID_SIGNAL.set('');
 
-    MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect.calls.reset();
-    MINPOKER_MULTIPLAYER_SERVICE_MOCK.disconnect.calls.reset();
-    MINPOKER_MULTIPLAYER_SERVICE_MOCK.leaveGame.calls.reset();
-    MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame.calls.reset();
-    MINPOKER_MULTIPLAYER_SERVICE_MOCK.setGameId.calls.reset();
+    MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect.mockClear();
+    MINPOKER_MULTIPLAYER_SERVICE_MOCK.disconnect.mockClear();
+    MINPOKER_MULTIPLAYER_SERVICE_MOCK.leaveGame.mockClear();
+    MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame.mockClear();
+    MINPOKER_MULTIPLAYER_SERVICE_MOCK.setGameId.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinPokerGameComponent],
@@ -77,7 +77,7 @@ describe('MinPokerGameComponent', () => {
 
   describe('isRoundActive', () => {
     it('should be false when hand is empty', () => {
-      expect(component.isRoundActive()).toBeFalse();
+      expect(component.isRoundActive()).toBe(false);
     });
 
     it('should be true when hand has cards', () => {
@@ -86,7 +86,7 @@ describe('MinPokerGameComponent', () => {
       MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(vm);
       fixture.detectChanges();
 
-      expect(component.isRoundActive()).toBeTrue();
+      expect(component.isRoundActive()).toBe(true);
     });
   });
 
@@ -111,7 +111,7 @@ describe('MinPokerGameComponent', () => {
   it('should expose avatar options with labels and image paths', () => {
     expect(component.avatarOptions.length).toBe(9);
     expect(component.avatarOptions[0]).toEqual(
-      jasmine.objectContaining({
+      expect.objectContaining({
         imageSrc: 'assets/svgs/minpoker/avatars/man-1.svg',
         label: 'Man 1',
         value: 'man-1.svg',
@@ -156,8 +156,8 @@ describe('MinPokerGameComponent', () => {
   describe('ngOnDestroy()', () => {
     it('should call leaveGame before disconnect', () => {
       const callOrder: string[] = [];
-      MINPOKER_MULTIPLAYER_SERVICE_MOCK.leaveGame.and.callFake(() => callOrder.push('leaveGame'));
-      MINPOKER_MULTIPLAYER_SERVICE_MOCK.disconnect.and.callFake(() => callOrder.push('disconnect'));
+      MINPOKER_MULTIPLAYER_SERVICE_MOCK.leaveGame.mockImplementation(() => callOrder.push('leaveGame'));
+      MINPOKER_MULTIPLAYER_SERVICE_MOCK.disconnect.mockImplementation(() => callOrder.push('disconnect'));
 
       component.ngOnDestroy();
 
@@ -218,7 +218,7 @@ describe('MinPokerGameComponent', () => {
       component.openSeatDialog(2);
       await fixture.whenStable();
 
-      expect(component.isSeatDialogOpen()).toBeTrue();
+      expect(component.isSeatDialogOpen()).toBe(true);
       expect(component.selectedSeatIndex()).toBe(2);
     });
 
@@ -233,7 +233,7 @@ describe('MinPokerGameComponent', () => {
       component.openSeatDialog(0);
       await fixture.whenStable();
 
-      expect(component.isSeatDialogOpen()).toBeFalse();
+      expect(component.isSeatDialogOpen()).toBe(false);
     });
 
     it('should not open seat dialog for invalid index', async () => {
@@ -244,11 +244,11 @@ describe('MinPokerGameComponent', () => {
 
       component.openSeatDialog(-1);
       await fixture.whenStable();
-      expect(component.isSeatDialogOpen()).toBeFalse();
+      expect(component.isSeatDialogOpen()).toBe(false);
 
       component.openSeatDialog(vm.seats.length);
       await fixture.whenStable();
-      expect(component.isSeatDialogOpen()).toBeFalse();
+      expect(component.isSeatDialogOpen()).toBe(false);
     });
 
     it('should not open seat dialog when user is not observer', async () => {
@@ -261,7 +261,7 @@ describe('MinPokerGameComponent', () => {
       component.openSeatDialog(2);
       await fixture.whenStable();
 
-      expect(component.isSeatDialogOpen()).toBeFalse();
+      expect(component.isSeatDialogOpen()).toBe(false);
     });
   });
 
@@ -276,7 +276,7 @@ describe('MinPokerGameComponent', () => {
 
       component.closeSeatDialog();
 
-      expect(component.isSeatDialogOpen()).toBeFalse();
+      expect(component.isSeatDialogOpen()).toBe(false);
       expect(component.selectedSeatIndex()).toBe(-1);
     });
   });
@@ -306,14 +306,14 @@ describe('MinPokerGameComponent', () => {
 
       component.seatGame();
 
-      expect(component.isSeatDialogOpen()).toBeFalse();
+      expect(component.isSeatDialogOpen()).toBe(false);
     });
 
     it('should not call seatGame when form is invalid', () => {
       component.seatGame();
 
       expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame).not.toHaveBeenCalled();
-      expect(component.isSeatDialogOpen()).toBeTrue();
+      expect(component.isSeatDialogOpen()).toBe(true);
     });
 
     it('should not call seatGame when no seat is selected', () => {
@@ -333,7 +333,7 @@ describe('MinPokerGameComponent', () => {
       component.seatGame();
 
       expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame).not.toHaveBeenCalled();
-      expect(component.isSeatDialogOpen()).toBeTrue();
+      expect(component.isSeatDialogOpen()).toBe(true);
     });
   });
 
@@ -345,7 +345,7 @@ describe('MinPokerGameComponent', () => {
     it('should open leave dialog on canDeactivate()', () => {
       void component.canDeactivate();
 
-      expect(component.isLeaveDialogOpen()).toBeTrue();
+      expect(component.isLeaveDialogOpen()).toBe(true);
     });
 
     it('should close an open seat dialog when canDeactivate is called', async () => {
@@ -358,7 +358,7 @@ describe('MinPokerGameComponent', () => {
 
       void component.canDeactivate();
 
-      expect(component.isSeatDialogOpen()).toBeFalse();
+      expect(component.isSeatDialogOpen()).toBe(false);
       expect(component.selectedSeatIndex()).toBe(-1);
     });
 
@@ -373,7 +373,7 @@ describe('MinPokerGameComponent', () => {
       const promise = component.canDeactivate();
       component.confirmLeave();
 
-      await expectAsync(promise).toBeResolvedTo(true);
+      await expect(promise).resolves.toEqual(true);
       expect(component.isLeaveDialogOpen()).toBe(false);
     });
 
@@ -381,7 +381,7 @@ describe('MinPokerGameComponent', () => {
       const promise = component.canDeactivate();
       component.cancelLeave();
 
-      await expectAsync(promise).toBeResolvedTo(false);
+      await expect(promise).resolves.toEqual(false);
       expect(component.isLeaveDialogOpen()).toBe(false);
     });
 
@@ -390,24 +390,24 @@ describe('MinPokerGameComponent', () => {
 
       component.ngOnDestroy();
 
-      await expectAsync(promise).toBeResolvedTo(false);
+      await expect(promise).resolves.toEqual(false);
     });
 
     it('should resolve a previous pending canDeactivate with false before opening a new one', async () => {
       const firstPromise = component.canDeactivate();
       const secondPromise = component.canDeactivate();
 
-      await expectAsync(firstPromise).toBeResolvedTo(false);
+      await expect(firstPromise).resolves.toEqual(false);
 
       component.confirmLeave();
 
-      await expectAsync(secondPromise).toBeResolvedTo(true);
+      await expect(secondPromise).resolves.toEqual(true);
     });
   });
 
   describe('shareGameUrl()', () => {
     it('should call clipboard API', async () => {
-      const clipboardSpy = jasmine.createSpy('writeText').and.resolveTo();
+      const clipboardSpy = vi.fn().mockName('writeText').mockResolvedValue(undefined);
       const originalClipboard = navigator.clipboard;
 
       Object.defineProperty(navigator, 'clipboard', {

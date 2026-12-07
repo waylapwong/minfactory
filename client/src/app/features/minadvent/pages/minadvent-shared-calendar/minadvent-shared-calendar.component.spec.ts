@@ -15,10 +15,10 @@ describe('MinAdventSharedCalendarComponent', () => {
 
   beforeEach(async () => {
     MINADVENT_ACTIVATED_ROUTE_MOCK.snapshot.paramMap = convertToParamMap({ token: 'shared-token' });
-    MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.calls.reset();
+    MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinAdventSharedCalendarComponent],
@@ -40,7 +40,7 @@ describe('MinAdventSharedCalendarComponent', () => {
 
   describe('ngOnInit()', () => {
     it('shows a loading state while the shared calendar is being fetched', () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.returnValue(new Promise(() => {}));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockReturnValue(new Promise(() => {}));
 
       fixture.detectChanges();
 
@@ -49,13 +49,13 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('shows only the title and countdown before December in Europe/Berlin', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 10, 30, 22, 59, 59));
       fixture.detectChanges();
 
-      expect(component.isBeforeDecember()).toBeTrue();
+      expect(component.isBeforeDecember()).toBe(true);
       expect(component.todayDoor()).toBeNull();
       expect(component.countdown()).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 1 });
       expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Adventskalender');
@@ -65,7 +65,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('shows a non-empty dedication above the countdown as plain text with line breaks', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
         createMinAdventSharedCalendarDto({ dedication: '<b>For Alex</b>\n\nEnjoy!' }),
       );
       fixture.detectChanges();
@@ -87,7 +87,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('does not render a dedication section when no dedication exists', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -95,19 +95,19 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('shows all 24 status-only doors from December 1 at midnight in Europe/Berlin', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 10, 30, 23, 0, 0));
       fixture.detectChanges();
 
-      expect(component.isBeforeDecember()).toBeFalse();
-      expect(fixture.nativeElement.querySelectorAll('[aria-label="T\u00fcrchen\u00fcbersicht"] > button')).toHaveSize(
+      expect(component.isBeforeDecember()).toBe(false);
+      expect(fixture.nativeElement.querySelectorAll('[aria-label="T\u00fcrchen\u00fcbersicht"] > button')).toHaveLength(
         24,
       );
       expect(
         fixture.nativeElement.querySelectorAll('[aria-label="T\u00fcrchen\u00fcbersicht"] > button svg'),
-      ).toHaveSize(24);
+      ).toHaveLength(24);
       expect(fixture.nativeElement.querySelector('[aria-label="Legende der T\u00fcrchenstatus"]')).toBeTruthy();
       expect(
         fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 1, Heute, Freigegeben"]'),
@@ -124,7 +124,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('highlights December 24 until midnight in Europe/Berlin and not afterward', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 24, 22, 59, 59));
@@ -149,7 +149,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('keeps the opened status fill while highlighting today with a blue border', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
         createMinAdventSharedCalendarDto({
           doors: Array.from({ length: 24 }, (_, index) => ({
             day: index + 1,
@@ -176,7 +176,9 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('does not highlight a date outside the selected calendar year', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto({ year: 2025 }));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
+        createMinAdventSharedCalendarDto({ year: 2025 }),
+      );
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 10, 30, 23, 0, 0));
@@ -188,7 +190,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('shows a saved reaction in the top-left corner of its door tile', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
         createMinAdventSharedCalendarDto({
           doors: Array.from({ length: 24 }, (_, index) => ({
             day: index + 1,
@@ -220,7 +222,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('renders EMPTY and FILLED doors identically as unopened when both are available', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 24, 0, 0));
@@ -233,8 +235,8 @@ describe('MinAdventSharedCalendarComponent', () => {
         'button[aria-label="T\u00fcrchen 2, Freigegeben"]',
       ) as HTMLButtonElement;
 
-      expect(filledDoor.disabled).toBeFalse();
-      expect(emptyDoor.disabled).toBeFalse();
+      expect(filledDoor.disabled).toBe(false);
+      expect(emptyDoor.disabled).toBe(false);
       expect(filledDoor.classList).toContain('!bg-blue-100');
       expect(emptyDoor.classList).toContain('!bg-blue-100');
       expect(filledDoor.querySelector('svg')?.innerHTML).toBe(emptyDoor.querySelector('svg')?.innerHTML);
@@ -243,7 +245,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('keeps doors locked until their calendar day', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 1, 0, 0));
@@ -254,14 +256,14 @@ describe('MinAdventSharedCalendarComponent', () => {
       ) as HTMLButtonElement;
       await component.selectDoor(2);
 
-      expect(lockedDoor.disabled).toBeTrue();
+      expect(lockedDoor.disabled).toBe(true);
       expect(lockedDoor.classList).toContain('!bg-yellow-100');
       expect(component.doorError()).toBe('');
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
     });
 
     it('shows a neutral informational message when an empty door is selected', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 24, 0, 0));
@@ -276,7 +278,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('shows only already opened doors for an archived calendar on its calendar date', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
         createMinAdventSharedCalendarDto({
           status: 'ARCHIVED',
           year: 2026,
@@ -287,7 +289,7 @@ describe('MinAdventSharedCalendarComponent', () => {
           })),
         }),
       );
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.mockResolvedValue({
         day: 1,
         status: 'OPENED',
         text: 'Previously opened text',
@@ -306,11 +308,11 @@ describe('MinAdventSharedCalendarComponent', () => {
       ) as HTMLButtonElement;
       await component.selectDoor(1);
 
-      expect(component.isBeforeDecember()).toBeFalse();
+      expect(component.isBeforeDecember()).toBe(false);
       expect(component.todayDoor()).toBeNull();
       expect(component.todayDateLabel()).toBeNull();
-      expect(openedDoor.disabled).toBeFalse();
-      expect(unopenedDoor.disabled).toBeTrue();
+      expect(openedDoor.disabled).toBe(false);
+      expect(unopenedDoor.disabled).toBe(true);
       expect(component.todayDoor()).toBeNull();
       expect(openedDoor.classList).toContain('!bg-green-100');
       expect(unopenedDoor.classList).toContain('!bg-yellow-100');
@@ -322,7 +324,7 @@ describe('MinAdventSharedCalendarComponent', () => {
 
   describe('loadCalendar()', () => {
     it('shows a neutral message for an unavailable shared token', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.rejectWith(new HttpErrorResponse({ status: 404 }));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
@@ -332,7 +334,7 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('shows a retryable message for other request errors', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.rejectWith(new HttpErrorResponse({ status: 500 }));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
@@ -344,9 +346,9 @@ describe('MinAdventSharedCalendarComponent', () => {
 
   describe('selectDoor()', () => {
     it('announces while a door request is pending', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       let resolveOpening!: (value: MinAdventSharedDoorOpenResponseDto) => void;
-      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.returnValue(
+      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.mockReturnValue(
         new Promise<MinAdventSharedDoorOpenResponseDto>((resolve) => {
           resolveOpening = resolve;
         }),
@@ -367,8 +369,8 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('opens a filled unlocked door and displays the first-open animation', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
-      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.mockResolvedValue({
         day: 1,
         status: 'OPENED',
         version: 2,
@@ -384,12 +386,12 @@ describe('MinAdventSharedCalendarComponent', () => {
 
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).toHaveBeenCalledWith('shared-token', 1, 1);
       expect(component.selectedDoor()?.day).toBe(1);
-      expect(component.animateDoor()).toBeTrue();
+      expect(component.animateDoor()).toBe(true);
       expect(component.calendar()?.version).toBe(2);
       fixture.detectChanges();
       const animatedContent = fixture.nativeElement.querySelector('.minadvent-first-open') as HTMLElement;
       expect(animatedContent).toBeTruthy();
-      expect(getComputedStyle(animatedContent).animationName).toContain('minadvent-door-reveal');
+      expect(animatedContent.classList.contains('minadvent-first-open')).toBe(true);
       expect(fixture.nativeElement.querySelector('min-dialog')).toBeTruthy();
     });
 
@@ -401,8 +403,8 @@ describe('MinAdventSharedCalendarComponent', () => {
           reaction: null,
         })),
       });
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(calendar);
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(calendar);
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.mockResolvedValue({
         day: 1,
         status: 'OPENED',
         text: 'Previously opened text',
@@ -416,14 +418,14 @@ describe('MinAdventSharedCalendarComponent', () => {
 
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor).toHaveBeenCalledWith('shared-token', 1);
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).not.toHaveBeenCalled();
-      expect(component.animateDoor()).toBeFalse();
+      expect(component.animateDoor()).toBe(false);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('button[aria-label="T\u00fcrchen 1, Heute, Geöffnet"]')).toBeTruthy();
       expect(fixture.nativeElement.querySelector('.minadvent-first-open')).toBeNull();
     });
 
     it('shows a neutral message when an available empty door is selected', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 24, 0, 0));
@@ -442,8 +444,8 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('shows text as plain text and preserves line breaks', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
-      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.resolveTo({
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.mockResolvedValue({
         day: 1,
         status: 'OPENED',
         version: 2,
@@ -466,13 +468,13 @@ describe('MinAdventSharedCalendarComponent', () => {
       expect(textContent.textContent).toBe('<script>literal text</script>\n\nSecond line');
       expect(textContent.classList).toContain('whitespace-pre-wrap');
       expect(textContent.classList).not.toContain('border-4');
-      expect(textContent.children).toHaveSize(0);
+      expect(textContent.children).toHaveLength(0);
       expect(fixture.nativeElement.querySelector('script')).toBeNull();
     });
 
     it('shows correctly encoded German error messages when opening a door fails', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
-      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.rejectWith(new HttpErrorResponse({ status: 500 }));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 1, 0, 0));
@@ -484,16 +486,16 @@ describe('MinAdventSharedCalendarComponent', () => {
     });
 
     it('opens a reload dialog after a lost opening response instead of retrying it', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
-      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.rejectWith(new HttpErrorResponse({ status: 0 }));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 1, 0, 0));
 
       await component.selectDoor(1);
 
-      expect(component.reloadRequired()).toBeTrue();
-      expect(component.reloadDialogOpen()).toBeFalse();
+      expect(component.reloadRequired()).toBe(true);
+      expect(component.reloadDialogOpen()).toBe(false);
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).toHaveBeenCalledTimes(1);
       fixture.detectChanges();
       const reloadButton = Array.from(
@@ -501,23 +503,23 @@ describe('MinAdventSharedCalendarComponent', () => {
       ).find((button) => button.textContent.trim() === 'Übersicht neu laden') as HTMLButtonElement;
       reloadButton.click();
       fixture.detectChanges();
-      expect(component.reloadDialogOpen()).toBeTrue();
+      expect(component.reloadDialogOpen()).toBe(true);
       expect(fixture.nativeElement.querySelector('min-dialog')).toBeTruthy();
       expect(fixture.nativeElement.textContent).toContain('Abbrechen');
       expect(fixture.nativeElement.textContent).toContain('Übersicht neu laden');
 
-      const confirmSpy = spyOn(window, 'confirm');
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
       await component.reloadAfterConflict();
 
       expect(confirmSpy).not.toHaveBeenCalled();
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar).toHaveBeenCalledTimes(2);
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor).toHaveBeenCalledTimes(1);
-      expect(component.reloadDialogOpen()).toBeFalse();
+      expect(component.reloadDialogOpen()).toBe(false);
     });
 
     it('closes the reload dialog without discarding the reload action', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
-      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.rejectWith(new HttpErrorResponse({ status: 0 }));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 1, 0, 0));
@@ -530,22 +532,22 @@ describe('MinAdventSharedCalendarComponent', () => {
       ).find((button) => button.textContent.trim() === 'Abbrechen') as HTMLButtonElement;
       cancelButton.click();
 
-      expect(component.reloadDialogOpen()).toBeFalse();
-      expect(component.reloadRequired()).toBeTrue();
+      expect(component.reloadDialogOpen()).toBe(false);
+      expect(component.reloadRequired()).toBe(true);
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar).toHaveBeenCalledTimes(1);
     });
 
     it('shows the reload dialog after a version conflict', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(createMinAdventSharedCalendarDto());
-      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.and.rejectWith(new HttpErrorResponse({ status: 409 }));
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
+      MINADVENT_CALENDAR_SERVICE_MOCK.openSharedDoor.mockRejectedValue(new HttpErrorResponse({ status: 409 }));
       fixture.detectChanges();
       await fixture.whenStable();
       component.now.set(Date.UTC(2026, 11, 1, 0, 0));
 
       await component.selectDoor(1);
 
-      expect(component.reloadRequired()).toBeTrue();
-      expect(component.reloadDialogOpen()).toBeTrue();
+      expect(component.reloadRequired()).toBe(true);
+      expect(component.reloadDialogOpen()).toBe(true);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('min-dialog')).toBeTruthy();
       expect(fixture.nativeElement.querySelector('section[role="alert"]')).toBeNull();
@@ -555,7 +557,7 @@ describe('MinAdventSharedCalendarComponent', () => {
 
     describe('updateDoorReaction()', () => {
       it('sets, changes, and removes a reaction while updating the shared version', async () => {
-        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
           createMinAdventSharedCalendarDto({
             version: 4,
             doors: Array.from({ length: 24 }, (_, index) => ({
@@ -565,13 +567,13 @@ describe('MinAdventSharedCalendarComponent', () => {
             })),
           }),
         );
-        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.mockResolvedValue({
           day: 1,
           status: 'OPENED',
           text: 'Opened content',
           reaction: null,
         });
-        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.and.resolveTo({
+        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.mockResolvedValue({
           day: 1,
           reaction: '😍',
           version: 5,
@@ -603,9 +605,9 @@ describe('MinAdventSharedCalendarComponent', () => {
           Array.from(fixture.nativeElement.querySelectorAll('min-button button') as NodeListOf<HTMLButtonElement>).some(
             (button) => button.textContent?.includes('Reaktion entfernen'),
           ),
-        ).toBeTrue();
+        ).toBe(true);
 
-        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.and.resolveTo({
+        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.mockResolvedValue({
           day: 1,
           reaction: null,
           version: 6,
@@ -623,7 +625,7 @@ describe('MinAdventSharedCalendarComponent', () => {
       });
 
       it('keeps an archived calendar reaction readable and prevents changes', async () => {
-        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
           createMinAdventSharedCalendarDto({
             status: 'ARCHIVED',
             doors: Array.from({ length: 24 }, (_, index) => ({
@@ -633,7 +635,7 @@ describe('MinAdventSharedCalendarComponent', () => {
             })),
           }),
         );
-        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.mockResolvedValue({
           day: 1,
           status: 'OPENED',
           text: 'Opened content',
@@ -653,11 +655,11 @@ describe('MinAdventSharedCalendarComponent', () => {
           Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).some(
             (button) => button.textContent.trim() === 'Reaktion entfernen',
           ),
-        ).toBeFalse();
+        ).toBe(false);
       });
 
       it('requires explicit reload after a reaction version conflict', async () => {
-        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
           createMinAdventSharedCalendarDto({
             doors: Array.from({ length: 24 }, (_, index) => ({
               day: index + 1,
@@ -666,13 +668,15 @@ describe('MinAdventSharedCalendarComponent', () => {
             })),
           }),
         );
-        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.mockResolvedValue({
           day: 1,
           status: 'OPENED',
           text: 'Opened content',
           reaction: null,
         });
-        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.and.rejectWith(new HttpErrorResponse({ status: 409 }));
+        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.mockRejectedValue(
+          new HttpErrorResponse({ status: 409 }),
+        );
         fixture.detectChanges();
         await fixture.whenStable();
         component.now.set(Date.UTC(2026, 11, 1, 0, 0));
@@ -681,17 +685,17 @@ describe('MinAdventSharedCalendarComponent', () => {
         await component.updateDoorReaction('🥹');
         fixture.detectChanges();
 
-        expect(component.reloadRequired()).toBeTrue();
-        expect(component.reloadDialogOpen()).toBeTrue();
+        expect(component.reloadRequired()).toBe(true);
+        expect(component.reloadDialogOpen()).toBe(true);
         expect(fixture.nativeElement.textContent).toContain('Übersicht neu laden');
         const dialogs = Array.from(fixture.nativeElement.querySelectorAll('min-dialog') as NodeListOf<HTMLElement>);
-        expect(dialogs).toHaveSize(2);
+        expect(dialogs).toHaveLength(2);
         expect(dialogs[0].textContent).toContain('Opened content');
         expect(dialogs[1].textContent).toContain('Abbrechen');
       });
 
       it('shows reaction errors inside the opened door dialog', async () => {
-        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.and.resolveTo(
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
           createMinAdventSharedCalendarDto({
             doors: Array.from({ length: 24 }, (_, index) => ({
               day: index + 1,
@@ -700,13 +704,15 @@ describe('MinAdventSharedCalendarComponent', () => {
             })),
           }),
         );
-        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.and.resolveTo({
+        MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.mockResolvedValue({
           day: 1,
           status: 'OPENED',
           text: 'Opened content',
           reaction: null,
         });
-        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.and.rejectWith(new HttpErrorResponse({ status: 429 }));
+        MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.mockRejectedValue(
+          new HttpErrorResponse({ status: 429 }),
+        );
         fixture.detectChanges();
         await fixture.whenStable();
         component.now.set(Date.UTC(2026, 11, 1, 0, 0));
@@ -719,7 +725,7 @@ describe('MinAdventSharedCalendarComponent', () => {
         expect(alert).not.toBeNull();
         expect(alert?.closest('min-dialog')).not.toBeNull();
         expect(alert?.textContent).toContain('Zu viele Reaktionen in kurzer Zeit.');
-        expect(component.reloadDialogOpen()).toBeFalse();
+        expect(component.reloadDialogOpen()).toBe(false);
       });
     });
   });

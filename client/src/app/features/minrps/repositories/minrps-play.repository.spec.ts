@@ -15,7 +15,7 @@ describe('MinRpsPlayRepository', () => {
   let repository: MinRpsPlayRepository;
 
   beforeEach(() => {
-    MINRPS_API_SERVICE_MOCK.playMinRpsGame.calls.reset();
+    MINRPS_API_SERVICE_MOCK.playMinRpsGame.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -41,7 +41,7 @@ describe('MinRpsPlayRepository', () => {
         player2Move: MinRpsMove.Scissors,
         result: MinRpsResult.Player1,
       };
-      MINRPS_API_SERVICE_MOCK.playMinRpsGame.and.returnValue(of(resultDto) as any);
+      MINRPS_API_SERVICE_MOCK.playMinRpsGame.mockReturnValue(of(resultDto) as any);
 
       const result = await repository.play(playDto);
 
@@ -58,7 +58,7 @@ describe('MinRpsPlayRepository', () => {
         player2Move: MinRpsMove.Rock,
         result: MinRpsResult.Player1,
       };
-      MINRPS_API_SERVICE_MOCK.playMinRpsGame.and.returnValue(of(resultDto) as any);
+      MINRPS_API_SERVICE_MOCK.playMinRpsGame.mockReturnValue(of(resultDto) as any);
 
       const result = await repository.play(playDto);
 

@@ -12,10 +12,10 @@ describe('MinRpsOverviewComponent', () => {
   let fixture: ComponentFixture<MinRpsOverviewComponent>;
 
   beforeEach(async () => {
-    MINRPS_GAME_SERVICE_MOCK.createGame.calls.reset();
-    MINRPS_GAME_SERVICE_MOCK.deleteGame.calls.reset();
-    MINRPS_GAME_SERVICE_MOCK.refreshGames.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer.calls.reset();
+    MINRPS_GAME_SERVICE_MOCK.createGame.mockClear();
+    MINRPS_GAME_SERVICE_MOCK.deleteGame.mockClear();
+    MINRPS_GAME_SERVICE_MOCK.refreshGames.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinRpsOverviewComponent],
@@ -59,7 +59,7 @@ describe('MinRpsOverviewComponent', () => {
 
   describe('createGame()', () => {
     it('should create game and close dialog when form is valid', async () => {
-      MINRPS_GAME_SERVICE_MOCK.createGame.and.returnValue(Promise.resolve());
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(undefined);
       component.newGameFormGroup.patchValue({ name: 'Test Game' });
       component.isNewGameDialogOpen.set(true);
 
@@ -98,20 +98,20 @@ describe('MinRpsOverviewComponent', () => {
 
   describe('openDeleteDialog()', () => {
     it('should stop event propagation and open delete dialog', () => {
-      const mockEvent = jasmine.createSpyObj('MouseEvent', ['stopPropagation']);
+      const mockEvent = new MouseEvent('click');
+      const stopPropagationSpy = vi.spyOn(mockEvent, 'stopPropagation');
 
       component.openDeleteDialog('test-id', mockEvent);
 
-      expect(mockEvent.stopPropagation).toHaveBeenCalled();
+      expect(stopPropagationSpy).toHaveBeenCalled();
       expect(component.isDeleteDialogOpen()).toBe(true);
     });
   });
 
   describe('confirmDeleteGame()', () => {
     it('should call deleteGame service and close dialog', async () => {
-      MINRPS_GAME_SERVICE_MOCK.deleteGame.and.returnValue(Promise.resolve());
-      const mockEvent = jasmine.createSpyObj('MouseEvent', ['stopPropagation']);
-      component.openDeleteDialog('test-id', mockEvent);
+      MINRPS_GAME_SERVICE_MOCK.deleteGame.mockResolvedValue(undefined);
+      component.openDeleteDialog('test-id', new MouseEvent('click'));
 
       await component.confirmDeleteGame();
 
@@ -129,8 +129,7 @@ describe('MinRpsOverviewComponent', () => {
 
   describe('cancelDeleteGame()', () => {
     it('should close delete dialog without deleting', () => {
-      const mockEvent = jasmine.createSpyObj('MouseEvent', ['stopPropagation']);
-      component.openDeleteDialog('test-id', mockEvent);
+      component.openDeleteDialog('test-id', new MouseEvent('click'));
 
       component.cancelDeleteGame();
 

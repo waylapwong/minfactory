@@ -13,11 +13,11 @@ describe('MinPokerPublicGamesComponent', () => {
   let resolveLoadGames: (() => void) | null;
 
   beforeEach(async () => {
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.calls.reset();
-    MINPOKER_GAME_SERVICE_MOCK.createGame.calls.reset();
-    MINPOKER_GAME_SERVICE_MOCK.createGame.and.resolveTo();
+    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockClear();
+    MINPOKER_GAME_SERVICE_MOCK.createGame.mockClear();
+    MINPOKER_GAME_SERVICE_MOCK.createGame.mockResolvedValue(undefined);
     resolveLoadGames = null;
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.and.callFake(
+    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockImplementation(
       () =>
         new Promise<void>((resolve: () => void) => {
           resolveLoadGames = resolve;
@@ -55,7 +55,7 @@ describe('MinPokerPublicGamesComponent', () => {
   });
 
   it('should expose loading state while games are loading', () => {
-    expect(component.isLoading()).toBeTrue();
+    expect(component.isLoading()).toBe(true);
   });
 
   it('should disable loading state after games loaded', async () => {
@@ -63,20 +63,20 @@ describe('MinPokerPublicGamesComponent', () => {
 
     await fixture.whenStable();
 
-    expect(component.isLoading()).toBeFalse();
+    expect(component.isLoading()).toBe(false);
   });
 
   it('should expose error state when games loading fails', async () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.and.rejectWith(new Error('Server down'));
+    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue(new Error('Server down'));
 
     component.loadGames();
     await fixture.whenStable();
 
-    expect(component.isLoading()).toBeFalse();
-    expect(component.isError()).toBeTrue();
+    expect(component.isLoading()).toBe(false);
+    expect(component.isError()).toBe(true);
     expect(component.errorMessage()).toBe('Server down');
   });
 
@@ -84,19 +84,19 @@ describe('MinPokerPublicGamesComponent', () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.and.rejectWith('unexpected');
+    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue('unexpected');
 
     component.loadGames();
     await fixture.whenStable();
 
-    expect(component.isLoading()).toBeFalse();
-    expect(component.isError()).toBeTrue();
+    expect(component.isLoading()).toBe(false);
+    expect(component.isError()).toBe(true);
     expect(component.errorMessage()).toBe('Spiele konnten nicht geladen werden. Bitte versuche es erneut.');
   });
 
   describe('navigateToGame()', () => {
     it('should call routingService.navigateToMinPokerGame with the game id', () => {
-      ROUTING_SERVICE_MOCK.navigateToMinPokerGame.calls.reset();
+      ROUTING_SERVICE_MOCK.navigateToMinPokerGame.mockClear();
 
       component.navigateToGame('some-game-id');
 

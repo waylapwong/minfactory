@@ -13,10 +13,10 @@ describe('MinRpsSingleplayerComponent', () => {
   let fixture: ComponentFixture<MinRpsSingleplayerComponent>;
 
   beforeEach(async () => {
-    MINRPS_SINGLEPLAYER_SERVICE_MOCK.playGame.calls.reset();
-    MINRPS_SINGLEPLAYER_SERVICE_MOCK.selectMove.calls.reset();
-    MINRPS_SINGLEPLAYER_SERVICE_MOCK.setupNewGame.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToMinRps.calls.reset();
+    MINRPS_SINGLEPLAYER_SERVICE_MOCK.playGame.mockClear();
+    MINRPS_SINGLEPLAYER_SERVICE_MOCK.selectMove.mockClear();
+    MINRPS_SINGLEPLAYER_SERVICE_MOCK.setupNewGame.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToMinRps.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinRpsSingleplayerComponent],
@@ -90,13 +90,13 @@ describe('MinRpsSingleplayerComponent', () => {
     it('should resolve any pending canDeactivate promise with false', async () => {
       const promise = component.canDeactivate();
       component.ngOnDestroy();
-      await expectAsync(promise).toBeResolvedTo(false);
+      await expect(promise).resolves.toEqual(false);
     });
   });
 
   describe('playGame()', () => {
     it('should trigger play game process', async () => {
-      MINRPS_SINGLEPLAYER_SERVICE_MOCK.playGame.and.returnValue(Promise.resolve());
+      MINRPS_SINGLEPLAYER_SERVICE_MOCK.playGame.mockResolvedValue(undefined);
       await component.playGame();
       expect(MINRPS_SINGLEPLAYER_SERVICE_MOCK.playGame).toHaveBeenCalled();
     });
@@ -130,13 +130,13 @@ describe('MinRpsSingleplayerComponent', () => {
       const result = component.canDeactivate();
       expect(result).toBeInstanceOf(Promise);
       component.confirmLeave();
-      await expectAsync(result).toBeResolvedTo(true);
+      await expect(result).resolves.toEqual(true);
     });
 
     it('should resolve previous pending promise with false when called again', async () => {
       const firstPromise = component.canDeactivate();
       component.canDeactivate();
-      await expectAsync(firstPromise).toBeResolvedTo(false);
+      await expect(firstPromise).resolves.toEqual(false);
     });
   });
 
@@ -151,7 +151,7 @@ describe('MinRpsSingleplayerComponent', () => {
     it('should resolve canDeactivate promise with true', async () => {
       const promise = component.canDeactivate();
       component.confirmLeave();
-      await expectAsync(promise).toBeResolvedTo(true);
+      await expect(promise).resolves.toEqual(true);
     });
   });
 
@@ -166,7 +166,7 @@ describe('MinRpsSingleplayerComponent', () => {
     it('should resolve canDeactivate promise with false', async () => {
       const promise = component.canDeactivate();
       component.cancelLeave();
-      await expectAsync(promise).toBeResolvedTo(false);
+      await expect(promise).resolves.toEqual(false);
     });
   });
 });

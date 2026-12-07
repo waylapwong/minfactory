@@ -1,6 +1,6 @@
 export const LOGGER_SERVICE_MOCK = {
-  debug: jasmine.createSpy('debug'),
-  log: jasmine.createSpy('log'),
-  warn: jasmine.createSpy('warn'),
-  error: jasmine.createSpy('error'),
+  debug: vi.fn().mockName('debug'),
+  log: vi.fn().mockName('log'),
+  warn: vi.fn().mockName('warn'),
+  error: vi.fn().mockName('error'),
 };

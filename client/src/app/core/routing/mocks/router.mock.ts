@@ -1,3 +1,3 @@
 export const ROUTER_MOCK = {
-  navigate: jasmine.createSpy('navigate'),
+  navigate: vi.fn().mockName('navigate'),
 };

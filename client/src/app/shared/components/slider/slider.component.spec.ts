@@ -83,7 +83,7 @@ describe('SliderComponent', () => {
 
   describe('onInput()', () => {
     it('should emit valueChange with the numeric value', () => {
-      const spy = jasmine.createSpy('valueChange');
+      const spy = vi.fn().mockName('valueChange');
       component.valueChange.subscribe(spy);
 
       const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="range"]');

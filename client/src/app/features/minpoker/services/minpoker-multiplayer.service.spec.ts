@@ -19,13 +19,13 @@ describe('MinPokerMultiplayerService', () => {
   let service: MinPokerMultiplayerService;
 
   beforeEach(() => {
-    MINPOKER_SOCKET_REPOSITORY_MOCK.connect.calls.reset();
-    MINPOKER_SOCKET_REPOSITORY_MOCK.disconnect.calls.reset();
-    MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls.reset();
-    MINPOKER_SOCKET_REPOSITORY_MOCK.off.calls.reset();
-    MINPOKER_SOCKET_REPOSITORY_MOCK.emit.calls.reset();
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.calls.reset();
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.and.returnValue(Promise.resolve('fake-token'));
+    MINPOKER_SOCKET_REPOSITORY_MOCK.connect.mockClear();
+    MINPOKER_SOCKET_REPOSITORY_MOCK.disconnect.mockClear();
+    MINPOKER_SOCKET_REPOSITORY_MOCK.on.mockClear();
+    MINPOKER_SOCKET_REPOSITORY_MOCK.off.mockClear();
+    MINPOKER_SOCKET_REPOSITORY_MOCK.emit.mockClear();
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockClear();
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue('fake-token');
 
     TestBed.configureTestingModule({
       providers: [
@@ -49,9 +49,9 @@ describe('MinPokerMultiplayerService', () => {
     });
 
     it('should throw when authentication token is not available', async () => {
-      AUTHENTICATION_SERVICE_MOCK.getIdToken.and.returnValue(Promise.resolve(null));
+      AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue(null);
 
-      await expectAsync(service.connect()).toBeRejectedWithError('Authentication token is not available');
+      await expect(service.connect()).rejects.toThrowError('Authentication token is not available');
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.connect).not.toHaveBeenCalled();
     });
 
@@ -60,16 +60,13 @@ describe('MinPokerMultiplayerService', () => {
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(
         MinPokerMatchEvent.Connected,
-        jasmine.any(Function),
+        expect.any(Function),
       );
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(
         MinPokerMatchEvent.HandDealt,
-        jasmine.any(Function),
+        expect.any(Function),
       );
-      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(
-        MinPokerMatchEvent.Updated,
-        jasmine.any(Function),
-      );
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(MinPokerMatchEvent.Updated, expect.any(Function));
     });
 
     it('should only subscribe once even when called multiple times', async () => {
@@ -94,15 +91,15 @@ describe('MinPokerMultiplayerService', () => {
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(
         MinPokerMatchEvent.Connected,
-        jasmine.any(Function),
+        expect.any(Function),
       );
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(
         MinPokerMatchEvent.HandDealt,
-        jasmine.any(Function),
+        expect.any(Function),
       );
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(
         MinPokerMatchEvent.Updated,
-        jasmine.any(Function),
+        expect.any(Function),
       );
     });
 
@@ -133,11 +130,11 @@ describe('MinPokerMultiplayerService', () => {
     it('should not emit Seat command when matchId is missing', async () => {
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-1' };
       await service.connect();
-      const connectedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Connected)!.args[1] as (p: MinPokerMatchConnectedEvent) => void;
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
-      MINPOKER_SOCKET_REPOSITORY_MOCK.emit.calls.reset();
+      MINPOKER_SOCKET_REPOSITORY_MOCK.emit.mockClear();
 
       service.seatGame('Chris', 'man-1.svg', 2);
 
@@ -148,15 +145,15 @@ describe('MinPokerMultiplayerService', () => {
       service.setGameId('match-42');
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-1' };
       await service.connect();
-      const connectedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Connected)!.args[1] as (p: MinPokerMatchConnectedEvent) => void;
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
-      MINPOKER_SOCKET_REPOSITORY_MOCK.emit.calls.reset();
+      MINPOKER_SOCKET_REPOSITORY_MOCK.emit.mockClear();
 
       service.seatGame('Chris', 'man-1.svg', 2);
 
-      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinPokerMatchCommand.Seat, jasmine.any(Object));
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinPokerMatchCommand.Seat, expect.any(Object));
     });
 
     it('should emit Seat command as MinPokerMatchSeatCommand with correct values', async () => {
@@ -164,15 +161,15 @@ describe('MinPokerMultiplayerService', () => {
 
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-1' };
       await service.connect();
-      const connectedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Connected)!.args[1] as (p: MinPokerMatchConnectedEvent) => void;
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
-      MINPOKER_SOCKET_REPOSITORY_MOCK.emit.calls.reset();
+      MINPOKER_SOCKET_REPOSITORY_MOCK.emit.mockClear();
 
       service.seatGame('Chris', 'man-1.svg', 2);
 
-      const emitArgs = MINPOKER_SOCKET_REPOSITORY_MOCK.emit.calls.mostRecent().args;
+      const emitArgs = vi.mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.emit).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinPokerMatchCommand.Seat);
       expect(emitArgs[1]).toBeInstanceOf(MinPokerMatchSeatCommand);
       expect((emitArgs[1] as MinPokerMatchSeatCommand).playerName).toBe('Chris');
@@ -193,9 +190,9 @@ describe('MinPokerMultiplayerService', () => {
     it('should clear the hand when switching to a different match', async () => {
       service.setGameId('game-1');
       await service.connect();
-      const handDealtCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.HandDealt)!.args[1] as (p: MinPokerMatchHandDealtEvent) => void;
+      const handDealtCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
       handDealtCb({ hand: ['Ah', 'Ks'] });
       expect(service.game().hand).toEqual(['Ah', 'Ks']);
 
@@ -207,9 +204,9 @@ describe('MinPokerMultiplayerService', () => {
     it('should not reset match when same game id is set again', async () => {
       service.setGameId('game-1');
       await service.connect();
-      const handDealtCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.HandDealt)!.args[1] as (p: MinPokerMatchHandDealtEvent) => void;
+      const handDealtCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
       handDealtCb({ hand: ['Ah', 'Ks'] });
 
       service.setGameId('game-1');
@@ -237,14 +234,14 @@ describe('MinPokerMultiplayerService', () => {
       };
 
       await service.connect();
-      const updatedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Updated)!.args[1] as (p: MinPokerMatchUpdatedEvent) => void;
+      const updatedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Updated)![1] as (p: MinPokerMatchUpdatedEvent) => void;
       updatedCb(updatedEvent);
 
       expect(service.game().gameId).toBe('game-1');
       expect(service.game().seats[0]).toEqual(
-        jasmine.objectContaining({ name: 'Chris', avatar: 'man-1.svg', seat: 0, stack: 200 }),
+        expect.objectContaining({ name: 'Chris', avatar: 'man-1.svg', seat: 0, stack: 200 }),
       );
       expect(service.game().seats[1]).toBeNull();
     });
@@ -265,12 +262,12 @@ describe('MinPokerMultiplayerService', () => {
 
       service.setGameId('game-1');
       await service.connect();
-      const handDealtCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.HandDealt)!.args[1] as (p: MinPokerMatchHandDealtEvent) => void;
-      const updatedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Updated)!.args[1] as (p: MinPokerMatchUpdatedEvent) => void;
+      const handDealtCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
+      const updatedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Updated)![1] as (p: MinPokerMatchUpdatedEvent) => void;
 
       handDealtCb(handDealtEvent);
       updatedCb(updatedEvent);
@@ -294,12 +291,12 @@ describe('MinPokerMultiplayerService', () => {
 
       service.setGameId('game-1');
       await service.connect();
-      const handDealtCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.HandDealt)!.args[1] as (p: MinPokerMatchHandDealtEvent) => void;
-      const updatedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Updated)!.args[1] as (p: MinPokerMatchUpdatedEvent) => void;
+      const handDealtCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
+      const updatedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Updated)![1] as (p: MinPokerMatchUpdatedEvent) => void;
 
       handDealtCb(handDealtEvent);
       updatedCb(updatedEventOtherMatch);
@@ -313,9 +310,9 @@ describe('MinPokerMultiplayerService', () => {
       const handDealtEvent: MinPokerMatchHandDealtEvent = { hand: ['Ah', 'Ks'] };
 
       await service.connect();
-      const handDealtCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.HandDealt)!.args[1] as (p: MinPokerMatchHandDealtEvent) => void;
+      const handDealtCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
       handDealtCb(handDealtEvent);
 
       expect(service.game().hand).toEqual(['Ah', 'Ks']);
@@ -335,9 +332,9 @@ describe('MinPokerMultiplayerService', () => {
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-123' };
 
       await service.connect();
-      const connectedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Connected)!.args[1] as (p: MinPokerMatchConnectedEvent) => void;
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
 
       expect(service.playerId()).toBe('player-123');
@@ -350,13 +347,13 @@ describe('MinPokerMultiplayerService', () => {
       service.setGameId('game-99');
 
       await service.connect();
-      const connectedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Connected)!.args[1] as (p: MinPokerMatchConnectedEvent) => void;
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
 
       expect(service.playerId()).toBe('player-42');
-      const emitArgs = MINPOKER_SOCKET_REPOSITORY_MOCK.emit.calls.mostRecent().args;
+      const emitArgs = vi.mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.emit).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinPokerMatchCommand.Join);
       expect(emitArgs[1]).toBeInstanceOf(MinPokerMatchJoinCommand);
       expect((emitArgs[1] as MinPokerMatchJoinCommand).playerId).toBe('player-42');
@@ -368,10 +365,7 @@ describe('MinPokerMultiplayerService', () => {
     it('should emit Leave command', () => {
       service.leaveGame();
 
-      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(
-        MinPokerMatchCommand.Leave,
-        jasmine.any(Object),
-      );
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.emit).toHaveBeenCalledWith(MinPokerMatchCommand.Leave, expect.any(Object));
     });
 
     it('should emit Leave command as MinPokerMatchLeaveCommand with correct matchId and playerId', async () => {
@@ -379,15 +373,15 @@ describe('MinPokerMultiplayerService', () => {
 
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-1' };
       await service.connect();
-      const connectedCb = MINPOKER_SOCKET_REPOSITORY_MOCK.on.calls
-        .all()
-        .find((c) => c.args[0] === MinPokerMatchEvent.Connected)!.args[1] as (p: MinPokerMatchConnectedEvent) => void;
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
-      MINPOKER_SOCKET_REPOSITORY_MOCK.emit.calls.reset();
+      MINPOKER_SOCKET_REPOSITORY_MOCK.emit.mockClear();
 
       service.leaveGame();
 
-      const emitArgs = MINPOKER_SOCKET_REPOSITORY_MOCK.emit.calls.mostRecent().args;
+      const emitArgs = vi.mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.emit).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinPokerMatchCommand.Leave);
       expect(emitArgs[1]).toBeInstanceOf(MinPokerMatchLeaveCommand);
       expect((emitArgs[1] as MinPokerMatchLeaveCommand).matchId).toBe('match-42');

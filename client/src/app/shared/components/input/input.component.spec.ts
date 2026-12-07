@@ -44,7 +44,7 @@ describe('InputComponent', () => {
   });
 
   it('should forward input changes', () => {
-    const valueChanged = jasmine.createSpy('valueChanged');
+    const valueChanged = vi.fn().mockName('valueChanged');
     component.valueChanged.subscribe(valueChanged);
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     input.value = 'Test';

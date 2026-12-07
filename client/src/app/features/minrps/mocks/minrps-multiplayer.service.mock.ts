@@ -10,13 +10,13 @@ const createInitialViewModel = (): MinRpsMultiplayerViewModel => {
 const gameSignal = signal(createInitialViewModel());
 
 export const MINRPS_MULTIPLAYER_SERVICE_MOCK = {
-  connect: jasmine.createSpy('connect'),
-  disconnect: jasmine.createSpy('disconnect'),
-  joinGame: jasmine.createSpy('joinGame'),
-  leaveGame: jasmine.createSpy('leaveGame'),
-  seatGame: jasmine.createSpy('seatGame'),
-  selectMove: jasmine.createSpy('selectMove'),
-  setGameId: jasmine.createSpy('setGameId'),
-  playGame: jasmine.createSpy('playGame'),
+  connect: vi.fn().mockName('connect'),
+  disconnect: vi.fn().mockName('disconnect'),
+  joinGame: vi.fn().mockName('joinGame'),
+  leaveGame: vi.fn().mockName('leaveGame'),
+  seatGame: vi.fn().mockName('seatGame'),
+  selectMove: vi.fn().mockName('selectMove'),
+  setGameId: vi.fn().mockName('setGameId'),
+  playGame: vi.fn().mockName('playGame'),
   game: gameSignal,
 };

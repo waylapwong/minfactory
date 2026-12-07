@@ -24,12 +24,12 @@ describe('featureFlagGuard', () => {
     router = TestBed.inject(Router);
     initialMinPokerFlag = ENVIRONMENT.FEATURE_FLAGS.MINPOKER;
 
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.calls.reset();
-    MINFACTORY_USER_SERVICE_MOCK.loadProfile.calls.reset();
-    MINFACTORY_USER_SERVICE_MOCK.clearUserCache.calls.reset();
-    MINFACTORY_USER_SERVICE_MOCK.setProfile.calls.reset();
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockClear();
+    MINFACTORY_USER_SERVICE_MOCK.loadProfile.mockClear();
+    MINFACTORY_USER_SERVICE_MOCK.clearUserCache.mockClear();
+    MINFACTORY_USER_SERVICE_MOCK.setProfile.mockClear();
     MINFACTORY_USER_SERVICE_MOCK.setProfile(null);
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.and.callFake(async (): Promise<void> => {
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockImplementation(async (): Promise<void> => {
       if (MINFACTORY_USER_SERVICE_MOCK.profileViewModel()) {
         return;
       }
@@ -44,7 +44,7 @@ describe('featureFlagGuard', () => {
   it('should allow route when feature data is missing', async () => {
     const route = { data: {} } as unknown as ActivatedRouteSnapshot;
 
-    await expectAsync(TestBed.runInInjectionContext(() => featureFlagGuard(route, {} as never))).toBeResolvedTo(true);
+    await expect(TestBed.runInInjectionContext(() => featureFlagGuard(route, {} as never))).resolves.toEqual(true);
   });
 
   it('should allow minpoker route when minpoker feature flag is true', async () => {
@@ -117,7 +117,7 @@ describe('featureFlagGuard', () => {
 
   it('should redirect to root when loading profile fails for disabled feature', async () => {
     ENVIRONMENT.FEATURE_FLAGS.MINPOKER = false;
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.and.returnValue(Promise.reject(new Error('load failed')));
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockRejectedValue(new Error('load failed'));
     const route = { data: { feature: 'minpoker' } } as unknown as ActivatedRouteSnapshot;
 
     const result = await TestBed.runInInjectionContext(() => featureFlagGuard(route, {} as never));
@@ -125,6 +125,6 @@ describe('featureFlagGuard', () => {
     expect(result instanceof UrlTree).toBe(true);
     expect(router.serializeUrl(result as UrlTree)).toBe('/');
 
-    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.and.callFake(async (): Promise<void> => undefined);
+    MINFACTORY_USER_SERVICE_MOCK.ensureProfileLoaded.mockImplementation(async (): Promise<void> => undefined);
   });
 });

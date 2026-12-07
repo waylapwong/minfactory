@@ -9,9 +9,9 @@ describe('MinPokerGameService', () => {
   let service: MinPokerGameService;
 
   beforeEach(() => {
-    MINPOKER_GAME_REPOSITORY_MOCK.getAll.calls.reset();
-    MINPOKER_GAME_REPOSITORY_MOCK.create.calls.reset();
-    MINPOKER_GAME_REPOSITORY_MOCK.delete.calls.reset();
+    MINPOKER_GAME_REPOSITORY_MOCK.getAll.mockClear();
+    MINPOKER_GAME_REPOSITORY_MOCK.create.mockClear();
+    MINPOKER_GAME_REPOSITORY_MOCK.delete.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -57,7 +57,7 @@ describe('MinPokerGameService', () => {
         },
       ];
 
-      MINPOKER_GAME_REPOSITORY_MOCK.getAll.and.returnValue(Promise.resolve(mockDtos));
+      MINPOKER_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue(mockDtos);
 
       await service.loadGames('public');
 
@@ -85,7 +85,7 @@ describe('MinPokerGameService', () => {
         visibility: 'private',
       };
 
-      MINPOKER_GAME_REPOSITORY_MOCK.create.and.returnValue(Promise.resolve(mockDto));
+      MINPOKER_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
 
       await service.createGame('New Game', 'private');
 
@@ -95,36 +95,32 @@ describe('MinPokerGameService', () => {
     });
 
     it('should sort created game against already cached games', async () => {
-      MINPOKER_GAME_REPOSITORY_MOCK.getAll.and.returnValue(
-        Promise.resolve([
-          {
-            bigBlind: 20,
-            createdAt: new Date('2026-01-01T18:00:00.000Z').toISOString(),
-            creatorId: 'creator-id',
-            id: 'older-id',
-            tableSize: 6,
-            name: 'Older Game',
-            observerCount: 0,
-            playerCount: 2,
-            smallBlind: 10,
-            visibility: 'private',
-          },
-        ]),
-      );
-      MINPOKER_GAME_REPOSITORY_MOCK.create.and.returnValue(
-        Promise.resolve({
-          bigBlind: 50,
-          createdAt: new Date('2026-01-02T18:00:00.000Z').toISOString(),
+      MINPOKER_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue([
+        {
+          bigBlind: 20,
+          createdAt: new Date('2026-01-01T18:00:00.000Z').toISOString(),
           creatorId: 'creator-id',
-          id: 'newer-id',
+          id: 'older-id',
           tableSize: 6,
-          name: 'Newer Game',
+          name: 'Older Game',
           observerCount: 0,
-          playerCount: 1,
-          smallBlind: 25,
+          playerCount: 2,
+          smallBlind: 10,
           visibility: 'private',
-        }),
-      );
+        },
+      ]);
+      MINPOKER_GAME_REPOSITORY_MOCK.create.mockResolvedValue({
+        bigBlind: 50,
+        createdAt: new Date('2026-01-02T18:00:00.000Z').toISOString(),
+        creatorId: 'creator-id',
+        id: 'newer-id',
+        tableSize: 6,
+        name: 'Newer Game',
+        observerCount: 0,
+        playerCount: 1,
+        smallBlind: 25,
+        visibility: 'private',
+      });
 
       await service.loadGames('private');
       await service.createGame('Newer Game', 'private');
@@ -162,8 +158,8 @@ describe('MinPokerGameService', () => {
         },
       ];
 
-      MINPOKER_GAME_REPOSITORY_MOCK.getAll.and.returnValue(Promise.resolve(mockDtos));
-      MINPOKER_GAME_REPOSITORY_MOCK.delete.and.returnValue(Promise.resolve());
+      MINPOKER_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue(mockDtos);
+      MINPOKER_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
 
       await service.loadGames('public');
       await service.deleteGame('id-1');

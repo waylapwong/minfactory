@@ -10,8 +10,8 @@ describe('MinRpsHomeComponent', () => {
   let fixture: ComponentFixture<MinRpsHomeComponent>;
 
   beforeEach(async () => {
-    ROUTING_SERVICE_MOCK.navigateToMinRpsSingleplayer.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToMinRpsOverview.calls.reset();
+    ROUTING_SERVICE_MOCK.navigateToMinRpsSingleplayer.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToMinRpsOverview.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinRpsHomeComponent],

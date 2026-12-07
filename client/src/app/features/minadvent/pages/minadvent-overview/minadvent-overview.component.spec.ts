@@ -16,14 +16,14 @@ describe('MinAdventOverviewComponent', () => {
 
   beforeEach(async () => {
     MINADVENT_CALENDARS_SIGNAL.set([]);
-    MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.deleteCalendar.calls.reset();
-    MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.and.resolveTo();
-    ROUTING_SERVICE_MOCK.navigateToMinAdventCalendar.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToApps.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToMinAdventCreate.calls.reset();
-    ROUTING_SERVICE_MOCK.navigateToMinAdventCalendar.calls.reset();
+    MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.deleteCalendar.mockClear();
+    MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.mockResolvedValue(undefined);
+    ROUTING_SERVICE_MOCK.navigateToMinAdventCalendar.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToApps.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToMinAdventCreate.mockClear();
+    ROUTING_SERVICE_MOCK.navigateToMinAdventCalendar.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinAdventOverviewComponent],
@@ -43,7 +43,7 @@ describe('MinAdventOverviewComponent', () => {
   describe('ngOnInit()', () => {
     it('should load calendars on initialization and finish loading', () => {
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars).toHaveBeenCalled();
-      expect(component.isLoading()).toBeFalse();
+      expect(component.isLoading()).toBe(false);
     });
   });
 
@@ -135,23 +135,23 @@ describe('MinAdventOverviewComponent', () => {
 
   describe('loadCalendars()', () => {
     it('should expose a readable error and stop loading when calendar loading fails', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.and.rejectWith(new Error('Unavailable'));
+      MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.mockRejectedValue(new Error('Unavailable'));
 
       await component.loadCalendars();
 
       expect(component.error()).toBe('Deine Kalender konnten nicht geladen werden. Bitte versuche es erneut.');
-      expect(component.isLoading()).toBeFalse();
+      expect(component.isLoading()).toBe(false);
     });
 
     it('should clear the previous loading error when a retry succeeds', async () => {
-      MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.and.rejectWith(new Error('Unavailable'));
+      MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.mockRejectedValue(new Error('Unavailable'));
       await component.loadCalendars();
-      MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.and.resolveTo();
+      MINADVENT_CALENDAR_SERVICE_MOCK.loadCalendars.mockResolvedValue(undefined);
 
       await component.loadCalendars();
 
       expect(component.error()).toBe('');
-      expect(component.isLoading()).toBeFalse();
+      expect(component.isLoading()).toBe(false);
     });
   });
 
@@ -171,13 +171,13 @@ describe('MinAdventOverviewComponent', () => {
       fixture.nativeElement.querySelector('[aria-label="Kalender anlegen"]').click();
       fixture.detectChanges();
 
-      expect(component.isCreateDialogOpen()).toBeTrue();
+      expect(component.isCreateDialogOpen()).toBe(true);
       expect(fixture.nativeElement.querySelector('[aria-modal="true"]')).toBeTruthy();
     });
 
     it('creates a valid calendar and navigates to its detail page', async () => {
       const calendar = createMinAdventCalendar();
-      MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar.and.resolveTo(calendar);
+      MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar.mockResolvedValue(calendar);
       component.createForm.setValue({ recipientName: 'Alex', title: 'Adventskalender', year: 2026 });
 
       await component.createCalendar();
@@ -188,15 +188,15 @@ describe('MinAdventOverviewComponent', () => {
         year: 2026,
       });
       expect(ROUTING_SERVICE_MOCK.navigateToMinAdventCalendar).toHaveBeenCalledWith(calendar.id);
-      expect(component.isCreateDialogOpen()).toBeFalse();
+      expect(component.isCreateDialogOpen()).toBe(false);
     });
 
     it('does not create an invalid calendar', async () => {
       await component.createCalendar();
 
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar).not.toHaveBeenCalled();
-      expect(component.createForm.controls.title.touched).toBeTrue();
-      expect(component.createForm.controls.recipientName.touched).toBeTrue();
+      expect(component.createForm.controls.title.touched).toBe(true);
+      expect(component.createForm.controls.recipientName.touched).toBe(true);
     });
 
     it('allows creating a calendar from a past year without an automatic-completion warning', () => {
@@ -213,13 +213,13 @@ describe('MinAdventOverviewComponent', () => {
       fixture.nativeElement.querySelector('[aria-label="Kalender anlegen"]').click();
       fixture.detectChanges();
 
-      expect(component.isCreateDialogOpen()).toBeTrue();
+      expect(component.isCreateDialogOpen()).toBe(true);
       expect(fixture.nativeElement.querySelector('[aria-modal="true"]')).toBeTruthy();
     });
 
     it('creates a valid calendar and navigates to its detail page', async () => {
       const calendar = createMinAdventCalendar();
-      MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar.and.resolveTo(calendar);
+      MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar.mockResolvedValue(calendar);
       component.createForm.setValue({ recipientName: 'Alex', title: 'Adventskalender', year: 2026 });
 
       await component.createCalendar();
@@ -230,15 +230,15 @@ describe('MinAdventOverviewComponent', () => {
         year: 2026,
       });
       expect(ROUTING_SERVICE_MOCK.navigateToMinAdventCalendar).toHaveBeenCalledWith(calendar.id);
-      expect(component.isCreateDialogOpen()).toBeFalse();
+      expect(component.isCreateDialogOpen()).toBe(false);
     });
 
     it('does not create an invalid calendar', async () => {
       await component.createCalendar();
 
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.createCalendar).not.toHaveBeenCalled();
-      expect(component.createForm.controls.title.touched).toBeTrue();
-      expect(component.createForm.controls.recipientName.touched).toBeTrue();
+      expect(component.createForm.controls.title.touched).toBe(true);
+      expect(component.createForm.controls.recipientName.touched).toBe(true);
     });
   });
 
@@ -255,7 +255,7 @@ describe('MinAdventOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(component.calendarToDelete()).toBe(calendar);
-      expect(component.isCreateDialogOpen()).toBeFalse();
+      expect(component.isCreateDialogOpen()).toBe(false);
       expect(ROUTING_SERVICE_MOCK.navigateToMinAdventCalendar).not.toHaveBeenCalled();
 
       const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('[aria-modal="true"]');
@@ -268,7 +268,7 @@ describe('MinAdventOverviewComponent', () => {
     it('confirms deletion with the calendar version and closes the dialog after success', async () => {
       const calendar = createMinAdventCalendar({ id: 'calendar-to-delete', version: 7 });
       component.openDeleteDialog(calendar, new MouseEvent('click'));
-      MINADVENT_CALENDAR_SERVICE_MOCK.deleteCalendar.and.resolveTo();
+      MINADVENT_CALENDAR_SERVICE_MOCK.deleteCalendar.mockResolvedValue(undefined);
 
       await component.confirmDeleteCalendar();
 
@@ -279,7 +279,7 @@ describe('MinAdventOverviewComponent', () => {
     it('keeps the confirmation open and shows an error when deletion fails', async () => {
       const calendar = createMinAdventCalendar({ id: 'calendar-to-delete' });
       component.openDeleteDialog(calendar, new MouseEvent('click'));
-      MINADVENT_CALENDAR_SERVICE_MOCK.deleteCalendar.and.rejectWith(new Error('Version conflict'));
+      MINADVENT_CALENDAR_SERVICE_MOCK.deleteCalendar.mockRejectedValue(new Error('Version conflict'));
 
       await component.confirmDeleteCalendar();
 

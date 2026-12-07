@@ -4,15 +4,22 @@ let onAuthStateChangedCallback: ((user: firebaseAuth.User | null) => void) | und
 
 export const FIREBASE_AUTH_MOCK = {
   currentUser: null as firebaseAuth.User | null,
-  onAuthStateChanged: jasmine.createSpy('onAuthStateChanged').and.callFake((nextOrObserver: unknown) => {
-    onAuthStateChangedCallback =
-      typeof nextOrObserver === 'function'
-        ? (nextOrObserver as (user: firebaseAuth.User | null) => void)
-        : (nextOrObserver as { next?: (user: firebaseAuth.User | null) => void }).next;
+  onAuthStateChanged: vi
+    .fn()
+    .mockName('onAuthStateChanged')
+    .mockImplementation((nextOrObserver: unknown) => {
+      onAuthStateChangedCallback =
+        typeof nextOrObserver === 'function'
+          ? (nextOrObserver as (user: firebaseAuth.User | null) => void)
+          : (
+              nextOrObserver as {
+                next?: (user: firebaseAuth.User | null) => void;
+              }
+            ).next;
 
-    return () => undefined;
-  }),
-  signOut: jasmine.createSpy('signOut').and.resolveTo(),
+      return () => undefined;
+    }),
+  signOut: vi.fn().mockName('signOut').mockResolvedValue(undefined),
   emitAuthStateChanged: (user: firebaseAuth.User | null): void => {
     onAuthStateChangedCallback?.(user);
   },

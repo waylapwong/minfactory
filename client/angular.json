@@ -75,21 +75,10 @@
           "defaultConfiguration": "dev"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              },
-              {
-                "glob": "**/*",
-                "input": "src/assets",
-                "output": "assets"
-              }
-            ],
-            "browsers": "ChromeHeadless",
-            "codeCoverageExclude": [
+            "buildTarget": "client:build:dev",
+            "coverageExclude": [
               "src/app/core/generated/",
               "**/*.enum.ts",
               "**/*.mock.ts",
@@ -97,9 +86,10 @@
               "**/*.routes.ts",
               "**/*.viewmodel.ts"
             ],
-            "inlineStyleLanguage": "scss",
-            "karmaConfig": "karma.conf.js",
-            "styles": ["src/styles.scss"],
+            "coverageReporters": ["html", "text-summary"],
+            "reporters": ["verbose"],
+            "runnerConfig": "vitest.config.ts",
+            "setupFiles": ["src/test-console-silencer.ts"],
             "tsConfig": "tsconfig.spec.json"
           }
         }
