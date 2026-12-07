@@ -16,12 +16,12 @@ REST nutzt bestehende Controller, DTO-Validierung, Request-ID, Swagger-Operation
 
 Socket.IO behält die vorhandene Command-/Event-Trennung. Konzeptioneller Command-Umschlag:
 
-| Feld | Zweck |
-| --- | --- |
-| gameId | Partieadressierung, serverseitig geprüft |
-| commandId | Eindeutige Wiederholungsidentität pro Principal/Partie |
-| expectedRevision | Letzter bekannter autoritativer Stand |
-| handId / turnId | Bindung von Pokeraktion an konkrete Hand und Zug |
+| Feld             | Zweck                                                   |
+| ---------------- | ------------------------------------------------------- |
+| gameId           | Partieadressierung, serverseitig geprüft                |
+| commandId        | Eindeutige Wiederholungsidentität pro Principal/Partie  |
+| expectedRevision | Letzter bekannter autoritativer Stand                   |
+| handId / turnId  | Bindung von Pokeraktion an konkrete Hand und Zug        |
 | action + payload | Validierter typisierter Inhalt; Einsatz in ganzen Chips |
 
 Die Verbindung liefert Principal und Generation serverseitig. Join/Sync sind Lese-/Teilnahmeoperationen mit eigener Semantik; für Mutationen gelten Revision und spezifische Fachguards. Veraltete spielverändernde Commands werden mit aktuellem Snapshot abgelehnt; bei Wiederholung derselben ID wird das gespeicherte Ergebnis zurückgegeben, auch wenn die Revision inzwischen weitergelaufen ist. Derselbe Schlüssel mit abweichendem Payload wird abgelehnt. Interne Commands für Timer verwenden systemseitig erzeugte eindeutige IDs. Fehlercodes unterscheiden ungültige Aktion, unberechtigt, Konflikt, nicht vorhanden, temporär nicht verfügbar; Client zeigt verständlichen Text und übernimmt den aktuellen Zustand.
@@ -32,13 +32,13 @@ Snapshots enthalten gameId, Revision, Phase und serverseitigen Zeitbezug. Öffen
 
 Vorschlag: vorhandene relationale DB und TypeORM mit versioniertem serialisiertem Aggregate-Snapshot, suchbaren Metadaten und separater Teilnahmezuordnung/Command-Deduplizierung. Physische Tabellen-/Spaltennamen bleiben Entwurf. Keine parallele Wahrheit in Metadaten und Snapshot: Status und Revision werden gemeinsam geschrieben.
 
-| Logischer Bestand | Schlüssel / Inhalt |
-| --- | --- |
-| Game | UUID, owner, name, status, revision, snapshotSchemaVersion, aktueller Snapshot |
-| Participation | principalKey eindeutig für Live-Teilnahme, gameId, Teilnehmerreferenz |
-| GuestCredential | Hash/Principal, Widerruf bzw. Lebensdauer; keine Kartendaten |
-| CommandReceipt | gameId, principalKey, commandId eindeutig; Payload-Fingerprint und minimales Ergebnis/Revision |
-| Summary | Teil des terminalen Game-Zustands oder Projektion derselben Transaktion |
+| Logischer Bestand | Schlüssel / Inhalt                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| Game              | UUID, owner, name, status, revision, snapshotSchemaVersion, aktueller Snapshot                 |
+| Participation     | principalKey eindeutig für Live-Teilnahme, gameId, Teilnehmerreferenz                          |
+| GuestCredential   | Hash/Principal, Widerruf bzw. Lebensdauer; keine Kartendaten                                   |
+| CommandReceipt    | gameId, principalKey, commandId eindeutig; Payload-Fingerprint und minimales Ergebnis/Revision |
+| Summary           | Teil des terminalen Game-Zustands oder Projektion derselben Transaktion                        |
 
 Mutation: Transaktion öffnen, betroffene Identitäts-/Game-Sperren in fester Reihenfolge (Principal vor Game bei Teilnahmeänderung; keine beliebige weitere Sperre innerhalb einer bereits gehaltenen Game-Sperre, betroffene Principals vorab bestimmen und nach Lock erneut prüfen; bei Änderung Retry), Receipt prüfen, aktuellen Snapshot validieren, Domain anwenden, Integritätsprüfung, Zustand und Receipt speichern, Commit, dann Events/Scheduler. Unique Constraint schützt globale Teilnahme auch bei konkurrierenden Erstbeitritten. Konflikt/Rollback veröffentlicht keine neue Revision. Keine persistierten Domänenobjekte mit Framework-Referenzen; EntityMapper stellt Typen, Karten und Collections wieder her.
 

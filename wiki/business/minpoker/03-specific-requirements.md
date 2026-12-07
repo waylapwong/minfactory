@@ -29,25 +29,25 @@
 - Gespielt wird ausschließlich No Limit Texas Hold’em als Single-Table-Turnier. Alle Spieler erhalten beim Start genau 1.000 ganzzahlige virtuelle Chips. Es gibt kein weiteres Guthaben, Nachkaufen, Rebuy oder Ante.
 - Das Turnier verwendet folgenden festen Blindplan; SB bezeichnet Small Blind, BB Big Blind.
 
-| Level | SB | BB |
-| --- | ---: | ---: |
-| 1 | 5 | 10 |
-| 2 | 10 | 20 |
-| 3 | 15 | 30 |
-| 4 | 20 | 40 |
-| 5 | 30 | 60 |
-| 6 | 50 | 100 |
-| 7 | 75 | 150 |
-| 8 | 100 | 200 |
-| 9 | 125 | 250 |
-| 10 | 150 | 300 |
-| 11 | 200 | 400 |
-| 12 | 300 | 600 |
-| 13 | 400 | 800 |
-| 14 | 500 | 1000 |
-| 15 | 600 | 1200 |
-| 16 | 800 | 1600 |
-| 17 | 1000 | 2000 |
+| Level |   SB |   BB |
+| ----- | ---: | ---: |
+| 1     |    5 |   10 |
+| 2     |   10 |   20 |
+| 3     |   15 |   30 |
+| 4     |   20 |   40 |
+| 5     |   30 |   60 |
+| 6     |   50 |  100 |
+| 7     |   75 |  150 |
+| 8     |  100 |  200 |
+| 9     |  125 |  250 |
+| 10    |  150 |  300 |
+| 11    |  200 |  400 |
+| 12    |  300 |  600 |
+| 13    |  400 |  800 |
+| 14    |  500 | 1000 |
+| 15    |  600 | 1200 |
+| 16    |  800 | 1600 |
+| 17    | 1000 | 2000 |
 
 - Jedes Level dauert zehn Minuten aktiver Levelzeit. Bei Ablauf während einer Hand bleiben deren Blinds unverändert; der Timer steht bei null, bis die nächste Hand beginnt. Erst dann beginnt genau das folgende Level mit vollen zehn Minuten. Level werden nicht übersprungen.
 - Nach Ablauf des letzten Levels bleiben die Blinds konstant; anstelle eines Countdowns erscheint der Hinweis „Letztes Level“.
@@ -105,13 +105,13 @@
 
 ## MP-09 | Turnierlebenszyklus und Verwaltung
 
-| Zustand | Bedeutung | Übergänge |
-| --- | --- | --- |
-| Wartend | Noch nicht gestartet; Sitzplätze belegbar | Aktiv durch Ersteller; Löschung durch Ersteller |
-| Aktiv | Regulärer Turnierablauf | Pausiert; Beendet bei regulärem Sieg; Abgebrochen bei Abbruch |
-| Pausiert | Spielabläufe und Timer eingefroren | Aktiv durch Ersteller bei mindestens einem aktiven Spieler; Beendet bei regulärem Sieg infolge Ausscheidens; Abgebrochen bei Abbruch |
-| Beendet | Regulärer Abschluss mit Gewinner | Löschung durch Ersteller |
-| Abgebrochen | Vorzeitiger Abschluss ohne Gewinner | Löschung durch Ersteller |
+| Zustand     | Bedeutung                                 | Übergänge                                                                                                                            |
+| ----------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Wartend     | Noch nicht gestartet; Sitzplätze belegbar | Aktiv durch Ersteller; Löschung durch Ersteller                                                                                      |
+| Aktiv       | Regulärer Turnierablauf                   | Pausiert; Beendet bei regulärem Sieg; Abgebrochen bei Abbruch                                                                        |
+| Pausiert    | Spielabläufe und Timer eingefroren        | Aktiv durch Ersteller bei mindestens einem aktiven Spieler; Beendet bei regulärem Sieg infolge Ausscheidens; Abgebrochen bei Abbruch |
+| Beendet     | Regulärer Abschluss mit Gewinner          | Löschung durch Ersteller                                                                                                             |
+| Abgebrochen | Vorzeitiger Abschluss ohne Gewinner       | Löschung durch Ersteller                                                                                                             |
 
 - Der Ersteller darf jederzeit während eines laufenden Turniers pausieren, auch mitten in einer Hand. Sämtliche spielrelevanten Abläufe einschließlich Blind-Timer, Zugzeit, Kartenausgabe und Ergebnisanzeige werden eingefroren. Beim Fortsetzen laufen die verbleibenden Zeiten weiter; es gibt keine neue volle Zugzeit.
 - Der Ersteller darf Teilnehmer entfernen und gesperrte Teilnehmer wieder zulassen. Er darf mehrere eigene Partien unabhängig verwalten. Freiwilliges Ausscheiden und Entfernen sind auch während einer Pause mit sofortiger Wirkung zulässig, vorbehaltlich der All-in-Ausnahme in MP-07. Wird dadurch das Turnierende erreicht, darf die laufende Hand zum regulären Abschluss abgewickelt und das Turnier unmittelbar beendet werden; andernfalls bleiben die Spielabläufe und Timer eingefroren.
