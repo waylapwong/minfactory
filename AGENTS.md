@@ -208,7 +208,7 @@ Vor Abschluss einer Implementierung prüfen:
 - Im Abschnitt `Umsetzung` alle tatsächlich abgeschlossenen und verifizierten Checkboxen von `[ ]` auf `[x]` setzen.
 - Bereits abgehakte Punkte unverändert lassen.
 - Nicht abgeschlossene oder nicht verifizierte Punkte offen lassen.
-- Akzeptanzkriterien für die Prüfung durch den Auftraggeber unverändert lassen.
+- Während der Issue-Implementierung Akzeptanzkriterien für die Prüfung durch den Auftraggeber unverändert lassen; ein späteres PR-Review folgt dem Abschnitt `GitHub Pull Requests`.
 - Nicht verifizierte CI/CD-Prüfungen offen lassen.
 - Keine nicht durchgeführten Arbeiten als abgeschlossen kennzeichnen.
 - Andere Inhalte und Metadaten des Issues nicht unbeabsichtigt verändern.
@@ -216,6 +216,11 @@ Vor Abschluss einer Implementierung prüfen:
 
 ## GitHub Pull Requests
 
+- Bei jedem PR-Review das verlinkte GitHub-Issue öffnen und dessen Akzeptanzkriterien anhand des aktuellen PR-Diffs sowie der verfügbaren Prüfungen bewerten.
+- Im Issue nur Akzeptanzkriterien von `[ ]` auf `[x]` setzen, deren Erfüllung durch das Review abschließend verifiziert wurde.
+- Kriterien, die nicht abschließend verifiziert werden können oder nicht erfüllt sind, offen lassen; bereits abgehakte Kriterien unverändert lassen.
+- Issue-Text, Reihenfolge, Umsetzungspunkte und Metadaten außerhalb dieser Akzeptanzkriterien nicht verändern.
+- Wenn das verlinkte Issue fehlt oder nicht eindeutig ermittelt werden kann, kein Issue erraten oder ändern und die Einschränkung im Review benennen.
 - Bei der Aufforderung, PR-Review-Kommentare abzuarbeiten, alle offenen Review-Threads des Pull Requests prüfen.
 - Relevante Kommentare anhand des aktuellen Codes bewerten und erforderliche Änderungen umsetzen.
 - Betroffene Tests und Prüfungen ausführen.
