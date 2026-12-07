@@ -23,6 +23,18 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 - `MinFactoryUserService` berücksichtigt doppelte Benutzerregistrierungen und unterscheidet bestehende Firebase-Identitäten von E-Mail-Konflikten.
 - NestJS-Controller mit `AuthenticationGuard` benötigen in Unit-Tests die Registrierung des Guards und des AuthenticationService mit `AUTHENTICATION_GUARD_MOCK` und `AUTHENTICATION_SERVICE_MOCK`.
 
+### Backend-Runtime und Migrationen
+
+- Das Server-Paket verwendet Node.js `>=24.15.0 <25`, native ESM und TypeScript-6-NodeNext-Konfiguration. `rootDir: "."` erhält den Build-Ausgabepfad `dist/src/`.
+- Relative TypeScript-Imports verwenden `.js`-Endungen. Zyklische TypeORM-Relationen deklarieren ihre Property-Typen mit `Relation<T>`, damit Decorator-Metadaten keine noch nicht initialisierte ESM-Klasse auswerten.
+- Firebase Admin wird über `firebase-admin/app` und `firebase-admin/auth` verwendet; der CommonJS-Namespace-Import ist mit dem nativen ESM-Start nicht kompatibel.
+- Vitest verwendet SWC für TypeScript-Tests und muss die für NestJS erforderlichen Decorator-Metadaten emittieren.
+- Die Anwendung startet ohne automatische Migrationen und ohne Schema-Synchronisierung (`migrationsRun: false`, `synchronize: false`).
+- TypeScript-Migrationsskripte laden `server/.env` und nutzen den ESM-fähigen TypeORM-CLI-Loader. `:dist`-Skripte lesen die Datenbankvariablen aus der Deployment-Umgebung.
+- Die initialen Migrationssätze decken minFactory-Benutzer, minRPS, minPoker und das vollständige minAdvent-Schema ab. Die Benutzertabelle muss vor abhängigen minPoker- und minAdvent-Tabellen vorhanden sein; minAdvent legt drei Tabellen mit den aktuellen Entity-Spaltenlängen an.
+- Die Heroku-CD-Release-Phase führt nach dem Build `migration:run:dist` aus; die Heroku-Datenbankvariablen müssen daher vor dem Deployment auf das gewünschte Ziel zeigen. Ein fehlgeschlagener Lauf stoppt das Release. Für kompilierten Output stehen `migration:show:dist` und `migration:run:dist` zur Prüfung beziehungsweise Ausführung bereit.
+- Die initialen Migrationen sind ausschließlich für eine leere Datenbank gedacht, nicht für die alte Datenbank oder eine Datenbank mit vorheriger MinAdvent-Migrationshistorie. Vor Importen Tabellen und Migrationshistorie verifizieren und die alte Datenbank bis zur bestätigten Export-/Importprüfung erhalten.
+
 ### REST und OpenAPI
 
 - `MinRpsGameController` verwendet gemeinsame Swagger-Decorators aus `server/src/shared/decorators/`.
@@ -33,6 +45,12 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 - Die OpenAPI-Spezifikation stammt vom Swagger-Endpunkt des laufenden NestJS-Servers; generierte API-Modelle und Services werden anschließend über das Client-Skript erzeugt.
 
 ## Frontend
+
+### Runtime und Authentifizierung
+
+- `client/package.json` erlaubt Node.js `^22.22.3`, `^24.15.0` oder `^26.0.0`; die CI verwendet Node.js 24.
+- Das Frontend nutzt Firebase nur für Authentication. Die Konfiguration kommt aus `client/src/environments/environment.ts` beziehungsweise `environment.dev.ts`.
+- Der Authentication-Interceptor hängt den Firebase-ID-Token bei Backend-Requests als Bearer-Token an den `Authorization`-Header an und lässt bereits vorhandene Authorization-Header unverändert.
 
 ### Struktur und Routing
 
