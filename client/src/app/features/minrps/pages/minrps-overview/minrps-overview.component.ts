@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, Signal, WritableSignal, inject, signal } from '@angular/core';
+import { Component, OnInit, Signal, WritableSignal, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
@@ -16,6 +16,7 @@ import { MinRpsGameService } from '../../services/minrps-game.service';
   selector: 'min-minrps-overview',
   templateUrl: './minrps-overview.component.html',
   styleUrls: ['./minrps-overview.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CardButtonComponent,
     H2Component,

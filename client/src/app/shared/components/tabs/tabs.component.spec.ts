@@ -1,10 +1,11 @@
-import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TabDirective } from './tab.directive';
 import { TabsComponent } from './tabs.component';
 
 @Component({
   imports: [TabDirective, TabsComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <ng-template #profileLabel><strong>Profile brand</strong></ng-template>
     <min-tabs ariaLabel="Account sections">
@@ -22,6 +23,7 @@ class TabsTestHostComponent {
 
 @Component({
   imports: [TabDirective, TabsComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <min-tabs>
       <ng-template minTab label="Disabled one" [disabled]="true">First content</ng-template>

@@ -1,10 +1,11 @@
-import { Component, InputSignal, input } from '@angular/core';
+import { Component, InputSignal, input, ChangeDetectionStrategy } from '@angular/core';
 import { Color } from '../../enums/color.enum';
 
 @Component({
   selector: 'min-card',
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class CardComponent {

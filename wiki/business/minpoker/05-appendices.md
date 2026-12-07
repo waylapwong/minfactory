@@ -2,20 +2,20 @@
 
 ## 5.1 Begriffe
 
-| Begriff | Bedeutung |
-| --- | --- |
-| Partie | Ein öffentlicher Tisch mit genau einem Turnier und dauerhaftem Partielink bis Löschung |
-| Turnier | Single-Table-Sit-and-Go mit festem Startstack und steigenden Blinds |
-| Hand | Einzelner Pokerdurchlauf vom Austeilen bis zum regulären Ergebnis oder zur Annullierung |
-| Stack | Nicht eingesetzte, einem Spieler zugeordnete Chips |
-| SB / BB | Small Blind / Big Blind |
-| Dealer / Button | Position, von der die Blind- und Zugreihenfolge abgeleitet wird |
-| Heads-up | Spiel mit zwei verbleibenden Spielern |
-| All-in | Einsatz des gesamten verfügbaren Stacks |
-| Sit-out | Vorübergehende Abwesenheit ohne Aufgabe des Sitzplatzes |
-| Main Pot / Side Pot | Hauptpot bzw. zusätzlicher Pot mit eigener Gewinnberechtigung |
-| Showdown | Vergleich der noch gewinnberechtigten Hände |
-| Summary | Dauerhaft lesbares Turnierergebnis bis zur Löschung der Partie |
+| Begriff             | Bedeutung                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| Partie              | Ein öffentlicher Tisch mit genau einem Turnier und dauerhaftem Partielink bis Löschung  |
+| Turnier             | Single-Table-Sit-and-Go mit festem Startstack und steigenden Blinds                     |
+| Hand                | Einzelner Pokerdurchlauf vom Austeilen bis zum regulären Ergebnis oder zur Annullierung |
+| Stack               | Nicht eingesetzte, einem Spieler zugeordnete Chips                                      |
+| SB / BB             | Small Blind / Big Blind                                                                 |
+| Dealer / Button     | Position, von der die Blind- und Zugreihenfolge abgeleitet wird                         |
+| Heads-up            | Spiel mit zwei verbleibenden Spielern                                                   |
+| All-in              | Einsatz des gesamten verfügbaren Stacks                                                 |
+| Sit-out             | Vorübergehende Abwesenheit ohne Aufgabe des Sitzplatzes                                 |
+| Main Pot / Side Pot | Hauptpot bzw. zusätzlicher Pot mit eigener Gewinnberechtigung                           |
+| Showdown            | Vergleich der noch gewinnberechtigten Hände                                             |
+| Summary             | Dauerhaft lesbares Turnierergebnis bis zur Löschung der Partie                          |
 
 ## 5.2 Handrangfolge
 

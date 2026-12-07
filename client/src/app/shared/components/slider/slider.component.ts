@@ -1,9 +1,10 @@
-import { Component, InputSignal, OutputEmitterRef, input, output } from '@angular/core';
+import { Component, InputSignal, OutputEmitterRef, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'min-slider',
   templateUrl: './slider.component.html',
   styleUrl: './slider.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class SliderComponent {

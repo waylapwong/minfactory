@@ -1,4 +1,4 @@
-import { Component, Signal, computed, effect, inject } from '@angular/core';
+import { Component, Signal, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthenticationService } from './core/authentication/services/authentication.service';
 import { ContextService } from './core/context/services/context.service';
@@ -12,6 +12,7 @@ import { AppName } from './shared/enums/app-name.enum';
   selector: 'min-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterOutlet, HeaderComponent, FooterComponent, DividerComponent],
 })
 export class AppComponent {

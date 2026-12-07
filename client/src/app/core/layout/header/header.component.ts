@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, Signal, computed } from '@angular/core';
+import { Component, Signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
@@ -15,7 +14,8 @@ import { ContextService } from '../../context/services/context.service';
   selector: 'min-header',
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
-  imports: [CommonModule, RouterLink, LogoComponent, PopoverComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [RouterLink, LogoComponent, PopoverComponent],
 })
 export class HeaderComponent {
   public readonly AppPath: typeof AppPath = AppPath;

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, Signal, WritableSignal, signal } from '@angular/core';
+import { Component, OnInit, Signal, WritableSignal, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MinPokerGameVisibility } from '../../../../core/generated';
 import { LoggerService } from '../../../../core/logging/services/logger.service';
@@ -20,6 +20,7 @@ import { MinPokerGameService } from '../../services/minpoker-game.service';
   templateUrl: './minpoker-my-games.component.html',
   styleUrls: ['./minpoker-my-games.component.scss'],
   host: { class: 'block h-full w-full' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     BadgeComponent,
     CardButtonComponent,

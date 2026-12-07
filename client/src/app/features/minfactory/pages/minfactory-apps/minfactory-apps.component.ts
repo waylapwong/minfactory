@@ -1,4 +1,4 @@
-import { Component, Signal, computed } from '@angular/core';
+import { Component, Signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
@@ -15,6 +15,7 @@ import { MinFactoryUserService } from '../../services/minfactory-user.service';
   templateUrl: './minfactory-apps.component.html',
   styleUrls: ['./minfactory-apps.component.scss'],
   host: { class: 'block h-full w-full' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [BadgeComponent, CardButtonComponent, H2Component, LogoComponent, TabDirective, TabsComponent],
 })
 export class MinFactoryAppsComponent {
