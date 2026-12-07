@@ -142,6 +142,7 @@ Referenzimplementierungen:
 - Die Anwendung führt beim Start keine Migrationen aus und synchronisiert kein Schema (`migrationsRun: false`, `synchronize: false`); `DB_SYNCHRONIZE` wird nicht verwendet. Schemaänderungen erfolgen explizit über TypeORM-Migrationsskripte.
 - TypeScript-Migrationsskripte verwenden den ESM-fähigen TypeORM-CLI-Loader und laden `server/.env`. `:dist`-Skripte verwenden kompiliertes JavaScript und erwarten Datenbankvariablen aus der Laufzeitumgebung.
 - Übliche Migrationsbefehle:
+
   ```sh
   npm --prefix server run migration:create -- src/core/migrations/Name
   npm --prefix server run migration:generate -- src/core/migrations/Name
@@ -149,6 +150,7 @@ Referenzimplementierungen:
   npm --prefix server run migration:run
   npm --prefix server run migration:revert
   ```
+  
 - Für eine neue Datenbank zuerst eine leere Datenbank samt Anwendungsbenutzer anlegen und anschließend die Umgebungsvariablen darauf konfigurieren. Vor jedem Migrationslauf das tatsächliche Ziel prüfen und `migration:show` ausführen.
 - `migration:show` und `migration:run` ausdrücklich ausführen und Tabellen sowie Migrationshistorie vor Datenimporten verifizieren. Die initiale Migrationsserie ist nur für eine leere Datenbank vorgesehen; sie darf nicht auf die alte Datenbank oder auf Datenbanken mit früherer MinAdvent-Migrationshistorie angewendet werden.
 - Beim Datenimport Benutzer vor abhängigen minPoker- und minAdvent-Datensätzen importieren. Bei Datenbankwechseln Tabellen und Migrationshistorie nach dem Import verifizieren; die alte Datenbank erst ablösen, wenn Export und Import überprüft wurden.
