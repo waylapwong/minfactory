@@ -1,6 +1,6 @@
 export const MINRPS_MATCH_REPOSITORY_MOCK = {
-  findOne: jest.fn(),
-  findOrCreate: jest.fn(),
-  save: jest.fn(),
-  delete: jest.fn(),
+  findOne: vi.fn(),
+  findOrCreate: vi.fn(),
+  save: vi.fn(),
+  delete: vi.fn(),
 };

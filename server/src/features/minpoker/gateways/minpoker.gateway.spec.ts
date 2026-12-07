@@ -1,3 +1,4 @@
+import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock';
@@ -20,11 +21,11 @@ import { MinPokerGateway } from './minpoker.gateway';
 
 describe('MinpokerGateway', () => {
   let gateway: MinPokerGateway;
-  let mockSocket: jest.Mocked<Socket>;
-  let mockServer: jest.Mocked<Server>;
+  let mockSocket: Mocked<Socket>;
+  let mockServer: Mocked<Server>;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

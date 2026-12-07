@@ -8,7 +8,7 @@ describe('MinPokerDeckRepository', () => {
     repository = new MinPokerDeckRepository();
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('save()', () => {
     it('should save a deck and return it', () => {

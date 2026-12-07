@@ -103,7 +103,7 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 
 - Unit-Tests liegen neben den getesteten Quelldateien als `*.spec.ts`.
 - Test-Doubles liegen in den bestehenden feature-spezifischen beziehungsweise gemeinsamen `mocks/`-Verzeichnissen.
-- Frontend-Mocks verwenden Vitest-Mocks (`vi.fn()`); Backend-Mocks verwenden Jest-Mocks.
+- Frontend- und Backend-Mocks verwenden Vitest-Mocks (`vi.fn()`).
 - Mutable Mock-Zustände und Spy-Aufrufhistorien vor Tests zurücksetzen, damit Tests unabhängig voneinander bleiben.
 - Neue Tests an den benachbarten Tests derselben Schicht orientieren.
 
@@ -124,10 +124,10 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 - Abhängigkeiten werden über die vorhandenen Mock-Provider registriert.
 - `MinPokerTournamentService.spec.ts` ist eine Referenz für Service-Tests mit mehreren Repository- und System-Mocks.
 - `MinPokerGame` ist eine Referenz für die Prüfung fachlicher Invarianten und Zustandsübergänge.
-- Bei zufallsabhängiger Spiellogik gezielt kontrollierte Zufallswerte verwenden, beispielsweise über `jest.spyOn(Math, 'random')`.
+- Bei zufallsabhängiger Spiellogik gezielt kontrollierte Zufallswerte verwenden, beispielsweise über `vi.spyOn(Math, 'random')`.
 - Probabilistische Tests möglichst vermeiden, weil sie unabhängig von fachlichen Fehlern fehlschlagen können.
 - Gezielte Assertions für fachliche Ergebnisse sind gegenüber bloßen Existenzprüfungen zu bevorzugen.
-- `jest.clearAllMocks()` beziehungsweise passende Mock-Reset-Mechanismen verwenden, wenn gemeinsame Mocks zwischen Tests wiederverwendet werden.
+- `vi.clearAllMocks()` beziehungsweise passende Mock-Reset-Mechanismen verwenden, wenn gemeinsame Mocks zwischen Tests wiederverwendet werden.
 
 ### Datenbankmigrationen
 

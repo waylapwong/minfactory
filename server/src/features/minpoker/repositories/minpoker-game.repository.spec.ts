@@ -23,7 +23,7 @@ describe('MinPokerGameRepository', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('save()', () => {

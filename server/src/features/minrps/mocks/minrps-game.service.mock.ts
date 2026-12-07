@@ -1,6 +1,6 @@
 export const MINRPS_GAME_SERVICE_MOCK = {
-  createGame: jest.fn(),
-  deleteGame: jest.fn(),
-  getAllGames: jest.fn(),
-  getGame: jest.fn(),
+  createGame: vi.fn(),
+  deleteGame: vi.fn(),
+  getAllGames: vi.fn(),
+  getGame: vi.fn(),
 };

@@ -1,3 +1,4 @@
+import type { Mocked } from 'vitest';
 import { ExecutionContext, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ALLOW_WITHOUT_ACCOUNT } from '../../../core/authorization/decorators/allow-unregistered-user.decorator';
@@ -21,17 +22,17 @@ function createExecutionContext(identity?: { email: string; uid: string }): Exec
 
 describe('MinFactoryUserGuard', () => {
   let guard: MinFactoryUserGuard;
-  let reflector: jest.Mocked<Reflector>;
+  let reflector: Mocked<Reflector>;
 
   beforeEach(() => {
     reflector = {
-      getAllAndOverride: jest.fn().mockReturnValue(undefined),
-    } as unknown as jest.Mocked<Reflector>;
+      getAllAndOverride: vi.fn().mockReturnValue(undefined),
+    } as unknown as Mocked<Reflector>;
     guard = new MinFactoryUserGuard(reflector, MINFACTORY_USER_SERVICE_MOCK as unknown as MinFactoryUserService);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('loads the domain user once and attaches it to request.user', async () => {

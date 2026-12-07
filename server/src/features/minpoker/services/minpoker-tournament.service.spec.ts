@@ -25,7 +25,7 @@ describe('MinpokerTournamentService', () => {
   let service: MinPokerTournamentService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   beforeEach(async () => {
@@ -66,8 +66,8 @@ describe('MinpokerTournamentService', () => {
       const socket = {
         data: { playerId: 'player-1' },
         id: 'socket-1',
-        join: jest.fn(),
-        leave: jest.fn(),
+        join: vi.fn(),
+        leave: vi.fn(),
       } as any;
       const command: MinPokerJoinCommand = { matchId: 'match-1', playerId: 'player-1', requestId: '' };
       const creator = Object.assign(new MinFactoryUserEntity(), { id: 'creator-1' });
@@ -114,8 +114,8 @@ describe('MinpokerTournamentService', () => {
       const socket = {
         data: { playerId: 'player-1' },
         id: 'socket-1',
-        join: jest.fn(),
-        leave: jest.fn(),
+        join: vi.fn(),
+        leave: vi.fn(),
       } as any;
       const command: MinPokerJoinCommand = { matchId: 'match-1', playerId: 'player-1', requestId: '' };
       const creator = Object.assign(new MinFactoryUserEntity(), { id: 'creator-1' });
@@ -213,7 +213,7 @@ describe('MinpokerTournamentService', () => {
 
       MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
       MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('player-3');
-      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue({ shuffle: jest.fn(), deal: jest.fn() });
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue({ shuffle: vi.fn(), deal: vi.fn() });
 
       const result = await service.handleSeatCommand(socket, command);
 
@@ -261,7 +261,7 @@ describe('MinpokerTournamentService', () => {
 
   describe('handleLeaveCommand()', () => {
     it('should remove observer from match and return updated event', () => {
-      const socket = { data: { playerId: 'observer-1' }, id: 'socket-1', leave: jest.fn() } as any;
+      const socket = { data: { playerId: 'observer-1' }, id: 'socket-1', leave: vi.fn() } as any;
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
       match.addObserver('observer-1');
       match.addObserver('observer-2');
@@ -279,7 +279,7 @@ describe('MinpokerTournamentService', () => {
     });
 
     it('should remove seated player from match and return updated event', () => {
-      const socket = { data: { playerId: 'player-1' }, id: 'socket-1', leave: jest.fn() } as any;
+      const socket = { data: { playerId: 'player-1' }, id: 'socket-1', leave: vi.fn() } as any;
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
       match.addObserver('observer-1');
       match.seatPlayer(new MinPokerPlayer({ avatar: 'man-1.svg', id: 'player-1', name: 'Alice' }), 0);
@@ -297,7 +297,7 @@ describe('MinpokerTournamentService', () => {
     });
 
     it('should delete match and return null when last participant leaves', () => {
-      const socket = { data: { playerId: 'observer-1' }, id: 'socket-1', leave: jest.fn() } as any;
+      const socket = { data: { playerId: 'observer-1' }, id: 'socket-1', leave: vi.fn() } as any;
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
       match.addObserver('observer-1');
       const command: MinPokerLeaveCommand = { matchId: 'match-1', playerId: 'observer-1' };
@@ -323,7 +323,7 @@ describe('MinpokerTournamentService', () => {
     });
 
     it('should remove player from room and return null when match is not found', () => {
-      const socket = { data: { playerId: 'player-1' }, id: 'socket-1', leave: jest.fn() } as any;
+      const socket = { data: { playerId: 'player-1' }, id: 'socket-1', leave: vi.fn() } as any;
       const command: MinPokerLeaveCommand = { matchId: 'match-1', playerId: 'player-1' };
 
       MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(null);

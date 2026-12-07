@@ -1,10 +1,11 @@
+import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
 import { MinRpsRoomSystem } from './minrps-room.system';
 
 describe('MinRpsRoomSystem', () => {
   let system: MinRpsRoomSystem;
-  let mockSocket: jest.Mocked<Socket>;
+  let mockSocket: Mocked<Socket>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -15,8 +16,8 @@ describe('MinRpsRoomSystem', () => {
 
     mockSocket = {
       id: 'test-socket-id',
-      join: jest.fn(),
-      leave: jest.fn(),
+      join: vi.fn(),
+      leave: vi.fn(),
     } as any;
   });
 
@@ -36,8 +37,8 @@ describe('MinRpsRoomSystem', () => {
 
       const mockSocket2 = {
         id: 'socket-2',
-        join: jest.fn(),
-        leave: jest.fn(),
+        join: vi.fn(),
+        leave: vi.fn(),
       } as any;
 
       system.addPlayerToRoom(mockSocket2, 'room1');
@@ -86,8 +87,8 @@ describe('MinRpsRoomSystem', () => {
     it('should not delete room when other players remain', () => {
       const mockSocket2 = {
         id: 'socket-2',
-        join: jest.fn(),
-        leave: jest.fn(),
+        join: vi.fn(),
+        leave: vi.fn(),
       } as any;
 
       system.addPlayerToRoom(mockSocket, 'room1');

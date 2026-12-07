@@ -1,3 +1,4 @@
+import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { MinRpsMove } from '../models/enums/minrps-move.enum';
@@ -17,8 +18,8 @@ import { MinRpsGateway } from './minrps.gateway';
 
 describe('MinRpsGateway', () => {
   let gateway: MinRpsGateway;
-  let mockSocket: jest.Mocked<Socket>;
-  let mockServer: jest.Mocked<Server>;
+  let mockSocket: Mocked<Socket>;
+  let mockServer: Mocked<Server>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -40,7 +41,7 @@ describe('MinRpsGateway', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should be defined', () => {
@@ -173,7 +174,7 @@ describe('MinRpsGateway', () => {
     });
 
     it('should handle play command when both players have played', () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
       const playPayload: MinRpsMatchPlayPayload = {
         matchId: 'match-1',
@@ -200,12 +201,12 @@ describe('MinRpsGateway', () => {
       expect(mockServer.to).toHaveBeenCalledTimes(1);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
 
-      jest.advanceTimersByTime(3000);
+      vi.advanceTimersByTime(3000);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.resetMatch).toHaveBeenCalledWith('match-1');
       expect(mockServer.to).toHaveBeenCalledTimes(2);
 
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
   });
 

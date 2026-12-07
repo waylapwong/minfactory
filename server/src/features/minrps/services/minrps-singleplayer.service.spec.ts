@@ -80,19 +80,19 @@ describe('MinRpsSingleplayerService', () => {
       playDto.player1Move = MinRpsMove.Rock;
 
       // Mock random to control NPC move
-      jest.spyOn(Math, 'random').mockReturnValue(0.1); // Rock
+      vi.spyOn(Math, 'random').mockReturnValue(0.1); // Rock
       let result = service.playGame(playDto);
       expect(result.result).toBe(MinRpsResult.Draw);
 
-      jest.spyOn(Math, 'random').mockReturnValue(0.4); // Paper
+      vi.spyOn(Math, 'random').mockReturnValue(0.4); // Paper
       result = service.playGame(playDto);
       expect(result.result).toBe(MinRpsResult.Player2);
 
-      jest.spyOn(Math, 'random').mockReturnValue(0.8); // Scissors
+      vi.spyOn(Math, 'random').mockReturnValue(0.8); // Scissors
       result = service.playGame(playDto);
       expect(result.result).toBe(MinRpsResult.Player1);
 
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
   });
 });

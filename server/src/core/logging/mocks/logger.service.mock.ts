@@ -1,6 +1,6 @@
 export const LOGGER_SERVICE_MOCK = {
-  debug: jest.fn(),
-  error: jest.fn(),
-  log: jest.fn(),
-  warn: jest.fn(),
+  debug: vi.fn(),
+  error: vi.fn(),
+  log: vi.fn(),
+  warn: vi.fn(),
 };

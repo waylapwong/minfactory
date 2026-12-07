@@ -24,7 +24,7 @@ describe('MinFactoryUserRepository', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('findByEmail', () => {

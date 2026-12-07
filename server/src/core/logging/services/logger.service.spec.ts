@@ -9,12 +9,12 @@ describe('LoggerService', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('log()', () => {
     it('should log the message with request id', () => {
-      const spy = jest.spyOn(Logger.prototype, 'log').mockImplementation();
+      const spy = vi.spyOn(Logger.prototype, 'log').mockImplementation();
 
       logger.log('Incoming request GET /test', 'request-123');
 
@@ -24,7 +24,7 @@ describe('LoggerService', () => {
 
   describe('warn()', () => {
     it('should warn the message with request id', () => {
-      const spy = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      const spy = vi.spyOn(Logger.prototype, 'warn').mockImplementation();
 
       logger.warn('Potential issue', 'request-123');
 
@@ -34,7 +34,7 @@ describe('LoggerService', () => {
 
   describe('debug()', () => {
     it('should debug the message with request id', () => {
-      const spy = jest.spyOn(Logger.prototype, 'debug').mockImplementation();
+      const spy = vi.spyOn(Logger.prototype, 'debug').mockImplementation();
 
       logger.debug('Debug details', 'request-123');
 
@@ -44,7 +44,7 @@ describe('LoggerService', () => {
 
   describe('error()', () => {
     it('should error the message with request id', () => {
-      const spy = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+      const spy = vi.spyOn(Logger.prototype, 'error').mockImplementation();
 
       logger.error('Failed request', 'request-123');
 

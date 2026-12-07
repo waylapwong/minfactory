@@ -3,38 +3,57 @@ import { MinAdventCalendarStatus } from '../models/enums/minadvent-calendar-stat
 import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-shared-door-reaction-update.dto';
 
 export class MinAdventCalendarRepositoryMock {
-  public create = jest
-    .fn<Promise<MinAdventCalendarEntity>, [Partial<MinAdventCalendarEntity>]>()
+  public create = vi
+    .fn<(calendar: Partial<MinAdventCalendarEntity>) => Promise<MinAdventCalendarEntity>>()
     .mockResolvedValue(new MinAdventCalendarEntity());
-  public findById = jest.fn<Promise<MinAdventCalendarEntity | null>, [string]>().mockResolvedValue(null);
-  public findByActiveToken = jest.fn<Promise<MinAdventCalendarEntity | null>, [string]>().mockResolvedValue(null);
-  public getSharedDoor = jest.fn<Promise<MinAdventCalendarEntity | null>, [string, number]>().mockResolvedValue(null);
-  public openSharedDoor = jest
+  public findById = vi.fn<(id: string) => Promise<MinAdventCalendarEntity | null>>().mockResolvedValue(null);
+  public findByActiveToken = vi
+    .fn<(token: string) => Promise<MinAdventCalendarEntity | null>>()
+    .mockResolvedValue(null);
+  public getSharedDoor = vi
+    .fn<(token: string, doorNumber: number) => Promise<MinAdventCalendarEntity | null>>()
+    .mockResolvedValue(null);
+  public openSharedDoor = vi
     .fn<
-      Promise<{ calendar: MinAdventCalendarEntity; firstOpened: boolean }>,
-      [string, number, number, { year: number; month: number; day: number }]
+      (
+        token: string,
+        doorNumber: number,
+        visitorNumber: number,
+        date: { year: number; month: number; day: number },
+      ) => Promise<{ calendar: MinAdventCalendarEntity; firstOpened: boolean }>
     >()
     .mockResolvedValue({ calendar: new MinAdventCalendarEntity(), firstOpened: true });
-  public updateSharedDoorReaction = jest
-    .fn<Promise<MinAdventCalendarEntity>, [string, number, number, MinAdventSharedDoorReactionUpdateDto['reaction']]>()
-    .mockResolvedValue(new MinAdventCalendarEntity());
-  public findByOwner = jest.fn<Promise<MinAdventCalendarEntity[]>, [string]>().mockResolvedValue([]);
-  public update = jest
-    .fn<Promise<MinAdventCalendarEntity>, [MinAdventCalendarEntity, number]>()
-    .mockResolvedValue(new MinAdventCalendarEntity());
-  public closeDoor = jest
-    .fn<Promise<MinAdventCalendarEntity>, [string, string, number, number]>()
-    .mockResolvedValue(new MinAdventCalendarEntity());
-  public replaceDoorText = jest
-    .fn<Promise<MinAdventCalendarEntity>, [string, string, number, number, string]>()
-    .mockResolvedValue(new MinAdventCalendarEntity());
-  public updateSharing = jest
-    .fn<Promise<MinAdventCalendarEntity>, [string, string, number, boolean, string | null]>()
-    .mockResolvedValue(new MinAdventCalendarEntity());
-  public updateStatus = jest
+  public updateSharedDoorReaction = vi
     .fn<
-      Promise<MinAdventCalendarEntity>,
-      [string, string, number, MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Archived]
+      (
+        token: string,
+        doorNumber: number,
+        visitorNumber: number,
+        reaction: MinAdventSharedDoorReactionUpdateDto['reaction'],
+      ) => Promise<MinAdventCalendarEntity>
+    >()
+    .mockResolvedValue(new MinAdventCalendarEntity());
+  public findByOwner = vi.fn<(ownerId: string) => Promise<MinAdventCalendarEntity[]>>().mockResolvedValue([]);
+  public update = vi
+    .fn<(calendar: MinAdventCalendarEntity, ownerId: number) => Promise<MinAdventCalendarEntity>>()
+    .mockResolvedValue(new MinAdventCalendarEntity());
+  public closeDoor = vi
+    .fn<(...args: [string, string, number, number]) => Promise<MinAdventCalendarEntity>>()
+    .mockResolvedValue(new MinAdventCalendarEntity());
+  public replaceDoorText = vi
+    .fn<(...args: [string, string, number, number, string]) => Promise<MinAdventCalendarEntity>>()
+    .mockResolvedValue(new MinAdventCalendarEntity());
+  public updateSharing = vi
+    .fn<(...args: [string, string, number, boolean, string | null]) => Promise<MinAdventCalendarEntity>>()
+    .mockResolvedValue(new MinAdventCalendarEntity());
+  public updateStatus = vi
+    .fn<
+      (
+        ownerId: string,
+        calendarId: string,
+        userId: number,
+        status: MinAdventCalendarStatus.Published | MinAdventCalendarStatus.Archived,
+      ) => Promise<MinAdventCalendarEntity>
     >()
     .mockResolvedValue(new MinAdventCalendarEntity());
 }

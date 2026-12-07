@@ -1,6 +1,6 @@
 export const MINFACTORY_USER_REPOSITORY_MOCK = {
-  deleteById: jest.fn(),
-  findByEmail: jest.fn(),
-  findByFirebaseUid: jest.fn(),
-  save: jest.fn(),
+  deleteById: vi.fn(),
+  findByEmail: vi.fn(),
+  findByFirebaseUid: vi.fn(),
+  save: vi.fn(),
 };

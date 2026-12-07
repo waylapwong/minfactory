@@ -25,7 +25,7 @@ describe('MinFactoryUserService', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('createUser', () => {

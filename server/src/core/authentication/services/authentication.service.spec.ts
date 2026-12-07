@@ -1,22 +1,22 @@
 import * as admin from 'firebase-admin';
 import { AuthenticationService } from './authentication.service';
 
-jest.mock('firebase-admin', () => {
+vi.mock('firebase-admin', () => {
   const auth = {
-    verifyIdToken: jest.fn(),
+    verifyIdToken: vi.fn(),
   };
   const app = {
-    auth: jest.fn(() => auth),
+    auth: vi.fn(() => auth),
   };
 
   return {
     __esModule: true,
     apps: [],
-    app: jest.fn(() => app),
+    app: vi.fn(() => app),
     credential: {
-      cert: jest.fn((config) => config),
+      cert: vi.fn((config) => config),
     },
-    initializeApp: jest.fn(() => app),
+    initializeApp: vi.fn(() => app),
   };
 });
 
@@ -24,7 +24,7 @@ describe('AuthenticationService', () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     process.env = {
       ...originalEnv,
       FIREBASE_PROJECT_ID: 'minfactory-test',
@@ -96,7 +96,7 @@ describe('AuthenticationService', () => {
     it('should call auth deleteUser with the given uid', async () => {
       const service = new AuthenticationService();
       const mockAuth = (admin.app() as any).auth();
-      mockAuth.deleteUser = jest.fn().mockResolvedValue(undefined);
+      mockAuth.deleteUser = vi.fn().mockResolvedValue(undefined);
 
       await service.deleteUser('firebase-uid-123');
 

@@ -6,17 +6,28 @@ import { MinAdventSharedDoorReactionUpdateDto } from '../models/dtos/minadvent-s
 import { MinAdventSharedDoorReactionUpdateResponseDto } from '../models/dtos/minadvent-shared-door-reaction-update-response.dto';
 
 export class MinAdventSharedCalendarServiceMock {
-  public getSharedCalendar = jest.fn<Promise<MinAdventSharedCalendarDto | null>, [string]>().mockResolvedValue(null);
-  public getSharedDoor = jest
-    .fn<Promise<MinAdventSharedDoorContentDto | null>, [string, number]>()
+  public getSharedCalendar = vi
+    .fn<(token: string) => Promise<MinAdventSharedCalendarDto | null>>()
     .mockResolvedValue(null);
-  public openSharedDoor = jest
-    .fn<Promise<MinAdventSharedDoorOpenResponseDto | null>, [string, number, MinAdventSharedDoorOpenDto]>()
+  public getSharedDoor = vi
+    .fn<(token: string, doorNumber: number) => Promise<MinAdventSharedDoorContentDto | null>>()
     .mockResolvedValue(null);
-  public updateSharedDoorReaction = jest
+  public openSharedDoor = vi
     .fn<
-      Promise<MinAdventSharedDoorReactionUpdateResponseDto | null>,
-      [string, number, MinAdventSharedDoorReactionUpdateDto]
+      (
+        token: string,
+        doorNumber: number,
+        payload: MinAdventSharedDoorOpenDto,
+      ) => Promise<MinAdventSharedDoorOpenResponseDto | null>
+    >()
+    .mockResolvedValue(null);
+  public updateSharedDoorReaction = vi
+    .fn<
+      (
+        token: string,
+        doorNumber: number,
+        payload: MinAdventSharedDoorReactionUpdateDto,
+      ) => Promise<MinAdventSharedDoorReactionUpdateResponseDto | null>
     >()
     .mockResolvedValue(null);
 }

@@ -34,7 +34,7 @@ describe('MinFactoryUserController', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('deleteMe()', () => {

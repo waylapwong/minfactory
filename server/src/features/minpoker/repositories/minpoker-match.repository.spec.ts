@@ -8,7 +8,7 @@ describe('MinPokerMatchRepository', () => {
     repository = new MinPokerMatchRepository();
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('save()', () => {
     it('should save a match and return it', () => {
