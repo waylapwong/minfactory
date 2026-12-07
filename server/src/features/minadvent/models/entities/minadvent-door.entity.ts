@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, type Relation } from 'typeorm';
 import { MinAdventCalendarEntity } from './minadvent-calendar.entity.js';
 import { MinAdventDoorStatus } from '../enums/minadvent-door-status.enum.js';
 import { MinAdventReaction } from '../enums/minadvent-reaction.enum.js';
@@ -19,7 +19,7 @@ export class MinAdventDoorEntity {
   public reaction!: MinAdventReaction | null;
   @ManyToOne(() => MinAdventCalendarEntity, (calendar) => calendar.doors, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'calendar_id' })
-  public calendar!: MinAdventCalendarEntity;
+  public calendar!: Relation<MinAdventCalendarEntity>;
   @PrimaryGeneratedColumn('uuid')
   public id!: string;
 }

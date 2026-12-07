@@ -11,6 +11,10 @@ TypeScript 6 requires an explicit `rootDir`. The backend uses `.` to preserve th
 
 Use `.js` extensions in relative TypeScript imports. NodeNext resolves these to the corresponding TypeScript sources during compilation and preserves valid Node.js ESM imports in the output.
 
+Use TypeORM's `Relation<T>` wrapper for entity relation properties to prevent circular ESM imports from being evaluated by decorator metadata.
+
+Use the modular `firebase-admin/app` and `firebase-admin/auth` entry points instead of the CommonJS namespace export.
+
 ## Migrations
 
 Database schema changes are managed through TypeORM migrations. The application does not run migrations or synchronize the schema when the backend starts. `DB_SYNCHRONIZE` is not used.

@@ -1,4 +1,12 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+  type Relation,
+} from 'typeorm';
 import { MinAdventCalendarStatus } from '../enums/minadvent-calendar-status.enum.js';
 import { MinAdventDoorEntity } from './minadvent-door.entity.js';
 
@@ -23,7 +31,7 @@ export class MinAdventCalendarEntity {
   @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   public createdAt!: Date;
   @OneToMany(() => MinAdventDoorEntity, (door) => door.calendar)
-  public doors!: MinAdventDoorEntity[];
+  public doors!: Relation<MinAdventDoorEntity[]>;
   @PrimaryGeneratedColumn('uuid')
   public id!: string;
   @UpdateDateColumn({ name: 'updated_at', type: 'datetime' })
