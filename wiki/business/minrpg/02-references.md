@@ -2,14 +2,16 @@
 
 ## Inhaltsverzeichnis
 
-- [2.1 Fachliche Grundlagen](#21-fachliche-grundlagen)
+- [2.1 Normative und projektinterne Grundlagen](#21-normative-und-projektinterne-grundlagen)
 - [2.2 Übergreifende Anforderungen](#22-übergreifende-anforderungen)
 
-## 2.1 Fachliche Grundlagen
+## 2.1 Normative und projektinterne Grundlagen
 
-- [minFactory – übergreifende SRS](../minfactory/README.md)
-- [minDesign](../../design/README.md)
+- [ISO/IEC/IEEE 29148 – Requirements engineering](https://www.iso.org/standard/72089.html): Bezugsrahmen der SRS-Struktur.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/): Qualitätsziel gemäß Plattform-SRS.
 - [Dokumentationskonventionen](../../../AGENTS.md#dokumentation)
+- [minDesign](../../design/README.md): gemeinsame Gestaltungsgrundlagen.
+- [minFactory – übergreifende SRS](../minfactory/README.md): gemeinsame fachliche Anforderungen.
 
 ## 2.2 Übergreifende Anforderungen
 
