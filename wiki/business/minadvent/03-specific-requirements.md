@@ -4,25 +4,25 @@
 
 - [3.1 minAdvent | Kalender und Lebenszyklus](#31-minadvent--kalender-und-lebenszyklus)
   - [3.1.1 Erstellen und Kalenderjahr](#311-erstellen-und-kalenderjahr)
-    - [3.1.1.1 Veröffentlichung und Kalenderstatus](#3111-veröffentlichung-und-kalenderstatus)
-    - [3.1.1.2 Türchenzustände](#3112-türchenzustände)
-    - [3.1.1.3 Türchenreaktionen](#3113-türchenreaktionen)
-    - [3.1.1.4 Datumsregeln](#3114-datumsregeln)
-    - [3.1.1.5 Manueller Lebenszyklus](#3115-manueller-lebenszyklus)
-    - [3.1.1.6 Löschen](#3116-löschen)
+  - [3.1.2 Veröffentlichung und Kalenderstatus](#312-veröffentlichung-und-kalenderstatus)
+  - [3.1.3 Türchenzustände](#313-türchenzustände)
+  - [3.1.4 Türchenreaktionen](#314-türchenreaktionen)
+  - [3.1.5 Datumsregeln](#315-datumsregeln)
+  - [3.1.6 Manueller Lebenszyklus](#316-manueller-lebenszyklus)
+  - [3.1.7 Löschen](#317-löschen)
 - [3.2 minAdvent | Inhalte, Bearbeitung und Validierung](#32-minadvent--inhalte-bearbeitung-und-validierung)
   - [3.2.1 Bearbeitungsmodell](#321-bearbeitungsmodell)
-    - [3.2.1.1 Türcheninhalt](#3211-türcheninhalt)
-    - [3.2.1.2 Pflichtfelder und Grenzen](#3212-pflichtfelder-und-grenzen)
-    - [3.2.1.3 Version und gleichzeitige Bearbeitung](#3213-version-und-gleichzeitige-bearbeitung)
-    - [3.2.1.4 Fachliche Fehler und Rückmeldungen](#3214-fachliche-fehler-und-rückmeldungen)
+  - [3.2.2 Türcheninhalt](#322-türcheninhalt)
+  - [3.2.3 Pflichtfelder und Grenzen](#323-pflichtfelder-und-grenzen)
+  - [3.2.4 Version und gleichzeitige Bearbeitung](#324-version-und-gleichzeitige-bearbeitung)
+  - [3.2.5 Fachliche Fehler und Rückmeldungen](#325-fachliche-fehler-und-rückmeldungen)
 - [3.3 minAdvent | Benutzerabläufe und Grenzfälle](#33-minadvent--benutzerabläufe-und-grenzfälle)
   - [3.3.1 Ersteller: Kalender anlegen und gestalten](#331-ersteller-kalender-anlegen-und-gestalten)
-    - [3.3.1.1 Empfänger: Countdown, Übersicht und Öffnung](#3311-empfänger-countdown-übersicht-und-öffnung)
-    - [3.3.1.2 Empfänger: Versionskonflikt und Netzwerkausfall](#3312-empfänger-versionskonflikt-und-netzwerkausfall)
-    - [3.3.1.3 Ersteller: Statuswechsel und Löschen](#3313-ersteller-statuswechsel-und-löschen)
-    - [3.3.1.4 Konflikt-, Berechtigungs- und Zeitgrenzen](#3314-konflikt--berechtigungs--und-zeitgrenzen)
-    - [3.3.1.5 V1.0.0-Abgrenzung](#3315-v100-abgrenzung)
+  - [3.3.2 Empfänger: Countdown, Übersicht und Öffnung](#332-empfänger-countdown-übersicht-und-öffnung)
+  - [3.3.3 Empfänger: Versionskonflikt und Netzwerkausfall](#333-empfänger-versionskonflikt-und-netzwerkausfall)
+  - [3.3.4 Ersteller: Statuswechsel und Löschen](#334-ersteller-statuswechsel-und-löschen)
+  - [3.3.5 Konflikt-, Berechtigungs- und Zeitgrenzen](#335-konflikt--berechtigungs--und-zeitgrenzen)
+  - [3.3.6 V1.0.0-Abgrenzung](#336-v100-abgrenzung)
 
 Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md).
 
@@ -36,7 +36,7 @@ User und Admins dürfen als Ersteller gemäß [Plattformrollen](../minfactory/03
 
 Alle Regeln für Dezember und Türchen beziehen sich auf das **gewählte Kalenderjahr**, nicht automatisch auf das laufende Jahr; die relevante Zeitzone ist `Europe/Berlin`.
 
-#### 3.1.1.1 Veröffentlichung und Kalenderstatus
+### 3.1.2 Veröffentlichung und Kalenderstatus
 
 Jeder Kalender hat genau einen persistenten Status:
 
@@ -56,7 +56,7 @@ Die optionale persönliche Widmung gehört zu den Kalender-Stammdaten. Der Erste
 
 Jeder erfolgreiche manuelle Statuswechsel prüft die erwartete globale Kalender-Version atomar und erhöht sie genau einmal. Veraltete Versionen führen ohne Zustandsänderung zu `409 VERSION_CONFLICT`; unzulässige Übergänge werden serverseitig abgelehnt. Pro Kalender existiert höchstens ein aktiver Freigabelink. Gelöschte, widerrufene, ersetzte oder ungültige Links zeigen neutral: „Dieser Adventskalender ist nicht verfügbar.“
 
-#### 3.1.1.2 Türchenzustände
+### 3.1.3 Türchenzustände
 
 | Zustand  | Bedeutung                                                    | Zulässiger nächster Zustand                                                                                                                                                  |
 | -------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,13 +68,13 @@ Jeder erfolgreiche manuelle Statuswechsel prüft die erwartete globale Kalender-
 
 Der Öffnungszeitpunkt ist ausschließlich für den Ersteller in der Kalenderverwaltung sichtbar und wird minutengenau in `Europe/Berlin` dargestellt. Bereits geöffnete Bestands-Türchen ohne gespeicherten Zeitpunkt zeigen „Öffnungszeitpunkt unbekannt“; ungeöffnete Türchen zeigen keinen Zeitpunkt. Empfänger- und Shared-DTOs geben ihn nicht aus.
 
-#### 3.1.1.3 Türchenreaktionen
+### 3.1.4 Türchenreaktionen
 
 Für jedes geöffnete Türchen kann der Empfänger optional genau eine Reaktion aus **❤️ 😍 😂 🥹 😭** auswählen. Sie kann über den gültigen Freigabelink ohne Account gesetzt, geändert oder entfernt werden. Ungeöffnete Türchen können nicht bewertet werden. Die Reaktion ist für Empfänger und Ersteller sichtbar; bei `ARCHIVED` bleibt sie lesbar, ist aber unveränderbar.
 
 Eine tatsächliche Reaktionsänderung erhöht die globale Kalender-Version einmal und wird atomar mit der Versions- und Statusprüfung gespeichert. Eine unveränderte Auswahl ist idempotent und ändert die Version nicht. Archivieren/Wiederherstellen sowie Freigabeänderungen erhalten Reaktionen. Beim Schließen eines einzelnen Türchens wird dessen Reaktion atomar gelöscht. Reaktionen besitzen weder Zeitpunkte noch Historie; es gibt keine Benachrichtigungen oder Kommentare.
 
-#### 3.1.1.4 Datumsregeln
+### 3.1.5 Datumsregeln
 
 - **Vor dem 1. Dezember, 00:00 Uhr** des Kalenderjahres: Der Empfänger sieht **nur Kalendertitel und Countdown**; noch kein Raster.
 - **Ab dem 1. Dezember, 00:00 Uhr**: Das 24-Türchen-Raster bleibt dauerhaft sichtbar – auch am 25. Dezember und in späteren Jahren; ein Countdown kehrt nie zurück.
@@ -83,13 +83,13 @@ Eine tatsächliche Reaktionsänderung erhöht die globale Kalender-Version einma
 - `ARCHIVED` übersteuert die Datumsfreigabe: Empfänger können dann nur `OPENED`-Türchen erneut lesen; `FILLED`-Türchen bleiben ungeöffnet.
 - Der Ersteller kann Kalender unabhängig von Kalenderjahr, Datum und Türchenzuständen manuell archivieren und wiederherstellen; jede Änderung erhöht die globale Version atomar.
 
-#### 3.1.1.5 Manueller Lebenszyklus
+### 3.1.6 Manueller Lebenszyklus
 
 Der Kalender wechselt niemals automatisch seinen Status. Kalenderjahr, aktuelles Datum und Türchenzustände beeinflussen ausschließlich die Freigabe für eine erste Türchenöffnung; sie lösen insbesondere keine automatische Archivierung am 25. Dezember aus. Kalender aus vergangenen Jahren können weiterhin veröffentlicht, archiviert und wiederhergestellt werden.
 
 Im Status `ARCHIVED` bleiben Freigabelink und Türchenzustände unverändert. Empfänger dürfen nur den Inhalt bereits `OPENED`-Türchen erneut per GET lesen; Erstöffnungen von `FILLED`-Türchen sind gesperrt. Reaktionen bleiben sichtbar, können aber nicht gesetzt, geändert oder entfernt werden. Der Ersteller kann weder Inhalte noch Stammdaten ändern und weder Freigabe widerrufen noch erneuern. Erlaubt sind nur Wiederherstellen nach `PUBLISHED` und endgültiges Löschen. Nach dem Wiederherstellen gelten wieder die normalen Bearbeitungs- und Datumsregeln.
 
-#### 3.1.1.6 Löschen
+### 3.1.7 Löschen
 
 Eigene Kalender können in jedem Status nach Sicherheitsabfrage **vollständig und unwiderruflich** gelöscht werden; aktive Freigabelinks funktionieren danach nicht mehr. Bei [Accountlöschung](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) werden alle eigenen Kalender einschließlich Türchen, Inhalten, Öffnungszeitpunkten, Reaktionen und Freigabelinks entfernt. Accountunabhängige Empfängeraktionen an fremden Kalendern bleiben nach deren fachlichen Regeln erhalten. Gelöschte Kalender können nicht wiederhergestellt werden; das unterscheidet sich von der Wiederherstellung archivierter Kalender.
 
@@ -105,7 +105,7 @@ Die Erstelleransicht enthält genau 24 nummerierte Türchen mit sichtbar untersc
 
 **Manuelles Speichern:** Der Ersteller speichert den Türchentext durch eine einzige ausdrückliche Aktion. Es gibt weder automatisches Speichern noch ein kalenderweites Sammelspeichern. Kalendertitel und Empfängername werden getrennt davon gespeichert. Werden ungespeicherte Änderungen verlassen, erscheint eine Warnung; insbesondere bei Versionskonflikten bleiben Eingaben zunächst lokal erhalten. Verwerfen und Neuladen benötigen eine ausdrückliche Bestätigung.
 
-#### 3.2.1.1 Türcheninhalt
+### 3.2.2 Türcheninhalt
 
 Jedes Türchen besitzt genau **ein mehrzeiliges Textfeld**. Die bisherigen Inhaltstypen Link und Gutschein sowie das Hinzufügen, Entfernen und Sortieren einzelner Bausteine entfallen. Links und Gutscheine werden als lesbarer Klartext eingetragen; es gibt keine separate Verlinkung oder digitale Gutscheineinlösung.
 
@@ -115,7 +115,7 @@ Der Text kann leer sein oder bis zu **512 Zeichen** enthalten. Reiner Whitespace
 
 Bei der Datenmigration werden bisherige Blöcke in ihrer bestehenden Reihenfolge mit Absatztrennung zusammengeführt. Textformatierung wird in Klartext mit erhaltenen Zeilenumbrüchen überführt; Links enthalten Titel und URL, Gutscheine Titel und Beschreibung. Migrationsinhalte über 512 Zeichen bleiben vollständig erhalten und müssen vom Ersteller bei der nächsten Bearbeitung manuell gekürzt werden, bevor sie gespeichert werden können.
 
-#### 3.2.1.2 Pflichtfelder und Grenzen
+### 3.2.3 Pflichtfelder und Grenzen
 
 | Inhalt        | Regel                                                                      |
 | ------------- | -------------------------------------------------------------------------- |
@@ -127,7 +127,7 @@ Bei der Datenmigration werden bisherige Blöcke in ihrer bestehenden Reihenfolge
 
 Ein Inhalt, der nur aus Leerzeichen besteht, zählt als leer. Das Frontend und Backend prüfen die 512-Zeichen-Grenze für Widmung und Türchentext. Überlange migrierte Türchentexte bleiben vollständig les- und speicherbar, aber ein Ersteller muss sie vor dem nächsten Speichern kürzen. Textinhalte werden als einfacher Text dargestellt und nicht als HTML interpretiert.
 
-#### 3.2.1.3 Version und gleichzeitige Bearbeitung
+### 3.2.4 Version und gleichzeitige Bearbeitung
 
 Jeder Kalender besitzt **genau eine globale Version** für Stammdaten, alle 24 Türchen und den Kalenderstatus. Es gibt weder Türchenversionen noch gesonderte Linkversionen. Eine tatsächliche erfolgreiche Änderung erhöht sie **genau einmal**: Türcheninhalte und -reaktionen, Widmung, Archivieren, Titel/Empfängername, erstmalige Öffnung, Veröffentlichen, Widerrufen, Erneuern des Links, manuelles Archivieren oder Wiederherstellen.
 
@@ -137,7 +137,7 @@ Ein echter Versionskonflikt hat Vorrang vor sonstigen fachlichen Regelverletzung
 
 Beim Ersteller führt `409 VERSION_CONFLICT` zu einer verständlichen Meldung; lokale Entwürfe werden zunächst bewahrt. Erst nach ausdrücklicher Bestätigung wird neu geladen beziehungsweise verworfen. Ist der Kalender mittlerweile `ARCHIVED`, sind direkte Inhalts-, Stammdaten- und Freigabeänderungen gesperrt; nur Wiederherstellen und Löschen bleiben möglich.
 
-#### 3.2.1.4 Fachliche Fehler und Rückmeldungen
+### 3.2.5 Fachliche Fehler und Rückmeldungen
 
 | Fehlerart                                            | Status  | Beispielcode / Verhalten                                                                                                                 |
 | ---------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -166,7 +166,7 @@ Die maximale URL-Länge beträgt fachlich und technisch **50 Zeichen**.
 
 Die Erstelleransicht zeigt das 24er-Raster, die Zustände, „X von 24 Türchen befüllt“, den Öffnungsstand und den Kalenderstatus. Es gibt **keinen Vorschauzugriff auf die Empfängeransicht aus der Erstelleroberfläche**. Wer die Empfängeransicht erproben möchte, verwendet einen gewöhnlichen Kalender und dessen freigegebenen Link.
 
-#### 3.3.1.1 Empfänger: Countdown, Übersicht und Öffnung
+### 3.3.2 Empfänger: Countdown, Übersicht und Öffnung
 
 1. Nur über einen **aktiven** Freigabelink ist der Kalender zugänglich. Es ist keine Anmeldung erforderlich; jede Person mit dem Link hat dieselben Empfängerrechte.
 2. Vor dem 1. Dezember des ausgewählten Jahres sieht der Empfänger eines `PUBLISHED`-Kalenders **Kalendertitel und Countdown**, kein Raster. `ARCHIVED` zeigt stattdessen immer die Türchenübersicht für bereits geöffnete Türchen.
@@ -179,7 +179,7 @@ Während des 1.–24. Dezembers des ausgewählten Kalenderjahres wird bei `PUBLI
 
 Der Kalenderüberblick enthält **nur Kalenderinformationen, globale Version und Türchenzustände**, keine Inhaltsblöcke. Die interne Unterscheidung zwischen `EMPTY` und `FILLED` wird in der Empfängerübersicht nicht offengelegt. Ein lesender Detailabruf liefert Inhalt ausschließlich, wenn das Türchen bei der serverseitigen Prüfung **aktuell `OPENED`** ist. Wurde es zwischenzeitlich durch den Ersteller wieder geschlossen, darf der Abruf **keinen** Inhalt liefern und **keinen** Öffnungszustand ändern. Nach Aktualisierung kann der Empfänger es erneut öffnen; dies zählt wieder als Erstöffnung mit Animation.
 
-#### 3.3.1.2 Empfänger: Versionskonflikt und Netzwerkausfall
+### 3.3.3 Empfänger: Versionskonflikt und Netzwerkausfall
 
 **Beispiel:** Empfänger hat Version 15 geladen; Ersteller ändert zwischenzeitlich ein anderes Türchen auf Version 16. Der Empfänger versucht einen Öffnungs-`PUT` mit Version 15: **`409 VERSION_CONFLICT`** ohne Öffnung, auch wenn Versionänderung eine andere Tür betraf.
 
@@ -189,14 +189,14 @@ Das Frontend zeigt eine verständliche Meldung und aktualisiert den Überblick *
 
 **Keine Internetverbindung, Lade- und Speicherfehler:** Verständliche, situationsspezifische Meldungen und manuell auslösbare erneute Versuche; lokale ungespeicherte Eingaben werden nicht ungefragt verworfen. In unklaren Öffnungssituationen wird zunächst der aktuelle Überblick abgefragt, statt blind denselben `PUT` zu wiederholen.
 
-#### 3.3.1.3 Ersteller: Statuswechsel und Löschen
+### 3.3.4 Ersteller: Statuswechsel und Löschen
 
 - Ein `PUBLISHED`-Kalender kann jederzeit archiviert werden, unabhängig von Jahr, Datum und Türchenzuständen. Der aktive Link bleibt unverändert.
 - `ARCHIVED` verhindert Stammdaten- und Inhaltsänderungen sowie jede Freigabeänderung. Wiederherstellen führt zurück nach `PUBLISHED`, ohne Link, Inhalte oder Türchenzustände anzutasten. Ein `OPENED`-Türchen kann erst nach dem Wiederherstellen geschlossen und bearbeitet werden.
 - Die Türchen-Erstöffnung bleibt für `PUBLISHED` kalenderabhängig vom Dezembertag. `ARCHIVED` sperrt jede Erstöffnung, auch wenn das Türchen nach Datum freigegeben wäre.
 - Löschen erfordert eine Sicherheitsbestätigung und entfernt alle zugehörigen Daten unwiderruflich. Nach Accountlöschung sind sämtliche Kalender und Freigaben weg.
 
-#### 3.3.1.4 Konflikt-, Berechtigungs- und Zeitgrenzen
+### 3.3.5 Konflikt-, Berechtigungs- und Zeitgrenzen
 
 | Ausgangslage                                           | Aktion                                            | Erwartetes Ergebnis                                                                                                        |
 | ------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -216,6 +216,6 @@ Das Frontend zeigt eine verständliche Meldung und aktualisiert den Überblick *
 
 Die globale Versionsprüfung und die Statusübergänge werden bei schreibenden Requests **innerhalb derselben atomaren und synchronisierten Datenbanktransaktion** ermittelt. Das gilt auch für Reaktionsänderungen: nur `OPENED`-Türchen in `PUBLISHED` können geändert werden; `ARCHIVED` bleibt lesbar. Fachliche und Versionsfehler verwenden `409` mit unterscheidbaren **maschinenlesbaren Fehlercodes**. `403` bezeichnet Berechtigungsmängel, `400` strukturell ungültige Requests, `404` ungültige Freigabelinks. Implementierungsspezifische Schritte und Payloads werden in [#176](https://github.com/waylapwong/minfactory/issues/176) dokumentiert.
 
-#### 3.3.1.5 V1.0.0-Abgrenzung
+### 3.3.6 V1.0.0-Abgrenzung
 
 Nicht vorgesehen sind Themes, individuelle Begrüßungen, Empfängeraccounts, Vorschau-/Testsondermodus, digitale Gutscheineinlösung, Kalenderduplizierung, Öffnungs- oder Reaktionshistorien, Benachrichtigungen, Kommentare, automatisches Speichern, Sammelspeichern oder automatisches Konflikt-Merging. Die fachliche Dokumentation beschreibt ausschließlich das geplante Produktverhalten; sie implementiert keine Funktionalität.
