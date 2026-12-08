@@ -1,5 +1,11 @@
 # 5. Anhänge
 
+## Inhaltsverzeichnis
+
+- [5.1 Begriffe](#51-begriffe)
+- [5.2 Handrangfolge](#52-handrangfolge)
+- [5.3 Bewusste Vereinfachungen](#53-bewusste-vereinfachungen)
+
 ## 5.1 Begriffe
 
 | Begriff             | Bedeutung                                                                               |
