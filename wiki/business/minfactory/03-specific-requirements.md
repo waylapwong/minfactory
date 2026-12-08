@@ -2,22 +2,22 @@
 
 ## Inhaltsverzeichnis
 
-- [Plattform und Funktionsumfang](#plattform-und-funktionsumfang)
-- [Rollen und Zugriff](#rollen-und-zugriff)
-- [minApp-Lebenszyklus und Versionierung](#minapp-lebenszyklus-und-versionierung)
-- [Registrierung](#registrierung)
-- [Anmeldung und Abmeldung](#anmeldung-und-abmeldung)
-- [Benutzerprofil](#benutzerprofil)
-- [Accountverwaltung](#accountverwaltung)
-- [Accountlöschung und Datenlebenszyklus](#accountlöschung-und-datenlebenszyklus)
-- [Navigation und Plattformstruktur](#navigation-und-plattformstruktur)
-- [Datenschutz und Informationssicherheit](#datenschutz-und-informationssicherheit)
-- [Fehlerbehandlung und Datenkonsistenz](#fehlerbehandlung-und-datenkonsistenz)
-- [Qualitätsanforderungen](#qualitätsanforderungen)
+- [3.1 Plattform und Funktionsumfang](#31-plattform-und-funktionsumfang)
+- [3.2 Rollen und Zugriff](#32-rollen-und-zugriff)
+- [3.3 minApp-Lebenszyklus und Versionierung](#33-minapp-lebenszyklus-und-versionierung)
+- [3.4 Registrierung](#34-registrierung)
+- [3.5 Anmeldung und Abmeldung](#35-anmeldung-und-abmeldung)
+- [3.6 Benutzerprofil](#36-benutzerprofil)
+- [3.7 Accountverwaltung](#37-accountverwaltung)
+- [3.8 Accountlöschung und Datenlebenszyklus](#38-accountlöschung-und-datenlebenszyklus)
+- [3.9 Navigation und Plattformstruktur](#39-navigation-und-plattformstruktur)
+- [3.10 Datenschutz und Informationssicherheit](#310-datenschutz-und-informationssicherheit)
+- [3.11 Fehlerbehandlung und Datenkonsistenz](#311-fehlerbehandlung-und-datenkonsistenz)
+- [3.12 Qualitätsanforderungen](#312-qualitätsanforderungen)
 
 > Abgestimmter fachlicher Soll-Zustand. Der Implementierungsstand ist getrennt in [Kapitel 4](04-verification.md) beschrieben.
 
-## Plattform und Funktionsumfang
+## 3.1 Plattform und Funktionsumfang
 
 - **MINFACTORY-REQ-001:** minFactory muss ausschließlich gemeinsame Plattformfunktionen bereitstellen. Jede minApp muss genau einer der Kategorien minGames oder minTools zugeordnet sein und unabhängig von anderen minApps nutzbar sein. Zusammenhängende fachliche Anwendungsfälle müssen innerhalb einer minApp abgebildet werden.
 - **MINFACTORY-REQ-002:** Die Plattform muss kostenlos und werbefrei ohne Premiumfunktionen nutzbar sein. Sie muss zunächst Deutsch unterstützen; weitere Sprachen können bei Bedarf ergänzt werden.
@@ -27,7 +27,7 @@
 - **MINFACTORY-REQ-006:** Plattformweite Nachrichten, Freundeslisten, Ranglisten, Auszeichnungen, Push-Benachrichtigungen, ein zentraler Benachrichtigungsbereich, allgemeine Datei- und Medienverwaltung sowie allgemeine KI-Funktionen sind nicht vorgesehen. Fachlich erforderliche Funktionen können minApp-spezifisch spezifiziert werden. Erforderliche Account-E-Mails bleiben zulässig.
 - **MINFACTORY-REQ-007:** Weiterentwicklungen müssen einen allgemeinen Anwendernutzen besitzen und vor der Umsetzung fachlich spezifiziert werden. Individuelle Anpassungen für einzelne Nutzer, integriertes Support-Ticketsystem und öffentliche Roadmap sind nicht vorgesehen. Eine allgemeine Kontaktmöglichkeit muss verfügbar sein.
 
-## Rollen und Zugriff
+## 3.2 Rollen und Zugriff
 
 - **MINFACTORY-REQ-008:** Die Plattform muss die Rollen Guest, User und Admin mit der in der Einleitung definierten Vererbung unterscheiden. Die Rolle Admin darf ausschließlich durch den Plattformbetreiber vergeben werden; öffentliche Selbstzuweisung und eine eigenständige Admin-Oberfläche sind nicht vorgesehen.
 - **MINFACTORY-REQ-009:** Die Admin-Rolle allein darf keinen Zugriff auf private Ressourcen anderer Nutzer vermitteln. minApp-spezifische Rollen müssen unabhängig von Plattformrollen gemäß der jeweiligen Spezifikation gelten; mehrere minApp-Rollen können zulässig sein.
@@ -39,7 +39,7 @@
 - **MINFACTORY-REQ-015:** Nicht vorhandene oder nicht zugängliche private Ressourcen müssen neutral als nicht verfügbar dargestellt werden, wenn genauere Angaben geschützte Informationen offenlegen würden. Bei nicht zuverlässig feststellbaren oder entfallenen Berechtigungen müssen weitere geschützte Aktionen verweigert und Nutzer informiert werden; bei vorübergehenden Fehlern muss ein erneuter Versuch möglich sein.
 - **MINFACTORY-REQ-016:** Ein Account ist für genau eine Person bestimmt. Gemeinsame Nutzung ist nicht vorgesehen. Es gibt keine dauerhafte plattformweite Guest-Identität außerhalb eines Accounts; minApp-spezifische Gastidentitäten bleiben möglich.
 
-## minApp-Lebenszyklus und Versionierung
+## 3.3 minApp-Lebenszyklus und Versionierung
 
 - **MINFACTORY-REQ-017:** Jede minApp muss genau einen der folgenden Zustände besitzen. Sichtbarkeit und Zugriff müssen auf allen Zugangswegen entsprechend dem aktuellen Zustand gelten.
 
@@ -67,7 +67,7 @@ stateDiagram-v2
 - **MINFACTORY-REQ-021:** Plattform und minApps müssen unabhängig versioniert werden. Die tatsächlich verwendete Version muss im jeweiligen Anwendungskontext dauerhaft erreichbar sein, auch für Admins bei minApps in Arbeit.
 - **MINFACTORY-REQ-022:** Alle veröffentlichten Versionen müssen kurze, anwenderorientierte Release Notes besitzen, innerhalb der jeweiligen minApp beziehungsweise separat für minFactory. Interne Entwicklungsversionen benötigen keine öffentlichen Release Notes.
 
-## Registrierung
+## 3.4 Registrierung
 
 - **MINFACTORY-REQ-023:** Jeder Nutzer muss unter Berücksichtigung geltender rechtlicher Anforderungen einen Account mit E-Mail-Adresse, Passwort und Passwortbestätigung erstellen können. Weitere Registrierungsdaten oder externe Anmeldeanbieter sind nicht vorgesehen.
 - **MINFACTORY-REQ-024:** E-Mail-Adressen müssen unabhängig von Groß- und Kleinschreibung eindeutig sein. Mehrere unabhängige Accounts mit unterschiedlichen Adressen sind zulässig; eine personenbezogene Mehrfachregistrierungsprüfung ist nicht vorgesehen. Bei bereits verwendeter Adresse muss ein ausdrücklicher Hinweis erscheinen.
@@ -95,7 +95,7 @@ flowchart TD
     I --> J[Aktuelle Seite und Erfolgshinweis]
 ```
 
-## Anmeldung und Abmeldung
+## 3.5 Anmeldung und Abmeldung
 
 - **MINFACTORY-REQ-033:** Die Anmeldung muss ausschließlich per E-Mail-Adresse und Passwort möglich sein. Bei ungültigen Zugangsdaten muss ein einheitlicher Hinweis erscheinen, ohne zwischen unbekannter Adresse und falschem Passwort zu unterscheiden. Erneute Versuche müssen angemessen gegen Missbrauch begrenzt werden.
 - **MINFACTORY-REQ-034:** Reguläre Anmeldung muss zum eigenen Profil führen. Nach Anmeldung aufgrund eines geschützten Aufrufs muss die ursprünglich beabsichtigte zulässige Seite geöffnet werden, ohne die ursprüngliche fachliche Aktion automatisch auszuführen. Ist der Zugriff weiterhin nicht erlaubt, müssen Hinweis und sichere Navigation angeboten werden.
@@ -105,7 +105,7 @@ flowchart TD
 - **MINFACTORY-REQ-038:** Bei Abmeldung oder Sitzungsverlust müssen private Accountdaten aus dem lokalen Anwendungszustand entfernt und geschützte Aktionen verweigert werden. Der Anmeldestatus muss aktualisiert werden; bei Bedarf muss eine erneute Anmeldung angeboten werden. Die minApp-Spezifikation bestimmt, ob eine laufende Teilnahme als Guest fortgesetzt werden kann.
 - **MINFACTORY-REQ-039:** Anmeldung und Abmeldung müssen ihren Verarbeitungsstatus anzeigen und Mehrfachausführung verhindern. Bei fehlgeschlagener Abmeldung muss die Rückmeldung dem tatsächlichen Sitzungsstatus entsprechen; eine weiterhin gültige Sitzung muss erneut abmeldbar sein.
 
-## Benutzerprofil
+## 3.6 Benutzerprofil
 
 - **MINFACTORY-REQ-040:** Das persönliche Profil muss ausschließlich dem angemeldeten Accountinhaber zugänglich sein, einschließlich angemeldeter Guests. E-Mail-Adresse, Plattformrolle, Registrierungsdatum und E-Mail-Bestätigungsstatus müssen angezeigt werden. Fehlende Daten müssen als Fehler mit Möglichkeit zum erneuten Laden behandelt werden.
 - **MINFACTORY-REQ-041:** User und Admin müssen einen freiwilligen plattformweiten Anzeigenamen festlegen, ändern oder entfernen können. Der Name muss nach Entfernen führender und nachfolgender Leerzeichen 1–64 Zeichen enthalten und unabhängig von Groß- und Kleinschreibung eindeutig sein. Buchstaben, Zahlen, Sonderzeichen, Emojis und innere Leerzeichen sind zulässig; reiner Whitespace ist kein gültiger Name. Nur technisch oder rechtlich notwendige Einschränkungen sind vorgesehen.
@@ -114,7 +114,7 @@ flowchart TD
 - **MINFACTORY-REQ-044:** minApps können den Anzeigenamen als Vorgabe übernehmen, dürfen aber lokale Abweichungen gemäß ihrer Spezifikation erlauben. Ohne hinterlegten oder bei lokal bereits vergebenem Namen muss eine eigene Auswahl gemäß minApp-Regeln möglich sein. Profiländerungen dürfen laufende Teilnahmen nicht automatisch verändern; die minApp legt eine etwaige Übernahme fest.
 - **MINFACTORY-REQ-045:** Plattformweite Avatare, weitere personenbezogene Profilfelder, öffentliche Profile, zentrale Ressourcenübersichten, Aktivitäten, Statistiken und zusätzliche persönliche Einstellungen sind nicht vorgesehen. Avatare werden ausschließlich minApp-spezifisch verwaltet. Nur ausdrücklich für eine minApp freigegebene Anzeigenamen und Avatare dürfen anderen Nutzern angezeigt werden.
 
-## Accountverwaltung
+## 3.7 Accountverwaltung
 
 - **MINFACTORY-REQ-046:** Die E-Mail-Adresse ist unveränderlich. Eine allgemeine Änderungsfunktion für E-Mail-Adressen ist nicht vorgesehen.
 - **MINFACTORY-REQ-047:** Jeder angemeldete Accountinhaber muss sein Passwort im Profil ändern können. Aktuelles Passwort, neues Passwort und Bestätigung sind erforderlich. Das neue Passwort muss sich vom bisherigen unterscheiden und die Registrierungsregeln erfüllen.
@@ -125,7 +125,7 @@ flowchart TD
 - **MINFACTORY-REQ-052:** Passwortänderung und Wiederherstellung dürfen die E-Mail-Bestätigung nicht ersetzen oder deren offenen Link allein deshalb ungültig machen. Erfolg muss in der Oberfläche bestätigt werden; zusätzliche Sicherheitsbenachrichtigungen per E-Mail sind nicht vorgesehen. Bei fehlgeschlagenen Änderungen müssen bisherige gültige Zugangsdaten unverändert bleiben und sichere Wiederholung möglich sein.
 - **MINFACTORY-REQ-053:** Zwei-Faktor-Authentifizierung, manuelle Accountsperrung als fachliche Funktion, vorübergehende Accountdeaktivierung und periodischer Pflichtpasswortwechsel sind nicht vorgesehen. Notwendige Schutzmaßnahmen bleiben davon unberührt.
 
-## Accountlöschung und Datenlebenszyklus
+## 3.8 Accountlöschung und Datenlebenszyklus
 
 - **MINFACTORY-REQ-054:** Jeder angemeldete Accountinhaber einschließlich Guest muss seinen Account nach ausdrücklicher Sicherheitsabfrage und Eingabe des aktuellen Passworts unmittelbar und unwiderruflich löschen können. Vorab muss auf Unumkehrbarkeit und Auswirkungen auf sämtliche betroffenen minApps hingewiesen werden. Es gibt keine Widerrufsfrist.
 - **MINFACTORY-REQ-055:** Die Löschung muss sämtliche nicht mehr erforderlichen personenbezogenen Accountdaten einschließlich Zugangsdaten und Anzeigename entfernen, vorbehaltlich notwendiger Aufbewahrungspflichten. Sämtliche Sitzungen und accountbezogenen Bestätigungs- und Wiederherstellungslinks müssen ungültig werden.
@@ -137,7 +137,7 @@ flowchart TD
 - **MINFACTORY-REQ-061:** Eine erneute Registrierung mit derselben E-Mail-Adresse muss unmittelbar als neuer unabhängiger Account möglich sein, ohne frühere Ressourcen oder Berechtigungen wiederherzustellen.
 - **MINFACTORY-REQ-062:** Notwendige Sicherungskopien und Betriebs-/Sicherheitsprotokolle können zweckgebunden, geschützt und zeitlich begrenzt erhalten bleiben. Bereits wirksame Löschungen müssen auch nach Wiederherstellung aus Sicherungskopien gelten. Konkrete Aufbewahrungsregeln werden separat behandelt.
 
-## Navigation und Plattformstruktur
+## 3.9 Navigation und Plattformstruktur
 
 - **MINFACTORY-REQ-063:** Die Startseite muss automatisch anhand des Anmeldestatus und der Berechtigungen personalisiert sein und den vollständigen sichtbaren App-Katalog beider Kategorien enthalten. Unangemeldete Guests erhalten eine Plattformvorstellung und Zugang zur Anmeldung; angemeldete Guests einen Bestätigungshinweis; User und Admins eine persönliche Begrüßung mit optionalem Anzeigenamen, sonst eine neutrale Begrüßung. Individuelle Konfiguration, Favoriten und zuletzt verwendete Apps sind nicht vorgesehen.
 - **MINFACTORY-REQ-064:** Eine gemeinsame minApp-Übersichtsseite muss beide Kategorien durch `min-tabs` trennen. Standardtab ist minGames. Kategorieverlinkungen auf der Startseite müssen den entsprechenden Tab vorauswählen. Jeder Tab muss die vollständige sichtbare Kategorie enthalten und seinen unabhängigen Suchzustand beim Wechsel behalten.
@@ -151,11 +151,11 @@ flowchart TD
 - **MINFACTORY-REQ-072:** Beim Verlassen ungespeicherter Änderungen muss bei drohendem Datenverlust eine Sicherheitsabfrage erscheinen. Die jeweilige minApp definiert Auswirkungen des Verlassens laufender Aktivitäten. Navigation allein darf keine destruktiven oder datenverändernden Aktionen auslösen; ausdrücklich spezifizierte Linkaktionen bleiben zulässig.
 - **MINFACTORY-REQ-073:** Allgemeine und rechtliche Plattforminformationen müssen grundsätzlich über die Startseite erreichbar sein; direkte Verlinkungen müssen zusätzlich dort erfolgen, wo rechtlich erforderlich. Externe Ziele müssen bei Bedarf erkennbar sein. Das Öffnungsverhalten und die konkrete Gestaltung der Navigation bestimmt minDesign.
 
-## Datenschutz und Informationssicherheit
+## 3.10 Datenschutz und Informationssicherheit
 
 Noch nicht dokumentiert. Die übergreifenden Anforderungen an Datenschutz und Informationssicherheit werden separat erarbeitet. Bereits definierte funktionale Schutzanforderungen bleiben gültig.
 
-## Fehlerbehandlung und Datenkonsistenz
+## 3.11 Fehlerbehandlung und Datenkonsistenz
 
 - **MINFACTORY-REQ-074:** Fehlermeldungen müssen nutzerverständlich sein, das Problem beschreiben und sofern möglich eine Handlungsempfehlung enthalten. Technische Fehlerdetails dürfen regulären Nutzern nicht angezeigt werden. Allgemeiner Plattformkontakt genügt; eine eigenständige Fehlermeldefunktion ist nicht vorgesehen.
 - **MINFACTORY-REQ-075:** Bei fehlender Verbindung muss ein Hinweis erscheinen und betroffene Funktionen müssen eingeschränkt werden. Bei vorübergehend nicht erreichbarem Backend muss ein verständlicher Hinweis mit Möglichkeit zum erneuten Versuch angeboten werden. Unbegrenzte Ladezustände sind unzulässig; nach angemessener Wartezeit muss ein Fehler- oder Verzögerungshinweis erscheinen.
@@ -166,7 +166,7 @@ Noch nicht dokumentiert. Die übergreifenden Anforderungen an Datenschutz und In
 - **MINFACTORY-REQ-080:** Nach Versionskonflikt muss ein Konflikthinweis erscheinen und der aktuelle Datenstand ausdrücklich neu ladbar sein. Ungespeicherte Eingaben müssen soweit fachlich sinnvoll erhalten bleiben; automatische Zusammenführung oder Übernahme in die neue Version ist unzulässig.
 - **MINFACTORY-REQ-081:** Fachliche Fehlerbehandlung muss durch die jeweilige minApp-Spezifikation konkretisiert werden. Fehler sollen möglichst auf den betroffenen Funktionsbereich begrenzt bleiben und andere minApps nicht beeinträchtigen.
 
-## Qualitätsanforderungen
+## 3.12 Qualitätsanforderungen
 
 - **MINFACTORY-REQ-082:** Einfache und intuitive Bedienung muss Vorrang vor unnötigen Zusatzfunktionen haben. Wesentliche Funktionen müssen selbsterklärend sein; Hilfen müssen bei Bedarf kontextbezogen angeboten werden, ohne verpflichtende Einführungstouren. Unnötige Interaktionen müssen vermieden werden, ohne notwendige Bestätigungen oder Verständlichkeit zu beeinträchtigen.
 - **MINFACTORY-REQ-083:** Vergleichbare Funktionen müssen konsistent nach verabschiedeten minDesign-Vorgaben bedienbar sein. Die Plattform muss Mobile First ausgerichtet sein und Smartphones, Tablets sowie Desktop-Computer unterstützen, in Hoch- und Querformat mit fachlich begründeten minApp-Ausnahmen.
