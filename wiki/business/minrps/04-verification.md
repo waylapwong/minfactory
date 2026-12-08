@@ -1,5 +1,11 @@
 # 4. Verifikation
 
+## Inhaltsverzeichnis
+
+- [4.1 Fachliche Prüfszenarien](#41-fachliche-prüfszenarien)
+- [4.2 Soll-Ist-Abgleich](#42-soll-ist-abgleich)
+  - [4.2.1 Nachvollziehbare Quellen](#421-nachvollziehbare-quellen)
+
 ## 4.1 Fachliche Prüfszenarien
 
 Die folgenden Szenarien dienen der Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie stellen keine ausgeführten Tests dar.
@@ -55,7 +61,7 @@ Stand: 08.12.2026, Branch `task/328` vor der SRS-Überarbeitung. Grundlage sind 
 | Verbindungen / Fehler        | Gesichteter Backend-Ablauf entfernt Teilnehmer beim Disconnect; die vollständigen Nutzerabläufe bei Fehlern sind nicht nachgewiesen.                                                                                                                    | Rückkehr zur Übersicht ohne automatische Wiederverbindung, Singleplayer-Historienerhalt und Verwerfen ungeklärter Runden, Wiederholungs- und Konfliktregeln prüfen. |
 | Darstellung / Historie       | Domain begrenzt Historie auf zehn Ergebnisse und leert sie beim Entfernen eines Spielers.                                                                                                                                                               | Reihenfolge, Perspektiven, feste Platzbezeichnungen, Gestenrücksetzung, Benachrichtigungen und alle Anzeigezustände im Frontend nachweisen.                         |
 
-### Nachvollziehbare Quellen
+### 4.2.1 Nachvollziehbare Quellen
 
 - [Spielübersicht](../../../client/src/app/features/minrps/pages/minrps-overview/minrps-overview.component.ts)
 - [Singleplayer](../../../client/src/app/features/minrps/pages/minrps-singleplayer/minrps-singleplayer.component.ts)
