@@ -1,6 +1,8 @@
-# minrps – Technische Architekturdokumentation (arc42)
+# minRPS – Technische Architekturdokumentation (arc42)
 
-Produktspezifische Dokumentation; gemeinsame Architekturkonzepte sind unter [minFactory](../minfactory/README.md) dokumentiert.
+Produktspezifische **Zielarchitektur** für minRPS v0.3.0, abgestimmt im Rahmen von [Issue #329](https://github.com/waylapwong/minfactory/issues/329). Fachliche Grundlage: [minRPS-SRS](../../business/minrps/README.md). Gemeinsame Architekturkonzepte sind unter [minFactory](../minfactory/README.md) dokumentiert.
+
+Der aktuelle Implementierungsstand weicht teilweise von der Zielarchitektur ab. Der zentrale Soll-Ist-Abgleich mit Referenzstand, Risiken und Ticketzuordnung befindet sich in Kapitel 11.
 
 ## Kapitel
 
