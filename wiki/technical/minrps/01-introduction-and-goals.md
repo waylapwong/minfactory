@@ -12,10 +12,10 @@ Es gelten ausschließlich die [plattformweiten Qualitätsanforderungen](../minfa
 
 ## Stakeholder
 
-| Stakeholder | Interesse |
-| --- | --- |
-| Spieler und Zuschauer | Regelkonformer Spielablauf gemäß SRS |
-| Developer | Nachvollziehbare Verantwortlichkeiten, Schnittstellen und Architekturentscheidungen |
-| Betreiber | Betrieb innerhalb der gemeinsamen minFactory-Infrastruktur und der Randbedingungen aus Kapitel 2 |
+| Stakeholder           | Interesse                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------ |
+| Spieler und Zuschauer | Regelkonformer Spielablauf gemäß SRS                                                             |
+| Developer             | Nachvollziehbare Verantwortlichkeiten, Schnittstellen und Architekturentscheidungen              |
+| Betreiber             | Betrieb innerhalb der gemeinsamen minFactory-Infrastruktur und der Randbedingungen aus Kapitel 2 |
 
 Übergreifende Architektur: [minFactory](../minfactory/README.md).

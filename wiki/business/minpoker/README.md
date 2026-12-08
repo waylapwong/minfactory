@@ -1,8 +1,8 @@
 # minPoker – Fachliche Produktspezifikation (SRS)
 
-> Geplanter fachlicher Soll-Zustand. Diese Spezifikation beschreibt das Zielprodukt, nicht den aktuellen Implementierungsstand oder den vollständigen Lieferumfang von v0.2.0.
+> Abgestimmter fachlicher Soll-Zustand. Die Anforderungen beschreiben das Zielprodukt, nicht automatisch den aktuellen Implementierungsstand. Datenschutz und Informationssicherheit werden in der Plattform-SRS separat erarbeitet.
 
-Produktspezifische Anforderungen; gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
+Gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
 
 ## Kapitel
 

@@ -1,25 +1,32 @@
 # 1. Einleitung
 
-## minFactory | Home
+## Inhaltsverzeichnis
 
-#### 1. Allgemeines
+- [1.1 Ziel und Geltungsbereich](#11-ziel-und-geltungsbereich)
+- [1.2 Zielgruppen](#12-zielgruppen)
+- [1.3 Rollen](#13-rollen)
+- [1.4 Abgrenzung](#14-abgrenzung)
 
-`minFactory` ist eine Plattform für Mini-Anwendungen (sog. `minApps`).
+## 1.1 Ziel und Geltungsbereich
 
-#### 2. minApps
+minFactory ist eine browserbasierte Plattform für eigenständige Mini-Anwendungen (minApps). Unter dem Leitgedanken „Minimales Design, maximale Wirkung“ bietet sie nützliche Werkzeuge und Spiele mit geringem Einstiegsaufwand. minGames sind Spiele, minTools Werkzeuge. Die Plattform stellt gemeinsame Navigation, Katalog, Accounts, Zugriffsregeln und Standards bereit; fachliche Besonderheiten stehen in den jeweiligen minApp-Spezifikationen.
 
-`minApps` sind Mini-Anwendungen, die auf der `minFactory` Plattform laufen.
+Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie trifft keine Aussage über den vollständigen Lieferumfang einer einzelnen Version. Datenschutz und Informationssicherheit werden separat behandelt.
 
-##### 2.1 minGames
+## 1.2 Zielgruppen
 
-`minGames` sind Mini-Spiele, die auf der `minFactory` Plattform laufen.
+Die Plattform richtet sich an ein allgemeines Publikum ohne vorausgesetzte Fachkenntnisse. Es gibt keine allgemeine fachliche Alters- oder geografische Beschränkung; rechtliche und minApp-spezifische Anforderungen bleiben maßgeblich.
 
-##### 2.2 minTools
+## 1.3 Rollen
 
-`minTools` sind Mini-Tools, die auf der `minFactory` Plattform laufen.
+| Rolle | Bedeutung                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------- |
+| Guest | Nicht angemeldete Person oder angemeldeter Accountinhaber mit unbestätigter E-Mail-Adresse. |
+| User  | Angemeldeter Accountinhaber mit bestätigter E-Mail-Adresse.                                 |
+| Admin | Angemeldeter privilegierter Accountinhaber für Betrieb und Erprobung.                       |
 
-#### 3. Features
+Admin erbt User-Berechtigungen, User erbt Guest-Berechtigungen. Anmeldestatus und Plattformrolle sind getrennte Eigenschaften. minApp-Rollen und Ressourcenberechtigungen ergänzen die Plattformrolle, ersetzen sie aber nicht.
 
-##### 3.1 User Accounts
+## 1.4 Abgrenzung
 
-User können Accounts einrichten. User Accounts werden für personalisierte Anwendungen und Tools benötigt.
+Die verbindlichen Anforderungen stehen in [Kapitel 3](03-specific-requirements.md), die Prüfgrundlage in [Kapitel 4](04-verification.md). Gestaltung und technische Realisierung sind Gegenstand von minDesign beziehungsweise arc42.

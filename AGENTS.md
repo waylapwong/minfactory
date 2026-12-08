@@ -1,4 +1,6 @@
-# minFactory Codex Instructions
+# minFactory Agent Instructions
+
+Diese Datei ist die verbindliche zentrale Quelle für projektweite Anweisungen zur Implementierung, Architektur und Dokumentation. Fachliche Anforderungen, konkrete Architekturentscheidungen und Designvorgaben stehen in der jeweiligen Projektdokumentation; der aktuelle Repository-Code belegt den Implementierungsstand. `AGENTS_MEMORY.md` ergänzt die Anweisungen durch bestätigte Erkenntnisse, definiert aber keine eigenen verbindlichen Regeln.
 
 ## Kommunikation
 
@@ -25,7 +27,7 @@ Senior Fullstack Developer.
 - Kein Overengineering.
 - Keine neuen Patterns oder Abstraktionen ohne klaren Mehrwert.
 - Implementierungen sollen für Junior-Developer nachvollziehbar sein.
-- Aufgaben, die maximal 2 Dateien betreffen und keine neue Datenstruktur, keine API-Änderung und keine neue Abhängigkeit erfordern, direkt umsetzen.
+- Kleine, fachlich eindeutige Änderungen direkt umsetzen. Bei größeren Änderungen zuerst Anforderungen, Auswirkungen und betroffene Bereiche prüfen; fachliche Unklarheiten klären.
 - Änderungen auf den angeforderten Umfang begrenzen.
 - Keine unnötigen Refactorings benachbarter Bereiche durchführen.
 - Keine Änderungen an generiertem Code.
@@ -62,12 +64,68 @@ Senior Fullstack Developer.
 - Diese Richtungsregel gilt für NestJS und analog für Angular-Modellgrenzen.
 - Ohne Persistenz-Entities keinen künstlichen Entity-Layer oder EntityMapper im Frontend anlegen.
 
-Referenzimplementierungen:
+## Dokumentation
 
-- `server/src/features/minrps/mapper/`
-- `server/src/features/minpoker/mapper/`
-- `client/src/app/features/minrps/mapper/`
-- `client/src/app/features/minpoker/mapper/`
+### Allgemeine Regeln
+
+- Vor jeder Implementierung die relevante fachliche, technische und gestalterische Dokumentation prüfen und bei Bedarf aktualisieren.
+- Anforderungen, Architektur, Design System und Implementierung konsistent halten. Widersprüche melden und klären; den dokumentierten Soll-Zustand nicht eigenmächtig an den Code anpassen.
+- Fachliche Dokumentation beschreibt Anforderungen und Nutzerfunktionen, technische Dokumentation Architektur und Implementierung, das Design System visuelle, interaktive und textliche UI-Vorgaben.
+- Gemeinsame Aspekte bei minFactory dokumentieren; minApps beschreiben nur eigene Besonderheiten und verweisen auf die Plattform. Übergreifende UI-Vorgaben zentral in minDesign dokumentieren.
+- Überschneidungen durch Verweise statt doppelte Regeln auflösen.
+- Geplante Soll-Zustände eindeutig als geplant und nicht bereits implementiert kennzeichnen, insbesondere bei minAdvent und minSplit. Vorbereitende minDesign-Themenseiten nicht als verbindliche Designentscheidungen behandeln.
+- Veraltete Inhalte ersetzen oder entfernen; Git dient als Änderungshistorie.
+- Offizielle Dokumentationen, Standards und Primärquellen bevorzugen.
+- Bestehende Weiterleitungen migrierter Wiki-Dateien zur Linkkompatibilität erhalten.
+- GitHub-Issues und Milestones für Umsetzungsaufgaben und Releases verwenden; die Projektdokumentation nicht als Aufgabenprotokoll nutzen.
+
+### Sprache, Schreibstil und Struktur
+
+- Dokumentation auf Deutsch schreiben; technische Bezeichner, Dateinamen und Codebeispiele bleiben Englisch.
+- Sachlich, präzise und ergebnisorientiert formulieren. Fließtext kurz und kompakt halten; unnötige Einleitungen, Wiederholungen und Ausschmückungen vermeiden.
+- Fließtext für kurze Erläuterungen, Listen für Aufzählungen und Tabellen für strukturierte Vergleiche verwenden.
+- Geeignete Sachverhalte bevorzugt als Mermaid-Diagramm statt als Fließtext darstellen, insbesondere Architektur, Abläufe, Sequenzen, Zustände, Abhängigkeiten und Datenmodelle. Diagramme nur bei tatsächlichem Mehrwert einsetzen; ergänzenden Text auf notwendige Erläuterungen begrenzen.
+- Dateinamen auf Englisch in `kebab-case` schreiben; etablierte Dateinamen wie `README.md` beibehalten.
+- Überschriften auf Deutsch formulieren; etablierte Kapitelbezeichnungen von SRS, arc42 und minDesign auf Englisch beibehalten.
+- Vorgegebene Hauptkapitel beibehalten; zusätzliche Unterkapitel nur bei Bedarf anlegen.
+- Jede Kapitelseite der SRS, arc42 und minDesign muss unmittelbar nach der Kapitelüberschrift ein verlinktes Inhaltsverzeichnis mit der Überschrift „Inhaltsverzeichnis“ enthalten. Alle folgenden Unterüberschriften in ihrer Reihenfolge und Hierarchie über relative Markdown-Abschnittslinks aufführen; bei Änderungen aktuell halten. Das Inhaltsverzeichnis selbst weder nummerieren noch aufführen. Kapitel ohne Unterüberschriften benötigen keine zusätzlichen künstlichen Abschnitte.
+- Unterüberschriften auf Kapitelseiten der SRS, arc42 und minDesign hierarchisch und fortlaufend anhand der Kapitelnummer und Überschriftenebene nummerieren (z. B. `1.1`, `1.2`, `1.2.1`). Die bestehenden Hauptkapitelnummern beibehalten; in minDesign die Nummer des jeweiligen Hauptbereichs als Ausgangspunkt verwenden und die Hierarchie entsprechend der Dokumentationsstruktur fortführen. Inhaltsverzeichnisse von der Nummerierung ausschließen. Nummerierte Überschriften und ihre Abschnittslinks in Inhaltsverzeichnissen und Querverweisen bei Änderungen konsistent halten.
+- Leere Kapitel mit „Noch nicht dokumentiert“ oder „Nicht relevant“ kennzeichnen und keine Inhalte erfinden.
+
+### Fachliche Dokumentation
+
+- Fachliche Dokumentation unter [wiki/business/](wiki/business/README.md) als SRS gemäß [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html) nach Produktfunktionen und fachlichen Anforderungen gliedern.
+- Jede fachliche Anforderung mit einer eindeutigen, dauerhaft gültigen ID versehen, beispielsweise `MINSPLIT-REQ-001`. IDs bei Änderungen beibehalten und nicht für andere Anforderungen wiederverwenden.
+- Die [minFactory-SRS](wiki/business/minfactory/README.md) ist die verbindliche redaktionelle Referenz für alle SRS. Die Kapitel 1. Einleitung, 2. Referenzen, 3. Spezifische Anforderungen, 4. Verifikation und 5. Anhänge beibehalten. In Kapitel 1 Ziel und Geltungsbereich, Zielgruppen und Rollen sowie Abgrenzung beschreiben; produktspezifische Unterkapitel sind bei Bedarf zulässig.
+- Die README jeder SRS enthält den Produktnamen in seiner offiziellen Schreibweise, einen Hinweis zum fachlichen Soll-Zustand, bei minApps einen Verweis auf die Plattform-SRS sowie Links zu allen fünf Kapiteln.
+- Anforderungen in Kapitel 3 nach fachlichen Funktionsbereichen gruppieren und als Aufzählung mit fettgedruckter ID im Format `- **PRODUKT-REQ-001:** Anforderung` formulieren. Produktpräfix in Großbuchstaben, fortlaufende mindestens dreistellige Nummer unabhängig von Kapitelnummern verwenden. Zusammengehörige Geschäftsregeln, Tabellen und Abläufe können durch eine gemeinsame ID eindeutig referenziert werden; unabhängig prüfbare Regeln nach Möglichkeit trennen. Tabellen, Formeln und Diagramme einer expliziten Anforderungs-ID zuordnen.
+- Kapitel 4 enthält fachliche Prüffälle mit Bezug zu den IDs aus Kapitel 3 und überprüfbare erwartete Ergebnisse; bestehende Prüffallkennungen bei Änderungen erhalten. ID-Bereiche sind zulässig, sofern alle referenzierten IDs existieren. Beispiele und Testfalltabellen bevorzugt in Kapitel 4, Begriffe und ergänzende Regelwerke in Kapitel 5 dokumentieren. Eine SRS beschreibt ausschließlich den Soll-Zustand; Soll-Ist-Abgleich, Implementierungsfortschritt und tatsächlich ausgeführte Tests separat dokumentieren.
+- Kapitel 2 beginnt mit „Normative und projektinterne Grundlagen“ und verweist auf ISO/IEC/IEEE 29148, WCAG 2.2 als Qualitätsziel, die Dokumentationskonventionen, minDesign und bei minApps die Plattform-SRS. Produktspezifische Grundlagen und technische Referenzen bei Bedarf getrennt aufführen; bei minApps die maßgeblichen übergreifenden Anforderungen verlinken, statt sie zu wiederholen. Technische Referenzen begründen keine zusätzlichen fachlichen Funktionszusagen. Keine Anforderungen für noch nicht spezifizierte Produkte erfinden.
+- Verbindliche Anforderungen grundsätzlich mit „muss“, Empfehlungen mit „sollte“ und optionale Anforderungen mit „kann“ formulieren. Berechtigungen und Verbote mit „darf“ beziehungsweise „darf nicht“ ausdrücken. Eindeutige fachliche Zustandsdefinitionen, Invarianten, feste Werte und ergänzende Erläuterungen innerhalb einer Anforderung dürfen im Indikativ formuliert werden; die Verbindlichkeit darf dadurch nicht unklar werden.
+- Bei der redaktionellen Migration bestehender SRS fachliche Aussagen, Randfälle, Zahlenwerte, Berechnungen und zulässige Ausnahmen erhalten. Historische Anforderungsgruppen, die durch Einzelanforderungs-IDs ersetzt werden, über eine Zuordnung nachvollziehbar halten. Überschriftennummern sind keine stabilen Anforderungskennungen. Bei der Verifikation prüfen, dass alle Anforderungs-IDs in Kapitel 4 referenziert werden und keine unbekannten IDs oder ungültigen Bereiche vorkommen; die Referenz allein ersetzt keine inhaltlich geeigneten Prüffälle.
+- Kapitel 4 beginnt mit „Fachliche Prüffälle“. Tabellen enthalten mindestens Anforderungsbezug sowie Prüfszenario und erwartetes Ergebnis; vorhandene Prüffall-IDs und fachlich notwendige Zusatzspalten bleiben erhalten. Kapitel 5 beginnt bei vorhandenen Begriffen mit „Begriffe“; produktspezifische Anhänge folgen bei Bedarf. Kapitel ohne Unterüberschriften müssen keine leeren Inhaltsverzeichnisse enthalten. Die README folgt in dieser Reihenfolge: Produkttitel, Hinweis zum Soll-Zustand, bei minApps Plattformverweis und Kapitelübersicht.
+- Neben regulärem Verhalten auch Berechtigungen, Validierungen, Randfälle, Fehlerzustände und fachliche Zustandsübergänge dokumentieren, soweit relevant.
+- Anforderungen technikneutral beschreiben. Technische Details nur aufnehmen, wenn sie selbst eine fachliche Anforderung darstellen.
+
+### Technische Dokumentation
+
+- Technische Dokumentation unter [wiki/technical/](wiki/technical/README.md) nach den originalen zwölf [arc42-Kapiteln](https://arc42.org/overview) gliedern.
+- Architektur, Verantwortlichkeiten und Zusammenhänge erklären; den Quellcode nicht auf Klassen- oder Methodenebene nacherzählen.
+- Wesentliche Architekturentscheidungen als Architecture Decision Records (ADRs) in arc42-Kapitel 09 mit Kontext, Entscheidung, Begründung und Konsequenzen dokumentieren.
+- Codebeispiele nur verwenden, wenn sie ein wichtiges Pattern erklären; ansonsten bestehende Referenzimplementierungen verlinken.
+- Konkrete Dependency-Versionen nicht duplizieren; die jeweiligen `package.json`-Dateien als Quelle verwenden.
+
+### Design System
+
+- Das Design System [minDesign](wiki/design/README.md) in folgende Bereiche gliedern:
+  - [Principles](wiki/design/01-principles/README.md): übergreifende Gestaltungsprinzipien.
+  - [Foundations](wiki/design/02-foundations/README.md): visuelle Grundlagen.
+  - [Patterns](wiki/design/03-patterns/README.md): Interaktionsmuster.
+  - [Components](wiki/design/04-components/README.md): wiederverwendbare UI-Bausteine.
+  - [Content](wiki/design/05-content/README.md): Texte und Inhalte.
+- Verabschiedete minDesign-Vorgaben für alle minApps verbindlich anwenden; begründete Ausnahmen dokumentieren.
+- UI-Komponenten einheitlich nach Zweck, Einsatzbereich, Varianten, Verhalten und Barrierefreiheit dokumentieren.
+- Screenshots und visuelle Beispiele nur verwenden, wenn sie gegenüber einer textlichen Beschreibung einen tatsächlichen Mehrwert bieten.
 
 ## Coding Conventions
 
@@ -100,9 +158,9 @@ Referenzimplementierungen:
 
 ### Runtime, Firebase und Authentifizierung
 
-- Für Angular 22 eine in `client/package.json` unterstützte Node.js-Version verwenden: `^22.22.3`, `^24.15.0` oder `^26.0.0`.
-- Vor dem lokalen Start die Firebase-Platzhalter in `client/src/environments/environment.ts` und `client/src/environments/environment.dev.ts` mit der Konfiguration des Firebase-Projekts ersetzen.
-- Backend-Requests nutzen den bestehenden Authentication-Interceptor, der den Firebase-ID-Token als `Authorization: Bearer <token>` ergänzt. Keine parallele manuelle Token-Behandlung einführen.
+- Eine laut `client/package.json` unterstützte Node.js-Version verwenden.
+- Für lokale Aufgaben mit Authentifizierung die Firebase-Konfiguration der verwendeten Umgebung bereitstellen.
+- Für authentifizierte Backend-Requests den bestehenden Authentication-Interceptor verwenden. Keine parallele manuelle Token-Behandlung einführen.
 
 ### UI und Styling
 
@@ -134,26 +192,12 @@ Referenzimplementierungen:
 
 ### Runtime, ESM und Migrationen
 
-- Das Backend benötigt Node.js `>=24.15.0 <25` und verwendet native ECMAScript Modules.
-- TypeScript 6 verwendet `module: "nodenext"`, `moduleResolution: "nodenext"` und `rootDir: "."`; der Build-Output liegt dadurch unter `server/dist/src/`.
-- Relative Imports in TypeScript-Quellen verwenden `.js`-Endungen. TypeORM-Relations verwenden `Relation<T>`, damit zyklische ESM-Imports nicht durch Decorator-Metadaten vorzeitig ausgewertet werden.
-- Firebase Admin über `firebase-admin/app` und `firebase-admin/auth` importieren, nicht über den CommonJS-Namespace.
-- Backend-Tests verwenden Vitest und SWC; NestJS-Decorator-Metadaten müssen für Dependency-Injection erhalten bleiben.
-- Die Anwendung führt beim Start keine Migrationen aus und synchronisiert kein Schema (`migrationsRun: false`, `synchronize: false`); `DB_SYNCHRONIZE` wird nicht verwendet. Schemaänderungen erfolgen explizit über TypeORM-Migrationsskripte.
-- TypeScript-Migrationsskripte verwenden den ESM-fähigen TypeORM-CLI-Loader und laden `server/.env`. `:dist`-Skripte verwenden kompiliertes JavaScript und erwarten Datenbankvariablen aus der Laufzeitumgebung.
-- Übliche Migrationsbefehle:
-
-  ```sh
-  npm --prefix server run migration:create -- src/core/migrations/Name
-  npm --prefix server run migration:generate -- src/core/migrations/Name
-  npm --prefix server run migration:show
-  npm --prefix server run migration:run
-  npm --prefix server run migration:revert
-  ```
-
-- Für eine neue Datenbank zuerst eine leere Datenbank samt Anwendungsbenutzer anlegen und anschließend die Umgebungsvariablen darauf konfigurieren. Vor jedem Migrationslauf das tatsächliche Ziel prüfen und `migration:show` ausführen.
-- `migration:show` und `migration:run` ausdrücklich ausführen und Tabellen sowie Migrationshistorie vor Datenimporten verifizieren. Die initiale Migrationsserie ist nur für eine leere Datenbank vorgesehen; sie darf nicht auf die alte Datenbank oder auf Datenbanken mit früherer MinAdvent-Migrationshistorie angewendet werden.
-- Beim Datenimport Benutzer vor abhängigen minPoker- und minAdvent-Datensätzen importieren. Bei Datenbankwechseln Tabellen und Migrationshistorie nach dem Import verifizieren; die alte Datenbank erst ablösen, wenn Export und Import überprüft wurden.
+- Eine laut `server/package.json` unterstützte Node.js-Version verwenden und die bestehende ESM- und TypeScript-Konfiguration beibehalten.
+- Relative Imports in TypeScript-Quellen mit `.js`-Endungen schreiben und bei TypeORM-Relationen die bestehende `Relation<T>`-Konvention beachten.
+- Bestehende ESM-kompatible Imports und NestJS-Decorator-Metadaten beibehalten.
+- Schemaänderungen ausschließlich über explizite TypeORM-Migrationen vornehmen; keine automatische Schema-Synchronisierung oder Migration beim Anwendungsstart aktivieren.
+- Vor Migrationsläufen Ziel-Datenbank und Migrationshistorie prüfen. Die vorhandenen Migrationsskripte verwenden und das Ergebnis verifizieren.
+- Vor Datenübernahmen das Zielschema und die Importreihenfolge prüfen. Bestehende Datenbanken erst nach verifiziertem Export und Import ablösen.
 
 ## Multiplayer
 
@@ -200,8 +244,8 @@ Referenzimplementierungen:
 - Bei Socket-Logik Registrierung, Deregistrierung und wiederholte Lifecycle-Aufrufe berücksichtigen.
 - Zufalls- oder zeitabhängiges Verhalten für deterministische Tests kontrollieren.
 - Flaky Tests und unnötige Abhängigkeiten von Ausführungsreihenfolgen vermeiden.
-- Keine zusätzlichen API-, Integrations-, Regressions- oder E2E-Tests ohne ausdrückliche Anforderung einführen.
-- Für Datenbankmigrationen keine Tests ergänzen; insbesondere keine `*.spec.ts`-Dateien im Migrationsverzeichnis ablegen, da TypeORM sie über die Migrations-Discovery laden kann.
+- Unit-Tests als Standard bevorzugen. Zusätzliche API-, Integrations-, Regressions- oder E2E-Tests nur bei ausdrücklicher Anforderung oder wenn ein relevantes Risiko mit Unit-Tests nicht ausreichend abgedeckt werden kann; die Ausnahme begründen.
+- Für Datenbankmigrationen standardmäßig keine separaten Unit-Tests ergänzen; bei begründetem Bedarf außerhalb des Migrationsverzeichnisses testen. Keine `*.spec.ts`-Dateien im Migrationsverzeichnis ablegen.
 
 ### Verifikation
 
@@ -211,7 +255,7 @@ Referenzimplementierungen:
   - Server: `npm run test:ci` im Verzeichnis `server/`.
 - Den Linter für geänderte Bereiche ausführen.
 - Geänderte Dateien entsprechend der bestehenden Prettier-Konfiguration formatieren.
-- `npm run check` führt auch `format:all` aus und kann Dateien verändern; den Befehl nicht als reine Read-only-Prüfung behandeln.
+- Vor Ausführung von Prüfskripten prüfen, ob sie Dateien verändern. Für reine Prüfungen nicht automatisch formatierende oder korrigierende Skripte verwenden.
 - Bei umfangreicheren Änderungen zusätzlich den betroffenen Build prüfen.
 - Fehlgeschlagene Tests oder Lint-Prüfungen beheben und erneut ausführen.
 - Falls Prüfungen nicht ausführbar sind, dies ausdrücklich angeben.
@@ -222,6 +266,7 @@ Referenzimplementierungen:
 Vor Abschluss einer Implementierung prüfen:
 
 - Die Änderung erfüllt die angeforderten Anforderungen.
+- Betroffene Projektdokumentation ist konsistent und bei Bedarf aktualisiert.
 - Bestehende Architektur- und Feature-Grenzen bleiben gewahrt.
 - Es wurden keine unnötigen Abstraktionen eingeführt.
 - Generierter Code wurde nicht manuell verändert.

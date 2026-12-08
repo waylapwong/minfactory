@@ -1,6 +1,6 @@
-# minfactory – Fachliche Produktspezifikation (SRS)
+# minFactory – Fachliche Produktspezifikation (SRS)
 
-Übergreifende Dokumentation der Plattform.
+> Abgestimmter fachlicher Soll-Zustand. Die Anforderungen beschreiben das Zielprodukt, nicht automatisch den aktuellen Implementierungsstand. Datenschutz und Informationssicherheit werden separat erarbeitet.
 
 ## Kapitel
 
