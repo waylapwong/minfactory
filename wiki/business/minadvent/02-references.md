@@ -8,6 +8,10 @@
 ## 2.1 Fachliche Grundlagen
 
 - [minFactory – übergreifende SRS](../minfactory/README.md)
+- [Issue #175 – fachliche Ausarbeitung](https://github.com/waylapwong/minfactory/issues/175)
+- [Issue #176 – technische Ausarbeitung](https://github.com/waylapwong/minfactory/issues/176)
+- [minAdvent – arc42](../../technical/minadvent/README.md)
+- [Technische Teststrategie](../../technical/minadvent/08-crosscutting-concepts.md): Verifikation für v1.0.0 ausschließlich durch Unit-Tests mit Mocks.
 - [minDesign](../../design/README.md)
 - [Dokumentationskonventionen](../../../AGENTS.md#dokumentation)
 
