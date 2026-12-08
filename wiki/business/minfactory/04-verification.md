@@ -2,10 +2,10 @@
 
 ## Inhaltsverzeichnis
 
-- [Fachliche Prüffälle](#fachliche-prüffälle)
-- [Implementierungsstand](#implementierungsstand)
+- [4.1 Fachliche Prüffälle](#41-fachliche-prüffälle)
+- [4.2 Implementierungsstand](#42-implementierungsstand)
 
-## Fachliche Prüffälle
+## 4.1 Fachliche Prüffälle
 
 Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands. Sie sind keine Aussage über bereits ausgeführte oder bestandene Tests.
 
@@ -25,7 +25,7 @@ Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands. Sie si
 
 Alle Kurzreferenzen in der Tabelle beziehen sich auf das Präfix `MINFACTORY-REQ-`.
 
-## Implementierungsstand
+## 4.2 Implementierungsstand
 
 Der Soll-Zustand ist nicht vollständig implementiert. Die bisherige Ausgangsanalyse des Repository-Stands ergibt insbesondere folgende Unterschiede; die vollständige Verifikation gegen Code und Issues ist noch nicht erfolgt.
 
