@@ -2,22 +2,22 @@
 
 ## Inhaltsverzeichnis
 
-- [2.1 Fachliche Grundlagen](#21-fachliche-grundlagen)
-- [2.2 Dokumentations- und Gestaltungsgrundlagen](#22-dokumentations--und-gestaltungsgrundlagen)
+- [2.1 Normative und projektinterne Grundlagen](#21-normative-und-projektinterne-grundlagen)
+- [2.2 Produktspezifische Grundlagen](#22-produktspezifische-grundlagen)
 - [2.3 Übergreifende Anforderungen](#23-übergreifende-anforderungen)
 
-## 2.1 Fachliche Grundlagen
+## 2.1 Normative und projektinterne Grundlagen
 
-- [minFactory – fachliche Produktspezifikation](../minfactory/README.md): gemeinsame Plattformanforderungen.
+- [ISO/IEC/IEEE 29148 – Requirements engineering](https://www.iso.org/standard/72089.html): Bezugsrahmen der SRS-Struktur.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/): Qualitätsziel gemäß Plattform-SRS.
+- [Dokumentationskonventionen](../../../AGENTS.md#dokumentation)
+- [minDesign](../../design/README.md): gemeinsame Gestaltungsgrundlagen.
+- [minFactory – übergreifende SRS](../minfactory/README.md): gemeinsame fachliche Anforderungen.
+
+## 2.2 Produktspezifische Grundlagen
+
 - [Issue #310](https://github.com/waylapwong/minfactory/issues/310): abgestimmter Anforderungsumfang und Dokumentationsauftrag.
 - Reguläres No Limit Texas Hold’em: fachlicher Bezugsrahmen für Pokerregeln, soweit diese Spezifikation keine bewussten Abweichungen festlegt.
-
-## 2.2 Dokumentations- und Gestaltungsgrundlagen
-
-- [Dokumentationskonventionen](../../../AGENTS.md#dokumentation)
-- [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html): Bezugsrahmen der SRS-Struktur.
-- [minDesign](../../design/README.md): gemeinsame visuelle und interaktive Vorgaben.
-- Technische Architektur und Implementierungsentscheidungen gehören in die technische Dokumentation, nicht in diese SRS.
 
 ## 2.3 Übergreifende Anforderungen
 
