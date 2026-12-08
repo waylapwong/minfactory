@@ -1,5 +1,11 @@
 # 1. Einleitung
 
+## Inhaltsverzeichnis
+
+- [1.1 Ziel und Geltungsbereich](#11-ziel-und-geltungsbereich)
+- [1.2 Zielgruppen und Rollen](#12-zielgruppen-und-rollen)
+- [1.3 Abgrenzung](#13-abgrenzung)
+
 ## 1.1 Ziel und Geltungsbereich
 
 minPoker ist ein öffentliches Multiplayer-Pokerspiel für Freunde und Fremde. Es bietet einen einfachen Einstieg in authentisches No Limit Texas Hold’em in Form eines Single-Table-Sit-and-Go für zwei bis sechs menschliche Spieler. Zuschauer können Partien verfolgen. Gespielt wird ausschließlich mit virtuellen, turnierbezogenen Chips ohne Geldwert.
