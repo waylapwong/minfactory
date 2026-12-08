@@ -1,5 +1,20 @@
 # 3. Spezifische Anforderungen
 
+## Inhaltsverzeichnis
+
+- [Plattform und Funktionsumfang](#plattform-und-funktionsumfang)
+- [Rollen und Zugriff](#rollen-und-zugriff)
+- [minApp-Lebenszyklus und Versionierung](#minapp-lebenszyklus-und-versionierung)
+- [Registrierung](#registrierung)
+- [Anmeldung und Abmeldung](#anmeldung-und-abmeldung)
+- [Benutzerprofil](#benutzerprofil)
+- [Accountverwaltung](#accountverwaltung)
+- [Accountlöschung und Datenlebenszyklus](#accountlöschung-und-datenlebenszyklus)
+- [Navigation und Plattformstruktur](#navigation-und-plattformstruktur)
+- [Datenschutz und Informationssicherheit](#datenschutz-und-informationssicherheit)
+- [Fehlerbehandlung und Datenkonsistenz](#fehlerbehandlung-und-datenkonsistenz)
+- [Qualitätsanforderungen](#qualitätsanforderungen)
+
 > Abgestimmter fachlicher Soll-Zustand. Der Implementierungsstand ist getrennt in [Kapitel 4](04-verification.md) beschrieben.
 
 ## Plattform und Funktionsumfang
