@@ -138,7 +138,7 @@
 
 ### 3.3.4 Ignorierter Betrag
 
-- **MINSPLIT-REQ-028:** Die Übersicht muss unterscheiden zwischen **tatsächliche Gesamtausgaben** `T` und **verrechenbare Gesamtausgaben** `V`. Sind `r>0` Cent ignoriert, erscheint beispielsweise:
+- **MINSPLIT-REQ-028:** Die Übersicht muss zwischen den **tatsächlichen Gesamtausgaben** `T` und den **verrechenbaren Gesamtausgaben** `V` unterscheiden. Sind `r>0` Cent ignoriert, erscheint beispielsweise:
 
 > 0,02 € können nicht gleichmäßig auf 5 Teilnehmer aufgeteilt werden und werden nicht durch Ausgleichszahlungen berücksichtigt. Ben trägt 0,02 € aus seiner zuletzt erfassten Ausgabe selbst.
 
