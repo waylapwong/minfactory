@@ -1,5 +1,9 @@
 # 4. Verifikation
 
+## Inhaltsverzeichnis
+
+- [4.1 Accountbezogene Prüffälle](#41-accountbezogene-prüffälle)
+
 Die folgenden fachlichen Prüffälle definieren erwartetes Verhalten des Zielprodukts. Sie sind keine Aussage über bereits ausgeführte Tests. Anforderungen: [Kapitel 3](03-specific-requirements.md).
 
 | ID   | Bezug    | Szenario                                                                                      | Erwartung                                                                                                                                |
@@ -61,7 +65,7 @@ Die folgenden fachlichen Prüffälle definieren erwartetes Verhalten des Zielpro
 | V-55 | MP-12    | Wiederherstellung scheitert, nur einige Platzierungen sind zuverlässig                        | Fehlerbedingter Abbruch, verlässliche Platzierungen sichtbar, fehlende Angaben als nicht verfügbar, kein Gewinner                        |
 | V-56 | MP-03    | Dealer-Ziehung vor erster Hand                                                                | Blind-Timer und aktive Turnierzeit beginnen erst mit erster Pokerhand                                                                    |
 
-## Accountbezogene Prüffälle
+## 4.1 Accountbezogene Prüffälle
 
 - Optionalen Anzeigenamen übernehmen; fehlenden oder belegten Namen lokal wählen; Avatar ausschließlich in minPoker wählen.
 - Account eines Erstellers mit wartenden, laufenden und beendeten Partien löschen: Alle eigenen Partien und Links werden ungültig. Fremde Partien behalten zulässige Teilnahme- und Ergebnisdaten ohne Accountzuordnung.
