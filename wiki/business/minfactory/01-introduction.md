@@ -1,25 +1,25 @@
 # 1. Einleitung
 
-## minFactory | Home
+## Ziel und Geltungsbereich
 
-#### 1. Allgemeines
+minFactory ist eine browserbasierte Plattform für eigenständige Mini-Anwendungen (minApps). Unter dem Leitgedanken „Minimales Design, maximale Wirkung“ bietet sie nützliche Werkzeuge und Spiele mit geringem Einstiegsaufwand. minGames sind Spiele, minTools Werkzeuge. Die Plattform stellt gemeinsame Navigation, Katalog, Accounts, Zugriffsregeln und Standards bereit; fachliche Besonderheiten stehen in den jeweiligen minApp-Spezifikationen.
 
-`minFactory` ist eine Plattform für Mini-Anwendungen (sog. `minApps`).
+Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie trifft keine Aussage über den vollständigen Lieferumfang einer einzelnen Version. Datenschutz und Informationssicherheit werden separat behandelt.
 
-#### 2. minApps
+## Zielgruppen
 
-`minApps` sind Mini-Anwendungen, die auf der `minFactory` Plattform laufen.
+Die Plattform richtet sich an ein allgemeines Publikum ohne vorausgesetzte Fachkenntnisse. Es gibt keine allgemeine fachliche Alters- oder geografische Beschränkung; rechtliche und minApp-spezifische Anforderungen bleiben maßgeblich.
 
-##### 2.1 minGames
+## Rollen
 
-`minGames` sind Mini-Spiele, die auf der `minFactory` Plattform laufen.
+| Rolle | Bedeutung |
+| --- | --- |
+| Guest | Nicht angemeldete Person oder angemeldeter Accountinhaber mit unbestätigter E-Mail-Adresse. |
+| User | Angemeldeter Accountinhaber mit bestätigter E-Mail-Adresse. |
+| Admin | Angemeldeter privilegierter Accountinhaber für Betrieb und Erprobung. |
 
-##### 2.2 minTools
+Admin erbt User-Berechtigungen, User erbt Guest-Berechtigungen. Anmeldestatus und Plattformrolle sind getrennte Eigenschaften. minApp-Rollen und Ressourcenberechtigungen ergänzen die Plattformrolle, ersetzen sie aber nicht.
 
-`minTools` sind Mini-Tools, die auf der `minFactory` Plattform laufen.
+## Abgrenzung
 
-#### 3. Features
-
-##### 3.1 User Accounts
-
-User können Accounts einrichten. User Accounts werden für personalisierte Anwendungen und Tools benötigt.
+Die verbindlichen Anforderungen stehen in [Kapitel 3](03-specific-requirements.md), die Prüfgrundlage in [Kapitel 4](04-verification.md). Gestaltung und technische Realisierung sind Gegenstand von minDesign beziehungsweise arc42.
