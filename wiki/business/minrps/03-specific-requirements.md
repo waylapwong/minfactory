@@ -65,7 +65,7 @@
 
 ### 3.2.3 Fehlgeschlagene Aktionen
 
-- **MINRPS-REQ-017:** Bei vorübergehend fehlgeschlagenen Spielaktionen bleibt der Nutzer im Spiel und erhält einen Fehlerhinweis. Eine weiterhin zulässige Aktion kann manuell wiederholt werden; automatische Wiederholungen sind nicht vorgesehen. Bereits angenommene Spielzüge dürfen nicht nochmals gewertet werden. Der aktuelle gültige Zustand ist vor einer Wiederholung maßgeblich.
+- **MINRPS-REQ-017:** Bei vorübergehend fehlgeschlagenen Spielaktionen bleibt der Nutzer im Spiel und erhält einen Fehlerhinweis. Eine weiterhin zulässige Aktion kann manuell wiederholt werden; automatische Wiederholungen sind nicht vorgesehen. Bereits angenommene Spielzüge dürfen nicht nochmals gewertet werden. Der aktuelle gültige Zustand ist vor einer Wiederholung maßgeblich. Bei unklarem Ausgang eines Multiplayer-Commands oder einem Versionskonflikt muss ein Hinweis erscheinen; weitere mutierende Aktionen bleiben bis zur erfolgreichen, ausdrücklich ausgelösten Aktualisierung gesperrt. Reguläre Echtzeit-Updates bleiben sichtbar, ersetzen diese Klärung jedoch nicht. Verlassen bleibt möglich.
 
 - **MINRPS-REQ-018:** Bei einem eindeutig nicht angenommenen Spielzug werden Auswahl und Bestätigung in derselben noch laufenden Runde wieder freigegeben; die gewählte Geste bleibt erhalten. Ein vorübergehender Fehler allein löscht keine Ergebnishistorie. Besondere Verbindungsfehler werden gemäß den jeweiligen Spielmodusregeln behandelt.
 
@@ -105,7 +105,7 @@
 
 - **MINRPS-REQ-037:** Jeder Nutzer darf ausschließlich ein vollständig leeres Spiel löschen (kein Spieler und kein Zuschauer). Die Löschaktion wird nur bei Spielen angezeigt, die nach dem zuletzt geladenen Zustand vollständig leer sind.
 - **MINRPS-REQ-038:** Die Löschung erfordert eine Sicherheitsabfrage und ist unwiderruflich. Abbrechen lässt das Spiel unverändert.
-- **MINRPS-REQ-039:** Auch zum Zeitpunkt der tatsächlichen Löschung muss das Spiel existieren und vollständig leer sein. Betreten und Löschen dürfen nicht zu einer Teilnahme an einem bereits gelöschten Spiel führen. Konkurrierende Änderungen mit fachlichem Konfliktpotenzial unterliegen der [Versionsprüfung der Plattform](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz).
+- **MINRPS-REQ-039:** Auch zum Zeitpunkt der tatsächlichen Löschung muss das Spiel existieren und vollständig leer sein. Betreten und Löschen dürfen nicht zu einer Teilnahme an einem bereits gelöschten Spiel führen. Löschung und konkurrierende Änderungen des Multiplayer-Spielzustands (insbesondere Platzwahl, Platzfreigabe und Spielzug) unterliegen der [Versionsprüfung der Plattform](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Die erste erfolgreiche Änderung auf Basis eines aktuellen Spielstands gewinnt; weitere Änderungen auf Basis desselben veralteten Stands werden ohne Mutation abgelehnt.
 - **MINRPS-REQ-040:** Nach Löschung ist der Name wieder verfügbar; der alte Link bleibt ungültig.
 - **MINRPS-REQ-041:** Nach eigener erfolgreicher Löschung wird nur der betroffene Eintrag aus der Spielübersicht entfernt.
 - **MINRPS-REQ-042:** Ist das Spiel inzwischen belegt, wird die Löschung abgelehnt. Der Nutzer erhält einen Fehlerhinweis und der betroffene Eintrag wird anhand seines tatsächlichen Zustands aktualisiert.
@@ -154,7 +154,7 @@
 - **MINRPS-REQ-058:** Es gibt genau zwei gleichwertige Spielerplätze und fachlich unbegrenzt viele Zuschauer. Zuschauer dürfen das Geschehen verfolgen und freie Plätze einnehmen, aber keine Spielzüge abgeben.
 - **MINRPS-REQ-059:** Ein Zuschauer wählt einen beliebigen freien Spielerplatz. Es ist keine Namenseingabe erforderlich. Die Spieler heißen ausschließlich Spieler 1 und Spieler 2.
 - **MINRPS-REQ-060:** Ein Teilnehmer kann höchstens einen Spielerplatz belegen; Spieler werden nicht gleichzeitig als Zuschauer gezählt.
-- **MINRPS-REQ-061:** Bei konkurrierender Platzwahl darf nur ein Teilnehmer den Platz erhalten. Der andere bleibt Zuschauer und erhält einen Hinweis.
+- **MINRPS-REQ-061:** Bei konkurrierender Platzwahl darf nur ein Teilnehmer den Platz erhalten. Der andere bleibt Zuschauer und erhält einen Hinweis. Auch konkurrierende Spielzugbestätigungen auf derselben veralteten Spielversion werden abgelehnt; nach ausdrücklicher Aktualisierung kann der noch zulässige Zug erneut bestätigt werden. Eine noch gültige lokale Gestenauswahl bleibt erhalten.
 - **MINRPS-REQ-062:** Ein Spieler kann jederzeit seinen Platz mit Sicherheitsabfrage freigeben und bleibt anschließend Zuschauer. Abbrechen verwirft die beabsichtigte Freigabe. Ein direkter Wechsel zwischen Spielerplätzen ist nicht vorgesehen; er erfolgt über die Zuschauerrolle.
 - **MINRPS-REQ-063:** Jeder Browser-Tab nimmt unabhängig teil. Mehrfachteilnahme am selben oder an unterschiedlichen Spielen und Spielen gegen sich selbst sind zulässig. Eine tab- oder geräteübergreifende Identitätsprüfung ist nicht vorgesehen.
 - **MINRPS-REQ-064:** Es gibt keine Ersteller-, Moderator- oder sonstige Sonderrolle. Teilnehmer dürfen andere Teilnehmer weder entfernen noch deren Plätze freigeben. Solange die Verbindung besteht, werden Spieler oder Zuschauer nicht wegen Inaktivität entfernt.
@@ -187,7 +187,7 @@
 
 ### 3.6.4 Darstellung und Aktualisierung
 
-- **MINRPS-REQ-076:** Alle Teilnehmer erhalten innerhalb des Spiels automatisch in Echtzeit den für ihre Rolle zulässigen aktuellen Zustand: Spielerbelegung, Zuschaueranzahl, Spielbereitschaft, Bestätigungsstatus, aufgedeckte Gesten, Ergebnis, Historie und Rundenübergänge. Ein manueller Aktualisierungsschritt ist nicht erforderlich.
+- **MINRPS-REQ-076:** Alle Teilnehmer erhalten innerhalb des Spiels automatisch in Echtzeit den für ihre Rolle zulässigen aktuellen Zustand: Spielerbelegung, Zuschaueranzahl, Spielbereitschaft, Bestätigungsstatus, aufgedeckte Gesten, Ergebnis, Historie und Rundenübergänge. Im regulären Betrieb ist kein manueller Aktualisierungsschritt erforderlich; bei unklarem Aktionsausgang oder Versionskonflikt gilt MINRPS-REQ-017.
 
 - **MINRPS-REQ-077:** Zuschauer sehen Spieler 1 links und Spieler 2 rechts. Spieler sehen sich selbst links und ihren Gegner rechts, jeweils mit unveränderter nummerierter Spielerbezeichnung; der eigene Platz wird eindeutig gekennzeichnet (z. B. Spieler 2 (Du)). Spieler erhalten Ergebnisse aus eigener Perspektive, Zuschauer neutral nach Gewinnerplatz bzw. Unentschieden.
 
