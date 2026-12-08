@@ -125,6 +125,7 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 ### Allgemeine Patterns
 
 - Unit-Tests liegen neben den getesteten Quelldateien als `*.spec.ts`.
+- Im `models/`-Verzeichnis liegen Tests nur für `domains/`; DTOs, Entities, Enums und Payloads sind Datencontainer und erhalten keine eigenen Tests.
 - Test-Doubles liegen in den bestehenden feature-spezifischen beziehungsweise gemeinsamen `mocks/`-Verzeichnissen.
 - Frontend- und Backend-Mocks verwenden Vitest-Mocks (`vi.fn()`).
 - Mutable Mock-Zustände und Spy-Aufrufhistorien vor Tests zurücksetzen, damit Tests unabhängig voneinander bleiben.
