@@ -14,4 +14,4 @@ minDesign bündelt die gemeinsamen Gestaltungsgrundlagen und Interaktionsregeln 
 
 Die [fachliche Dokumentation](../business/README.md) beschreibt Anforderungen und Nutzerfunktionen. Die [technische Dokumentation](../technical/README.md) beschreibt Architektur und Umsetzung. minDesign legt künftig die übergreifenden visuellen, interaktiven und textlichen UI-Vorgaben fest. Gemeinsame Designregeln werden hier einmal dokumentiert; andere Dokumentationen verweisen bei Bedarf darauf.
 
-[Dokumentationskonventionen](../documentation-conventions.md)
+[Dokumentationskonventionen](../../AGENTS.md#dokumentation)
