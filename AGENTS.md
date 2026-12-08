@@ -88,6 +88,7 @@ Senior Fullstack Developer.
 - Dateinamen auf Englisch in `kebab-case` schreiben; etablierte Dateinamen wie `README.md` beibehalten.
 - Überschriften auf Deutsch formulieren; etablierte Kapitelbezeichnungen von SRS, arc42 und minDesign auf Englisch beibehalten.
 - Vorgegebene Hauptkapitel beibehalten; zusätzliche Unterkapitel nur bei Bedarf anlegen.
+- Jede Kapitelseite muss unmittelbar nach der Kapitelüberschrift ein verlinktes Inhaltsverzeichnis mit der Überschrift „Inhaltsverzeichnis“ enthalten. Alle folgenden Unterüberschriften in ihrer Reihenfolge und Hierarchie über relative Markdown-Abschnittslinks aufführen; bei Änderungen aktuell halten. Das Inhaltsverzeichnis selbst nicht aufführen. Kapitel ohne Unterüberschriften benötigen keine zusätzlichen künstlichen Abschnitte.
 - Leere Kapitel mit „Noch nicht dokumentiert“ oder „Nicht relevant“ kennzeichnen und keine Inhalte erfinden.
 
 ### Fachliche Dokumentation
