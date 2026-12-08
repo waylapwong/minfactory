@@ -1,5 +1,12 @@
 # 1. Einleitung
 
+## Inhaltsverzeichnis
+
+- [Ziel und Geltungsbereich](#ziel-und-geltungsbereich)
+- [Zielgruppen](#zielgruppen)
+- [Rollen](#rollen)
+- [Abgrenzung](#abgrenzung)
+
 ## Ziel und Geltungsbereich
 
 minFactory ist eine browserbasierte Plattform für eigenständige Mini-Anwendungen (minApps). Unter dem Leitgedanken „Minimales Design, maximale Wirkung“ bietet sie nützliche Werkzeuge und Spiele mit geringem Einstiegsaufwand. minGames sind Spiele, minTools Werkzeuge. Die Plattform stellt gemeinsame Navigation, Katalog, Accounts, Zugriffsregeln und Standards bereit; fachliche Besonderheiten stehen in den jeweiligen minApp-Spezifikationen.
