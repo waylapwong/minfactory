@@ -10,13 +10,13 @@ minRPS bietet Singleplayer gegen den Computergegner minRobo und öffentliche Mul
 
 ## Begriffe
 
-| Begriff | Bedeutung |
-| --- | --- |
-| Nutzer | Person, die minRPS verwendet. |
-| Multiplayer-Spiel | Öffentlich zugängliches, benanntes Spiel mit eigener dauerhafter Identität und zwei Spielerplätzen. |
-| Teilnehmer | Eigenständige Teilnahme an einem Multiplayer-Spiel, insbesondere pro Browser-Tab. |
-| Spieler | Teilnehmer, der einen der beiden Spielerplätze belegt; im Singleplayer die menschliche oder computergesteuerte Spielpartei. |
-| Zuschauer | Teilnehmer ohne Spielerplatz. |
-| Begegnung | Zeitraum, in dem dieselben zwei Teilnehmer die beiden Spielerplätze belegen; im Singleplayer die aktuelle Spielansicht. |
-| Runde | Ein Durchlauf von Gestenauswahl bis Ergebnisermittlung oder Abbruch. |
-| Vollständig leer | Kein Spielerplatz belegt und kein Zuschauer anwesend. |
+| Begriff           | Bedeutung                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Nutzer            | Person, die minRPS verwendet.                                                                                               |
+| Multiplayer-Spiel | Öffentlich zugängliches, benanntes Spiel mit eigener dauerhafter Identität und zwei Spielerplätzen.                         |
+| Teilnehmer        | Eigenständige Teilnahme an einem Multiplayer-Spiel, insbesondere pro Browser-Tab.                                           |
+| Spieler           | Teilnehmer, der einen der beiden Spielerplätze belegt; im Singleplayer die menschliche oder computergesteuerte Spielpartei. |
+| Zuschauer         | Teilnehmer ohne Spielerplatz.                                                                                               |
+| Begegnung         | Zeitraum, in dem dieselben zwei Teilnehmer die beiden Spielerplätze belegen; im Singleplayer die aktuelle Spielansicht.     |
+| Runde             | Ein Durchlauf von Gestenauswahl bis Ergebnisermittlung oder Abbruch.                                                        |
+| Vollständig leer  | Kein Spielerplatz belegt und kein Zuschauer anwesend.                                                                       |

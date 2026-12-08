@@ -16,11 +16,11 @@ Dieses Kapitel beschreibt ausschließlich den abgestimmten fachlichen Soll-Zusta
 
 ### Spielregeln
 
-| Geste | Gewinnt gegen | Verliert gegen |
-| --- | --- | --- |
-| Schere | Papier | Stein |
-| Stein | Schere | Papier |
-| Papier | Stein | Schere |
+| Geste  | Gewinnt gegen | Verliert gegen |
+| ------ | ------------- | -------------- |
+| Schere | Papier        | Stein          |
+| Stein  | Schere        | Papier         |
+| Papier | Stein         | Schere         |
 
 Identische Gesten ergeben ein Unentschieden. Eine abgeschlossene Runde hat genau ein Ergebnis: Sieg einer Spielpartei oder Unentschieden.
 
@@ -98,11 +98,11 @@ Die primäre Sortierung ist 1/2, anschließend 0/2 und zuletzt 2/2 Spieler. Inne
 
 Die Namenssuche unterstützt Teilübereinstimmungen unabhängig von Groß- und Kleinschreibung. Es kann gleichzeitig höchstens einer der folgenden Filter aktiv sein:
 
-| Filter | Bedingung |
-| --- | --- |
-| Freie Spielerplätze | 0/2 oder 1/2 Spieler |
-| Vollständig belegt | 2/2 Spieler |
-| Vollständig leer | 0/2 Spieler und 0 Zuschauer |
+| Filter              | Bedingung                   |
+| ------------------- | --------------------------- |
+| Freie Spielerplätze | 0/2 oder 1/2 Spieler        |
+| Vollständig belegt  | 2/2 Spieler                 |
+| Vollständig leer    | 0/2 Spieler und 0 Zuschauer |
 
 Ohne Filter werden alle Spiele berücksichtigt. Bei kombinierter Suche und Filter müssen beide Bedingungen erfüllt sein. Suche, Filter und Sortierung beziehen sich auf den zuletzt geladenen Stand einschließlich aktionsbezogener Änderungen.
 
@@ -131,11 +131,11 @@ Suchbegriff und Filter bleiben innerhalb des Multiplayer-Bereichs einschließlic
 
 ### Spielzustände
 
-| Zustand | Voraussetzung | Zulässige spielbezogene Aktionen |
-| --- | --- | --- |
-| Wartezustand | Weniger als zwei Spielerplätze belegt | Freie Plätze einnehmen oder eigenen Platz freigeben; keine Gestenauswahl oder Spielzugbestätigung |
-| Laufende Runde | Beide Plätze belegt | Eigene Geste auswählen und einmal bestätigen, solange noch nicht bestätigt; eigenen Platz freigeben |
-| Ergebnisanzeige | Beide gültigen Spielzüge bestätigt | Ergebnis betrachten; eigenen Platz freigeben; keine neuen Spielzüge |
+| Zustand         | Voraussetzung                         | Zulässige spielbezogene Aktionen                                                                    |
+| --------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Wartezustand    | Weniger als zwei Spielerplätze belegt | Freie Plätze einnehmen oder eigenen Platz freigeben; keine Gestenauswahl oder Spielzugbestätigung   |
+| Laufende Runde  | Beide Plätze belegt                   | Eigene Geste auswählen und einmal bestätigen, solange noch nicht bestätigt; eigenen Platz freigeben |
+| Ergebnisanzeige | Beide gültigen Spielzüge bestätigt    | Ergebnis betrachten; eigenen Platz freigeben; keine neuen Spielzüge                                 |
 
 Zuschauer können das Spiel in allen Zuständen betreten oder verlassen; alle Teilnehmer können es gemäß den Navigationsregeln verlassen. Vollständig leer ist eine Belegungseigenschaft des Wartezustands, kein zusätzlicher Rundenzustand.
 

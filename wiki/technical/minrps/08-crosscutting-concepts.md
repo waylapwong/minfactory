@@ -63,13 +63,13 @@ Plattformweite Schutzmechanismen nutzen, keine minRPS-spezifischen Rate-Limits d
 
 Ausschließlich automatisierte Unit-Tests mit vorhandenen Vitest-/Angular-TestBed- bzw. NestJS-TestingModule-Konventionen und zentralen Mocks. Keine zusätzliche Integrations-, API- oder E2E-Testinfrastruktur. Getrennte Socket-Vertragstypen mit isolierten Tests anhand konsistenter Fixtures an den Mapper-/Adapter-Grenzen prüfen; der Backend-Vertrag ist maßgeblich. Solche Tests beweisen keine vollständige Transportkompatibilität.
 
-| Prüffokus | Nachweis |
-| --- | --- |
-| Neun Gestenkombinationen und kontrollierter Zufall | Domain-/Service-Unit-Tests |
-| Phase, Rolle, konkurrierende und doppelte Commands, veraltete Timer | Domain-/Service-Unit-Tests mit kontrollierter Zeit und Mocks |
-| Projektion aus jeder Rolle einschließlich unvollständiger Runde | Projektions- und Gateway-Unit-Tests |
-| ACK, Sync, Timeout, alte Antworten, Lifecycle | Service-/Repository-/Gateway-Unit-Tests |
-| Suche, Filter, Sortierung, Cache und Sperren | Frontend-Service-Unit-Tests |
-| Join/Lösch-Race, echte DB-Eindeutigkeit und Migration, Socket-Verträge über reale Clients, Browsernavigation, Neustart | Manuelle bausteinübergreifende Prüfung |
+| Prüffokus                                                                                                              | Nachweis                                                     |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Neun Gestenkombinationen und kontrollierter Zufall                                                                     | Domain-/Service-Unit-Tests                                   |
+| Phase, Rolle, konkurrierende und doppelte Commands, veraltete Timer                                                    | Domain-/Service-Unit-Tests mit kontrollierter Zeit und Mocks |
+| Projektion aus jeder Rolle einschließlich unvollständiger Runde                                                        | Projektions- und Gateway-Unit-Tests                          |
+| ACK, Sync, Timeout, alte Antworten, Lifecycle                                                                          | Service-/Repository-/Gateway-Unit-Tests                      |
+| Suche, Filter, Sortierung, Cache und Sperren                                                                           | Frontend-Service-Unit-Tests                                  |
+| Join/Lösch-Race, echte DB-Eindeutigkeit und Migration, Socket-Verträge über reale Clients, Browsernavigation, Neustart | Manuelle bausteinübergreifende Prüfung                       |
 
 Migrationen entsprechend AGENTS.md manuell verifizieren, keine Migrations-Spec-Dateien. Die manuellen Prüfszenarien ergänzen die [fachliche Verifikation](../../business/minrps/04-verification.md); sie sind Zielprüfungen, keine bereits ausgeführten Tests.
