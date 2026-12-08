@@ -4,7 +4,7 @@ Die folgenden fachlichen Prüffälle definieren erwartetes Verhalten des Zielpro
 
 | ID   | Bezug    | Szenario                                                                                      | Erwartung                                                                                                                                |
 | ---- | -------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| V-01 | MP-01    | Gast öffnet Übersicht und tritt bei; versucht Erstellung                                      | Übersicht und Beitritt erlaubt; Erstellung nur mit Account                                                                               |
+| V-01 | MP-01    | Gast öffnet Übersicht und tritt bei; versucht Erstellung                                      | Übersicht und Beitritt erlaubt; Erstellung nur als User oder Admin                                                                               |
 | V-02 | MP-01    | Ersteller spielt in A und verwaltet B                                                         | Verwaltung erlaubt, zusätzliche Teilnahme nicht                                                                                          |
 | V-03 | MP-01    | Namen mit 1, 64, 0 und 65 Zeichen; Alice/alice                                                | 1/64 gültig, 0/65 ungültig; Dublette abgelehnt                                                                                           |
 | V-04 | MP-01    | Gleicher Avatar, zweite Verbindung, verlorene Gastidentität                                   | Avatar erlaubt; neueste Verbindung maßgeblich; keine Sitzübernahme ohne Identität                                                        |
@@ -60,3 +60,8 @@ Die folgenden fachlichen Prüffälle definieren erwartetes Verhalten des Zielpro
 | V-54 | MP-10    | Anzeige auf BB umgeschaltet; direkte Eingabe 352 Chips                                        | Eingabeeinheit bleibt Chips; genau 352 Chips als gewählter Gesamteinsatz, sofern zulässig                                                |
 | V-55 | MP-12    | Wiederherstellung scheitert, nur einige Platzierungen sind zuverlässig                        | Fehlerbedingter Abbruch, verlässliche Platzierungen sichtbar, fehlende Angaben als nicht verfügbar, kein Gewinner                        |
 | V-56 | MP-03    | Dealer-Ziehung vor erster Hand                                                                | Blind-Timer und aktive Turnierzeit beginnen erst mit erster Pokerhand                                                                    |
+
+## Accountbezogene Prüffälle
+
+- Optionalen Anzeigenamen übernehmen; fehlenden oder belegten Namen lokal wählen; Avatar ausschließlich in minPoker wählen.
+- Account eines Erstellers mit wartenden, laufenden und beendeten Partien löschen: Alle eigenen Partien und Links werden ungültig. Fremde Partien behalten zulässige Teilnahme- und Ergebnisdaten ohne Accountzuordnung.
