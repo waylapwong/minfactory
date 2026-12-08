@@ -17,4 +17,4 @@ Architekturdokumentationen (arc42).
 - [minAdvent](minadvent/README.md)
 - [minSplit](minsplit/README.md)
 
-[Dokumentationskonventionen](../documentation-conventions.md)
+[Dokumentationskonventionen](../../AGENTS.md#dokumentation)
