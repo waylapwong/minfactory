@@ -2,10 +2,10 @@
 
 ## Inhaltsverzeichnis
 
-- [Normative und projektinterne Grundlagen](#normative-und-projektinterne-grundlagen)
-- [Produktspezifikationen](#produktspezifikationen)
+- [2.1 Normative und projektinterne Grundlagen](#21-normative-und-projektinterne-grundlagen)
+- [2.2 Produktspezifikationen](#22-produktspezifikationen)
 
-## Normative und projektinterne Grundlagen
+## 2.1 Normative und projektinterne Grundlagen
 
 - [ISO/IEC/IEEE 29148 – Requirements engineering](https://www.iso.org/standard/72089.html)
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
@@ -13,7 +13,7 @@
 - [minDesign](../../design/README.md)
 - [Technische Plattformdokumentation](../../technical/minfactory/README.md)
 
-## Produktspezifikationen
+## 2.2 Produktspezifikationen
 
 - [minPoker](../minpoker/README.md)
 - [minRPG](../minrpg/README.md)
