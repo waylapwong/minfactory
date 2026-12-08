@@ -2,22 +2,22 @@
 
 ## Inhaltsverzeichnis
 
-- [Ziel und Geltungsbereich](#ziel-und-geltungsbereich)
-- [Zielgruppen](#zielgruppen)
-- [Rollen](#rollen)
-- [Abgrenzung](#abgrenzung)
+- [1.1 Ziel und Geltungsbereich](#11-ziel-und-geltungsbereich)
+- [1.2 Zielgruppen](#12-zielgruppen)
+- [1.3 Rollen](#13-rollen)
+- [1.4 Abgrenzung](#14-abgrenzung)
 
-## Ziel und Geltungsbereich
+## 1.1 Ziel und Geltungsbereich
 
 minFactory ist eine browserbasierte Plattform für eigenständige Mini-Anwendungen (minApps). Unter dem Leitgedanken „Minimales Design, maximale Wirkung“ bietet sie nützliche Werkzeuge und Spiele mit geringem Einstiegsaufwand. minGames sind Spiele, minTools Werkzeuge. Die Plattform stellt gemeinsame Navigation, Katalog, Accounts, Zugriffsregeln und Standards bereit; fachliche Besonderheiten stehen in den jeweiligen minApp-Spezifikationen.
 
 Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie trifft keine Aussage über den vollständigen Lieferumfang einer einzelnen Version. Datenschutz und Informationssicherheit werden separat behandelt.
 
-## Zielgruppen
+## 1.2 Zielgruppen
 
 Die Plattform richtet sich an ein allgemeines Publikum ohne vorausgesetzte Fachkenntnisse. Es gibt keine allgemeine fachliche Alters- oder geografische Beschränkung; rechtliche und minApp-spezifische Anforderungen bleiben maßgeblich.
 
-## Rollen
+## 1.3 Rollen
 
 | Rolle | Bedeutung |
 | --- | --- |
@@ -27,6 +27,6 @@ Die Plattform richtet sich an ein allgemeines Publikum ohne vorausgesetzte Fachk
 
 Admin erbt User-Berechtigungen, User erbt Guest-Berechtigungen. Anmeldestatus und Plattformrolle sind getrennte Eigenschaften. minApp-Rollen und Ressourcenberechtigungen ergänzen die Plattformrolle, ersetzen sie aber nicht.
 
-## Abgrenzung
+## 1.4 Abgrenzung
 
 Die verbindlichen Anforderungen stehen in [Kapitel 3](03-specific-requirements.md), die Prüfgrundlage in [Kapitel 4](04-verification.md). Gestaltung und technische Realisierung sind Gegenstand von minDesign beziehungsweise arc42.
