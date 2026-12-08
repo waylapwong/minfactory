@@ -1,12 +1,14 @@
 # 3. Spezifische Anforderungen
 
+Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md).
+
 ## minAdvent | Kalender und Lebenszyklus
 
 > **Geplanter Soll-Zustand v1.0.0.** [Zur Übersicht](README.md)
 
 #### 1. Erstellen und Kalenderjahr
 
-Der Ersteller legt über ein Formular einen Kalender mit **Kalendertitel**, **Empfängername** und **Kalenderjahr** an. Das Jahr ist ein Pflichtfeld, mit dem aktuellen Jahr vorbelegt und darf bewusst in der Vergangenheit oder Zukunft liegen. Nach dem Anlegen ist es **unveränderlich**: Eine falsche Jahreswahl erfordert das Löschen und Neuanlegen des Kalenders. Titel und Empfängername können während der bearbeitbaren Lebensphase separat geändert werden. Pro Ersteller sind beliebig viele Kalender erlaubt, jeweils mit genau **24 Türchen (1–24)**. Alle beginnen leer.
+User und Admins dürfen als Ersteller gemäß [Plattformrollen](../minfactory/03-specific-requirements.md#32-rollen-und-zugriff) eigene Kalender verwalten. Der Ersteller legt über ein Formular einen Kalender mit **Kalendertitel**, **Empfängername** und **Kalenderjahr** an. Das Jahr ist ein Pflichtfeld, mit dem aktuellen Jahr vorbelegt und darf bewusst in der Vergangenheit oder Zukunft liegen. Nach dem Anlegen ist es **unveränderlich**: Eine falsche Jahreswahl erfordert das Löschen und Neuanlegen des Kalenders. Titel und Empfängername können während der bearbeitbaren Lebensphase separat geändert werden. Pro Ersteller sind beliebig viele Kalender erlaubt, jeweils mit genau **24 Türchen (1–24)**. Alle beginnen leer.
 
 Alle Regeln für Dezember und Türchen beziehen sich auf das **gewählte Kalenderjahr**, nicht automatisch auf das laufende Jahr; die relevante Zeitzone ist `Europe/Berlin`.
 
@@ -65,7 +67,7 @@ Im Status `ARCHIVED` bleiben Freigabelink und Türchenzustände unverändert. Em
 
 #### 7. Löschen
 
-Eigene Kalender können in jedem Status nach Sicherheitsabfrage **vollständig und unwiderruflich** gelöscht werden; aktive Freigabelinks funktionieren danach nicht mehr. Beim Löschen eines minFactory-Accounts werden sämtliche zugehörigen minAdvent-Kalender, Türchen, Inhalte, Öffnungszeitpunkte und Freigabelinks entfernt. Gelöschte Kalender können nicht wiederhergestellt werden; das unterscheidet sich von der Wiederherstellung archivierter Kalender.
+Eigene Kalender können in jedem Status nach Sicherheitsabfrage **vollständig und unwiderruflich** gelöscht werden; aktive Freigabelinks funktionieren danach nicht mehr. Bei [Accountlöschung](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) werden alle eigenen Kalender einschließlich Türchen, Inhalten, Öffnungszeitpunkten, Reaktionen und Freigabelinks entfernt. Accountunabhängige Empfängeraktionen an fremden Kalendern bleiben nach deren fachlichen Regeln erhalten. Gelöschte Kalender können nicht wiederhergestellt werden; das unterscheidet sich von der Wiederherstellung archivierter Kalender.
 
 ---
 
