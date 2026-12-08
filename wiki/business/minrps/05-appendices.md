@@ -1,5 +1,10 @@
 # 5. Anhänge
 
+## Inhaltsverzeichnis
+
+- [5.1 Bewusst akzeptierte fachliche Einschränkungen](#51-bewusst-akzeptierte-fachliche-einschränkungen)
+- [5.2 Entscheidungsgrundlage](#52-entscheidungsgrundlage)
+
 ## 5.1 Bewusst akzeptierte fachliche Einschränkungen
 
 - Nicht aktive, aber verbundene Teilnehmer können Plätze dauerhaft blockieren. Andere Nutzer können sie nicht entfernen, jedoch andere Spiele wählen oder erstellen.
