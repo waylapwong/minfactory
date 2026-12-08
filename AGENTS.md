@@ -25,7 +25,7 @@ Senior Fullstack Developer.
 - Kein Overengineering.
 - Keine neuen Patterns oder Abstraktionen ohne klaren Mehrwert.
 - Implementierungen sollen für Junior-Developer nachvollziehbar sein.
-- Aufgaben, die maximal 2 Dateien betreffen und keine neue Datenstruktur, keine API-Änderung und keine neue Abhängigkeit erfordern, direkt umsetzen.
+- Kleine, fachlich eindeutige Änderungen direkt umsetzen. Bei größeren Änderungen zuerst Anforderungen, Auswirkungen und betroffene Bereiche prüfen; fachliche Unklarheiten klären.
 - Änderungen auf den angeforderten Umfang begrenzen.
 - Keine unnötigen Refactorings benachbarter Bereiche durchführen.
 - Keine Änderungen an generiertem Code.
@@ -62,13 +62,6 @@ Senior Fullstack Developer.
 - Diese Richtungsregel gilt für NestJS und analog für Angular-Modellgrenzen.
 - Ohne Persistenz-Entities keinen künstlichen Entity-Layer oder EntityMapper im Frontend anlegen.
 
-Referenzimplementierungen:
-
-- `server/src/features/minrps/mapper/`
-- `server/src/features/minpoker/mapper/`
-- `client/src/app/features/minrps/mapper/`
-- `client/src/app/features/minpoker/mapper/`
-
 ## Coding Conventions
 
 - Bestehende Naming Conventions und Dateistrukturen übernehmen.
@@ -100,9 +93,9 @@ Referenzimplementierungen:
 
 ### Runtime, Firebase und Authentifizierung
 
-- Für Angular 22 eine in `client/package.json` unterstützte Node.js-Version verwenden: `^22.22.3`, `^24.15.0` oder `^26.0.0`.
-- Vor dem lokalen Start die Firebase-Platzhalter in `client/src/environments/environment.ts` und `client/src/environments/environment.dev.ts` mit der Konfiguration des Firebase-Projekts ersetzen.
-- Backend-Requests nutzen den bestehenden Authentication-Interceptor, der den Firebase-ID-Token als `Authorization: Bearer <token>` ergänzt. Keine parallele manuelle Token-Behandlung einführen.
+- Eine laut `client/package.json` unterstützte Node.js-Version verwenden.
+- Für lokale Aufgaben mit Authentifizierung die Firebase-Konfiguration der verwendeten Umgebung bereitstellen.
+- Für authentifizierte Backend-Requests den bestehenden Authentication-Interceptor verwenden. Keine parallele manuelle Token-Behandlung einführen.
 
 ### UI und Styling
 
@@ -134,26 +127,12 @@ Referenzimplementierungen:
 
 ### Runtime, ESM und Migrationen
 
-- Das Backend benötigt Node.js `>=24.15.0 <25` und verwendet native ECMAScript Modules.
-- TypeScript 6 verwendet `module: "nodenext"`, `moduleResolution: "nodenext"` und `rootDir: "."`; der Build-Output liegt dadurch unter `server/dist/src/`.
-- Relative Imports in TypeScript-Quellen verwenden `.js`-Endungen. TypeORM-Relations verwenden `Relation<T>`, damit zyklische ESM-Imports nicht durch Decorator-Metadaten vorzeitig ausgewertet werden.
-- Firebase Admin über `firebase-admin/app` und `firebase-admin/auth` importieren, nicht über den CommonJS-Namespace.
-- Backend-Tests verwenden Vitest und SWC; NestJS-Decorator-Metadaten müssen für Dependency-Injection erhalten bleiben.
-- Die Anwendung führt beim Start keine Migrationen aus und synchronisiert kein Schema (`migrationsRun: false`, `synchronize: false`); `DB_SYNCHRONIZE` wird nicht verwendet. Schemaänderungen erfolgen explizit über TypeORM-Migrationsskripte.
-- TypeScript-Migrationsskripte verwenden den ESM-fähigen TypeORM-CLI-Loader und laden `server/.env`. `:dist`-Skripte verwenden kompiliertes JavaScript und erwarten Datenbankvariablen aus der Laufzeitumgebung.
-- Übliche Migrationsbefehle:
-
-  ```sh
-  npm --prefix server run migration:create -- src/core/migrations/Name
-  npm --prefix server run migration:generate -- src/core/migrations/Name
-  npm --prefix server run migration:show
-  npm --prefix server run migration:run
-  npm --prefix server run migration:revert
-  ```
-
-- Für eine neue Datenbank zuerst eine leere Datenbank samt Anwendungsbenutzer anlegen und anschließend die Umgebungsvariablen darauf konfigurieren. Vor jedem Migrationslauf das tatsächliche Ziel prüfen und `migration:show` ausführen.
-- `migration:show` und `migration:run` ausdrücklich ausführen und Tabellen sowie Migrationshistorie vor Datenimporten verifizieren. Die initiale Migrationsserie ist nur für eine leere Datenbank vorgesehen; sie darf nicht auf die alte Datenbank oder auf Datenbanken mit früherer MinAdvent-Migrationshistorie angewendet werden.
-- Beim Datenimport Benutzer vor abhängigen minPoker- und minAdvent-Datensätzen importieren. Bei Datenbankwechseln Tabellen und Migrationshistorie nach dem Import verifizieren; die alte Datenbank erst ablösen, wenn Export und Import überprüft wurden.
+- Eine laut `server/package.json` unterstützte Node.js-Version verwenden und die bestehende ESM- und TypeScript-Konfiguration beibehalten.
+- Relative Imports in TypeScript-Quellen mit `.js`-Endungen schreiben und bei TypeORM-Relationen die bestehende `Relation<T>`-Konvention beachten.
+- Bestehende ESM-kompatible Imports und NestJS-Decorator-Metadaten beibehalten.
+- Schemaänderungen ausschließlich über explizite TypeORM-Migrationen vornehmen; keine automatische Schema-Synchronisierung oder Migration beim Anwendungsstart aktivieren.
+- Vor Migrationsläufen Ziel-Datenbank und Migrationshistorie prüfen. Die vorhandenen Migrationsskripte verwenden und das Ergebnis verifizieren.
+- Vor Datenübernahmen das Zielschema und die Importreihenfolge prüfen. Bestehende Datenbanken erst nach verifiziertem Export und Import ablösen.
 
 ## Multiplayer
 
@@ -200,8 +179,8 @@ Referenzimplementierungen:
 - Bei Socket-Logik Registrierung, Deregistrierung und wiederholte Lifecycle-Aufrufe berücksichtigen.
 - Zufalls- oder zeitabhängiges Verhalten für deterministische Tests kontrollieren.
 - Flaky Tests und unnötige Abhängigkeiten von Ausführungsreihenfolgen vermeiden.
-- Keine zusätzlichen API-, Integrations-, Regressions- oder E2E-Tests ohne ausdrückliche Anforderung einführen.
-- Für Datenbankmigrationen keine Tests ergänzen; insbesondere keine `*.spec.ts`-Dateien im Migrationsverzeichnis ablegen, da TypeORM sie über die Migrations-Discovery laden kann.
+- Unit-Tests als Standard bevorzugen. Zusätzliche API-, Integrations-, Regressions- oder E2E-Tests nur bei ausdrücklicher Anforderung oder wenn ein relevantes Risiko mit Unit-Tests nicht ausreichend abgedeckt werden kann; die Ausnahme begründen.
+- Für Datenbankmigrationen standardmäßig keine separaten Unit-Tests ergänzen; bei begründetem Bedarf außerhalb des Migrationsverzeichnisses testen. Keine `*.spec.ts`-Dateien im Migrationsverzeichnis ablegen.
 
 ### Verifikation
 
@@ -211,7 +190,7 @@ Referenzimplementierungen:
   - Server: `npm run test:ci` im Verzeichnis `server/`.
 - Den Linter für geänderte Bereiche ausführen.
 - Geänderte Dateien entsprechend der bestehenden Prettier-Konfiguration formatieren.
-- `npm run check` führt auch `format:all` aus und kann Dateien verändern; den Befehl nicht als reine Read-only-Prüfung behandeln.
+- Vor Ausführung von Prüfskripten prüfen, ob sie Dateien verändern. Für reine Prüfungen nicht automatisch formatierende oder korrigierende Skripte verwenden.
 - Bei umfangreicheren Änderungen zusätzlich den betroffenen Build prüfen.
 - Fehlgeschlagene Tests oder Lint-Prüfungen beheben und erneut ausführen.
 - Falls Prüfungen nicht ausführbar sind, dies ausdrücklich angeben.
