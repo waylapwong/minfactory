@@ -3,7 +3,7 @@
 ## Technische und organisatorische Randbedingungen
 
 - Bestehendes Angular-/NestJS-Monorepo, TypeORM und relationale Datenbank; keine zweite Datenbank, kein zusätzlicher Broker und kein eigener Microservice ohne nachgewiesenen Bedarf.
-- Die Regeln aus [AGENTS.md](../../../AGENTS.md), das bestätigte Projektwissen aus [AGENTS_MEMORY.md](../../../AGENTS_MEMORY.md) und die [Dokumentationskonventionen](../../documentation-conventions.md) gelten.
+- Die Regeln aus [AGENTS.md](../../../AGENTS.md), das bestätigte Projektwissen aus [AGENTS_MEMORY.md](../../../AGENTS_MEMORY.md) und die [Dokumentationskonventionen](../../../AGENTS.md#dokumentation) gelten.
 - Clean Architecture, Feature-Isolation, bestehende Mapper-Richtungen und Dependency Injection werden fortgeführt. Domain Objects bleiben frei von Framework-, Transport- und Persistenzabhängigkeiten.
 - REST-Modelle werden über den bestehenden Swagger/OpenAPI-Prozess generiert; generierte Client-Dateien dürfen nicht manuell angepasst werden.
 - Socket.IO bleibt der Multiplayer-Transport. Authentifizierung und ressourcenbezogene Autorisierung erfolgen serverseitig; die bestehenden [Plattformkonzepte](../minfactory/08-crosscutting-concepts.md) sind zu berücksichtigen.
