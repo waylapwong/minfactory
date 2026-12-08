@@ -1,13 +1,13 @@
 # 3. Spezifische Anforderungen
 
-> Geplanter fachlicher Soll-Zustand. Übergreifende Anforderungen: [minFactory](../minfactory/README.md). Prüffälle: [Verifikation](04-verification.md). Begriffe und Vereinfachungen: [Anhänge](05-appendices.md).
+> Geplanter fachlicher Soll-Zustand. Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md). Prüffälle: [Verifikation](04-verification.md). Begriffe und Vereinfachungen: [Anhänge](05-appendices.md).
 
 ## MP-01 | Identität, Zugang und Rollen
 
-- Nur registrierte Benutzer dürfen Partien erstellen. Registrierte Benutzer und Gäste dürfen öffentliche Partien ohne zusätzliche Einladung finden, spielen und beobachten.
+- Partien erstellen und eigene Partien verwalten dürfen nur User und Admins gemäß [Plattformrollen](../minfactory/03-specific-requirements.md#32-rollen-und-zugriff). Öffentliche Partien dürfen auch Guests ohne zusätzliche Einladung finden, spielen und beobachten.
 - Ein Benutzer darf gleichzeitig nur an einer Partie teilnehmen (als Spieler oder Zuschauer). Er darf beliebig viele eigene Partien besitzen und verwalten; reine Verwaltungsfunktionen zählen nicht als Teilnahme.
 - Der Ersteller muss nicht mitspielen. Er behält seine Verwaltungsrechte auch nach Verlassen oder Ausscheiden.
-- Registrierte Benutzer erhalten ihren Accountnamen und Avatar als Vorgabe und dürfen diese für die Partie ändern. Gäste wählen Name und Avatar bei jeder neuen Partie selbst.
+- User und Admins können ihren optionalen plattformweiten Anzeigenamen als Vorgabe für den lokalen Teilnehmernamen verwenden. Fehlt dieser oder ist er bereits vergeben, wählen sie einen lokalen Namen. Guests wählen ihren Teilnehmernamen selbst. Alle Teilnehmer wählen einen Avatar aus der minPoker-Auswahl. Eine Profiländerung verändert laufende Teilnahmen nicht.
 - Spielernamen sind innerhalb der Partie ohne Unterscheidung der Groß-/Kleinschreibung eindeutig. Namen aus einem gestarteten Turnier ausgeschiedener Spieler bleiben bis zur Löschung reserviert. Ein vor dem Start entfernter und anschließend wieder zugelassener Teilnehmer darf seinen bisherigen Namen erneut verwenden, sofern er nicht anderweitig belegt ist. Spieler- und Turniername müssen jeweils 1–64 Zeichen enthalten.
 - Avatare werden aus einer festen Auswahl gewählt; mehrere Teilnehmer dürfen denselben Avatar verwenden.
 - Gastidentität und registrierter Account bleiben getrennt. Eine laufende Gastteilnahme kann nicht mit einem Account verknüpft werden.
@@ -117,7 +117,7 @@
 - Der Ersteller darf Teilnehmer entfernen und gesperrte Teilnehmer wieder zulassen. Er darf mehrere eigene Partien unabhängig verwalten. Freiwilliges Ausscheiden und Entfernen sind auch während einer Pause mit sofortiger Wirkung zulässig, vorbehaltlich der All-in-Ausnahme in MP-07. Wird dadurch das Turnierende erreicht, darf die laufende Hand zum regulären Abschluss abgewickelt und das Turnier unmittelbar beendet werden; andernfalls bleiben die Spielabläufe und Timer eingefroren.
 - Der Ersteller darf ein aktives oder pausiertes Turnier jederzeit nach Bestätigung der Unwiderruflichkeit sofort abbrechen. Eine laufende Hand wird annulliert; alle noch nicht zurückerstatteten Einsätze dieser Hand werden den jeweiligen Spielern zurückerstattet. Rückerstattungen an bereits ausgeschiedene Spieler werden ebenfalls aus dem Turnier entfernt; diese Spieler kehren nicht zurück und behalten ihre Platzierungen. Es erfolgt keine Gewinnerermittlung, weitere Kartenaufdeckung oder Potverteilung für die annullierte Hand. Bereits feststehende Turnierplatzierungen bleiben bestehen. Die Hand zählt nicht als abgeschlossen. Der Turnierabbruch kennt keinen Zwischenzustand und ist nicht rückgängig zu machen.
 - Regulär beendete und abgebrochene Turniere sind endgültig und schreibgeschützt. Ein weiteres Turnier am selben Tisch ist nicht möglich.
-- Nur der Ersteller darf eine wartende, beendete oder abgebrochene Partie nach ausdrücklicher Bestätigung des endgültigen Datenverlusts löschen. Die Partie einschließlich Summary wird dauerhaft unzugänglich; ihr Link ist ungültig.
+- Nur der Ersteller darf eine wartende, beendete oder abgebrochene Partie nach ausdrücklicher Bestätigung des endgültigen Datenverlusts manuell löschen. Die Partie einschließlich Summary wird dauerhaft unzugänglich; ihr Link ist ungültig. Bei [Accountlöschung](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) werden alle eigenen Partien unabhängig vom Zustand einschließlich laufender Turniere gelöscht. In fremden Partien wird die Accountzuordnung entfernt; fachliche Teilnahme- und Ergebnisdaten bleiben ohne personenbezogene Accountzuordnung gemäß den Partieregeln erhalten.
 
 ## MP-10 | Spielansicht und Interaktion
 
