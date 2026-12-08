@@ -66,22 +66,57 @@ Senior Fullstack Developer.
 
 ## Dokumentation
 
-- Vor Änderungen die relevante fachliche, technische und gestalterische Dokumentation prüfen.
-- Anforderungen, Architektur, Design System und Implementierung konsistent halten. Betroffene Dokumentation bei Änderungen aktualisieren und Widersprüche klären.
+### Allgemeine Regeln
+
+- Vor jeder Implementierung die relevante fachliche, technische und gestalterische Dokumentation prüfen und bei Bedarf aktualisieren.
+- Anforderungen, Architektur, Design System und Implementierung konsistent halten. Widersprüche melden und klären; den dokumentierten Soll-Zustand nicht eigenmächtig an den Code anpassen.
+- Fachliche Dokumentation beschreibt Anforderungen und Nutzerfunktionen, technische Dokumentation Architektur und Implementierung, das Design System visuelle, interaktive und textliche UI-Vorgaben.
+- Gemeinsame Aspekte bei minFactory dokumentieren; minApps beschreiben nur eigene Besonderheiten und verweisen auf die Plattform. Übergreifende UI-Vorgaben zentral in minDesign dokumentieren.
+- Überschneidungen durch Verweise statt doppelte Regeln auflösen.
+- Geplante Soll-Zustände eindeutig als geplant und nicht bereits implementiert kennzeichnen, insbesondere bei minAdvent und minSplit. Vorbereitende minDesign-Themenseiten nicht als verbindliche Designentscheidungen behandeln.
+- Veraltete Inhalte ersetzen oder entfernen; Git dient als Änderungshistorie.
+- Offizielle Dokumentationen, Standards und Primärquellen bevorzugen.
+- Bestehende Weiterleitungen migrierter Wiki-Dateien zur Linkkompatibilität erhalten.
+- GitHub-Issues und Milestones für Umsetzungsaufgaben und Releases verwenden; die Projektdokumentation nicht als Aufgabenprotokoll nutzen.
+
+### Sprache, Schreibstil und Struktur
+
+- Dokumentation auf Deutsch schreiben; technische Bezeichner, Dateinamen und Codebeispiele bleiben Englisch.
+- Sachlich, präzise und ergebnisorientiert formulieren. Fließtext kurz und kompakt halten; unnötige Einleitungen, Wiederholungen und Ausschmückungen vermeiden.
+- Fließtext für kurze Erläuterungen, Listen für Aufzählungen und Tabellen für strukturierte Vergleiche verwenden.
+- Geeignete Sachverhalte bevorzugt als Mermaid-Diagramm statt als Fließtext darstellen, insbesondere Architektur, Abläufe, Sequenzen, Zustände, Abhängigkeiten und Datenmodelle. Diagramme nur bei tatsächlichem Mehrwert einsetzen; ergänzenden Text auf notwendige Erläuterungen begrenzen.
+- Dateinamen auf Englisch in `kebab-case` schreiben; etablierte Dateinamen wie `README.md` beibehalten.
+- Überschriften auf Deutsch formulieren; etablierte Kapitelbezeichnungen von SRS, arc42 und minDesign auf Englisch beibehalten.
+- Vorgegebene Hauptkapitel beibehalten; zusätzliche Unterkapitel nur bei Bedarf anlegen.
+- Leere Kapitel mit „Noch nicht dokumentiert“ oder „Nicht relevant“ kennzeichnen und keine Inhalte erfinden.
+
+### Fachliche Dokumentation
+
 - Fachliche Dokumentation unter [wiki/business/](wiki/business/README.md) als SRS gemäß [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html) nach Produktfunktionen und fachlichen Anforderungen gliedern.
+- Jede fachliche Anforderung mit einer eindeutigen, dauerhaft gültigen ID versehen, beispielsweise `MINSPLIT-REQ-001`. IDs bei Änderungen beibehalten und nicht für andere Anforderungen wiederverwenden.
+- Verbindliche Anforderungen mit „muss“, Empfehlungen mit „sollte“ und optionale Anforderungen mit „kann“ formulieren.
+- Neben regulärem Verhalten auch Berechtigungen, Validierungen, Randfälle, Fehlerzustände und fachliche Zustandsübergänge dokumentieren, soweit relevant.
+- Anforderungen technikneutral beschreiben. Technische Details nur aufnehmen, wenn sie selbst eine fachliche Anforderung darstellen.
+
+### Technische Dokumentation
+
 - Technische Dokumentation unter [wiki/technical/](wiki/technical/README.md) nach den originalen zwölf [arc42-Kapiteln](https://arc42.org/overview) gliedern.
+- Architektur, Verantwortlichkeiten und Zusammenhänge erklären; den Quellcode nicht auf Klassen- oder Methodenebene nacherzählen.
+- Wesentliche Architekturentscheidungen als Architecture Decision Records (ADRs) in arc42-Kapitel 09 mit Kontext, Entscheidung, Begründung und Konsequenzen dokumentieren.
+- Codebeispiele nur verwenden, wenn sie ein wichtiges Pattern erklären; ansonsten bestehende Referenzimplementierungen verlinken.
+- Konkrete Dependency-Versionen nicht duplizieren; die jeweiligen `package.json`-Dateien als Quelle verwenden.
+
+### Design System
+
 - Das Design System [minDesign](wiki/design/README.md) in folgende Bereiche gliedern:
   - [Principles](wiki/design/01-principles/README.md): übergreifende Gestaltungsprinzipien.
   - [Foundations](wiki/design/02-foundations/README.md): visuelle Grundlagen.
   - [Patterns](wiki/design/03-patterns/README.md): Interaktionsmuster.
   - [Components](wiki/design/04-components/README.md): wiederverwendbare UI-Bausteine.
   - [Content](wiki/design/05-content/README.md): Texte und Inhalte.
-- Fachliche Dokumentation beschreibt Anforderungen und Nutzerfunktionen, technische Dokumentation Architektur und Implementierung, das Design System visuelle, interaktive und textliche UI-Vorgaben.
-- Gemeinsame Aspekte bei minFactory dokumentieren; minApps beschreiben nur eigene Besonderheiten und verweisen auf die Plattform. Übergreifende UI-Vorgaben zentral in minDesign dokumentieren.
-- Überschneidungen durch Verweise statt doppelte Regeln auflösen.
-- Leere Kapitel nicht mit erfundenen Inhalten füllen. Geplante Soll-Zustände eindeutig als geplant und nicht bereits implementiert kennzeichnen, insbesondere bei minAdvent und minSplit. Vorbereitende minDesign-Themenseiten nicht als verbindliche Designentscheidungen behandeln.
-- Bestehende Weiterleitungen migrierter Wiki-Dateien zur Linkkompatibilität erhalten.
-- GitHub-Issues und Milestones für Umsetzungsaufgaben und Releases verwenden; die Projektdokumentation nicht als Aufgabenprotokoll nutzen.
+- Verabschiedete minDesign-Vorgaben für alle minApps verbindlich anwenden; begründete Ausnahmen dokumentieren.
+- UI-Komponenten einheitlich nach Zweck, Einsatzbereich, Varianten, Verhalten und Barrierefreiheit dokumentieren.
+- Screenshots und visuelle Beispiele nur verwenden, wenn sie gegenüber einer textlichen Beschreibung einen tatsächlichen Mehrwert bieten.
 
 ## Coding Conventions
 
