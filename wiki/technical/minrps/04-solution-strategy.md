@@ -25,9 +25,9 @@ flowchart TD
 | Hybrid-Kommunikation               | REST für Spielverwaltung und zustandslosen Singleplayer; Socket.IO für aktive Multiplayer-Teilnahme             |
 | Getrennte Datenlebensdauer         | Dauerhafte Spiellinks ohne Wiederherstellung veralteter Begegnungen                                             |
 | Empfängerprojektion                | Geheimhaltung an einer zentralen Transportgrenze unabhängig vom auslösenden Ereignis                            |
-| Synchronisierte Mutation           | Kritische asynchrone Abläufe pro Spiel serialisieren; synchrone Domain-Mutationen atomar ausführen              |
+| Synchronisierte Mutation           | Kritische asynchrone Abläufe pro Spiel serialisieren; erwartete Spielversion und synchrone Domain-Mutationen atomar prüfen bzw. ausführen              |
 | Explizite Zustände und Identitäten | Alte Commands, Timer und Antworten können sicher verworfen werden                                               |
 | Einfacher Client-State             | Bestehende Root-Services, Signals und computed ViewModels statt zusätzlichem Store                              |
-| Kontrollierte Fehlerbehandlung     | ACK, gezielter Sync und manuelle Wiederholung statt impliziter Retries                                          |
+| Kontrollierte Fehlerbehandlung     | ACK, ausdrücklich ausgelöster Klärungs-Sync und manuelle Wiederholung statt impliziter Retries                                          |
 
 Die ausführlichen Verträge und Konsequenzen stehen in [Kapitel 3](03-system-scope-and-context.md), [Kapitel 5](05-building-block-view.md), [Kapitel 6](06-runtime-view.md) und [Kapitel 9](09-architecture-decisions.md).
