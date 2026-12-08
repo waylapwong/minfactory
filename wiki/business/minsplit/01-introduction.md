@@ -4,10 +4,10 @@
 
 - [1.1 minSplit | Fachliches Konzept](#11-minsplit--fachliches-konzept)
   - [1.1.1 Zweck](#111-zweck)
-    - [1.1.1.1 Dokumentationsübersicht](#1111-dokumentationsübersicht)
-    - [1.1.1.2 Rollen und Berechtigungen](#1112-rollen-und-berechtigungen)
-    - [1.1.1.3 Gruppenphasen](#1113-gruppenphasen)
-    - [1.1.1.4 Gestaltung und Umfang](#1114-gestaltung-und-umfang)
+  - [1.1.2 Dokumentationsübersicht](#112-dokumentationsübersicht)
+  - [1.1.3 Rollen und Berechtigungen](#113-rollen-und-berechtigungen)
+  - [1.1.4 Gruppenphasen](#114-gruppenphasen)
+  - [1.1.5 Gestaltung und Umfang](#115-gestaltung-und-umfang)
 
 ## 1.1 minSplit | Fachliches Konzept
 
@@ -17,7 +17,7 @@
 
 minSplit verwaltet gemeinsame Euro-Ausgaben einer Gruppe, verteilt den **verrechenbaren Anteil der gültigen Ausgaben** ohne individuelle Beteiligungen oder Gewichtungen gleichmäßig; nicht gleichmäßig teilbare Rest-Cent verbleiben beim jeweiligen Zahler und erstellt beim unwiderruflichen Start der Abrechnung einen festen Zahlungsplan. Ausgleichszahlungen werden außerhalb von minSplit tatsächlich ausgeführt und anschließend innerhalb der Gruppe einzeln als erledigt markiert. minSplit überweist kein Geld.
 
-#### 1.1.1.1 Dokumentationsübersicht
+### 1.1.2 Dokumentationsübersicht
 
 - [Gruppen, Teilnehmer und Lebenszyklus](03-specific-requirements.md)
 - [Ausgaben und Kostenverteilung](03-specific-requirements.md)
@@ -26,7 +26,7 @@ minSplit verwaltet gemeinsame Euro-Ausgaben einer Gruppe, verteilt den **verrech
 
 Alle Detailseiten gelten gemeinsam. Beträge werden fachlich in **ganzen Cent** betrachtet; Geldbeträge werden als Euro angezeigt.
 
-#### 1.1.1.2 Rollen und Berechtigungen
+### 1.1.3 Rollen und Berechtigungen
 
 | Rolle                    | Zugang                                        | Befugnis                                                                                                                                                                          |
 | ------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,11 +36,11 @@ Alle Detailseiten gelten gemeinsam. Beträge werden fachlich in **ganzen Cent** 
 
 Die ausgewählte handelnde Person ist eine **Selbstauskunft**, kein Identitätsbeweis und **keine** Berechtigung zur Gruppenadministration. Ein Linkinhaber darf grundsätzlich unter jeder auswählbaren aktiven Person handeln. Administrative Vorgänge erfordern stets den authentifizierten Ersteller.
 
-#### 1.1.1.3 Gruppenphasen
+### 1.1.4 Gruppenphasen
 
 `AKTIV → IN ABRECHNUNG → GESCHLOSSEN`. Beide Übergänge erfolgen ausschließlich mit ausdrücklicher Bestätigung durch den Ersteller und sind **unumkehrbar**. Die Berechnung und Fixierung des Zahlungsplans finden **einmalig** beim ersten Übergang statt. `GESCHLOSSEN` ist nur lesbar; unabhängig davon darf der Ersteller seine Gruppe nach besonders bestätigter Löschaktion dauerhaft löschen.
 
-#### 1.1.1.4 Gestaltung und Umfang
+### 1.1.5 Gestaltung und Umfang
 
 Minimalistisch, mobile-first, verständliche leer-/fehler-/ladebezogene Zustände. Innerhalb einer Gruppe: **Übersicht**, **Chronik**, **Teilnehmer**, nur beim Ersteller zusätzlich **Einstellungen**. Die öffentliche Übersicht beginnt mit der lokal gemerkten, jederzeit wechselbaren Auswahl einer aktiven handelnden Person.
 
