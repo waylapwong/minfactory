@@ -1,6 +1,8 @@
-# minrpg – Fachliche Produktspezifikation (SRS)
+# minRPG – Fachliche Produktspezifikation (SRS)
 
-Produktspezifische Dokumentation; gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
+> Fachlicher Soll-Zustand noch nicht vollständig spezifiziert. Diese SRS enthält ausschließlich bereits dokumentierte Aussagen. Datenschutz und Informationssicherheit werden in der Plattform-SRS separat erarbeitet.
+
+Gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
 
 ## Kapitel
 
