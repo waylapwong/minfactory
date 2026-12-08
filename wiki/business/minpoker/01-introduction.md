@@ -8,8 +8,8 @@ Diese SRS definiert den geplanten fachlichen Soll-Zustand. Sie ist Grundlage fü
 
 ## 1.2 Zielgruppen und Rollen
 
-- Registrierte Benutzer: können Partien erstellen sowie als Spieler oder Zuschauer teilnehmen.
-- Gäste: können ohne Account öffentliche Partien finden und als Spieler oder Zuschauer teilnehmen.
+- User und Admins: können Partien erstellen sowie als Spieler oder Zuschauer teilnehmen.
+- Guests: können öffentliche Partien finden und als Spieler oder Zuschauer teilnehmen, auch ohne Account.
 - Ersteller: verwaltet seine Partien unabhängig von seiner eigenen Teilnahme.
 - Spieler: belegt einen Sitzplatz und nimmt am Turnier teil.
 - Zuschauer: verfolgt öffentliche Spielinformationen ohne aktive Pokeraktionen.
