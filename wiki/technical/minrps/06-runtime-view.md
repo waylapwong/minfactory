@@ -1,5 +1,238 @@
 # 6. Laufzeitsicht
 
-In diesem Kapitel sind derzeit keine eigenständigen Architekturinformationen dokumentiert.
+Alle Abläufe beschreiben das Zielsystem. Die fachlichen Bedingungen und Darstellungsregeln stehen in der [SRS](../../business/minrps/03-specific-requirements.md).
 
-Übergreifende Vorgaben: [minFactory](../minfactory/README.md).
+## 6.1 Übersicht und Spielverwaltung
+
+```mermaid
+sequenceDiagram
+    participant U as Nutzer
+    participant F as GameService
+    participant A as Game API
+    participant D as Metadaten-Repository
+    participant M as Match-Repository
+    U->>F: Übersicht öffnen / manuell aktualisieren
+    F->>A: GET games
+    A->>D: Metadaten lesen
+    A->>M: Belegung ergänzen
+    A-->>F: Liste
+    F-->>U: Cache ersetzen, computed Suche/Filter/Sortierung
+    U->>F: Spiel erstellen
+    F->>A: POST games
+    A->>D: Insert mit Unique-Index
+    alt Erfolg
+        A-->>F: 201 mit Spiel-ID
+        F-->>U: Eintrag ergänzen und Beitritt starten
+    else Namenskonflikt
+        A-->>F: 409
+        F-->>U: Hinweis, Eingabe erhalten
+    end
+```
+
+Keine periodische oder Socket-basierte Übersichtsaktualisierung. Beim Öffnen (auch bei Rückkehr aus einem Spiel) wird geladen. Suche und Filter arbeiten ausschließlich lokal auf dem zuletzt gültigen Cache; primäre Sortierung 1/2, 0/2, 2/2, sekundär neuestes Erstellungsdatum zuerst. Erstellen und Löschen aktualisieren nur den betroffenen Eintrag. Initialer Ladefehler ist kein Leerzustand; fehlgeschlagener Refresh erhält den Cache. Suche und Filter bleiben dabei bestehen.
+
+Pro Frontend-Instanz läuft höchstens eine Übersichts-REST-Operation (einschließlich Konfliktnachladen); weitere REST-Aktionen sind bis zur Rückmeldung gesperrt. Suche und Filter bleiben bedienbar. Verlassen der Übersicht invalidiert alte Antworten, sofern sie nicht mehr zur aktiven Ansicht gehören. Ein bestätigter eigener Erstellungserfolg löst genau einen Beitritt aus; dessen Fehler lässt das Spiel bestehen.
+
+## 6.2 Beitritt und Löschung
+
+```mermaid
+sequenceDiagram
+    participant J as Join-Client
+    participant G as Gateway / Multiplayer-Service
+    participant L as Sperre pro Spiel-ID
+    participant D as GameService / DB
+    participant M as Match-Repository
+    participant X as Lösch-Client
+    par Beitritt
+        J->>G: Join(matchId)
+        G->>L: Sperre erwerben
+        G->>D: Existenz prüfen
+        G->>M: Zuschauer aufnehmen
+        G->>L: Sperre freigeben
+        G-->>J: ACK und erlaubter Snapshot
+    and Löschung
+        X->>D: DELETE id
+        D->>L: Dieselbe Sperre erwerben
+        D->>M: Belegung prüfen
+        alt leer und existent
+            D->>D: DB-Löschung
+            D-->>X: 204
+        else belegt oder nicht existent
+            D-->>X: 409 oder 404
+        end
+        D->>L: Sperre freigeben
+    end
+```
+
+Die parallelen Zweige sind durch dieselbe Sperre serialisiert; das Diagramm zeigt einen möglichen erfolgreichen Join zuerst. Die Sperre umfasst Existenzprüfung, Beitritts-Commit bzw. Belegungsprüfung und Abschluss der DB-Löschung. Sie gilt auch für konkurrierende Disconnect-Bereinigung und relevante Zustandsänderungen. Join nach erfolgreicher Löschung wird abgelehnt. Keine globale Sperre. Synchrone Domain-Mutationen werden nicht durch await unterbrochen; asynchrone kritische Schritte werden gezielt serialisiert. Sperren in jedem Fehlerpfad freigeben und ungenutzte Sperreinträge bereinigen.
+
+Bei 409 wegen Belegung lädt der Client ausschließlich den betroffenen Eintrag nach; 404 entfernt ihn mit Hinweis, nicht als eigener Löscherfolg. Bei unbekanntem Ausgang von POST oder DELETE (Timeout, Transportfehler, nicht eindeutig klassifizierbarer Fehler) keine automatische Abfrage oder Wiederholung: Hinweis anzeigen und weitere Schreiboperationen bis zu einer erfolgreichen manuellen Aktualisierung sperren. Der eingegebene Name bleibt bei fehlgeschlagener Erstellung erhalten. Ein bereits ausgelöster Backend-Request kann trotz Client-Timeout noch abschließen; auch ein Refresh garantiert nicht dessen Abschluss. Der Unique-Index bzw. die erneute serverseitige Existenz- und Belegungsprüfung schützt vor doppelter Erstellung desselben Namens bzw. unzulässiger Löschung. Keine Idempotency-Keys, kein behaupteter eigener Erfolg ohne Bestätigung.
+
+## 6.3 Multiplayer-Verbindungslebenszyklus
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Connecting: expliziter Beitritt
+    Connecting --> Joining: Socket verbunden
+    Connecting --> JoinError: Fehler / Timeout
+    Joining --> Joined: erfolgreicher ACK und gültiger Snapshot
+    Joining --> JoinError: Fehler / Timeout
+    Joining --> NotFound: Spiel existiert nicht
+    JoinError --> Connecting: manueller Versuch
+    Joined --> Idle: bestätigtes Verlassen
+    Joined --> Idle: erkannter Disconnect
+    JoinError --> Idle: zurück
+    NotFound --> Idle: zurück
+```
+
+Socket-Konfiguration: autoConnect=false, reconnection=false; keine Connection-State-Recovery zur Wiederaufnahme einer Teilnahme. Listener vor Connect registrieren, stabile Referenzen verwenden, nicht doppelt registrieren. Vor jedem Beitritt neue Verbindungsidentität, keine Wiederverwendung des alten Teilnahmezustands.
+
+```mermaid
+sequenceDiagram
+    participant F as MultiplayerService
+    participant G as Gateway
+    participant S as Multiplayer-Service
+    participant R as Native Room
+    F->>G: connect
+    G->>G: serverseitige UUID in socket.data
+    F->>G: Join(matchId)
+    G->>S: validierter Join mit Kontext
+    S->>S: Existenz und Verbindung prüfen
+    S->>R: Teilnahme / Room koordinieren
+    S->>S: Zuschaueraufnahme atomar abschließen
+    S-->>G: Zustandsänderung
+    G-->>F: empfängerbezogener Snapshot
+    G-->>F: ACK
+    F->>F: Join erst bei beiden gültigen Rückmeldungen abschließen
+```
+
+Die Reihenfolge von ACK und Snapshot darf variieren; beide müssen zum aktuellen Join-Versuch gehören. Bei fehlgeschlagenem oder nicht bestätigtem Join Verbindung vollständig trennen, lokale Daten, Listener und ausstehende Aktionen bereinigen. Ein technisch fehlgeschlagener Join bietet manuelle Wiederholung mit neuer Verbindung; nicht existentes bzw. ungültiges Spiel bietet Rückkehr ohne automatische Weiterleitung. Disconnect während Join verhindert bzw. bereinigt serverseitig einen verspäteten Commit. Join mehrfach auf derselben Verbindung erzeugt keine doppelte Teilnahme; anderes Spiel erfordert neue Verbindung.
+
+## 6.4 Multiplayer-Spielzustände
+
+```mermaid
+stateDiagram-v2
+    [*] --> WAITING
+    WAITING --> PLAYING: zweiter Platz belegt / neue Begegnung
+    PLAYING --> RESULT: beide gültigen Züge bestätigt
+    RESULT --> PLAYING: 3 Sekunden / nächste Runde
+    PLAYING --> WAITING: Platz wird frei / Begegnung löschen
+    RESULT --> WAITING: Platz wird frei / Timer abbrechen
+    WAITING --> WAITING: Teilnehmerwechsel ohne zweiten Spieler
+```
+
+Zuschauerwechsel beeinflussen Begegnung, Runde und Timer nicht. Seat ist nur für Zuschauer und freie Plätze zulässig. Release ist nur für den eigenen Platz zulässig; Spieler bleiben als Zuschauer im Spiel. Bei konkurrierender Platzwahl gewinnt genau eine Aktion. Beim Freiwerden eines Platzes werden Begegnung, Gesten und Historie unmittelbar verworfen; nie nachträglich eine unvollständige Runde offenlegen. Die verbleibende Spielerpartei erhält eine nicht blockierende Benachrichtigung, ebenso beim erneuten Besetzen des zweiten Platzes.
+
+```mermaid
+sequenceDiagram
+    participant A as Spieler 1
+    participant G as Gateway
+    participant S as Multiplayer-Service / Domain
+    participant B as Spieler 2
+    participant V as Zuschauer
+    A->>G: Play(move, encounterId, roundNumber)
+    G->>S: Play mit Socket-Akteur
+    S->>S: Phase / Rolle / Runde / Einmaligkeit prüfen
+    S-->>G: Zustandsänderung
+    G-->>A: Snapshot mit eigener Geste
+    G-->>B: Snapshot ohne fremde Geste
+    G-->>V: Snapshot nur Bestätigungsstatus
+    G-->>A: ACK
+    B->>G: Play(move, encounterId, roundNumber)
+    G->>S: gültigen zweiten Zug verarbeiten
+    S->>S: Ergebnis einmal berechnen, Historie ergänzen, Timer starten
+    S-->>G: RESULT
+    G-->>A: erlaubter RESULT-Snapshot
+    G-->>B: erlaubter RESULT-Snapshot
+    G-->>V: erlaubter RESULT-Snapshot
+    G-->>B: ACK
+    Note over S: 3 Sekunden, Begegnungs-ID und Rundennummer prüfen
+    S->>S: neue Runde ohne Gesten
+    S-->>G: PLAYING
+    G-->>A: neuer Snapshot
+    G-->>B: neuer Snapshot
+    G-->>V: neuer Snapshot
+```
+
+Der Multiplayer-Service besitzt maximal einen Ergebnis-Timer je Spiel. Callback prüft Begegnungs-ID, Rundennummer und RESULT unter derselben Nebenläufigkeitsregel wie Commands. Beim Ende der Begegnung oder Entfernen des Matches abbrechen. Keine clientseitige Ergebniszeitsteuerung, keine Zeitstempel im Snapshot; spät beitretende Zuschauer erhalten RESULT bis zum nächsten Serverübergang. Keine Inaktivitätsfrist. Lokale Auswahl bei neuer Runde, Begegnung oder Rollenwechsel zurücksetzen.
+
+## 6.5 Eventstream und unsichere Command-Rückmeldung
+
+```mermaid
+sequenceDiagram
+    participant F as Frontend
+    participant G as Gateway
+    participant S as Multiplayer-Service
+    F->>G: Command
+    G->>S: validieren / verarbeiten
+    S-->>G: geordnete Zustandsänderung
+    G-->>F: Updated (empfängerbezogen)
+    Note over F,G: ACK fehlt / 10 s Timeout
+    F->>F: mutierende Aktionen sperren
+    F->>G: Sync
+    G->>S: Zustand lesen
+    S-->>G: konsistenter Zustand
+    G-->>F: zulässiger Snapshot und ACK
+    F->>F: aktuellen Zustand übernehmen
+    Note over F: ursprüngliche Aktion nur manuell und falls noch zulässig
+```
+
+Der Service stellt ein read-only RxJS Observable für alle erfolgreichen Zustandsänderungen bereit (Join, Seat, Release, Play, Timer, Disconnect). Gateway abonniert einmal, projiziert für jeden Empfänger und sendet in Mutationsreihenfolge. Zustände müssen zum Zeitpunkt der Mutation unveränderlich erfasst oder synchron projiziert werden; kein verspätetes Senden alter Snapshots durch asynchrone Projektion. Sync liefert einen aktuellen Snapshot in derselben Ordnung, nur an den Anfragenden. Keine globale Eventbus-Infrastruktur, keine zusätzliche Zustandsversion.
+
+Während eines mutierenden Commands ist die lokale Verarbeitung gesperrt. Erfolg-ACK allein erfindet keinen Zustand; ein gültiger Snapshot ist maßgeblich. Eindeutige Ablehnung gibt die weiterhin erlaubte Aktion wieder frei; bei Play bleibt die Auswahl nur in derselben noch laufenden und unbestätigten Runde erhalten. Timeout oder unbekannter Ausgang löst genau eine lesende Sync-Anfrage aus. Scheitert diese, bleibt die Teilnahme bestehen und mutierende Aktionen bleiben gesperrt, bis manueller Sync oder ein danach gültig empfangener Snapshot den Zustand klärt. Verlassen bleibt möglich. Verspätete ACKs, ungültige Snapshots und Antworten aus alten Verbindungen oder Aktionskontexten dürfen aktuelle Aktionen nicht entsperren oder überschreiben. Keine automatischen Mutations-Retries, keine gepufferten Commands nach Disconnect.
+
+## 6.6 Disconnect und Navigation
+
+```mermaid
+sequenceDiagram
+    participant F as Frontend
+    participant G as Gateway
+    participant S as Multiplayer-Service
+    participant O as Andere Teilnehmer
+    F->>G: Disconnect oder erkannter Transportverlust
+    G->>S: Bereinigen anhand socket.data
+    S->>S: Teilnehmer entfernen, ggf. Begegnung/Timer beenden
+    S->>S: Leeren Match-Eintrag entfernen
+    S-->>G: Zustandsänderung
+    G-->>O: neuer erlaubter Snapshot
+    Note over F: Bei unfreiwilligem Verlust: Übersicht mit Hinweis
+```
+
+Bei erkanntem Disconnect sofort bereinigen; wiederholte Bereinigung ist unschädlich. Native Room-Mitgliedschaft endet mit Disconnect. Bei technischem Join-Fehler gilt die Join-Fehleransicht statt automatischer Übersichtsnavigation. Bewusstes Verlassen nutzt den bestehenden leaveGameGuard (inkl. direktem Spiel-ID-Wechsel, auch bei wiederverwendeter Route) und beforeunload soweit unterstützt. Abbruch lässt Teilnahme unverändert. Unfreiwilliger Verlust umgeht die Abfrage und beendet auch eine offene Bestätigung. Browser-Abfragen sind browserabhängig; Multiplayer läuft während eines Dialogs weiter. Reguläres Verlassen: Singleplayer zur minRPS-Startseite, Multiplayer zur Übersicht. Bestätigte Browser-Aktionen werden nicht umgelenkt. Listener und Timer beim Lifecycle-Ende aufräumen.
+
+## 6.7 Singleplayer
+
+```mermaid
+sequenceDiagram
+    participant U as Spieler
+    participant F as SingleplayerService
+    participant A as REST API
+    participant D as Ergebnisregel
+    U->>F: Geste auswählen und bestätigen
+    F->>F: Auswahl sperren, Versuch identifizieren
+    F->>A: POST /minrps/play
+    A->>A: unabhängige gleichverteilte Zufallsgeste
+    A->>D: beide Gesten auswerten
+    D-->>A: neutrales Ergebnis
+    A-->>F: beide Gesten und Ergebnis
+    F->>F: Kontext prüfen, Historie einmal ergänzen
+    F-->>U: Ergebnis 3 Sekunden
+    F->>F: neue Runde ohne Vorauswahl
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Selecting
+    Selecting --> Pending: Bestätigung
+    Pending --> Selecting: eindeutig abgelehnt / Geste erhalten
+    Pending --> Result: gültige Antwort
+    Pending --> Unavailable: unbekannter Ausgang / Runde verwerfen
+    Selecting --> Unavailable: erkannter Verbindungsfehler
+    Result --> Selecting: 3 Sekunden und verfügbar
+    Result --> Unavailable: Ergebnisphase beendet und nicht verfügbar
+    Unavailable --> Unavailable: manuelle Health-Prüfung fehlgeschlagen
+    Unavailable --> Selecting: Health-Prüfung erfolgreich
+```
+
+Backend speichert keine Singleplayer-Begegnung. Frontend identifiziert Begegnung, Runde und jeden Request-Versuch lokal, bricht nicht mehr benötigte Requests nach Möglichkeit ab und ignoriert alte Antworten und Timer. Historie wird beim gültigen Ergebnis sofort ergänzt und auf zehn begrenzt. Bei eindeutigem Reject bleibt die Auswahl für dieselbe Runde erhalten. Bei unbekanntem Ergebnis wird die Runde mit Hinweis verworfen; keine automatische Wiederholung und keine nachträgliche Wertung. Bei Verbindungsfehler verbleibt die Ansicht mit bisheriger Historie; Bestätigen ist gesperrt bis erfolgreicher manueller GET /health. Keine automatische Verfügbarkeitsabfrage. Bereits erhaltene Ergebnisse bleiben gültig und die Ergebnisphase endet regulär. Nach einer verworfenen Runde startet ohne Vorauswahl eine neue Runde; bei eindeutig nicht angenommenem Zug kann nach Wiederherstellung die gültige Auswahl erhalten bleiben. Erneutes Öffnen oder Reload erzeugt neue Begegnung und leere Historie.
