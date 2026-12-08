@@ -1,6 +1,11 @@
 # 1. Einleitung
 
-## Zweck und Geltungsbereich
+## Inhaltsverzeichnis
+
+- [1.1 Zweck und Geltungsbereich](#11-zweck-und-geltungsbereich)
+- [1.2 Begriffe](#12-begriffe)
+
+## 1.1 Zweck und Geltungsbereich
 
 minRPS ist ein minimalistisches Schere-Stein-Papier-Spiel der minFactory für spontane Unterhaltung und Entscheidungen zwischen zwei Personen. Diese SRS definiert den in [Issue #328](https://github.com/waylapwong/minfactory/issues/328) abgestimmten fachlichen Soll-Zustand, nicht den Nachweis einer bereits erfolgten Implementierung. Abweichungen und noch ausstehende Nachweise sind in [Kapitel 4](04-verification.md) aufgeführt.
 
@@ -8,7 +13,7 @@ minRPS bietet Singleplayer gegen den Computergegner minRobo und öffentliche Mul
 
 Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/README.md); technische Entscheidungen sind Gegenstand der [arc42-Dokumentation](../../technical/minrps/README.md).
 
-## Begriffe
+## 1.2 Begriffe
 
 | Begriff           | Bedeutung                                                                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
