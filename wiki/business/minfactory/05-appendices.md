@@ -2,10 +2,10 @@
 
 ## Inhaltsverzeichnis
 
-- [Begriffe](#begriffe)
-- [Zurückgestellter Themenbereich](#zurückgestellter-themenbereich)
+- [5.1 Begriffe](#51-begriffe)
+- [5.2 Zurückgestellter Themenbereich](#52-zurückgestellter-themenbereich)
 
-## Begriffe
+## 5.1 Begriffe
 
 | Begriff | Bedeutung |
 | --- | --- |
@@ -17,6 +17,6 @@
 | Versionskonflikt | Änderung auf Grundlage einer nicht mehr aktuellen Ressourcenversion. |
 | Release Notes | Anwenderorientierte Beschreibung einer veröffentlichten Version. |
 
-## Zurückgestellter Themenbereich
+## 5.2 Zurückgestellter Themenbereich
 
 Datenschutz und Informationssicherheit: Noch nicht dokumentiert; separate Anforderungsanalyse. Die aktuelle SRS enthält weiterhin die abgestimmten funktionalen Schutz- und Löschanforderungen.
