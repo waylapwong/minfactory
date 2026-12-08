@@ -8,7 +8,7 @@
 
 ## Dokumentations- und Gestaltungsgrundlagen
 
-- [Dokumentationskonventionen](../../documentation-conventions.md)
+- [Dokumentationskonventionen](../../../AGENTS.md#dokumentation)
 - [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html): Bezugsrahmen der SRS-Struktur.
 - [minDesign](../../design/README.md): gemeinsame visuelle und interaktive Vorgaben.
 - Technische Architektur und Implementierungsentscheidungen gehören in die technische Dokumentation, nicht in diese SRS.
