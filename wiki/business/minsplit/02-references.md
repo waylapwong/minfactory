@@ -8,6 +8,8 @@
 ## 2.1 Fachliche Grundlagen
 
 - [minFactory – übergreifende SRS](../minfactory/README.md)
+- [Issue #196 – fachliche Ausarbeitung](https://github.com/waylapwong/minfactory/issues/196)
+- [minSplit – arc42](../../technical/minsplit/README.md)
 - [minDesign](../../design/README.md)
 - [Dokumentationskonventionen](../../../AGENTS.md#dokumentation)
 
