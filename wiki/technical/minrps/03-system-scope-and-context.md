@@ -25,11 +25,11 @@ Die bestehenden Operationen und Pfade bleiben erhalten. Änderungen an DTOs und 
 | GET /minrps/games        | Keine       | 200, vollständige Liste        | —                                |
 | GET /minrps/games/:id    | UUID        | 200, einzelner Eintrag         | 404 unbekannt                    |
 | POST /minrps/games       | name        | 201, neuer Eintrag             | 400 ungültig, 409 Namenskonflikt |
-| DELETE /minrps/games/:id | UUID        | 204                            | 404 unbekannt, 409 nicht leer    |
+| DELETE /minrps/games/:id | UUID, erwartete Spielversion | 204 | 404 unbekannt, 409 nicht leer / Versionskonflikt |
 | POST /minrps/play        | player1Move | 201, beide Gesten und Ergebnis | 400 ungültiger Zug               |
 | GET /health              | Keine       | 200, Backend erreichbar        | Technischer Fehler               |
 
-Spielübersichtseinträge enthalten ID, Name, Erstellungszeitpunkt, Anzahl belegter Spielerplätze (0–2) und Zuschaueranzahl. Keine Teilnehmeridentitäten oder Gesten. Bei DELETE-Konflikt wegen Belegung wird der betroffene Eintrag über GET nachgeladen; bei 404 wird er entfernt. Schlägt das Nachladen technisch fehl, bleibt der letzte Stand als solcher erkennbar und manuelle Aktualisierung ist möglich. Unbekannte Ausgänge von Schreiboperationen folgen Kapitel 6.
+Spielübersichtseinträge enthalten ID, Name, Erstellungszeitpunkt, Anzahl belegter Spielerplätze (0–2), Zuschaueranzahl und Spielversion. Keine Teilnehmeridentitäten oder Gesten. Bei eindeutig abgelehnter Löschung wegen Belegung darf die Fehlerantwort den aktuellen zulässigen Eintrag enthalten; bei Versionskonflikt wird der Eintrag erst auf ausdrückliche Nutzeraktion neu geladen. Bei 404 wird er entfernt. Ein Ladefehler führt zum seitenweiten Fehlerzustand. Unbekannte Ausgänge von Schreiboperationen folgen Kapitel 6.
 
 REST verwendet die bestehenden Request-ID-, DTO- und Fehlerkonventionen. Der Health-Endpunkt ist eine geplante gemeinsame, öffentliche, zustandslose Erreichbarkeitsprüfung ohne Datenbankzugriff und ohne Spielzug.
 
@@ -40,9 +40,9 @@ Namespace /minrps. Eine Verbindung besitzt genau eine serverseitig erzeugte Teil
 | Command              | Payload                        | Wirkung bei Erfolg                                      |
 | -------------------- | ------------------------------ | ------------------------------------------------------- |
 | minrps.match.join    | matchId (UUID)                 | Existierendes Spiel als Zuschauer betreten              |
-| minrps.match.seat    | seat (1 oder 2)                | Freien Platz einnehmen                                  |
-| minrps.match.release | Keine                          | Eigenen Platz freigeben, Zuschauer bleiben              |
-| minrps.match.play    | move, encounterId, roundNumber | Eigenen Zug genau einmal bestätigen                     |
+| minrps.match.seat    | seat (1 oder 2), expectedVersion                | Freien Platz einnehmen                                  |
+| minrps.match.release | expectedVersion                          | Eigenen Platz freigeben, Zuschauer bleiben              |
+| minrps.match.play    | move, encounterId, roundNumber, expectedVersion | Eigenen Zug genau einmal bestätigen                     |
 | minrps.match.sync    | Keine                          | Aktuellen zulässigen Snapshot an den Anfragenden senden |
 
 Kein separates Leave-Command; Disconnect beendet die Teilnahme. Die Zuordnung zu Spiel und Akteur wird nach Join ausschließlich aus dem serverseitigen Verbindungskontext abgeleitet. Gesten sind rock, paper oder scissors; none ist kein gültiger Command-Wert. Jeder Command erhält ein natives Socket.IO-Acknowledgement mit eindeutigem Erfolg oder Fehlercode (ggf. sichere Zusatzinformationen). Der fachliche Zustand wird separat als vollständiges Event übertragen. Ein Connected-Event kann die eigene serverseitige Teilnehmer-ID mitteilen; es ersetzt keine Join-Bestätigung.
@@ -63,7 +63,7 @@ flowchart LR
 
 | Feldgruppe  | Inhalt                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------ |
-| Kontext     | Spiel-ID, eigene Rolle bzw. eigener Platz, optional eigene Teilnehmer-ID                         |
+| Kontext     | Spiel-ID, Spielversion, eigene Rolle bzw. eigener Platz, optional eigene Teilnehmer-ID                         |
 | Belegung    | Spielerplätze 1/2 belegt oder frei, Zuschaueranzahl                                              |
 | Runde       | Phase WAITING / PLAYING / RESULT, Begegnungs-ID und Rundennummer (in WAITING nicht gesetzt)      |
 | Bestätigung | Bestätigungsstatus für beide Plätze                                                              |
@@ -71,4 +71,6 @@ flowchart LR
 | Ergebnis    | Neutraler Gewinnerplatz oder Unentschieden in RESULT                                             |
 | Historie    | Bis zu zehn neutrale Ergebnisse, ältestes zuerst, keine Gesten oder Zeitpunkte                   |
 
-Keine Zuschauerliste, keine vollständigen internen Domain-Objekte, keine verborgenen gegnerischen Gesten, keine zusätzliche Zustandsversion oder Ergebnis-Restzeit. Perspektivische Darstellung ist Aufgabe des Frontends. Jeder Snapshot ersetzt den vorherigen gültigen Zustand vollständig. Fehler-ACKs und Sync unterliegen denselben Geheimhaltungsregeln.
+Keine Zuschauerliste, keine vollständigen internen Domain-Objekte, keine verborgenen gegnerischen Gesten, keine Ergebnis-Restzeit. Perspektivische Darstellung ist Aufgabe des Frontends. Jeder Snapshot ersetzt den vorherigen gültigen Zustand vollständig. Fehler-ACKs und Sync unterliegen denselben Geheimhaltungsregeln.
+
+Die Spielversion ist ein serverseitig erzeugter, opaker Vergleichswert, der auch bei Entfernen und Neuerzeugen des flüchtigen Matches oder einem Neustart nicht wiederverwendet werden darf. Sie ist für REST-Übersicht und Socket-Snapshot desselben Spiels identisch. Jede erfolgreiche Änderung von Belegung, Teilnahme, Bestätigung, Begegnung oder Runde erzeugt eine neue Version; lesende Anfragen und abgelehnte Aktionen verändern sie nicht. Die erwartete Version von DELETE, Seat, Release und Play wird unter derselben Spiel-ID-Sperre wie die fachliche Mutation geprüft; veraltete Versionen werden ohne Mutation abgelehnt. Join ist eine eigenständige Aufnahme ohne vorausgesetzten Snapshot und prüft Existenz und Teilnahme atomar. Disconnect und Timer sind serverseitige Ereignisse mit eigener Kontextprüfung. Ein Versionskonflikt erfordert Hinweis und ausdrückliches Neuladen; die ursprüngliche Mutation wird nicht automatisch wiederholt. Begegnungs-ID und Rundennummer bleiben zusätzlich zur Versionsprüfung erforderlich.
