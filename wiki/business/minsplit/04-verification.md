@@ -10,27 +10,27 @@
 
 Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie stellen keine ausgeführten Tests dar.
 
-| Anforderungen | Prüfung und erwartetes Ergebnis |
-| --- | --- |
+| Anforderungen                     | Prüfung und erwartetes Ergebnis                                                                                                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | MINSPLIT-REQ-001–MINSPLIT-REQ-003 | Gruppe als User/Admin erstellen; Guest ohne Verwaltungsrechte; mindestens zwei aktive Teilnehmer, geheimer Link und Erneuerung, lokale Personenauswahl und Versionskonflikte prüfen. |
-| MINSPLIT-REQ-004–MINSPLIT-REQ-005 | Namen nach Trim, 20-Zeichen-Grenze, Groß-/Kleinschreibung, historische Namensreservierung und zulässige Teilnehmeraktionen je Phase prüfen. |
-| MINSPLIT-REQ-006–MINSPLIT-REQ-007 | Entfernen einer zahlenden Person mit Ersatz und bei Fehlschlag prüfen; Summen, Chronik und Mindestteilnehmerzahl bleiben konsistent. |
-| MINSPLIT-REQ-008–MINSPLIT-REQ-010 | Berechtigungen und irreversible Phasenwechsel einschließlich offener Zahlungen und Warnhinweisen prüfen. |
-| MINSPLIT-REQ-011 | Löschung in jeder Phase nur nach Sicherheitsbestätigung und Namenseingabe; alle Daten und Links dauerhaft ungültig. |
-| MINSPLIT-REQ-012–MINSPLIT-REQ-014 | Ausgabe mit Titel, gültigem Zahler und positivem Eurobetrag erfassen; Einzelstorno, Neuanlage, Chronik und vorläufige Verteilung prüfen. |
-| MINSPLIT-REQ-015–MINSPLIT-REQ-016 | Gleichmäßige Cent-Verteilung und Restbetrag gemäß Formeln prüfen; verbindliche Berechnung genau einmal. |
-| MINSPLIT-REQ-017–MINSPLIT-REQ-019 | Nicht verrechenbare Cent aus jüngsten gültigen Ausgaben zuordnen, mehrere Zahler und vorläufige Salden prüfen. |
-| MINSPLIT-REQ-020–MINSPLIT-REQ-021 | Festen Zahlungsplan aus Ausgangssalden deterministisch in Beitrittsreihenfolge berechnen; keine Null- oder Teilzahlungen; gleiche Eingaben liefern gleichen Plan. |
-| MINSPLIT-REQ-022–MINSPLIT-REQ-023 | Offene Zahlung vollständig bestätigen und stornieren; Doppelbuchung und widersprüchliche Änderungen ablehnen; Plan unverändert. |
-| MINSPLIT-REQ-024–MINSPLIT-REQ-027 | Salden, Balken, Status und Fortschritt nach Bestätigung/Storno; keine Zahlungen erforderlich ohne 0/0-Rechnung darstellen. |
-| MINSPLIT-REQ-028–MINSPLIT-REQ-029 | Tatsächliche und verrechenbare Gesamtausgaben trennen; ignorierte Beträge mit Zahlern anzeigen; Abrechnungssalden können null erreichen. |
-| MINSPLIT-REQ-030 | Endgültig schließen mit und ohne offene Zahlungen; anschließend ausschließlich lesbare Abrechnung. |
-| MINSPLIT-REQ-031–MINSPLIT-REQ-033 | Eröffnung, Gruppierung, Freigabe und Auswahl der handelnden Person prüfen. |
-| MINSPLIT-REQ-034–MINSPLIT-REQ-038 | Übersicht, Chronik, Teilnehmer und Einstellungen während AKTIV mit den erlaubten Aktionen prüfen. |
-| MINSPLIT-REQ-039–MINSPLIT-REQ-044 | Übersicht, Zahlungsbestätigung/Storno, Umbenennung und endgültigen Abschluss während IN ABRECHNUNG prüfen. |
-| MINSPLIT-REQ-045 | Geschlossene Gruppe lesen; nur berechtigte Linkverwaltung/Löschung; Accountlöschung in allen Phasen und accountunabhängige Beiträge prüfen. |
-| MINSPLIT-REQ-046 | Jede erfolgreiche fachliche Aktion und den richtigen Handelnden protokollieren; Namensänderungen historisch nachvollziehbar darstellen. |
-| MINSPLIT-REQ-047–MINSPLIT-REQ-048 | Alle Fehler- und Sonderfälle gemäß Tabelle prüfen, insbesondere konkurrierende Aktionen, ungültige Links, Eingabefehler, Netzwerkfehler und manuelle Aktualisierung. |
+| MINSPLIT-REQ-004–MINSPLIT-REQ-005 | Namen nach Trim, 20-Zeichen-Grenze, Groß-/Kleinschreibung, historische Namensreservierung und zulässige Teilnehmeraktionen je Phase prüfen.                                          |
+| MINSPLIT-REQ-006–MINSPLIT-REQ-007 | Entfernen einer zahlenden Person mit Ersatz und bei Fehlschlag prüfen; Summen, Chronik und Mindestteilnehmerzahl bleiben konsistent.                                                 |
+| MINSPLIT-REQ-008–MINSPLIT-REQ-010 | Berechtigungen und irreversible Phasenwechsel einschließlich offener Zahlungen und Warnhinweisen prüfen.                                                                             |
+| MINSPLIT-REQ-011                  | Löschung in jeder Phase nur nach Sicherheitsbestätigung und Namenseingabe; alle Daten und Links dauerhaft ungültig.                                                                  |
+| MINSPLIT-REQ-012–MINSPLIT-REQ-014 | Ausgabe mit Titel, gültigem Zahler und positivem Eurobetrag erfassen; Einzelstorno, Neuanlage, Chronik und vorläufige Verteilung prüfen.                                             |
+| MINSPLIT-REQ-015–MINSPLIT-REQ-016 | Gleichmäßige Cent-Verteilung und Restbetrag gemäß Formeln prüfen; verbindliche Berechnung genau einmal.                                                                              |
+| MINSPLIT-REQ-017–MINSPLIT-REQ-019 | Nicht verrechenbare Cent aus jüngsten gültigen Ausgaben zuordnen, mehrere Zahler und vorläufige Salden prüfen.                                                                       |
+| MINSPLIT-REQ-020–MINSPLIT-REQ-021 | Festen Zahlungsplan aus Ausgangssalden deterministisch in Beitrittsreihenfolge berechnen; keine Null- oder Teilzahlungen; gleiche Eingaben liefern gleichen Plan.                    |
+| MINSPLIT-REQ-022–MINSPLIT-REQ-023 | Offene Zahlung vollständig bestätigen und stornieren; Doppelbuchung und widersprüchliche Änderungen ablehnen; Plan unverändert.                                                      |
+| MINSPLIT-REQ-024–MINSPLIT-REQ-027 | Salden, Balken, Status und Fortschritt nach Bestätigung/Storno; keine Zahlungen erforderlich ohne 0/0-Rechnung darstellen.                                                           |
+| MINSPLIT-REQ-028–MINSPLIT-REQ-029 | Tatsächliche und verrechenbare Gesamtausgaben trennen; ignorierte Beträge mit Zahlern anzeigen; Abrechnungssalden können null erreichen.                                             |
+| MINSPLIT-REQ-030                  | Endgültig schließen mit und ohne offene Zahlungen; anschließend ausschließlich lesbare Abrechnung.                                                                                   |
+| MINSPLIT-REQ-031–MINSPLIT-REQ-033 | Eröffnung, Gruppierung, Freigabe und Auswahl der handelnden Person prüfen.                                                                                                           |
+| MINSPLIT-REQ-034–MINSPLIT-REQ-038 | Übersicht, Chronik, Teilnehmer und Einstellungen während AKTIV mit den erlaubten Aktionen prüfen.                                                                                    |
+| MINSPLIT-REQ-039–MINSPLIT-REQ-044 | Übersicht, Zahlungsbestätigung/Storno, Umbenennung und endgültigen Abschluss während IN ABRECHNUNG prüfen.                                                                           |
+| MINSPLIT-REQ-045                  | Geschlossene Gruppe lesen; nur berechtigte Linkverwaltung/Löschung; Accountlöschung in allen Phasen und accountunabhängige Beiträge prüfen.                                          |
+| MINSPLIT-REQ-046                  | Jede erfolgreiche fachliche Aktion und den richtigen Handelnden protokollieren; Namensänderungen historisch nachvollziehbar darstellen.                                              |
+| MINSPLIT-REQ-047–MINSPLIT-REQ-048 | Alle Fehler- und Sonderfälle gemäß Tabelle prüfen, insbesondere konkurrierende Aktionen, ungültige Links, Eingabefehler, Netzwerkfehler und manuelle Aktualisierung.                 |
 
 ## 4.2 Berechnungsbeispiele
 

@@ -10,26 +10,26 @@
 
 Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie stellen keine ausgeführten Tests dar.
 
-| Anforderungen | Prüfung und erwartetes Ergebnis |
-| --- | --- |
-| MINADVENT-REQ-001–MINADVENT-REQ-002 | Kalender mit vergangenen, aktuellen und zukünftigen Jahren anlegen; Titel, Empfängername, Jahr, 24 leere Türchen und unveränderliches Jahr prüfen. |
-| MINADVENT-REQ-003–MINADVENT-REQ-008 | Alle Kalenderzustände, Übergänge, Freigabelinks, Linkerneuerung/Widerruf und Widmung prüfen; ungültige Links gewähren keinen Zugriff. |
-| MINADVENT-REQ-009–MINADVENT-REQ-011 | Türchentext speichern, öffnen, erneut ansehen, schließen und erneut öffnen; Zustände, Öffnungszeitpunkt und Berechtigungen prüfen. |
-| MINADVENT-REQ-012–MINADVENT-REQ-013 | Reaktionen setzen, ändern, entfernen, unverändert wiederholen und beim Schließen löschen; archivierte Reaktionen bleiben lesbar. |
-| MINADVENT-REQ-014–MINADVENT-REQ-019 | Vor, am und nach Dezemberbeginn sowie am jeweiligen Freigabetag und in späteren Jahren prüfen; Zeitzone Europe/Berlin beachten. |
-| MINADVENT-REQ-020–MINADVENT-REQ-021 | Archivieren und wiederherstellen unabhängig vom Datum; Link, Inhalte und Zustände erhalten; keine automatische Archivierung. |
-| MINADVENT-REQ-022 | Kalender in jedem Zustand sowie Account mit mehreren Kalendern löschen; eigene Daten und Links dauerhaft ungültig, accountunabhängige Empfängeraktionen an fremden Kalendern bleiben nach deren Regeln erhalten. |
-| MINADVENT-REQ-023–MINADVENT-REQ-024 | Einzelnes manuelles Speichern, Sperre geöffneter Türchen, Warnung bei ungespeicherten Änderungen und Entwurfserhalt prüfen. |
-| MINADVENT-REQ-025–MINADVENT-REQ-028 | Text und Widmung mit 0/512/513 Zeichen, Leerzeilen, Whitespace, Klartextdarstellung und Migration vorhandener Blöcke einschließlich Überlänge prüfen. |
-| MINADVENT-REQ-029–MINADVENT-REQ-030 | Pflichtfelder und Feldgrenzen gemäß Tabelle prüfen. |
-| MINADVENT-REQ-031–MINADVENT-REQ-034 | Gemeinsame Kalender-Version, konkurrierende und idempotente Aktionen, Vorrang echter Versionskonflikte und keine Teiländerungen prüfen. |
-| MINADVENT-REQ-035–MINADVENT-REQ-037 | Fehlerfälle, neutrale Meldung für ungültige Links und URL-Längengrenze prüfen. |
-| MINADVENT-REQ-038–MINADVENT-REQ-042 | Erstellerablauf einschließlich Jahreswahl, Einzeltext, Veröffentlichung, Widerruf, Linkerneuerung und fehlender Erstellervorschau prüfen. |
-| MINADVENT-REQ-043–MINADVENT-REQ-050 | Countdown, Raster, Freigabelink, erste/erneute Öffnung, Statusanzeige, Tageshervorhebung und geschlossene Türchen bei Detailabruf prüfen. |
-| MINADVENT-REQ-051–MINADVENT-REQ-053 | Versionskonflikt, verlorene Antwort und Netzwerkausfall ohne automatische Wiederholung prüfen. |
-| MINADVENT-REQ-054–MINADVENT-REQ-057 | Kalender schließen/wiederherstellen und löschen; Zustand, Link, Sperren und Daten gemäß Spezifikation prüfen. |
-| MINADVENT-REQ-058 | Status- und Versionsregeln bei gleichzeitigen Aktionen prüfen; die nachfolgenden Grenzfälle konkretisieren die erwarteten Ergebnisse. |
-| MINADVENT-REQ-059 | Abgrenzung prüfen: keine der ausdrücklich ausgeschlossenen Funktionen anbieten. |
+| Anforderungen                       | Prüfung und erwartetes Ergebnis                                                                                                                                                                                  |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MINADVENT-REQ-001–MINADVENT-REQ-002 | Kalender mit vergangenen, aktuellen und zukünftigen Jahren anlegen; Titel, Empfängername, Jahr, 24 leere Türchen und unveränderliches Jahr prüfen.                                                               |
+| MINADVENT-REQ-003–MINADVENT-REQ-008 | Alle Kalenderzustände, Übergänge, Freigabelinks, Linkerneuerung/Widerruf und Widmung prüfen; ungültige Links gewähren keinen Zugriff.                                                                            |
+| MINADVENT-REQ-009–MINADVENT-REQ-011 | Türchentext speichern, öffnen, erneut ansehen, schließen und erneut öffnen; Zustände, Öffnungszeitpunkt und Berechtigungen prüfen.                                                                               |
+| MINADVENT-REQ-012–MINADVENT-REQ-013 | Reaktionen setzen, ändern, entfernen, unverändert wiederholen und beim Schließen löschen; archivierte Reaktionen bleiben lesbar.                                                                                 |
+| MINADVENT-REQ-014–MINADVENT-REQ-019 | Vor, am und nach Dezemberbeginn sowie am jeweiligen Freigabetag und in späteren Jahren prüfen; Zeitzone Europe/Berlin beachten.                                                                                  |
+| MINADVENT-REQ-020–MINADVENT-REQ-021 | Archivieren und wiederherstellen unabhängig vom Datum; Link, Inhalte und Zustände erhalten; keine automatische Archivierung.                                                                                     |
+| MINADVENT-REQ-022                   | Kalender in jedem Zustand sowie Account mit mehreren Kalendern löschen; eigene Daten und Links dauerhaft ungültig, accountunabhängige Empfängeraktionen an fremden Kalendern bleiben nach deren Regeln erhalten. |
+| MINADVENT-REQ-023–MINADVENT-REQ-024 | Einzelnes manuelles Speichern, Sperre geöffneter Türchen, Warnung bei ungespeicherten Änderungen und Entwurfserhalt prüfen.                                                                                      |
+| MINADVENT-REQ-025–MINADVENT-REQ-028 | Text und Widmung mit 0/512/513 Zeichen, Leerzeilen, Whitespace, Klartextdarstellung und Migration vorhandener Blöcke einschließlich Überlänge prüfen.                                                            |
+| MINADVENT-REQ-029–MINADVENT-REQ-030 | Pflichtfelder und Feldgrenzen gemäß Tabelle prüfen.                                                                                                                                                              |
+| MINADVENT-REQ-031–MINADVENT-REQ-034 | Gemeinsame Kalender-Version, konkurrierende und idempotente Aktionen, Vorrang echter Versionskonflikte und keine Teiländerungen prüfen.                                                                          |
+| MINADVENT-REQ-035–MINADVENT-REQ-037 | Fehlerfälle, neutrale Meldung für ungültige Links und URL-Längengrenze prüfen.                                                                                                                                   |
+| MINADVENT-REQ-038–MINADVENT-REQ-042 | Erstellerablauf einschließlich Jahreswahl, Einzeltext, Veröffentlichung, Widerruf, Linkerneuerung und fehlender Erstellervorschau prüfen.                                                                        |
+| MINADVENT-REQ-043–MINADVENT-REQ-050 | Countdown, Raster, Freigabelink, erste/erneute Öffnung, Statusanzeige, Tageshervorhebung und geschlossene Türchen bei Detailabruf prüfen.                                                                        |
+| MINADVENT-REQ-051–MINADVENT-REQ-053 | Versionskonflikt, verlorene Antwort und Netzwerkausfall ohne automatische Wiederholung prüfen.                                                                                                                   |
+| MINADVENT-REQ-054–MINADVENT-REQ-057 | Kalender schließen/wiederherstellen und löschen; Zustand, Link, Sperren und Daten gemäß Spezifikation prüfen.                                                                                                    |
+| MINADVENT-REQ-058                   | Status- und Versionsregeln bei gleichzeitigen Aktionen prüfen; die nachfolgenden Grenzfälle konkretisieren die erwarteten Ergebnisse.                                                                            |
+| MINADVENT-REQ-059                   | Abgrenzung prüfen: keine der ausdrücklich ausgeschlossenen Funktionen anbieten.                                                                                                                                  |
 
 ## 4.2 Konflikt-, Berechtigungs- und Zeitgrenzen
 

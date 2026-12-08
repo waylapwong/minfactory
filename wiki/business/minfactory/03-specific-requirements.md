@@ -43,11 +43,11 @@
 
 - **MINFACTORY-REQ-017:** Jede minApp muss genau einen der folgenden Zustände besitzen. Sichtbarkeit und Zugriff müssen auf allen Zugangswegen entsprechend dem aktuellen Zustand gelten.
 
-| Zustand | Sichtbarkeit und Zugriff |
-| --- | --- |
-| Geplant | Nicht im Katalog, nicht aufrufbar. |
-| In Arbeit | Sichtbar mit `soon`-Kennzeichnung; nur Admins dürfen die minApp aufrufen, sofern sie nutzbar ist. |
-| Veröffentlicht | Sichtbar und gemäß den fachlichen Zugriffsregeln nutzbar. |
+| Zustand        | Sichtbarkeit und Zugriff                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| Geplant        | Nicht im Katalog, nicht aufrufbar.                                                                |
+| In Arbeit      | Sichtbar mit `soon`-Kennzeichnung; nur Admins dürfen die minApp aufrufen, sofern sie nutzbar ist. |
+| Veröffentlicht | Sichtbar und gemäß den fachlichen Zugriffsregeln nutzbar.                                         |
 
 - **MINFACTORY-REQ-018:** Ausschließlich der Plattformbetreiber darf Zustandswechsel festlegen. Jeder benachbarte Übergang muss in beide Richtungen zulässig sein; ein Zustand darf nicht übersprungen werden. Es gibt keine weiteren Zustände für Einstellung, Archivierung oder Deaktivierung und keine öffentliche Beta-Phase.
 

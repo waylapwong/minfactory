@@ -16,7 +16,7 @@ Diese SRS beschreibt den abgestimmten fachlichen Soll-Zustand v1.0.0, nicht den 
 
 | Rolle                    | Zugang                                        | Befugnis                                                                                                                                                                          |
 | ------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ersteller                | minFactory-User oder Admin                            | Eigene Gruppen erstellen/verwalten, Teilnehmer pflegen, Links erneuern, Status wechseln und Gruppen löschen; ist stets aktiver Teilnehmer                                         |
+| Ersteller                | minFactory-User oder Admin                    | Eigene Gruppen erstellen/verwalten, Teilnehmer pflegen, Links erneuern, Status wechseln und Gruppen löschen; ist stets aktiver Teilnehmer                                         |
 | Teilnehmer               | Gemeinsamer geheimer Gruppenlink ohne Account | Aktive Person in der Übersicht wählen; in `AKTIV` jede Ausgabe erfassen/stornieren; in `IN ABRECHNUNG` jede vorgeschlagene Zahlung bestätigen/stornieren; Chronik/Übersicht lesen |
 | Nicht berechtigte Person | Kein gültiger Link und kein Eigentümerrecht   | Kein Zugriff                                                                                                                                                                      |
 

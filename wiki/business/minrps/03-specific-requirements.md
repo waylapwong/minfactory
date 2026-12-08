@@ -28,7 +28,6 @@
 
 > Abgestimmter fachlicher Soll-Zustand. Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md). Fachliche Prüffälle: [Kapitel 4](04-verification.md).
 
-
 ## 3.1 Allgemeines und Navigation
 
 - **MINRPS-REQ-001:** Die Anwendung muss die Modi Singleplayer und Multiplayer ohne Accountpflicht bereitstellen. Beide benötigen eine Serververbindung. Spiele und Teilnahmen sind accountunabhängig; die Accountlöschung allein verändert sie nicht.

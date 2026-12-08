@@ -19,11 +19,11 @@ Die Plattform richtet sich an ein allgemeines Publikum ohne vorausgesetzte Fachk
 
 ## 1.3 Rollen
 
-| Rolle | Bedeutung |
-| --- | --- |
+| Rolle | Bedeutung                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------- |
 | Guest | Nicht angemeldete Person oder angemeldeter Accountinhaber mit unbestätigter E-Mail-Adresse. |
-| User | Angemeldeter Accountinhaber mit bestätigter E-Mail-Adresse. |
-| Admin | Angemeldeter privilegierter Accountinhaber für Betrieb und Erprobung. |
+| User  | Angemeldeter Accountinhaber mit bestätigter E-Mail-Adresse.                                 |
+| Admin | Angemeldeter privilegierter Accountinhaber für Betrieb und Erprobung.                       |
 
 Admin erbt User-Berechtigungen, User erbt Guest-Berechtigungen. Anmeldestatus und Plattformrolle sind getrennte Eigenschaften. minApp-Rollen und Ressourcenberechtigungen ergänzen die Plattformrolle, ersetzen sie aber nicht.
 

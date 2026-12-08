@@ -52,17 +52,17 @@ Bei gleicher Kategorie entscheiden die relevanten Kartenränge und gegebenenfall
 
 Die früheren Gruppenkennungen bleiben über folgende Zuordnung nachvollziehbar. Verbindlich sind die Einzelanforderungen in [Kapitel 3](03-specific-requirements.md).
 
-| Bisherige Kennung | Anforderungs-IDs |
-| --- | --- |
-| MP-01 | MINPOKER-REQ-001–MINPOKER-REQ-008 |
-| MP-02 | MINPOKER-REQ-009–MINPOKER-REQ-016 |
-| MP-03 | MINPOKER-REQ-017–MINPOKER-REQ-023 |
-| MP-04 | MINPOKER-REQ-024–MINPOKER-REQ-030 |
-| MP-05 | MINPOKER-REQ-031–MINPOKER-REQ-037 |
-| MP-06 | MINPOKER-REQ-038–MINPOKER-REQ-044 |
-| MP-07 | MINPOKER-REQ-045–MINPOKER-REQ-050 |
-| MP-08 | MINPOKER-REQ-051–MINPOKER-REQ-057 |
-| MP-09 | MINPOKER-REQ-058–MINPOKER-REQ-063 |
-| MP-10 | MINPOKER-REQ-064–MINPOKER-REQ-071 |
-| MP-11 | MINPOKER-REQ-072–MINPOKER-REQ-076 |
-| MP-12 | MINPOKER-REQ-077–MINPOKER-REQ-083 |
+| Bisherige Kennung | Anforderungs-IDs                  |
+| ----------------- | --------------------------------- |
+| MP-01             | MINPOKER-REQ-001–MINPOKER-REQ-008 |
+| MP-02             | MINPOKER-REQ-009–MINPOKER-REQ-016 |
+| MP-03             | MINPOKER-REQ-017–MINPOKER-REQ-023 |
+| MP-04             | MINPOKER-REQ-024–MINPOKER-REQ-030 |
+| MP-05             | MINPOKER-REQ-031–MINPOKER-REQ-037 |
+| MP-06             | MINPOKER-REQ-038–MINPOKER-REQ-044 |
+| MP-07             | MINPOKER-REQ-045–MINPOKER-REQ-050 |
+| MP-08             | MINPOKER-REQ-051–MINPOKER-REQ-057 |
+| MP-09             | MINPOKER-REQ-058–MINPOKER-REQ-063 |
+| MP-10             | MINPOKER-REQ-064–MINPOKER-REQ-071 |
+| MP-11             | MINPOKER-REQ-072–MINPOKER-REQ-076 |
+| MP-12             | MINPOKER-REQ-077–MINPOKER-REQ-083 |
