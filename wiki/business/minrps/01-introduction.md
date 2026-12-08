@@ -2,11 +2,11 @@
 
 ## Inhaltsverzeichnis
 
-- [1.1 Zweck und Geltungsbereich](#11-zweck-und-geltungsbereich)
+- [1.1 Ziel und Geltungsbereich](#11-ziel-und-geltungsbereich)
 - [1.2 Zielgruppen und Rollen](#12-zielgruppen-und-rollen)
 - [1.3 Abgrenzung](#13-abgrenzung)
 
-## 1.1 Zweck und Geltungsbereich
+## 1.1 Ziel und Geltungsbereich
 
 minRPS ist ein minimalistisches Schere-Stein-Papier-Spiel der minFactory für spontane Unterhaltung und Entscheidungen zwischen zwei Personen. Diese SRS definiert den in [Issue #328](https://github.com/waylapwong/minfactory/issues/328) abgestimmten fachlichen Soll-Zustand, nicht den Nachweis einer bereits erfolgten Implementierung. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Der Soll-Ist-Abgleich erfolgt separat.
 
