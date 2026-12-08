@@ -1,5 +1,31 @@
 # 3. Spezifische Anforderungen
 
+## Inhaltsverzeichnis
+
+- [3.1 Allgemeines und Navigation](#31-allgemeines-und-navigation)
+- [3.2 Gemeinsame Spielregeln und Rundenablauf](#32-gemeinsame-spielregeln-und-rundenablauf)
+  - [3.2.1 Spielregeln](#321-spielregeln)
+  - [3.2.2 Spielzug](#322-spielzug)
+  - [3.2.3 Fehlgeschlagene Aktionen](#323-fehlgeschlagene-aktionen)
+- [3.3 Singleplayer](#33-singleplayer)
+- [3.4 Multiplayer-Spielverwaltung](#34-multiplayer-spielverwaltung)
+  - [3.4.1 Öffentlichkeit und Lebensdauer](#341-öffentlichkeit-und-lebensdauer)
+  - [3.4.2 Erstellung und Spielname](#342-erstellung-und-spielname)
+  - [3.4.3 Teilen und Identität](#343-teilen-und-identität)
+  - [3.4.4 Manuelle Löschung](#344-manuelle-löschung)
+- [3.5 Öffentliche Multiplayer-Spielübersicht](#35-öffentliche-multiplayer-spielübersicht)
+  - [3.5.1 Informationen und Sortierung](#351-informationen-und-sortierung)
+  - [3.5.2 Suche und Filter](#352-suche-und-filter)
+  - [3.5.3 Aktualisierung und Zustände](#353-aktualisierung-und-zustände)
+- [3.6 Multiplayer-Teilnahme und Rollen](#36-multiplayer-teilnahme-und-rollen)
+  - [3.6.1 Beitritt und Spielerplätze](#361-beitritt-und-spielerplätze)
+  - [3.6.2 Spielzustände](#362-spielzustände)
+  - [3.6.3 Ende einer Begegnung und Verbindungsabbruch](#363-ende-einer-begegnung-und-verbindungsabbruch)
+  - [3.6.4 Darstellung und Aktualisierung](#364-darstellung-und-aktualisierung)
+  - [3.6.5 Fehler beim Betreten](#365-fehler-beim-betreten)
+- [3.7 Ergebnishistorie](#37-ergebnishistorie)
+- [3.8 Übergreifende Anforderungen](#38-übergreifende-anforderungen)
+
 Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md).
 
 Dieses Kapitel beschreibt ausschließlich den abgestimmten fachlichen Soll-Zustand. Der Implementierungsstand ist separat in [Kapitel 4](04-verification.md) dokumentiert.
@@ -16,7 +42,7 @@ Dieses Kapitel beschreibt ausschließlich den abgestimmten fachlichen Soll-Zusta
 
 ## 3.2 Gemeinsame Spielregeln und Rundenablauf
 
-### Spielregeln
+### 3.2.1 Spielregeln
 
 | Geste  | Gewinnt gegen | Verliert gegen |
 | ------ | ------------- | -------------- |
@@ -26,7 +52,7 @@ Dieses Kapitel beschreibt ausschließlich den abgestimmten fachlichen Soll-Zusta
 
 Identische Gesten ergeben ein Unentschieden. Eine abgeschlossene Runde hat genau ein Ergebnis: Sieg einer Spielpartei oder Unentschieden.
 
-### Spielzug
+### 3.2.2 Spielzug
 
 1. Zu Beginn einer Runde ist keine Geste vorausgewählt.
 2. Der Spieler wählt genau eine der drei Gesten. Ohne Auswahl ist die Bestätigung nicht möglich.
@@ -37,7 +63,7 @@ Identische Gesten ergeben ein Unentschieden. Eine abgeschlossene Runde hat genau
 
 Es gibt kein Zeitlimit für Gestenauswahl oder Bestätigung und keine automatische Niederlage aufgrund von Inaktivität. Mehrfachausführungen und verspätete Aktionen aus einer vergangenen Runde oder Begegnung dürfen keine zusätzlichen Ergebnisse oder Veränderungen einer neuen Runde bewirken.
 
-### Fehlgeschlagene Aktionen
+### 3.2.3 Fehlgeschlagene Aktionen
 
 Bei vorübergehend fehlgeschlagenen Spielaktionen bleibt der Nutzer im Spiel und erhält einen Fehlerhinweis. Eine weiterhin zulässige Aktion kann manuell wiederholt werden; automatische Wiederholungen sind nicht vorgesehen. Bereits angenommene Spielzüge dürfen nicht nochmals gewertet werden. Der aktuelle gültige Zustand ist vor einer Wiederholung maßgeblich.
 
@@ -55,14 +81,14 @@ Bei einem eindeutig nicht angenommenen Spielzug werden Auswahl und Bestätigung 
 
 ## 3.4 Multiplayer-Spielverwaltung
 
-### Öffentlichkeit und Lebensdauer
+### 3.4.1 Öffentlichkeit und Lebensdauer
 
 - Alle Multiplayer-Spiele sind öffentlich, in der Spielübersicht auffindbar und für jeden Nutzer zugänglich. Private Spiele, Passwörter und automatische Spielvermittlung sind nicht vorgesehen.
 - Jeder Nutzer darf ohne Konto ein Spiel erstellen. Es gibt keine fachliche Obergrenze für gleichzeitig existierende Spiele.
 - Spiele besitzen eine unbegrenzte Lebensdauer. Es gibt keine automatische Löschung, Löschfrist, Inaktivitätsbereinigung oder Ablaufdaten.
 - Spielname, Erstellungszeitpunkt und individuelle Spielidentität bleiben bis zur manuellen Löschung erhalten, auch bei einem Serverneustart. Teilnehmer, aktuelle Begegnung, Gesten und Historie werden bei einem Neustart zurückgesetzt.
 
-### Erstellung und Spielname
+### 3.4.2 Erstellung und Spielname
 
 - Der Nutzer erstellt ein Spiel manuell mit einem Namen. Führende und nachfolgende Leerzeichen werden entfernt. Nach dieser Bereinigung muss der Name 2 bis 64 Zeichen lang und unabhängig von Groß- und Kleinschreibung innerhalb aller existierenden Spiele eindeutig sein.
 - Buchstaben, Zahlen, Sonderzeichen, Emojis und innere Leerzeichen sind zulässig; reine Leerzeicheneingaben sind unzulässig.
@@ -71,11 +97,11 @@ Bei einem eindeutig nicht angenommenen Spielzug werden Auswahl und Bestätigung 
 - Nach erfolgreicher Erstellung betritt der Ersteller das Spiel automatisch als Zuschauer. Er erhält keinen reservierten Platz und keine Sonderrechte. Scheitert der anschließende Beitritt technisch, bleibt das erstellte Spiel bestehen und es gilt die Fehlerregel zum Spielbeitritt.
 - Der Spielname ist nach Erstellung unveränderlich.
 
-### Teilen und Identität
+### 3.4.3 Teilen und Identität
 
 Jedes Spiel besitzt einen eigenen, nicht wiederverwendbaren Spiellink. Eine Teilen-Funktion ermöglicht dessen Kopieren und Weitergeben mit Rückmeldung über erfolgreiches Kopieren. Der Link führt direkt in das Spiel als Zuschauer und vermittelt keine zusätzlichen Berechtigungen. Nach Löschung bleibt der bisherige Link dauerhaft ungültig, auch wenn derselbe Spielname erneut vergeben wird.
 
-### Manuelle Löschung
+### 3.4.4 Manuelle Löschung
 
 - Jeder Nutzer darf ausschließlich ein vollständig leeres Spiel löschen (kein Spieler und kein Zuschauer). Die Löschaktion wird nur bei Spielen angezeigt, die nach dem zuletzt geladenen Zustand vollständig leer sind.
 - Die Löschung erfordert eine Sicherheitsabfrage und ist unwiderruflich. Abbrechen lässt das Spiel unverändert.
@@ -90,13 +116,13 @@ Während Erstellung oder Löschung läuft, ist die betroffene Aktion bis zur Rü
 
 ## 3.5 Öffentliche Multiplayer-Spielübersicht
 
-### Informationen und Sortierung
+### 3.5.1 Informationen und Sortierung
 
 Jeder Eintrag zeigt Spielname, Spielerbelegung (0/2, 1/2, 2/2), Zuschaueranzahl sowie Erstellungsdatum und Uhrzeit. Spielernamen, Aktivitäts- oder Ablaufangaben werden nicht angezeigt.
 
 Die primäre Sortierung ist 1/2, anschließend 0/2 und zuletzt 2/2 Spieler. Innerhalb gleicher Spielerbelegung stehen die neuesten Spiele zuerst. Zuschaueranzahl beeinflusst die Sortierung nicht.
 
-### Suche und Filter
+### 3.5.2 Suche und Filter
 
 Die Namenssuche unterstützt Teilübereinstimmungen unabhängig von Groß- und Kleinschreibung. Es kann gleichzeitig höchstens einer der folgenden Filter aktiv sein:
 
@@ -110,7 +136,7 @@ Ohne Filter werden alle Spiele berücksichtigt. Bei kombinierter Suche und Filte
 
 Suchbegriff und Filter bleiben innerhalb des Multiplayer-Bereichs einschließlich Rückkehr aus einem Spiel und manueller Aktualisierung erhalten. Beim Verlassen des Multiplayer-Bereichs oder Neuladen der Anwendung werden sie zurückgesetzt. Eine dauerhafte Speicherung ist nicht vorgesehen.
 
-### Aktualisierung und Zustände
+### 3.5.3 Aktualisierung und Zustände
 
 - Die vollständige Übersicht wird beim Öffnen und bei ausdrücklicher manueller Aktualisierung geladen. Es gibt keine periodische oder Echtzeit-Aktualisierung der Übersicht.
 - Aktionsbezogene Änderungen gemäß 3.4 betreffen nur den jeweiligen Eintrag. Der tatsächlich aktuelle Spielzustand bestimmt stets die Zulässigkeit einer Aktion.
@@ -120,7 +146,7 @@ Suchbegriff und Filter bleiben innerhalb des Multiplayer-Bereichs einschließlic
 
 ## 3.6 Multiplayer-Teilnahme und Rollen
 
-### Beitritt und Spielerplätze
+### 3.6.1 Beitritt und Spielerplätze
 
 - Jeder Teilnehmer betritt ein existierendes Spiel zunächst als Zuschauer, unabhängig vom Zugangsweg.
 - Es gibt genau zwei gleichwertige Spielerplätze und fachlich unbegrenzt viele Zuschauer. Zuschauer dürfen das Geschehen verfolgen und freie Plätze einnehmen, aber keine Spielzüge abgeben.
@@ -131,7 +157,7 @@ Suchbegriff und Filter bleiben innerhalb des Multiplayer-Bereichs einschließlic
 - Jeder Browser-Tab nimmt unabhängig teil. Mehrfachteilnahme am selben oder an unterschiedlichen Spielen und Spielen gegen sich selbst sind zulässig. Eine tab- oder geräteübergreifende Identitätsprüfung ist nicht vorgesehen.
 - Es gibt keine Ersteller-, Moderator- oder sonstige Sonderrolle. Teilnehmer dürfen andere Teilnehmer weder entfernen noch deren Plätze freigeben. Solange die Verbindung besteht, werden Spieler oder Zuschauer nicht wegen Inaktivität entfernt.
 
-### Spielzustände
+### 3.6.2 Spielzustände
 
 | Zustand         | Voraussetzung                         | Zulässige spielbezogene Aktionen                                                                    |
 | --------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -145,7 +171,7 @@ Sobald der zweite Spielerplatz belegt wird, beginnt automatisch eine neue Begegn
 
 Während einer laufenden Runde bleiben die gewählten Gesten für Gegner und Zuschauer geheim. Für alle ist sichtbar, ob die jeweilige Spielpartei bereits bestätigt hat. Der eigene Spieler sieht seine eigene Auswahl. Die Geheimhaltung gilt unabhängig von der Darstellung und für alle Zustandsaktualisierungen einschließlich neuer Zuschauer. Erst bei Rundenauflösung werden beide Gesten und das Ergebnis offengelegt.
 
-### Ende einer Begegnung und Verbindungsabbruch
+### 3.6.3 Ende einer Begegnung und Verbindungsabbruch
 
 - Sobald ein Spielerplatz frei wird, endet die Begegnung. Beide Gesten und die gesamte Historie werden zurückgesetzt. Eine nicht abgeschlossene Runde wird ersatzlos abgebrochen, ohne Wertung oder nachträgliche Offenlegung verborgener Gesten. Eine laufende Ergebnisanzeige endet sofort.
 - Das Spiel wechselt in den Wartezustand; alte Rundenübergänge dürfen eine neue Begegnung nicht beeinflussen.
@@ -155,7 +181,7 @@ Während einer laufenden Runde bleiben die gewählten Gesten für Gegner und Zus
 - Bei erneutem Betreten nimmt der Nutzer als Zuschauer teil. Frühere Plätze und Begegnungen werden nicht wiederhergestellt.
 - Wird der Server neu gestartet, bleiben die Spiele bestehen; laufende Teilnahmen und Begegnungen enden.
 
-### Darstellung und Aktualisierung
+### 3.6.4 Darstellung und Aktualisierung
 
 Alle Teilnehmer erhalten innerhalb des Spiels automatisch in Echtzeit den für ihre Rolle zulässigen aktuellen Zustand: Spielerbelegung, Zuschaueranzahl, Spielbereitschaft, Bestätigungsstatus, aufgedeckte Gesten, Ergebnis, Historie und Rundenübergänge. Ein manueller Aktualisierungsschritt ist nicht erforderlich.
 
@@ -165,7 +191,7 @@ Die Zuschaueranzahl ist für alle sichtbar und wird in Echtzeit aktualisiert. Je
 
 Neu beitretende Zuschauer erhalten unmittelbar den aktuellen Zustand einschließlich Historie. Während der Ergebnisanzeige sehen sie das Ergebnis für die verbleibende Anzeigedauer. Der Beitritt beeinflusst weder die Runde noch deren Zeitablauf.
 
-### Fehler beim Betreten
+### 3.6.5 Fehler beim Betreten
 
 - Existiert das gewünschte Spiel nicht (auch bei veraltetem Übersichtsstand oder ehemaligem Link), erscheint eine separate Fehleransicht mit Hinweis und Rückkehrmöglichkeit zur Spielübersicht, ohne automatische Weiterleitung.
 - Existiert das Spiel, scheitert der Beitritt aber technisch, erscheint eine separate Fehleransicht mit Wiederholungs- und Rückkehrmöglichkeit.
