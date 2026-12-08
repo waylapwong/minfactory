@@ -2,18 +2,30 @@
 
 ## Inhaltsverzeichnis
 
-- [2.1 Fachliche Grundlagen](#21-fachliche-grundlagen)
-- [2.2 Übergreifende Anforderungen](#22-übergreifende-anforderungen)
+- [2.1 Normative und projektinterne Grundlagen](#21-normative-und-projektinterne-grundlagen)
+- [2.2 Produktspezifische Grundlagen](#22-produktspezifische-grundlagen)
+- [2.3 Technische Referenzen](#23-technische-referenzen)
+- [2.4 Übergreifende Anforderungen](#24-übergreifende-anforderungen)
 
-## 2.1 Fachliche Grundlagen
+## 2.1 Normative und projektinterne Grundlagen
 
-- [minFactory – übergreifende SRS](../minfactory/README.md)
-- [Issue #196 – fachliche Ausarbeitung](https://github.com/waylapwong/minfactory/issues/196)
-- [minSplit – arc42](../../technical/minsplit/README.md)
-- [minDesign](../../design/README.md)
+- [ISO/IEC/IEEE 29148 – Requirements engineering](https://www.iso.org/standard/72089.html): Bezugsrahmen der SRS-Struktur.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/): Qualitätsziel gemäß Plattform-SRS.
 - [Dokumentationskonventionen](../../../AGENTS.md#dokumentation)
+- [minDesign](../../design/README.md): gemeinsame Gestaltungsgrundlagen.
+- [minFactory – übergreifende SRS](../minfactory/README.md): gemeinsame fachliche Anforderungen.
 
-## 2.2 Übergreifende Anforderungen
+## 2.2 Produktspezifische Grundlagen
+
+- [Issue #196 – fachliche Ausarbeitung](https://github.com/waylapwong/minfactory/issues/196)
+
+## 2.3 Technische Referenzen
+
+- [minSplit – arc42](../../technical/minsplit/README.md)
+
+Technische Referenzen beschreiben keine zusätzlichen fachlichen Funktionszusagen.
+
+## 2.4 Übergreifende Anforderungen
 
 Die [Plattformanforderungen](../minfactory/03-specific-requirements.md) gelten zusätzlich zu dieser minApp-SRS. Insbesondere:
 
