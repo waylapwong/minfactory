@@ -1,14 +1,18 @@
 # 3. Spezifische Anforderungen
 
+Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md).
+
 ## minSplit | Gruppen, Teilnehmer und Lebenszyklus
 
 > Geplanter fachlicher Soll-Zustand v1.0.0. [Zur Übersicht](README.md)
 
 #### 1. Anlage, Eigentum, Freigabe
 
-Ein angemeldeter Ersteller legt beliebig viele unabhängige Gruppen mit **Gruppenname** und optionaler **Beschreibung** an. Er ist automatisch Mitglied, darf nicht entfernt werden und legt wenigstens eine weitere Person namentlich an. Die Gruppe hat stets **mindestens zwei aktive Teilnehmer**, auch nach einer Entfernung. Nur der Ersteller sieht seine Verwaltungsübersicht; dort erscheinen Gruppen nach Phase: `AKTIV`, `IN ABRECHNUNG`, `GESCHLOSSEN`.
+Ein User oder Admin gemäß [Plattformrollen](../minfactory/03-specific-requirements.md#32-rollen-und-zugriff) legt als Ersteller beliebig viele unabhängige Gruppen mit **Gruppenname** und optionaler **Beschreibung** an. Er ist automatisch Mitglied, darf nicht entfernt werden und legt wenigstens eine weitere Person namentlich an. Die Gruppe hat stets **mindestens zwei aktive Teilnehmer**, auch nach einer Entfernung. Nur der Ersteller sieht seine Verwaltungsübersicht; dort erscheinen Gruppen nach Phase: `AKTIV`, `IN ABRECHNUNG`, `GESCHLOSSEN`.
 
 Die Gruppe besitzt einen **geheimen gemeinsamen Freigabelink**. Wer ihn kennt, kann ohne Account die für die jeweilige Phase zulässigen nichtadministrativen Aktionen durchführen. Der Ersteller darf den Link erneuern: Der alte Link wird dadurch ungültig; Ausgaben, Teilnehmer, Zahlungen und Chronik bleiben unverändert. Ein ungültiger oder erneuerter Link gewährt keinen Zugriff. Die zuletzt im öffentlichen Gruppenüberblick ausgewählte **aktive** Person wird auf dem jeweiligen Gerät gemerkt und kann jederzeit gewechselt werden. Dies prüft keine echte Identität und ist kein Ersatz für Erstellerberechtigungen. Entfernte Teilnehmer können nicht mehr ausgewählt werden; technisch wird ihr Linkzugriff nicht individuell widerrufen, da alle denselben Link benutzen.
+
+Die Gruppe unterliegt der [Versionsprüfung der Plattform](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Änderungen an Gruppeninhalten und -zustand müssen auf einer aktuellen Gruppenversion beruhen; bei einem Versionskonflikt bleibt die Gruppe unverändert und der aktuelle Stand kann ausdrücklich neu geladen werden.
 
 #### 2. Namen und Pflege
 
@@ -158,7 +162,7 @@ Der Ersteller darf `IN ABRECHNUNG → GESCHLOSSEN` **jederzeit** wählen. Eine a
 
 #### 1. Ersteller: Gruppe eröffnen und freigeben
 
-1. Ersteller ist in minFactory angemeldet und legt Gruppe mit Namen und optionaler Beschreibung an; er gehört selbst zur Gruppe und gibt mindestens eine weitere eindeutige Person an.
+1. Ersteller besitzt mindestens die Plattformrolle User und legt eine Gruppe mit Namen und optionaler Beschreibung an; er gehört selbst zur Gruppe und gibt mindestens eine weitere eindeutige Person an.
 2. Er sieht seine Gruppen nach `AKTIV`, `IN ABRECHNUNG`, `GESCHLOSSEN` gruppiert. Die Gruppe besitzt einen geheimen gemeinsamen Link, der kopiert/geteilt und bei Bedarf erneuert werden kann.
 3. Der Linkinhaber öffnet die Gruppe ohne Account, wählt **ganz oben in der Übersicht** eine aktive Person als handelnden Namen; die Auswahl bleibt auf demselben Gerät gespeichert und kann gewechselt werden.
 
@@ -181,7 +185,7 @@ Der Ersteller darf `IN ABRECHNUNG → GESCHLOSSEN` **jederzeit** wählen. Eine a
 
 #### 4. GESCHLOSSEN, Löschen, Freigabe
 
-Geschlossene Gruppen bleiben über ihren gültigen Link einsehbar (Übersicht, Chronik, Teilnehmer und Abrechnungsstand), aber **alle fachlichen Inhalte schreibgeschützt**. Freigabelinkverwaltung und **dauerhafte Löschung** bleiben dem angemeldeten Ersteller vorbehalten; sie ändern den gefrorenen Abrechnungsinhalt nicht. Eine Löschung verlangt Eingabe des Gruppennamens und vernichtet auch die Chronik. Nach Linkerneuerung oder Löschung darf ein alter Link keinen Zugriff mehr eröffnen.
+Geschlossene Gruppen bleiben über ihren gültigen Link einsehbar (Übersicht, Chronik, Teilnehmer und Abrechnungsstand), aber **alle fachlichen Inhalte schreibgeschützt**. Freigabelinkverwaltung und **dauerhafte Löschung** bleiben dem Ersteller mit mindestens der Plattformrolle User vorbehalten; sie ändern den gefrorenen Abrechnungsinhalt nicht. Eine Löschung verlangt Eingabe des Gruppennamens und vernichtet auch die Chronik. Nach Linkerneuerung oder Löschung darf ein alter Link keinen Zugriff mehr eröffnen. Bei [Accountlöschung](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) werden sämtliche eigenen Gruppen unabhängig von der Phase einschließlich Teilnehmern, Ausgaben, Zahlungen, Chronik und Links vollständig gelöscht. Accountunabhängige Beiträge in fremden Gruppen bleiben gemäß deren fachlichen Regeln erhalten.
 
 #### 5. Chronikregeln
 
