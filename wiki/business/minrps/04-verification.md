@@ -2,9 +2,9 @@
 
 ## Inhaltsverzeichnis
 
-- [4.1 Fachliche Prüfszenarien](#41-fachliche-prüfszenarien)
+- [4.1 Fachliche Prüffälle](#41-fachliche-prüffälle)
 
-## 4.1 Fachliche Prüfszenarien
+## 4.1 Fachliche Prüffälle
 
 Die folgenden Szenarien dienen der Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie stellen keine ausgeführten Tests dar.
 
@@ -38,5 +38,6 @@ Die folgenden Szenarien dienen der Verifikation des Soll-Zustands aus [Kapitel 3
 | MINRPS-REQ-001–MINRPS-REQ-007 | Navigation | Bestätigen/Abbrechen für alle Rollen und Modi, einschließlich unterstützter Browser-Aktionen; regulär zum übergeordneten Bereich; Multiplayer läuft während Abfrage weiter. |
 | MINRPS-REQ-080–MINRPS-REQ-082 | Beitrittsfehler | Nicht existentes Spiel: Fehleransicht mit Rückkehr; technischer Beitrittsfehler: zusätzlich Wiederholungsmöglichkeit; bestehende Teilnahme verloren: automatische Rückkehr. |
 | MINRPS-REQ-010–MINRPS-REQ-016, MINRPS-REQ-017–MINRPS-REQ-018, MINRPS-REQ-037–MINRPS-REQ-045 | Verarbeitung | Mehrfachausführung von Erstellung, Löschung und Spielzug verhindern; Verarbeitung anzeigen; zulässigen erneuten Versuch ermöglichen. |
+| MINRPS-REQ-090 | Übergreifende Anforderungen | Fachlich erforderliche Rückmeldungen, Sicherheitsabfragen, Lade- und Leerzustände gemäß Plattform-SRS und minDesign prüfen; technische Kapazitätsgrenzen getrennt betrachten. |
 
 Die Prüfung des Implementierungsstands gegen diese Soll-Anforderungen erfolgt separat.
