@@ -1,8 +1,23 @@
 # 3. Spezifische Anforderungen
 
+## Inhaltsverzeichnis
+
+- [3.1 MP-01 | Identität, Zugang und Rollen](#31-mp-01--identität-zugang-und-rollen)
+- [3.2 MP-02 | Partie erstellen, finden und beitreten](#32-mp-02--partie-erstellen-finden-und-beitreten)
+- [3.3 MP-03 | Turnier, Chips und Blind-Level](#33-mp-03--turnier-chips-und-blind-level)
+- [3.4 MP-04 | Handbeginn, Karten und Positionen](#34-mp-04--handbeginn-karten-und-positionen)
+- [3.5 MP-05 | Wettrunden und Aktionen](#35-mp-05--wettrunden-und-aktionen)
+- [3.6 MP-06 | Handabschluss, Showdown und Potverteilung](#36-mp-06--handabschluss-showdown-und-potverteilung)
+- [3.7 MP-07 | Ausscheiden und Platzierungen](#37-mp-07--ausscheiden-und-platzierungen)
+- [3.8 MP-08 | Sit-out, Zugzeit und Wiederverbindung](#38-mp-08--sit-out-zugzeit-und-wiederverbindung)
+- [3.9 MP-09 | Turnierlebenszyklus und Verwaltung](#39-mp-09--turnierlebenszyklus-und-verwaltung)
+- [3.10 MP-10 | Spielansicht und Interaktion](#310-mp-10--spielansicht-und-interaktion)
+- [3.11 MP-11 | Platzierungen und Turnier-Summary](#311-mp-11--platzierungen-und-turnier-summary)
+- [3.12 MP-12 | Informationsschutz, Störungen und Integrität](#312-mp-12--informationsschutz-störungen-und-integrität)
+
 > Geplanter fachlicher Soll-Zustand. Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md). Prüffälle: [Verifikation](04-verification.md). Begriffe und Vereinfachungen: [Anhänge](05-appendices.md).
 
-## MP-01 | Identität, Zugang und Rollen
+## 3.1 MP-01 | Identität, Zugang und Rollen
 
 - Partien erstellen und eigene Partien verwalten dürfen nur User und Admins gemäß [Plattformrollen](../minfactory/03-specific-requirements.md#32-rollen-und-zugriff). Öffentliche Partien dürfen auch Guests ohne zusätzliche Einladung finden, spielen und beobachten.
 - Ein Benutzer darf gleichzeitig nur an einer Partie teilnehmen (als Spieler oder Zuschauer). Er darf beliebig viele eigene Partien besitzen und verwalten; reine Verwaltungsfunktionen zählen nicht als Teilnahme.
@@ -13,7 +28,7 @@
 - Gastidentität und registrierter Account bleiben getrennt. Eine laufende Gastteilnahme kann nicht mit einem Account verknüpft werden.
 - Pro Teilnehmer ist nur eine verwendbare Verbindung zulässig; die neueste Verbindung ersetzt die bisherige. Ein Gast kann nach Neuladen oder Schließen des Browsers nur bei eindeutiger Wiedererkennung seiner Identität zurückkehren. Ein verlorener Identitätsnachweis berechtigt nicht zur Übernahme des bisherigen Sitzplatzes.
 
-## MP-02 | Partie erstellen, finden und beitreten
+## 3.2 MP-02 | Partie erstellen, finden und beitreten
 
 - Eine Partie wird mit einem Turniernamen erstellt. Alle Partien sind öffentlich, sämtliche Spielparameter fest vorgegeben. Es gibt keine Auswahl eines Spielmodus oder einer Sichtbarkeit und keine gespeicherten individuellen Spielparameter.
 - Bei Erstellung entsteht genau ein unveränderlicher Partielink, gültig bis zur Löschung. Es gibt keine Linkerneuerung.
@@ -24,7 +39,7 @@
 - Ein Bereitschaftsstatus ist nicht erforderlich. Der Ersteller startet manuell, sobald mindestens zwei sitzende Spieler verbunden sind. Nach dem Start ist kein neuer aktiver Beitritt mehr möglich; weitere Teilnehmer können nur zuschauen.
 - Bei konkurrierender Wahl desselben Sitzplatzes erhält ihn der erste erfolgreiche Teilnehmer. Der andere bleibt Zuschauer und erhält einen verständlichen Hinweis.
 
-## MP-03 | Turnier, Chips und Blind-Level
+## 3.3 MP-03 | Turnier, Chips und Blind-Level
 
 - Gespielt wird ausschließlich No Limit Texas Hold’em als Single-Table-Turnier. Alle Spieler erhalten beim Start genau 1.000 ganzzahlige virtuelle Chips. Es gibt kein weiteres Guthaben, Nachkaufen, Rebuy oder Ante.
 - Das Turnier verwendet folgenden festen Blindplan; SB bezeichnet Small Blind, BB Big Blind.
@@ -54,7 +69,7 @@
 - Es gibt keine planmäßigen automatischen Turnierpausen. Manuelle Pausen, die automatische Pause bei ausschließlich aussetzenden Spielern und die Wiederherstellungspause sind in MP-08 und MP-09 geregelt.
 - Die aktive Turnierzeit und der Timer des ersten Blind-Levels beginnen mit der ersten Pokerhand, nicht mit der Dealer-Ziehung; Pausen und Serverausfälle zählen nicht dazu.
 
-## MP-04 | Handbeginn, Karten und Positionen
+## 3.4 MP-04 | Handbeginn, Karten und Positionen
 
 - Verwendet wird ein reguläres Pokerdeck mit 52 eindeutigen Karten ohne Joker. Jede Hand erhält eine neue zufällige Kartenreihenfolge. Keine Karte kommt innerhalb derselben Hand doppelt vor.
 - Der erste Dealer wird automatisch durch eine sichtbare Kartenziehung bestimmt: Jeder Spieler erhält eine Karte; der höchste Kartenrang gewinnt. Bei Gleichstand ziehen nur die höchstplatzierten Spieler erneut, bis ein Dealer feststeht. Gezogene Karten und Ergebnis sind für alle sichtbar.
@@ -64,7 +79,7 @@
 - Jeder Spieler erhält zwei private Handkarten, auch im Sit-out. Es gibt keine Burn Cards. Die Community Cards erscheinen als Flop (drei Karten), Turn (eine Karte) und River (eine Karte).
 - Eine weitere Hand beginnt automatisch nach fünf Sekunden Ergebnisanzeige, sofern das Turnier weiterläuft und nicht pausiert ist. Einzelne Hände können nicht separat durch den Ersteller abgebrochen werden.
 
-## MP-05 | Wettrunden und Aktionen
+## 3.5 MP-05 | Wettrunden und Aktionen
 
 - Die regulären Wettrunden sind Preflop, Flop, Turn und River. Preflop handelt bei mindestens drei Spielern der erste handlungsfähige Spieler links vom BB zuerst; postflop der erste handlungsfähige Spieler links vom Dealer. Heads-up gilt MP-04. Gefoldete und All-in-Spieler werden bei der Zugreihenfolge übersprungen.
 - Fold ist auch zulässig, wenn Check möglich ist. Check ist nur ohne offenen Call-Betrag zulässig. Call gleicht den offenen Betrag bis zur Höhe des eigenen Stacks aus. Bet eröffnet eine Wettrunde ohne offenen Einsatz; Raise erhöht den bestehenden Einsatz.
@@ -74,7 +89,7 @@
 - Eine Wettrunde endet, sobald alle noch handlungsfähigen Spieler ihre erforderlichen Entscheidungen getroffen und offene Einsätze ausgeglichen haben oder keine weitere Wettrunde möglich ist. Ein Fold ist endgültig.
 - Nur der aktuell zugberechtigte Spieler darf eine zulässige Pokeraktion ausführen. Aktionen sind verbindlich und bedürfen keiner Bestätigung. Nicht zulässige Aktionen sind deaktiviert.
 
-## MP-06 | Handabschluss, Showdown und Potverteilung
+## 3.6 MP-06 | Handabschluss, Showdown und Potverteilung
 
 - Bleibt nur ein nicht gefoldeter Spieler übrig, gewinnt er die Hand ohne Showdown. Es werden keine weiteren Community Cards aufgedeckt. Während der fünfsekündigen Ergebnisanzeige darf der Gewinner freiwillig beide Handkarten für alle sichtbar machen. Der Ergebnis-Timer läuft unverändert weiter.
 - Sobald keine weiteren Einsätze möglich sind und mehrere Spieler noch gewinnberechtigt sind, werden deren Handkarten offengelegt. Fehlende Community Cards werden schrittweise in Abständen von einer Sekunde aufgedeckt (Flop als zusammengehörige Gruppe, dann Turn und River). Im regulären Showdown werden alle noch nicht gefoldeten Hände offengelegt.
@@ -84,7 +99,7 @@
 - Die Ergebnisanzeige nennt Gewinner und Gewinnbeträge, bei einem Showdown zusätzlich Handkategorie und beste Fünf-Karten-Kombination. Bei mehreren Pots sind diese getrennt nachvollziehbar. Nicht aufgedeckte Karten dürfen nicht aus der Ergebnisanzeige ableitbar sein.
 - Nach der Potverteilung werden Ausscheidungen und Platzierungen festgestellt. Nur vollständig abgeschlossene Hände zählen zur Anzahl gespielter Hände.
 
-## MP-07 | Ausscheiden und Platzierungen
+## 3.7 MP-07 | Ausscheiden und Platzierungen
 
 - Ein Spieler scheidet aus, wenn er nach Abschluss einer Hand keine Chips mehr besitzt, freiwillig aufgibt oder vom Ersteller entfernt wird. Freiwilliges Ausscheiden ist jederzeit möglich und verlangt eine ausdrückliche Bestätigung der Endgültigkeit.
 - Während einer laufenden Hand wird bei freiwilligem Ausscheiden sofort gefoldet; bereits gesetzte Chips verbleiben im Pot, der nicht gesetzte Reststack wird aus dem Turnier entfernt. Ist der Spieler bereits All-in, erfolgt das Ausscheiden erst nach Handabschluss unter Erhalt seiner Gewinnberechtigung. Bei Entfernung durch den Ersteller gelten dieselben spielrelevanten Regeln.
@@ -93,7 +108,7 @@
 - Der letzte verbleibende Spieler mit Chips gewinnt regulär das Turnier. Verbleibt durch freiwilliges Ausscheiden oder Entfernung nur noch ein Spieler, wird die laufende Hand zunächst nach den regulären Pokerregeln abgeschlossen und der verbleibende Spieler zum Turniersieger erklärt. Die All-in-Ausnahme gilt bis zum Handabschluss; es werden keine zusätzlichen Hände begonnen, wenn das Turnierende feststeht. Bleibt kein Spieler übrig, wird das Turnier ohne Gewinner abgebrochen; für eine noch offene Hand gelten die Rückerstattungs- und Annullierungsregeln in MP-09.
 - Der Ersteller kann selbst ausscheiden, behält aber seine Verwaltungsrechte.
 
-## MP-08 | Sit-out, Zugzeit und Wiederverbindung
+## 3.8 MP-08 | Sit-out, Zugzeit und Wiederverbindung
 
 - Ein Spieler kann Sit-out jederzeit aktivieren oder deaktivieren, auch während einer Hand. Er behält Sitzplatz und Stack, erhält Handkarten und setzt verpflichtende Blinds. Bei jedem Zug im Sit-out erfolgt unmittelbar ein Fold, auch wenn Check möglich wäre. Ein All-in-Spieler benötigt keine weitere Aktion.
 - Nach Deaktivierung übernimmt der Spieler wieder zukünftige zulässige Aktionen selbst. Eine bereits gefoldete Hand wird nicht reaktiviert.
@@ -103,7 +118,7 @@
 - Sind alle verbleibenden Spieler im Sit-out, pausiert das Turnier automatisch. Der Ersteller darf es erst fortsetzen, wenn mindestens ein verbleibender Spieler aktiv ist. Spieler dürfen ihren Sit-out während der Pause deaktivieren.
 - Eine getrennte Verbindung wird am Tisch zusätzlich zum Sit-out angezeigt. Die Trennung des Erstellers allein pausiert das Turnier nicht.
 
-## MP-09 | Turnierlebenszyklus und Verwaltung
+## 3.9 MP-09 | Turnierlebenszyklus und Verwaltung
 
 | Zustand     | Bedeutung                                 | Übergänge                                                                                                                            |
 | ----------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -119,7 +134,7 @@
 - Regulär beendete und abgebrochene Turniere sind endgültig und schreibgeschützt. Ein weiteres Turnier am selben Tisch ist nicht möglich.
 - Nur der Ersteller darf eine wartende, beendete oder abgebrochene Partie nach ausdrücklicher Bestätigung des endgültigen Datenverlusts manuell löschen. Die Partie einschließlich Summary wird dauerhaft unzugänglich; ihr Link ist ungültig. Bei [Accountlöschung](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) werden alle eigenen Partien unabhängig vom Zustand einschließlich laufender Turniere gelöscht. In fremden Partien wird die Accountzuordnung entfernt; fachliche Teilnahme- und Ergebnisdaten bleiben ohne personenbezogene Accountzuordnung gemäß den Partieregeln erhalten.
 
-## MP-10 | Spielansicht und Interaktion
+## 3.10 MP-10 | Spielansicht und Interaktion
 
 - Die responsive, minimalistische Spielansicht folgt den übergreifenden [minDesign-Vorgaben](../../design/README.md). In der Spieleransicht wird der Tisch so ausgerichtet, dass der eigene Sitz unten mittig erscheint. Alle sechs Sitzplätze bleiben sichtbar, auch leere.
 - Öffentliche Informationen umfassen Namen und Avatare, Stacks, Einsätze, Dealer- und Blindpositionen, Community Cards, zulässig aufgedeckte Handkarten, aktuelle Wettrunde, Pots (bei mehreren getrennt), Spieleraktionen, Status, aktuelle/nächste Blinds, Level und Restzeit sowie laufende Zugzeit.
@@ -130,7 +145,7 @@
 - Für die Pot-Schnellauswahl sei P der aktuell sichtbare Gesamtpot einschließlich bereits gesetzter Einsätze, C der noch offene Call-Betrag und E der bisherige eigene Einsatz in der aktuellen Wettrunde. Der zusätzliche Einsatz für Pot beträgt C + (P + C), für halben Pot C + abgerundet((P + C) / 2). Der ausgewählte Gesamteinsatz der Wettrunde ergibt sich jeweils durch Addition von E. Beispiel: P = 300, C = 100 ergibt 500 bzw. 300 zusätzliche Chips. Die Schnellauswahl respektiert den verfügbaren Stack, die Mindest-Raise-Regeln und die aktuelle Raise-Berechtigung; ist keine Bet bzw. kein Raise zulässig, kann die Schnellauswahl keine unzulässige Aktion auslösen.
 - Karten- und Chipbewegungen erfolgen ohne Animationen, als direkte Zustandsänderungen. Zeitversetzte Kartenaufdeckung und Ergebnisanzeige bleiben davon unberührt. Es gibt keine Soundeffekte und keinen Chat.
 
-## MP-11 | Platzierungen und Turnier-Summary
+## 3.11 MP-11 | Platzierungen und Turnier-Summary
 
 - Bereits ausgeschiedene Platzierungen sind während des Turniers für alle Teilnehmer einsehbar.
 - Die Summary zeigt für alle Turnierspieler Platzierung, Name, Avatar und Ausscheidungsgrund beziehungsweise Turniersieg. Sie enthält außerdem die aktive Turnierzeit und die Anzahl vollständig abgeschlossener Hände; letztere wird ausschließlich in der Summary angezeigt.
@@ -138,7 +153,7 @@
 - Die Summary bleibt bis zur Löschung der Partie über den unveränderten Partielink schreibgeschützt zugänglich, auch für zuvor unbeteiligte Personen.
 - Es gibt keine abrufbare Handhistorie, keine partieübergreifenden Spielerstatistiken und keine öffentliche Rangliste.
 
-## MP-12 | Informationsschutz, Störungen und Integrität
+## 3.12 MP-12 | Informationsschutz, Störungen und Integrität
 
 - Andere Teilnehmer sehen nur den gewählten Namen und Avatar, keine privaten Accountdaten. Verdeckte Handkarten sind ausschließlich dem jeweiligen Spieler zugänglich. Ersteller und Zuschauer erhalten keine zusätzlichen Kartenrechte; öffentlich aufgedeckte Karten sind für alle zugänglich.
 - Ein Verbindungsabbruch zeigt dem Betroffenen den letzten bekannten Spielzustand mit verständlichem Verbindungshinweis; Spielaktionen sind deaktiviert. Nach Wiederverbindung oder bei veraltetem Zustand wird automatisch der gültige Zustand synchronisiert.
