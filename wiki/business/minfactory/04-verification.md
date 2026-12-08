@@ -1,5 +1,10 @@
 # 4. Verifikation
 
+## Inhaltsverzeichnis
+
+- [Fachliche Prüffälle](#fachliche-prüffälle)
+- [Implementierungsstand](#implementierungsstand)
+
 ## Fachliche Prüffälle
 
 Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands. Sie sind keine Aussage über bereits ausgeführte oder bestandene Tests.
