@@ -1,8 +1,8 @@
 # minAdvent – Fachliche Produktspezifikation (SRS)
 
-Gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
-
 > Abgestimmter fachlicher Soll-Zustand v1.0.0. Die Anforderungen beschreiben das Zielprodukt, nicht automatisch den aktuellen Implementierungsstand. Datenschutz und Informationssicherheit werden in der Plattform-SRS separat erarbeitet.
+
+Gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
 
 ## Kapitel
 
