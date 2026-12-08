@@ -19,7 +19,7 @@ Ergänzung zum [minFactory-Glossar](../minfactory/12-glossary.md) und zur [fachl
 | Command                    | Clientseitige Anforderung an das Backend, nicht selbst eine Zustandsänderung                       |
 | Event                      | Serverseitig übermittelte Zustandsinformation                                                      |
 | ACK                        | Native Socket.IO-Rückmeldung über die Annahme bzw. Ablehnung eines Commands                        |
-| Sync                       | Lesende Anfrage nach dem aktuellen zulässigen Snapshot                                             |
+| Sync                       | Lesende, bei unklarem Ausgang oder Konflikt ausdrücklich ausgelöste Anfrage nach dem aktuellen zulässigen Snapshot                                             |
 | Room                       | Native Socket.IO-Transportgruppe für ein Spiel; keine fachliche Rollenquelle                       |
 | socket.data                | Serververwalteter Verbindungskontext mit Teilnehmer-ID und optionaler Spiel-ID                     |
 | Health-Endpunkt            | Öffentliche zustandslose HTTP-Erreichbarkeitsprüfung ohne DB-Zugriff                               |
