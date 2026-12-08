@@ -3,7 +3,6 @@
 ## Inhaltsverzeichnis
 
 - [4.1 Fachliche Prüffälle](#41-fachliche-prüffälle)
-- [4.2 Implementierungsstand](#42-implementierungsstand)
 
 ## 4.1 Fachliche Prüffälle
 
@@ -25,19 +24,4 @@ Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands. Sie si
 
 Alle Kurzreferenzen in der Tabelle beziehen sich auf das Präfix `MINFACTORY-REQ-`.
 
-## 4.2 Implementierungsstand
-
-Der Soll-Zustand ist nicht vollständig implementiert. Die bisherige Ausgangsanalyse des Repository-Stands ergibt insbesondere folgende Unterschiede; die vollständige Verifikation gegen Code und Issues ist noch nicht erfolgt.
-
-| Bereich | Bisher gesichteter Stand / Abweichung |
-| --- | --- |
-| Rollen und Registrierung | Registrierung per E-Mail und Passwort, Standardrolle User; Guest-Account mit E-Mail-Bestätigung fehlt. |
-| Anmeldung | Reguläre Anmeldung führt zum Profil; Rückkehr zum geschützten Ziel nicht vollständig nachgewiesen. |
-| Profil | E-Mail-Adresse, Rolle und Registrierungsdatum vorhanden; optionaler eindeutiger Anzeigename und Bestätigungsstatus fehlen. |
-| Accountverwaltung | Passwortänderung, Wiederherstellung und gezielte Sitzungsinvalidierung nicht nachgewiesen. |
-| Accountlöschung | Grundfunktion vorhanden; vollständige minApp-übergreifende Löschung nicht verifiziert. |
-| minApp-Verfügbarkeit | Katalog und Rollen-/Feature-Beschränkungen vorhanden; einheitliche Lebenszyklusprüfung auf allen Zugangswegen fehlt beziehungsweise ist nicht nachgewiesen. |
-| Navigation | Startseite und Kategorien vorhanden; personalisierte Startseite, gemeinsame Tab-Übersicht, Suche, globale minApp-Navigation, Release Notes und kontextbezogene Nicht-gefunden-Seiten entsprechen noch nicht vollständig dem Soll. |
-| Fehlerbehandlung und Qualität | Vollständige Konformität mit den gemeinsamen Anforderungen ist noch nicht nachgewiesen. |
-
-Datenschutz und Informationssicherheit sind nicht Gegenstand der aktuellen vollständigen Anforderungsdefinition.
+Die Prüfung des Implementierungsstands gegen diese Soll-Anforderungen erfolgt separat.
