@@ -1,10 +1,12 @@
 # 3. Spezifische Anforderungen
 
+Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md).
+
 Dieses Kapitel beschreibt ausschließlich den abgestimmten fachlichen Soll-Zustand. Der Implementierungsstand ist separat in [Kapitel 4](04-verification.md) dokumentiert.
 
 ## 3.1 Allgemeines und Navigation
 
-- Die Anwendung bietet ohne Registrierung oder Anmeldung die Modi Singleplayer und Multiplayer. Beide benötigen eine Serververbindung.
+- Die Anwendung bietet ohne Registrierung oder Anmeldung die Modi Singleplayer und Multiplayer. Beide benötigen eine Serververbindung. Spiele und Teilnahmen sind accountunabhängig; die Accountlöschung allein verändert sie nicht.
 - Die minRPS-Startseite dient ausschließlich der Spielmodusauswahl. Singleplayer öffnet direkt das Spiel gegen minRobo; Multiplayer öffnet die öffentliche Spielübersicht.
 - Eine gesonderte Spielanleitung, ein Tutorial und zusätzliche Spielinformationen auf der Startseite sind nicht vorgesehen.
 - Spiele bestehen aus beliebig vielen unabhängigen Runden ohne Zielpunktestand, feste Rundenzahl oder Gesamtsieger.
@@ -77,7 +79,7 @@ Jedes Spiel besitzt einen eigenen, nicht wiederverwendbaren Spiellink. Eine Teil
 
 - Jeder Nutzer darf ausschließlich ein vollständig leeres Spiel löschen (kein Spieler und kein Zuschauer). Die Löschaktion wird nur bei Spielen angezeigt, die nach dem zuletzt geladenen Zustand vollständig leer sind.
 - Die Löschung erfordert eine Sicherheitsabfrage und ist unwiderruflich. Abbrechen lässt das Spiel unverändert.
-- Auch zum Zeitpunkt der tatsächlichen Löschung muss das Spiel existieren und vollständig leer sein. Betreten und Löschen dürfen nicht zu einer Teilnahme an einem bereits gelöschten Spiel führen.
+- Auch zum Zeitpunkt der tatsächlichen Löschung muss das Spiel existieren und vollständig leer sein. Betreten und Löschen dürfen nicht zu einer Teilnahme an einem bereits gelöschten Spiel führen. Konkurrierende Änderungen mit fachlichem Konfliktpotenzial unterliegen der [Versionsprüfung der Plattform](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz).
 - Nach Löschung ist der Name wieder verfügbar; der alte Link bleibt ungültig.
 - Nach eigener erfolgreicher Löschung wird nur der betroffene Eintrag aus der Spielübersicht entfernt.
 - Ist das Spiel inzwischen belegt, wird die Löschung abgelehnt. Der Nutzer erhält einen Fehlerhinweis und der betroffene Eintrag wird anhand seines tatsächlichen Zustands aktualisiert.
@@ -114,7 +116,7 @@ Suchbegriff und Filter bleiben innerhalb des Multiplayer-Bereichs einschließlic
 - Aktionsbezogene Änderungen gemäß 3.4 betreffen nur den jeweiligen Eintrag. Der tatsächlich aktuelle Spielzustand bestimmt stets die Zulässigkeit einer Aktion.
 - Existieren keine Spiele, zeigt die Übersicht einen Leerzustand mit Möglichkeit zur Erstellung.
 - Existieren Spiele, aber keine passenden Suchergebnisse, zeigt sie einen anderen Leerzustand mit Möglichkeit zum Zurücksetzen von Suche und Filter.
-- Beim erstmaligen fehlgeschlagenen Laden erscheint eine Fehleransicht mit Wiederholungsmöglichkeit. Bei fehlgeschlagener Aktualisierung bleiben die zuletzt erfolgreich geladenen Einträge sichtbar und ein Fehlerhinweis erscheint. Suche und Filter bleiben erhalten. Fehler dürfen nicht als Leerzustand dargestellt werden.
+- Bei fehlgeschlagenem erstmaligem Laden oder fehlgeschlagener Aktualisierung erscheint gemäß [Plattformanforderungen zur Fehlerbehandlung](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) ein Fehlerzustand der gesamten Seite mit Wiederholungsmöglichkeit. Suche und Filter bleiben erhalten. Fehler dürfen nicht als Leerzustand dargestellt werden.
 
 ## 3.6 Multiplayer-Teilnahme und Rollen
 
