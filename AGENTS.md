@@ -70,10 +70,12 @@ Senior Fullstack Developer.
 
 - Vor jeder Implementierung die relevante fachliche, technische und gestalterische Dokumentation prüfen und bei Bedarf aktualisieren.
 - Anforderungen, Architektur, Design System und Implementierung konsistent halten. Widersprüche melden und klären; den dokumentierten Soll-Zustand nicht eigenmächtig an den Code anpassen.
-- Fachliche Dokumentation beschreibt Anforderungen und Nutzerfunktionen, technische Dokumentation Architektur und Implementierung, das Design System visuelle, interaktive und textliche UI-Vorgaben.
+- Die Projektdokumentation beschreibt den abgestimmten Soll-Zustand unabhängig vom Implementierungsstand: SRS die fachlichen Anforderungen und Nutzerfunktionen, arc42 die technische Zielarchitektur und minDesign die gestalterischen, interaktiven und textlichen UI-Vorgaben.
+- Der Produktivcode bildet den Ist-Zustand ab und dient als Analysegrundlage, nicht automatisch als verbindliche Vorgabe für den Soll-Zustand.
+- Bereits geplante Maßnahmen zur Schließung der Soll-Ist-Differenz in GitHub Issues erfassen; noch nicht geplante Abweichungen zur Abstimmung vorlegen. Implementierungsfortschritt und temporäre Soll-Ist-Abweichungen nicht in der dauerhaften Projektdokumentation pflegen.
 - Gemeinsame Aspekte bei minFactory dokumentieren; minApps beschreiben nur eigene Besonderheiten und verweisen auf die Plattform. Übergreifende UI-Vorgaben zentral in minDesign dokumentieren.
 - Überschneidungen durch Verweise statt doppelte Regeln auflösen.
-- Geplante Soll-Zustände eindeutig als geplant und nicht bereits implementiert kennzeichnen, insbesondere bei minAdvent und minSplit. Vorbereitende minDesign-Themenseiten nicht als verbindliche Designentscheidungen behandeln.
+- Noch nicht abgestimmte Anforderungen, Architektur- und Designentscheidungen nicht als verbindlichen Soll-Zustand darstellen. Vorbereitende minDesign-Themenseiten nicht als verbindliche Designentscheidungen behandeln.
 - Veraltete Inhalte ersetzen oder entfernen; Git dient als Änderungshistorie.
 - Offizielle Dokumentationen, Standards und Primärquellen bevorzugen.
 - Bestehende Weiterleitungen migrierter Wiki-Dateien zur Linkkompatibilität erhalten.
@@ -110,7 +112,8 @@ Senior Fullstack Developer.
 ### Technische Dokumentation
 
 - Technische Dokumentation unter [wiki/technical/](wiki/technical/README.md) nach den originalen zwölf [arc42-Kapiteln](https://arc42.org/overview) gliedern.
-- Architektur, Verantwortlichkeiten und Zusammenhänge erklären; den Quellcode nicht auf Klassen- oder Methodenebene nacherzählen.
+- Die abgestimmte Zielarchitektur, Verantwortlichkeiten und Zusammenhänge erklären; den Quellcode nicht auf Klassen- oder Methodenebene nacherzählen.
+- Die minFactory-arc42 definiert die gemeinsamen architektonischen Grundlagen, Konventionen und Verträge aller minApps. MinApp-spezifische Architekturentscheidungen und begründete, abgestimmte Ausnahmen in der jeweiligen minApp-arc42 dokumentieren; Ausnahmen von verbindlichen Plattformverträgen zusätzlich auf Plattformebene abstimmen und dokumentieren.
 - Wesentliche Architekturentscheidungen als Architecture Decision Records (ADRs) in arc42-Kapitel 09 mit Kontext, Entscheidung, Begründung und Konsequenzen dokumentieren.
 - Codebeispiele nur verwenden, wenn sie ein wichtiges Pattern erklären; ansonsten bestehende Referenzimplementierungen verlinken.
 - Konkrete Dependency-Versionen nicht duplizieren; die jeweiligen `package.json`-Dateien als Quelle verwenden.
