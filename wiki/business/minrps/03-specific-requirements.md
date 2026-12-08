@@ -72,7 +72,7 @@
 
 ## 3.3 Singleplayer
 
-- **MINRPS-REQ-019:** Der Aufruf muss unmittelbar beginnen mit eine neue Begegnung gegen minRobo, ohne Namenseingabe, Konfiguration oder separate Startbestätigung.
+- **MINRPS-REQ-019:** Beim Aufruf muss unmittelbar eine neue Begegnung gegen minRobo beginnen, ohne Namenseingabe, Konfiguration oder separate Startbestätigung.
 - **MINRPS-REQ-020:** minRobo wählt pro Runde unabhängig und gleichverteilt zufällig Schere, Stein oder Papier (je ein Drittel Wahrscheinlichkeit). Weder die aktuelle noch frühere Gestenauswahlen des menschlichen Spielers beeinflussen die Wahl. Es gibt keine Schwierigkeitsgrade.
 - **MINRPS-REQ-021:** Die gemeinsame Spielzugbestätigung, Ergebnisanzeige und der automatische Rundenübergang gelten unverändert.
 - **MINRPS-REQ-022:** Der eigene Spieler wird links, minRobo rechts dargestellt. Ergebnisse werden aus menschlicher Spielerperspektive als Sieg, Niederlage oder Unentschieden angezeigt.
@@ -100,7 +100,7 @@
 
 ### 3.4.3 Teilen und Identität
 
-- **MINRPS-REQ-036:** Jedes Spiel muss besitzen: einen eigenen, nicht wiederverwendbaren Spiellink. Eine Teilen-Funktion ermöglicht dessen Kopieren und Weitergeben mit Rückmeldung über erfolgreiches Kopieren. Der Link führt direkt in das Spiel als Zuschauer und vermittelt keine zusätzlichen Berechtigungen. Nach Löschung bleibt der bisherige Link dauerhaft ungültig, auch wenn derselbe Spielname erneut vergeben wird.
+- **MINRPS-REQ-036:** Jedes Spiel muss einen eigenen, nicht wiederverwendbaren Spiellink besitzen. Eine Teilen-Funktion ermöglicht dessen Kopieren und Weitergeben mit Rückmeldung über erfolgreiches Kopieren. Der Link führt direkt in das Spiel als Zuschauer und vermittelt keine zusätzlichen Berechtigungen. Nach Löschung bleibt der bisherige Link dauerhaft ungültig, auch wenn derselbe Spielname erneut vergeben wird.
 
 ### 3.4.4 Manuelle Löschung
 
@@ -125,7 +125,7 @@
 
 ### 3.5.2 Suche und Filter
 
-- **MINRPS-REQ-048:** Die Namenssuche muss unterstützen: Teilübereinstimmungen unabhängig von Groß- und Kleinschreibung. Es kann gleichzeitig höchstens einer der folgenden Filter aktiv sein:
+- **MINRPS-REQ-048:** Die Namenssuche muss Teilübereinstimmungen unabhängig von Groß- und Kleinschreibung unterstützen. Es kann gleichzeitig höchstens einer der folgenden Filter aktiv sein:
 
 - **MINRPS-REQ-049:** Die Filterbedingungen müssen der folgenden Tabelle entsprechen.
 
@@ -204,7 +204,7 @@
 
 ## 3.7 Ergebnishistorie
 
-- **MINRPS-REQ-083:** Beide Spielmodi müssen anzeigen: bis zu zehn zuletzt abgeschlossene Rundenergebnisse. Die Aufnahme erfolgt unmittelbar bei Rundenauflösung, nicht erst beim nächsten Rundenbeginn. Abgebrochene und ungeklärte Runden werden nicht gewertet.
+- **MINRPS-REQ-083:** Beide Spielmodi müssen bis zu zehn zuletzt abgeschlossene Rundenergebnisse anzeigen. Die Aufnahme erfolgt unmittelbar bei Rundenauflösung, nicht erst beim nächsten Rundenbeginn. Abgebrochene und ungeklärte Runden werden nicht gewertet.
 - **MINRPS-REQ-084:** Es wird nur das Rundenergebnis dargestellt, ohne Gesten, Zeitpunkte oder weitere Details. Ohne Ergebnisse erscheint ein entsprechender Hinweis.
 - **MINRPS-REQ-085:** Die Reihenfolge ist chronologisch von links (ältestes) nach rechts (neuestes). Bei Überschreitung der Grenze wird der älteste Eintrag entfernt.
 - **MINRPS-REQ-086:** Singleplayer und Multiplayer-Spieler sehen Sieg, Niederlage oder Unentschieden aus eigener Perspektive. Zuschauer sehen Sieg Spieler 1, Sieg Spieler 2 oder Unentschieden. Die zugrunde liegenden Ergebnisse sind für alle gleich.
