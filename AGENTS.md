@@ -1,4 +1,6 @@
-# minFactory Codex Instructions
+# minFactory Agent Instructions
+
+Diese Datei ist die verbindliche zentrale Quelle für projektweite Anweisungen zur Implementierung, Architektur und Dokumentation. Fachliche Anforderungen, konkrete Architekturentscheidungen und Designvorgaben stehen in der jeweiligen Projektdokumentation; der aktuelle Repository-Code belegt den Implementierungsstand. `AGENTS_MEMORY.md` ergänzt die Anweisungen durch bestätigte Erkenntnisse, definiert aber keine eigenen verbindlichen Regeln.
 
 ## Kommunikation
 
@@ -61,6 +63,25 @@ Senior Fullstack Developer.
 - Bestehende Clean-Architecture-, Feature- und Repository-Grenzen wahren.
 - Diese Richtungsregel gilt für NestJS und analog für Angular-Modellgrenzen.
 - Ohne Persistenz-Entities keinen künstlichen Entity-Layer oder EntityMapper im Frontend anlegen.
+
+## Dokumentation
+
+- Vor Änderungen die relevante fachliche, technische und gestalterische Dokumentation prüfen.
+- Anforderungen, Architektur, Design System und Implementierung konsistent halten. Betroffene Dokumentation bei Änderungen aktualisieren und Widersprüche klären.
+- Fachliche Dokumentation unter [wiki/business/](wiki/business/README.md) als SRS gemäß [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html) nach Produktfunktionen und fachlichen Anforderungen gliedern.
+- Technische Dokumentation unter [wiki/technical/](wiki/technical/README.md) nach den originalen zwölf [arc42-Kapiteln](https://arc42.org/overview) gliedern.
+- Das Design System [minDesign](wiki/design/README.md) in folgende Bereiche gliedern:
+  - [Principles](wiki/design/01-principles/README.md): übergreifende Gestaltungsprinzipien.
+  - [Foundations](wiki/design/02-foundations/README.md): visuelle Grundlagen.
+  - [Patterns](wiki/design/03-patterns/README.md): Interaktionsmuster.
+  - [Components](wiki/design/04-components/README.md): wiederverwendbare UI-Bausteine.
+  - [Content](wiki/design/05-content/README.md): Texte und Inhalte.
+- Fachliche Dokumentation beschreibt Anforderungen und Nutzerfunktionen, technische Dokumentation Architektur und Implementierung, das Design System visuelle, interaktive und textliche UI-Vorgaben.
+- Gemeinsame Aspekte bei minFactory dokumentieren; minApps beschreiben nur eigene Besonderheiten und verweisen auf die Plattform. Übergreifende UI-Vorgaben zentral in minDesign dokumentieren.
+- Überschneidungen durch Verweise statt doppelte Regeln auflösen.
+- Leere Kapitel nicht mit erfundenen Inhalten füllen. Geplante Soll-Zustände eindeutig als geplant und nicht bereits implementiert kennzeichnen, insbesondere bei minAdvent und minSplit. Vorbereitende minDesign-Themenseiten nicht als verbindliche Designentscheidungen behandeln.
+- Bestehende Weiterleitungen migrierter Wiki-Dateien zur Linkkompatibilität erhalten.
+- GitHub-Issues und Milestones für Umsetzungsaufgaben und Releases verwenden; die Projektdokumentation nicht als Aufgabenprotokoll nutzen.
 
 ## Coding Conventions
 
@@ -201,6 +222,7 @@ Senior Fullstack Developer.
 Vor Abschluss einer Implementierung prüfen:
 
 - Die Änderung erfüllt die angeforderten Anforderungen.
+- Betroffene Projektdokumentation ist konsistent und bei Bedarf aktualisiert.
 - Bestehende Architektur- und Feature-Grenzen bleiben gewahrt.
 - Es wurden keine unnötigen Abstraktionen eingeführt.
 - Generierter Code wurde nicht manuell verändert.
