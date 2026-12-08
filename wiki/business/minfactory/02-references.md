@@ -1,5 +1,10 @@
 # 2. Referenzen
 
+## Inhaltsverzeichnis
+
+- [Normative und projektinterne Grundlagen](#normative-und-projektinterne-grundlagen)
+- [Produktspezifikationen](#produktspezifikationen)
+
 ## Normative und projektinterne Grundlagen
 
 - [ISO/IEC/IEEE 29148 – Requirements engineering](https://www.iso.org/standard/72089.html)
