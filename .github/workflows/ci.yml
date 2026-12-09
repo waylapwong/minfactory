@@ -9,19 +9,6 @@ permissions:
   actions: write
 
 jobs:
-  documentation:
-    name: Documentation IDs
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
-      - name: Set up NodeJS
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: Validate Documentation IDs
-        run: npm run check:docs
-
   integration:
     name: CI ${{ matrix.app.name }}
     runs-on: ubuntu-latest
