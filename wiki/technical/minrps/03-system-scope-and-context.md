@@ -23,7 +23,7 @@ flowchart LR
     B --> H["Gemeinsamer minFactory Health-Endpunkt"]
 ```
 
-minRPS ist ein isoliertes Feature der Plattform, kein eigener Deployment-Service. minRobo ist serverseitige Spiellogik, kein externer Dienst. Firebase-Authentifizierung ist keine Voraussetzung für minRPS. Die Plattformmechanismen für Routing, API-Zugriff, Logging und UI bleiben maßgeblich.
+minRPS ist ein isoliertes Feature der Plattform, kein eigener Deployment-Service. minRobo ist serverseitige Spiellogik, kein externer Dienst. Firebase-Authentifizierung ist bei zulässigem öffentlichem Zugriff keine Voraussetzung; bei eingeschränktem Plattformzugriff gelten die gemeinsamen Berechtigungsregeln. Die Plattformmechanismen für Routing, API-Zugriff, Logging und UI bleiben maßgeblich.
 
 ## 3.2 REST-Vertrag (Ziel)
 
@@ -34,27 +34,27 @@ Die aufgeführten Operationen und Pfade bilden den REST-Vertrag. DTOs und Fehler
 | GET /minrps/games        | Keine                        | 200, vollständige Liste        | —                                                |
 | GET /minrps/games/:id    | UUID                         | 200, einzelner Eintrag         | 404 unbekannt                                    |
 | POST /minrps/games       | name                         | 201, neuer Eintrag             | 400 ungültig, 409 Namenskonflikt                 |
-| DELETE /minrps/games/:id | UUID, erwartete Spielversion | 204                            | 404 unbekannt, 409 nicht leer / Versionskonflikt |
+| DELETE /minrps/games/:id | UUID | 204                            | 404 unbekannt, 409 nicht leer |
 | POST /minrps/play        | player1Move                  | 201, beide Gesten und Ergebnis | 400 ungültiger Zug                               |
 | GET /health              | Keine                        | 200, Backend erreichbar        | Technischer Fehler                               |
 
-Spielübersichtseinträge enthalten ID, Name, Erstellungszeitpunkt, Anzahl belegter Spielerplätze (0–2), Zuschaueranzahl und Spielversion. Keine Teilnehmeridentitäten oder Gesten. Bei eindeutig abgelehnter Löschung wegen Belegung darf die Fehlerantwort den aktuellen zulässigen Eintrag enthalten; bei Versionskonflikt wird der Eintrag erst auf ausdrückliche Nutzeraktion neu geladen. Bei 404 wird er entfernt. Ein Ladefehler führt zum seitenweiten Fehlerzustand. Unbekannte Ausgänge von Schreiboperationen folgen Kapitel 6.
+Spielübersichtseinträge enthalten ID, Name, Erstellungszeitpunkt, Anzahl belegter Spielerplätze (0–2), Zuschaueranzahl. Keine Teilnehmeridentitäten oder Gesten. Bei zustandsbedingter Löschablehnung (Belegung oder 404) Hinweis ohne eigenen Löscherfolg; gesamte Übersicht nur auf ausdrückliche Nutzeraktion neu laden. Erstellung und Löschung bis erfolgreichem Laden sperren. Ein Ladefehler führt zum seitenweiten Fehlerzustand. Unbekannte Ausgänge von Schreiboperationen folgen Kapitel 6.
 
 REST verwendet die plattformweiten Request-ID-, DTO- und Fehlerkonventionen. Der [gemeinsame Health-Endpunkt](../minfactory/07-deployment-view.md#74-betrieb-und-wiederherstellung) dient der öffentlichen, zustandslosen Erreichbarkeitsprüfung ohne Datenbankzugriff und ohne Spielzug.
 
 ## 3.3 Socket.IO-Vertrag (Ziel)
 
-Namespace /minrps. Eine Verbindung besitzt genau eine serverseitig erzeugte Teilnehmer-ID und höchstens eine aktive Spielzuordnung. Kein Command vertraut einer vom Client übermittelten Teilnehmer-ID. Die folgenden Bezeichnungen sind logische Vertragsnamen; konkrete Event-Namen folgen den Plattformkonventionen und sind noch nicht abschließend festgelegt (MINRPS-O-003).
+Namespace /minrps. Eine Verbindung besitzt genau eine serverseitig erzeugte Teilnehmer-ID und höchstens eine aktive Spielzuordnung. Kein Command vertraut einer vom Client übermittelten Teilnehmer-ID. Die folgenden Namen sind verbindlich gemäß dem gemeinsamen Socket-Vertrag.
 
 | Command              | Payload                                         | Wirkung bei Erfolg                                      |
 | -------------------- | ----------------------------------------------- | ------------------------------------------------------- |
 | minrps.match.join    | matchId (UUID)                                  | Existierendes Spiel als Zuschauer betreten              |
-| minrps.match.seat    | seat (1 oder 2), expectedVersion                | Freien Platz einnehmen                                  |
-| minrps.match.release | expectedVersion                                 | Eigenen Platz freigeben, Zuschauer bleiben              |
-| minrps.match.play    | move, encounterId, roundNumber, expectedVersion | Eigenen Zug genau einmal bestätigen                     |
+| minrps.match.seat    | seat (1 oder 2)                | Freien Platz einnehmen                                  |
+| minrps.match.release | keine                                            | Eigenen Platz freigeben, Zuschauer bleiben              |
+| minrps.match.play    | move, encounterId, roundNumber | Eigenen Zug genau einmal bestätigen                     |
 | minrps.match.sync    | Keine                                           | Aktuellen zulässigen Snapshot an den Anfragenden senden |
 
-Kein separates Leave-Command; Disconnect beendet die Teilnahme. Die Zuordnung zu Spiel und Akteur wird nach Join ausschließlich aus dem serverseitigen Verbindungskontext abgeleitet. Gesten sind rock, paper oder scissors; none ist kein gültiger Command-Wert. Jeder Command erhält ein natives Socket.IO-Acknowledgement mit eindeutigem Erfolg oder Fehlercode (ggf. sichere Zusatzinformationen). Der fachliche Zustand wird separat als vollständiges Event übertragen. Ein Connected-Event kann die eigene serverseitige Teilnehmer-ID mitteilen; es ersetzt keine Join-Bestätigung.
+Kein separates Leave-Command; Disconnect beendet die Teilnahme. Die Zuordnung zu Spiel und Akteur wird nach Join ausschließlich aus dem serverseitigen Verbindungskontext abgeleitet. Gesten sind rock, paper oder scissors; none ist kein gültiger Command-Wert. Jeder Command erhält den typisierten Plattform-ACK. Join und Sync liefern im Erfolgs-ACK `data` mit vollständigem empfängerbezogenem Snapshot; Seat, Release und Play liefern Erfolg ohne fachliche Daten. `minrps.match.updated` überträgt vollständige reguläre Snapshots. Kein Connected-Event. Join-ACK ist initialer Zustand; Sync-ACK ist ausdrücklich angeforderter Zustand. Alle fünf Commands tragen die gemeinsame Korrelations-ID (UUID), die keine fachliche Ressourcenversion ist. `matchId` und `encounterId` sind UUID-Strings, `seat` ist 1 oder 2, `roundNumber` positive Ganzzahl, `move` ist rock/paper/scissors. Release und Sync haben keine fachliche Payload.
 
 ```mermaid
 flowchart LR
@@ -72,9 +72,9 @@ flowchart LR
 
 | Feldgruppe  | Inhalt                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------ |
-| Kontext     | Spiel-ID, Spielversion, eigene Rolle bzw. eigener Platz, optional eigene Teilnehmer-ID           |
+| Kontext     | Spiel-ID und eigener Platz (null für Zuschauer)           |
 | Belegung    | Spielerplätze 1/2 belegt oder frei, Zuschaueranzahl                                              |
-| Runde       | Phase WAITING / PLAYING / RESULT, Begegnungs-ID und Rundennummer (in WAITING nicht gesetzt)      |
+| Runde       | Phase WAITING / PLAYING / RESULT, Begegnungs-ID und Rundennummer (in WAITING null)      |
 | Bestätigung | Bestätigungsstatus für beide Plätze                                                              |
 | Gesten      | Vor RESULT ausschließlich eigene bestätigte Geste; in RESULT beide Gesten; sonst nicht vorhanden |
 | Ergebnis    | Neutraler Gewinnerplatz oder Unentschieden in RESULT                                             |
@@ -82,4 +82,10 @@ flowchart LR
 
 Keine Zuschauerliste, keine vollständigen internen Domain-Objekte, keine verborgenen gegnerischen Gesten, keine Ergebnis-Restzeit. Perspektivische Darstellung ist Aufgabe des Frontends. Jeder Snapshot ersetzt den vorherigen gültigen Zustand vollständig. Fehler-ACKs und Sync unterliegen denselben Geheimhaltungsregeln.
 
-Die Spielversion ist gemäß MINFACTORY-ADR-015 eine serverseitig vergebene, monoton steigende Ganzzahl (`version`). Auch bei Entfernen und Neuerzeugen des flüchtigen Matches oder einem Neustart darf eine alte Version nicht erneut gültig werden. Zum Vergabeverfahren siehe MINRPS-O-001. Sie ist für REST-Übersicht und Socket-Snapshot desselben Spiels identisch. Jede erfolgreiche Änderung von Belegung, Teilnahme, Bestätigung, Begegnung oder Runde erhöht die Version genau einmal; lesende Anfragen und abgelehnte Aktionen verändern sie nicht. Die erwartete Version von DELETE, Seat, Release und Play wird unter derselben Spiel-ID-Sperre wie die fachliche Mutation geprüft; veraltete Versionen werden ohne Mutation abgelehnt. Join ist eine eigenständige Aufnahme ohne vorausgesetzten Snapshot und prüft Existenz und Teilnahme atomar. Disconnect und Timer sind serverseitige Ereignisse mit eigener Kontextprüfung. Ein Versionskonflikt erfordert Hinweis und ausdrückliches Neuladen; die ursprüngliche Mutation wird nicht automatisch wiederholt. Begegnungs-ID und Rundennummer bleiben zusätzlich zur Versionsprüfung erforderlich.
+minRPS verwendet keine REST- oder Socket-Ressourcenversionen. DELETE prüft Spielidentität, Existenz und tatsächliche Leere atomar unter der gemeinsamen Spiel-ID-Sperre. Zwischenzeitliche Belegung ist unerheblich, wenn das Spiel beim Löschen leer ist. Join, Seat, Release, Play, Disconnect, Timer und Sync verwenden dieselbe Konsistenzgrenze. Begegnungs-ID und Rundennummer schützen vor verspäteten Spielzügen. Bei jeder serverseitigen Play-Ablehnung sowie zustandsbedingter Ablehnung anderer Commands oder unklarem Ausgang ist manuelle Zustandsabfrage erforderlich.
+
+Für alle Zugangswege gelten die Plattform-Zugriffs- und Lebenszyklusregeln. Teilnahme ist accountunabhängig; Änderungen von Sitzung, Rolle oder Profil dürfen einen weiterhin berechtigten Teilnehmer nicht trennen, solange die Spielansicht erhalten bleibt. Entfällt die Berechtigung, Teilnahme beenden und Plattform-Fehler-/Navigationsregeln anwenden.
+
+**Snapshot-Felder:** `matchId: UUID`, `ownSeat: 1 | 2 | null` (null = Zuschauer), `seats` als genau zwei Einträge in Reihenfolge Spieler 1, Spieler 2 mit `occupied: boolean`, `confirmed: boolean` und optional `move: rock | paper | scissors` gemäß Projektion, `spectatorCount: nonnegative integer`, `phase: WAITING | PLAYING | RESULT`, `encounterId: UUID | null`, `roundNumber: positive integer | null`, `result: 1 | 2 | draw | null`, `history: (1 | 2 | draw)[]` (maximal zehn). In WAITING encounterId, roundNumber und result null, history leer, confirmed false und move nicht vorhanden; in PLAYING Ergebnis null; in RESULT beide bestätigten Gesten und Ergebnis. Keine fremden verdeckten Gesten oder Teilnehmer-IDs. Keine Restzeit. Alle Felder außer `move` erforderlich. Plattform-Auth-Kontext und technische SHA-/Korrelationsinformationen gemäß Plattformvertrag, keine fachliche Identität daraus ableiten.
+
+**Fehler:** `MINRPS_MATCH_NOT_FOUND` (Join: Spielmetadaten fehlen; Sync: aktive Spielzuordnung fehlt), `MINRPS_ALREADY_JOINED`, `MINRPS_JOIN_PENDING`, `MINRPS_NOT_JOINED`, `MINRPS_SEAT_OCCUPIED`, `MINRPS_INVALID_ROLE`, `MINRPS_INVALID_PHASE`, `MINRPS_STALE_ROUND`, `MINRPS_ALREADY_CONFIRMED`, `MINRPS_GAME_NOT_EMPTY`, `MINRPS_NAME_CONFLICT`. Strukturelle Validierung, Zugriff und Kompatibilität nutzen gemeinsame Plattformcodes. Explizite fachliche Ablehnungen haben keine Mutation; Rollen-/Phasen-/Platz-/Rundenkonflikte erfordern Sync, jede Play-Ablehnung ohnehin. Verlorener Zugriff führt zur Beendigung statt Sync. Unklassifizierbare Fehler gelten als unbekannter Ausgang. REST-404/409 bei Löschung erfordern manuelle Listenaktualisierung.

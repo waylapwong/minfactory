@@ -71,7 +71,7 @@ sequenceDiagram
 
 ## 6.3 Echtzeitkommunikation
 
-Socket.IO nur bei fachlichem Bedarf verbinden und bei Ende trennen. Automatische Wiederverbindung deaktivieren; Nutzer verbinden ausdrücklich neu. Vollständige empfängerbezogene Snapshots bevorzugen; Deltas benötigen nachgewiesenen Mehrwert. Veraltete Versionen oder Sequenzen verwerfen. REST und Socket.IO verwenden dieselben fachlichen Services, Domain Models und Konsistenzgrenzen.
+Socket.IO nur bei fachlichem Bedarf verbinden und bei Ende trennen. Automatische Wiederverbindung deaktivieren; Nutzer verbinden ausdrücklich neu. Vollständige empfängerbezogene Snapshots bevorzugen; Deltas benötigen nachgewiesenen Mehrwert. Keine Ressourcenversionen in Socket.IO; Zustände geordnet zustellen und verspätete Antworten anhand ihres Aktions- und Verbindungskontexts verwerfen. REST und Socket.IO verwenden dieselben fachlichen Services, Domain Models und Konsistenzgrenzen.
 
 ```mermaid
 sequenceDiagram
@@ -82,7 +82,7 @@ sequenceDiagram
     U->>S: Echtzeitfunktion betreten
     S->>G: Verbindung und Zugriff prüfen
     G-->>S: Zulässiger Snapshot
-    S->>G: Command mit erwarteter Version (bei Bedarf)
+    S->>G: Command ohne Ressourcenversion
     G->>A: Autorisiert ausführen
     A-->>G: Ergebnis
     G-->>S: ACK
@@ -197,7 +197,7 @@ sequenceDiagram
 
 ## 6.9 Ressourcenversion und Konflikt
 
-Zwei Clients können denselben Ausgangsstand einer konfliktanfälligen Ressource besitzen. Die erste erfolgreich gespeicherte gültige Änderung gewinnt; eine spätere Mutation auf veralteter Grundlage wird ohne Nebenwirkung abgelehnt. Details: [Kapitel 8.7](08-crosscutting-concepts.md#87-persistenz-transaktionen-und-versionen).
+Bei versionierten REST-Ressourcen können zwei Clients denselben Ausgangsstand besitzen. Versionierung ist nur erforderlich, wenn einfachere atomare Zustandsprüfungen nicht ausreichen. Die erste erfolgreich gespeicherte gültige Änderung gewinnt; eine fachlich konkurrierende spätere Mutation auf veralteter Grundlage wird ohne Nebenwirkung abgelehnt. Unabhängige Änderungen dürfen sich nicht blockieren. Details: [Kapitel 8.7](08-crosscutting-concepts.md#87-persistenz-transaktionen-und-versionen).
 
 ```mermaid
 sequenceDiagram

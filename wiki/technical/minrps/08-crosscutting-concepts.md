@@ -26,11 +26,11 @@ flowchart TD
 
 REST nutzt die plattformweiten NestJS-Konventionen für ValidationPipe, UUID-Parameterprüfung und Swagger-Decorators. WebSocket-Kommandos erhalten explizite DTO-Validierung mittels NestJS/class-validator mit äquivalenten Strukturregeln, einschließlich sicherer Behandlung leerer oder typfalscher Eingaben. Die globale HTTP-Pipe allein ist kein Nachweis für Gateway-Validierung. Keine implizite Annahme unbekannter Properties oder ungültiger Enum-Werte. Validation- und Domain-Fehler werden bei Socket-Kommandos zuverlässig in ACKs übersetzt.
 
-Fachliche Prüfungen bleiben in Services und Domain: existierendes Spiel, korrekte Rolle, eigener Platz, aktuelle Spielversion bei DELETE, Seat, Release und Play, aktuelle Begegnung/Runde, zulässige Geste, keine doppelte Bestätigung, keine Löschung bei Teilnehmern. Öffentlicher Zugriff ersetzt nicht die serverseitige rollenbezogene Autorisierung; keine Firebase-ID, Client-ID oder Erstellerrolle als Berechtigung. Der Socket-Kontext wird serverseitig kontrolliert, nicht vom Nutzer vorgegeben.
+Fachliche Prüfungen bleiben in Services und Domain: existierendes Spiel, korrekte Rolle, eigener Platz, Existenz und tatsächliche Leere bei DELETE; aktueller fachlicher Zustand bei Seat, Release und Play ohne Ressourcenversion, aktuelle Begegnung/Runde, zulässige Geste, keine doppelte Bestätigung, keine Löschung bei Teilnehmern. Öffentlicher Zugriff ersetzt nicht die serverseitige rollenbezogene Autorisierung; keine Firebase-ID, Client-ID oder Erstellerrolle als Berechtigung. Der Socket-Kontext wird serverseitig kontrolliert, nicht vom Nutzer vorgegeben.
 
-REST und Socket.IO nutzen gemeinsame minRPS-Fehlercodes und Semantik, aber transportspezifische Hüllen. REST folgt MINFACTORY-ADR-013; generische Plattform-/Validierungsfehler müssen sicher klassifiziert werden. Socket-ACK unterscheidet Erfolg von Fehler mit Code und optionalen sicheren Details; keine HTTP-Header-Pflicht für einzelne Commands. Wesentliche Fehlerkategorien sind unbekanntes Spiel, ungültige Eingabe, Namenskonflikt, belegtes Spiel, belegter Platz, unzulässige Rolle oder Phase, veraltete Spielversion, veraltete Runde und bereits bestätigter Zug. Konkrete Fehlercode-Namen folgen den Plattformkonventionen; siehe MINRPS-O-003. Keine Stacktraces, internen Zustände oder vertraulichen Gesten in Fehlerantworten.
+REST und Socket.IO nutzen gemeinsame minRPS-Fehlercodes und Semantik, aber transportspezifische Hüllen. REST folgt MINFACTORY-ADR-013; generische Plattform-/Validierungsfehler müssen sicher klassifiziert werden. Socket-ACK unterscheidet Erfolg von Fehler mit Code und optionalen sicheren Details; keine HTTP-Header-Pflicht für einzelne Commands. Wesentliche Fehlerkategorien sind unbekanntes Spiel, ungültige Eingabe, Namenskonflikt, belegtes Spiel, belegter Platz, unzulässige Rolle oder Phase, zustandsbedingte Ablehnung, veraltete Runde und bereits bestätigter Zug. Verbindliche Fehlercodes und Zuordnung siehe Kapitel 3. Keine Stacktraces, internen Zustände oder vertraulichen Gesten in Fehlerantworten.
 
-Nur ausdrücklich als nicht ausgeführt definierte Fehlerantworten gelten als eindeutige Ablehnung. Netzwerkfehler, Timeout, unerwartete 5xx und ungültige Antworten gelten als unbekannter Ausgang. Die REST-/Socket-spezifischen Reaktionen stehen in Kapitel 6. 10 Sekunden sind der gemeinsame minRPS-Client-Timeout; kein fachliches Zeitlimit für die Geste. Ein Timeout bricht die serverseitige Ausführung nicht garantiert ab.
+Nur ausdrücklich als nicht ausgeführt definierte Fehlerantworten gelten als eindeutige Ablehnung. Netzwerkfehler, Timeout, unerwartete 5xx und ungültige Antworten gelten als unbekannter Ausgang. Jede serverseitige Spielzugablehnung erfordert manuelle Klärung auch bei eindeutigem Ausgang; Singleplayer prüft Verfügbarkeit, Multiplayer liest den aktuellen Zustand. Zustandsbedingte Löschablehnungen erfordern manuelles Laden der gesamten Übersicht. Die REST-/Socket-spezifischen Reaktionen stehen in Kapitel 6. 10 Sekunden sind der gemeinsame minRPS-Client-Timeout; kein fachliches Zeitlimit für die Geste. Ein Timeout bricht die serverseitige Ausführung nicht garantiert ab.
 
 ## 8.2 Geheimhaltung
 
@@ -47,19 +47,9 @@ Die ersten drei Ausgaben gelten vor RESULT; Bestätigungsstatus und erlaubte His
 
 ## 8.3 Datenintegrität und Migration
 
-Die [initiale Migration](../../../server/src/core/migrations/1760801000000-create-minrps-games.ts) bleibt unverändert. Eine neue explizite TypeORM-Migration erweitert den Namen auf 64 Zeichen, stellt Unicode-Unterstützung sicher, bereinigt Altdaten und legt den eindeutigen Index mit der in Kapitel 5 definierten Vergleichssemantik an.
+Gemeinsame Namensverarbeitung gemäß minFactory-arc42 und MINFACTORY-REQ-092. Neue Spielnamen nach Trim mit 2–64 UTF-16-Codeeinheiten prüfen, ursprüngliche Schreibweise speichern. VARCHAR(64) mit utf8mb4 und Unique-Constraint auf name; geeignete Kollation muss kanonische Äquivalenz, Case-Insensitivität, Akzentsensitivität und innere Leerzeichen gemäß Plattformvertrag abbilden. Die DB entscheidet atomar über konkurrierende INSERTs; Unique-Verletzung als MINRPS_NAME_CONFLICT übersetzen. Suche lokal auf vollständiger Liste mit gemeinsamer Vergleichssemantik.
 
-```mermaid
-flowchart TD
-    A["Ziel-DB / Version / Zeichensatz / Altdaten prüfen"] --> B["Backup und Schreibzugriffe während Migration ausschließen"]
-    B --> C["Namensspalte erweitern, Trim und Konflikte ermitteln"]
-    C --> D["Ältestes Spiel je Konfliktgruppe behält Namen"]
-    D --> E["Weitere Namen mit freiem numerischen Zusatz"]
-    E --> F["Unique-Index unter Zielkollation erstellen"]
-    F --> G["IDs, Links, Zeitpunkte und Eindeutigkeit verifizieren"]
-```
-
-Bei gleicher Erstellungszeit dient die ID als stabiler Tie-Breaker. Bei der Vergabe von Zusätzen auch bereits belegte Namen berücksichtigen; maximal 64 Zeichen einhalten. Ursprüngliche Schreibweise ansonsten bewahren. IDs und Zeitpunkte werden nicht geändert, keine Spiele automatisch gelöscht. Automatische Umbenennung ist eine einmalige, abgestimmte Ausnahme von der Unveränderlichkeit der Namen. Unzulässige Altdaten außerhalb der vereinbarten Konfliktregel (z. B. leere Namen) vor Migration ermitteln und gegebenenfalls gesondert klären statt stillschweigend löschen. Die konkrete Kollation und Unicode-Zeichenlängensemantik sind gemäß MINRPS-O-002 festzulegen. Clientseitige Suche und Backend-Vergleich müssen die abgestimmte Case-/Akzentsensitivität und kanonische Äquivalenz berücksichtigen. Keine zusätzliche normalisierte Datenbankspalte. Datenbankkonflikte werden als fachliche Namenskonflikte behandelt, nicht als generische Serverfehler.
+Neue TypeORM-Migration erweitert das bisherige Namensfeld von VARCHAR(16) auf VARCHAR(64), passt erforderlichen Zeichensatz/Kollation an und legt Unique-Constraint an; historische Migration bleibt unverändert. IDs, Namen und Erstellungszeitpunkte bleiben erhalten. Vor Schemaänderung Bestandsdaten und produktive DB-Kollation auf Konflikte sowie tatsächliche Vergleichssemantik prüfen. Bei Konflikten oder ungeeigneter Kollation Migration kontrolliert abbrechen, keine automatische Umbenennung/Löschung oder eigenmächtige Ersatzstrategie. Unique-Index und Bestandsschutz sind nur gemeinsam realisierbar, wenn die Daten unter der gewählten Kollation konfliktfrei sind. Falls keine geeignete Kollation nachweisbar ist, Architekturentscheidung erneut abstimmen. Backup und kontrollierte Schreibpause für erforderliche Migrationen vorsehen. Keine Schema-Synchronisierung beim Start.
 
 ## 8.4 Logging und Missbrauchsschutz
 
@@ -73,4 +63,4 @@ Es gilt die gemeinsame [Teststrategie](../minfactory/10-quality-requirements.md)
 
 Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requirements.md).
 
-Migrationen werden gemäß der [Plattform-Teststrategie](../minfactory/08-crosscutting-concepts.md) manuell verifiziert; keine Migrations-Spec-Dateien. Die manuellen Prüfszenarien ergänzen die [fachliche Verifikation](../../business/minrps/04-verification.md).
+Abgestimmte minRPS-spezifische Abweichung von der Plattform-Teststrategie: ausschließlich isolierte Vitest-Unit-Tests für technische Qualitätsszenarien, keine zusätzlichen automatisierten oder manuellen bausteinübergreifenden Integrationstests. Keine Migrations-Spec-Dateien. Daten-/Kollationsprüfung vor Migration ist operative Voraussetzung, kein Integrationstest. Fachliche SRS-Verifikation bleibt unberührt. Reale Transport-, Datenbank- und Betriebsintegration wird durch isolierte Tests nicht nachgewiesen; siehe Kapitel 11.

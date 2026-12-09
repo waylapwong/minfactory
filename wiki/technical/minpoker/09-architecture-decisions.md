@@ -13,7 +13,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-Die produktspezifischen ADRs sind Entwurfsentscheidungen, soweit sie nicht ausdrücklich abgestimmt sind. Persistenzgrenze, Versionierung, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung und Release-Kompatibilität sind abgestimmt. Offene Entscheidungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).
+Die produktspezifischen ADRs sind Entwurfsentscheidungen, soweit sie nicht ausdrücklich abgestimmt sind. Persistenzgrenze, plattformkonforme Konfliktstrategie, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung und Release-Kompatibilität sind abgestimmt. Offene Entscheidungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).
 
 Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfactory/09-architecture-decisions.md); ersatzlos entfallene redundante ADR-Kennungen werden nicht erneut vergeben.
 
@@ -41,7 +41,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Die Synchronisation öffentlicher und privater Spielzustände muss auch nach verlorenen Ereignissen zuverlässig möglich sein.
 
-**Entscheidung:** Empfängerbezogene vollständige Poker-Snapshots mit Hand-/Zugidentität und bedarfsgerechter Command-Deduplizierung. Versionierung und Fehlerklärung gemäß MINFACTORY-ADR-015 und MINFACTORY-ADR-013.
+**Entscheidung:** Empfängerbezogene vollständige Poker-Snapshots mit Hand-/Zugidentität und bedarfsgerechter Command-Deduplizierung. Keine Socket-Ressourcenversionierung; REST-Konfliktstrategie und Fehlerklärung gemäß MINFACTORY-ADR-015 und MINFACTORY-ADR-013.
 
 **Begründung:** Deltas oder Event-Replay reduzieren Übertragung, erhöhen Recovery-Komplexität. Vollständige kleine Snapshots vereinfachen Sync.
 
@@ -85,7 +85,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Begründung:** Alles über einen Transport umzubauen hätte keinen belegten Nutzen.
 
-**Konsequenzen:** REST-OpenAPI wird generiert; Socket-Payloads explizit validieren und versionieren. MINFACTORY-ADR-020 gilt für beide Transporte.
+**Konsequenzen:** REST-OpenAPI wird generiert; Socket-Payloads explizit validieren; keine Ressourcenversionen. Gemeinsame ACK-/Namenskonventionen gelten. MINFACTORY-ADR-020 gilt für beide Transporte.
 
 ## 9.8 MINPOKER-ADR-008 – Handhistorie und Summary
 

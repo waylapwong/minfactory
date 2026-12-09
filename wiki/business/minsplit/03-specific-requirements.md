@@ -45,7 +45,7 @@
   - in `IN ABRECHNUNG` Teilnehmer **nur umbenennen**;
   - in `GESCHLOSSEN` keine Teilnehmerdaten ändern.
 
-- **MINSPLIT-REQ-005:** Ein Name wird an Anfang/Ende getrimmt, muss danach mindestens ein Zeichen enthalten und darf höchstens 20 Zeichen besitzen. Namen müssen innerhalb der Gruppe einschließlich entfernter/historisch verwendeter Namen eindeutig sein, ohne Unterscheidung von Groß-/Kleinschreibung. Ein vormals verwendeter Name wird durch Entfernen nicht frei. Nach einer Umbenennung verwenden auch ältere Chronikeinträge den aktuellen Anzeigenamen derselben Person; die Umbenennung selbst bleibt als eigenständiges Ereignis samt altem und neuem Namen nachvollziehbar.
+- **MINSPLIT-REQ-005:** Teilnehmernamen müssen nach Randbereinigung 1–20 UTF-16-Codeeinheiten enthalten; gemeinsame Namensregeln gemäß MINFACTORY-REQ-092. Namen müssen innerhalb der Gruppe einschließlich entfernter/historisch verwendeter Namen eindeutig sein, ohne Unterscheidung von Groß-/Kleinschreibung. Ein vormals verwendeter Name wird durch Entfernen nicht frei. Nach einer Umbenennung verwenden auch ältere Chronikeinträge den aktuellen Anzeigenamen derselben Person; die Umbenennung selbst bleibt als eigenständiges Ereignis samt altem und neuem Namen nachvollziehbar.
 
 ### 3.1.3 Teilnehmer entfernen und Ersatz bestimmen
 
@@ -158,7 +158,7 @@
 - **MINSPLIT-REQ-034:** Die Gruppenübersicht zeigt tatsächlich bezahlte gültige Ausgaben je aktivem Zahler, Gesamtausgaben und vorläufige Salden je Person als Forderung oder Schuld. Eine Ausgabe kann erfasst werden.
 - **MINSPLIT-REQ-035:** Zur Erfassung einer Ausgabe gibt der Nutzer Titel, einen aktiven Zahler und einen positiven Euro-Betrag an. Die Bestätigung erzeugt genau eine Ausgabe mit Chronikeintrag und der aktuell handelnden Person.
 - **MINSPLIT-REQ-036:** In der Chronik werden alle Einzelereignisse neueste zuerst angezeigt. Eine Ausgabe kann ausschließlich storniert, nicht editiert werden; das Storno ist ein eigenständiger Eintrag. Ggf. wird eine korrigierte Ausgabe anschließend neu erfasst.
-- **MINSPLIT-REQ-037:** In der Teilnehmerverwaltung darf nur der Ersteller hinzufügen, entfernen und umbenennen. Entfernen eines Zahlers erfordert vorher Auswahl des verbleibenden Ersatz-Zahlers und ausdrückliche Bestätigung; alle Umbuchungen werden einzeln protokolliert, aber die Entfernung erfolgt als eine unteilbare Gesamtaktion. Benutzernamen sind nach Trim nicht leer, maximal 20 Zeichen und über aktive/historisch entfernte Namen ohne Beachtung von Groß-/Kleinschreibung eindeutig.
+- **MINSPLIT-REQ-037:** In der Teilnehmerverwaltung darf nur der Ersteller hinzufügen, entfernen und umbenennen. Entfernen eines Zahlers erfordert vorher Auswahl des verbleibenden Ersatz-Zahlers und ausdrückliche Bestätigung; alle Umbuchungen werden einzeln protokolliert, aber die Entfernung erfolgt als eine unteilbare Gesamtaktion. Für Teilnehmernamen gelten MINSPLIT-REQ-005 und die gemeinsamen Namensregeln.
 - **MINSPLIT-REQ-038:** In der nur für den Ersteller zugänglichen Verwaltung führt „Abrechnung starten“ erst nach Bestätigung zum unwiderruflichen Statuswechsel. Ab diesem Moment können keine Ausgaben mehr erfasst oder Teilnehmer hinzugefügt/entfernt werden.
 
 ### 3.4.3 Während IN ABRECHNUNG
@@ -185,7 +185,7 @@
 | Situation                                                                                          | Erwartetes Verhalten                                                                                    |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Ungültiger/erneuerter Link                                                                         | Neutraler Zugriffsfehler, keine Daten preisgeben                                                        |
-| Name leer, >20 Zeichen, bereits verwendet (auch andere Großschreibung oder früher entfernter Name) | Verständlicher Validierungshinweis, keine Änderung                                                      |
+| Name leer, >20 UTF-16-Codeeinheiten, bereits verwendet (auch andere Großschreibung oder früher entfernter Name) | Verständlicher Validierungshinweis, keine Änderung                                                      |
 | Ersteller oder vorletzten aktiven Teilnehmer entfernen                                             | Aktion untersagt, bisherige Gruppe bleibt unverändert                                                   |
 | Entfernung/Umbuchung scheitert                                                                     | Keiner der Teilvorgänge wird übernommen                                                                 |
 | Ausgabe nicht positiv oder mehr als zwei Nachkommastellen                                          | Keine Buchung, konkrete Eingabemeldung                                                                  |
