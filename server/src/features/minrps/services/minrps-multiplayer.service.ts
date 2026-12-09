@@ -188,7 +188,18 @@ export class MinRpsMultiplayerService {
         throw new NotFoundException('MINRPS.MATCH.NOT_FOUND');
       }
 
-      return MinRpsDomainMapper.toMatchUpdatedPayload(match);
+      const snapshot: MinRpsMatchUpdatedPayload = MinRpsDomainMapper.toMatchUpdatedPayload(match);
+      if (!match.isGameReady()) {
+        const playerId: string | null = this.playerIdRepository.findOne(client.id);
+        if (playerId !== match.player1.id) {
+          snapshot.player1Move = MinRpsMove.None;
+        }
+        if (playerId !== match.player2.id) {
+          snapshot.player2Move = MinRpsMove.None;
+        }
+      }
+
+      return snapshot;
     });
   }
 }

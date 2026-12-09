@@ -396,6 +396,104 @@ describe('MinRpsMultiplayerService', () => {
       expect(MINRPS_GAME_REPOSITORY_MOCK.findOne).toHaveBeenCalledWith('match-1', TEST_CORRELATION_ID);
     });
 
+    it.each([{ seat: 1 as const }, { seat: 2 as const }])(
+      "reveals only the requesting player's move before the round resolves (seat $seat)",
+      async ({ seat }) => {
+        const playerId: string = service.handleConnection(mockSocket).playerId;
+        await service.joinMatch(mockSocket, {
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'match-1',
+          playerId,
+        });
+
+        const player1Id: string = seat === 1 ? playerId : 'player-1';
+        const player2Id: string = seat === 2 ? playerId : 'player-2';
+        await service.seatPlayer({
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'match-1',
+          playerId: player1Id,
+          playerName: 'Alice',
+          seat: 1,
+        });
+        await service.seatPlayer({
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'match-1',
+          playerId: player2Id,
+          playerName: 'Bob',
+          seat: 2,
+        });
+        await service.playMatch({
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'match-1',
+          playerId,
+          playerMove: MinRpsMove.Rock,
+        });
+
+        const snapshot = await service.syncMatch(mockSocket, {
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'match-1',
+        });
+
+        expect(snapshot.player1Move).toBe(seat === 1 ? MinRpsMove.Rock : MinRpsMove.None);
+        expect(snapshot.player2Move).toBe(seat === 2 ? MinRpsMove.Rock : MinRpsMove.None);
+        expect(snapshot.player1HasSelectedMove).toBe(seat === 1);
+        expect(snapshot.player2HasSelectedMove).toBe(seat === 2);
+      },
+    );
+
+    it('hides both moves from observers until both players have selected', async () => {
+      const observerId: string = service.handleConnection(mockSocket).playerId;
+      await service.joinMatch(mockSocket, {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: observerId,
+      });
+      await service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-1',
+        playerName: 'Alice',
+        seat: 1,
+      });
+      await service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-2',
+        playerName: 'Bob',
+        seat: 2,
+      });
+      await service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-1',
+        playerMove: MinRpsMove.Rock,
+      });
+
+      const pendingSnapshot = await service.syncMatch(mockSocket, {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+      });
+
+      expect(pendingSnapshot.player1Move).toBe(MinRpsMove.None);
+      expect(pendingSnapshot.player2Move).toBe(MinRpsMove.None);
+      expect(pendingSnapshot.player1HasSelectedMove).toBe(true);
+
+      await service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-2',
+        playerMove: MinRpsMove.Paper,
+      });
+
+      const resolvedSnapshot = await service.syncMatch(mockSocket, {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+      });
+
+      expect(resolvedSnapshot.player1Move).toBe(MinRpsMove.Rock);
+      expect(resolvedSnapshot.player2Move).toBe(MinRpsMove.Paper);
+    });
+
     it('rejects a sync request from a socket outside the game room', async () => {
       await expect(
         service.syncMatch(mockSocket, {
