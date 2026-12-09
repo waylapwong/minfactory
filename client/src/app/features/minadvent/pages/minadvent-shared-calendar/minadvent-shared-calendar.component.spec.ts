@@ -221,6 +221,44 @@ describe('MinAdventSharedCalendarComponent', () => {
       ).toBeNull();
     });
 
+    it('closes the opened door without changing its reaction or calendar version', async () => {
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(
+        createMinAdventSharedCalendarDto({
+          version: 7,
+          doors: Array.from({ length: 24 }, (_, index) => ({
+            day: index + 1,
+            status: index === 0 ? 'OPENED' : 'EMPTY',
+            reaction: index === 0 ? '❤️' : null,
+          })),
+        }),
+      );
+      MINADVENT_CALENDAR_SERVICE_MOCK.getSharedDoor.mockResolvedValue({
+        day: 1,
+        status: 'OPENED',
+        text: 'Opened content',
+        reaction: '❤️',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.now.set(Date.UTC(2026, 11, 1, 0, 0));
+      await component.selectDoor(1);
+      fixture.detectChanges();
+
+      const dialog = fixture.nativeElement.querySelector('min-dialog') as HTMLElement;
+      const closeButtons = Array.from(dialog.querySelectorAll('min-button button')) as HTMLButtonElement[];
+      const closeButton = closeButtons.find((button) => button.textContent?.trim() === 'Schließen');
+
+      expect(closeButtons.filter((button) => button.getAttribute('aria-label') === 'Schließen')).toHaveLength(1);
+      expect(closeButton).toBeTruthy();
+      closeButton?.click();
+      await fixture.whenStable();
+
+      expect(component.selectedDoor()).toBeNull();
+      expect(component.calendar()?.version).toBe(7);
+      expect(component.calendar()?.doors[0].reaction).toBe('❤️');
+      expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction).not.toHaveBeenCalled();
+    });
+
     it('renders EMPTY and FILLED doors identically as unopened when both are available', async () => {
       MINADVENT_CALENDAR_SERVICE_MOCK.getSharedCalendar.mockResolvedValue(createMinAdventSharedCalendarDto());
       fixture.detectChanges();
@@ -582,8 +620,12 @@ describe('MinAdventSharedCalendarComponent', () => {
         await fixture.whenStable();
         component.now.set(Date.UTC(2026, 11, 1, 0, 0));
         await component.selectDoor(1);
-
-        await component.updateDoorReaction('😍');
+        fixture.detectChanges();
+        const reactionButton = fixture.nativeElement.querySelector(
+          'min-card-button button[aria-label="Reaktion 😍"]',
+        ) as HTMLButtonElement;
+        reactionButton.click();
+        await fixture.whenStable();
 
         expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction).toHaveBeenCalledWith('shared-token', 1, {
           expectedVersion: 4,
@@ -601,18 +643,18 @@ describe('MinAdventSharedCalendarComponent', () => {
         expect(fixture.nativeElement.textContent).toContain('Wie gefällt dir dein Geschenk?');
         expect(fixture.nativeElement.textContent).not.toContain('Ausgewählt:');
         expect(fixture.nativeElement.textContent).not.toContain('Noch keine Reaktion ausgewählt.');
-        expect(
-          Array.from(fixture.nativeElement.querySelectorAll('min-button button') as NodeListOf<HTMLButtonElement>).some(
-            (button) => button.textContent?.includes('Reaktion entfernen'),
-          ),
-        ).toBe(true);
+        expect(fixture.nativeElement.textContent).not.toContain('Reaktion entfernen');
 
         MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction.mockResolvedValue({
           day: 1,
           reaction: null,
           version: 6,
         });
-        await component.updateDoorReaction(null);
+        const selectedReactionButton = fixture.nativeElement.querySelector(
+          'min-card-button button[aria-pressed="true"]',
+        ) as HTMLButtonElement;
+        selectedReactionButton.click();
+        await fixture.whenStable();
 
         expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction).toHaveBeenCalledWith('shared-token', 1, {
           expectedVersion: 5,
@@ -651,11 +693,24 @@ describe('MinAdventSharedCalendarComponent', () => {
         expect(component.selectedDoor()?.reaction).toBe('❤️');
         expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction).not.toHaveBeenCalled();
         expect(fixture.nativeElement.textContent).toContain('Reaktionen sind nur lesbar.');
-        expect(
-          Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).some(
-            (button) => button.textContent.trim() === 'Reaktion entfernen',
-          ),
-        ).toBe(false);
+        const selectedReactionButton = fixture.nativeElement.querySelector(
+          'min-card-button button[aria-pressed="true"]',
+        ) as HTMLButtonElement;
+        expect(selectedReactionButton.disabled).toBe(true);
+        expect(fixture.nativeElement.textContent).toContain('Schließen');
+        expect(component.calendar()?.version).toBe(1);
+
+        const closeButton = Array.from(
+          fixture.nativeElement.querySelectorAll('min-dialog min-button button') as NodeListOf<HTMLButtonElement>,
+        ).find((button) => button.textContent?.trim() === 'Schließen');
+        expect(closeButton).toBeTruthy();
+        closeButton?.click();
+        await fixture.whenStable();
+
+        expect(component.selectedDoor()).toBeNull();
+        expect(component.calendar()?.version).toBe(1);
+        expect(component.calendar()?.doors[0].reaction).toBe('❤️');
+        expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateSharedDoorReaction).not.toHaveBeenCalled();
       });
 
       it('requires explicit reload after a reaction version conflict', async () => {
