@@ -384,7 +384,7 @@
                 }
 
                 <section aria-label="Türcheninhalt">
-                  <p class="whitespace-pre-wrap break-words rounded-lg border-4 border-gray-300 p-3">{{ door.text }}</p>
+                  <p class="whitespace-pre-wrap break-words rounded-lg border-4 border-gray-500 p-3">{{ door.text }}</p>
                 </section>
 
                 @if (current.status === 'ARCHIVED') {
@@ -421,18 +421,16 @@
             </section>
 
             @if (canCloseDoor(door)) {
-              <footer class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
-                <min-button
-                  class="w-full sm:w-auto"
-                  [color]="Color.Blue"
-                  [isDisabled]="isClosingDoor()"
-                  (clicked)="closeDoor()"
-                >
+              <min-collapsible class="mt-4" [backgroundColor]="Color.Blue">
+                <span collapsible-title>Türchen wieder schließen</span>
+                <min-button [color]="Color.Blue" [isDisabled]="isClosingDoor()" (clicked)="closeDoor()">
                   {{ isClosingDoor() ? 'Schließt …' : 'Türchen wieder schließen' }}
                 </min-button>
-              </footer>
-            } @else if (!isSelectedDoorReadOnly()) {
-              <footer class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              </min-collapsible>
+            }
+
+            <footer class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              @if (!isSelectedDoorReadOnly()) {
                 <min-button
                   class="w-full sm:w-auto"
                   [color]="Color.Blue"
@@ -441,16 +439,16 @@
                 >
                   {{ isSavingDoor() ? 'Speichert …' : 'Speichern' }}
                 </min-button>
-                <min-button
-                  class="w-full sm:w-auto"
-                  [color]="Color.White"
-                  [isDisabled]="isSavingDoor()"
-                  (clicked)="closeDoorDialog()"
-                >
-                  Abbrechen
-                </min-button>
-              </footer>
-            }
+              }
+              <min-button
+                class="w-full sm:w-auto"
+                [color]="Color.White"
+                [isDisabled]="isSavingDoor()"
+                (clicked)="closeDoorDialog()"
+              >
+                Schließen
+              </min-button>
+            </footer>
           </min-dialog>
         }
       </section>
