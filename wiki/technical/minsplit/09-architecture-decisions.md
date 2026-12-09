@@ -1,25 +1,148 @@
 # 9. Architekturentscheidungen
 
-## minSplit | Technische Spezifikation v1.0.0
+## Inhaltsverzeichnis
+
+- [9.1 ADR-001 – Feature-Integration](#91-adr-001--feature-integration)
+- [9.2 ADR-002 – Ersteller- und Linkzugriff](#92-adr-002--ersteller--und-linkzugriff)
+- [9.3 ADR-003 – Persistenzmodell](#93-adr-003--persistenzmodell)
+- [9.4 ADR-004 – Gruppenversion](#94-adr-004--gruppenversion)
+- [9.5 ADR-005 – Atomare Gruppenmutationen](#95-adr-005--atomare-gruppenmutationen)
+- [9.6 ADR-006 – Gruppenphasen](#96-adr-006--gruppenphasen)
+- [9.7 ADR-007 – Ausgabenmodell](#97-adr-007--ausgabenmodell)
+- [9.8 ADR-008 – Teilnehmerentfernung](#98-adr-008--teilnehmerentfernung)
+- [9.9 ADR-009 – Schlussabrechnung](#99-adr-009--schlussabrechnung)
+- [9.10 ADR-010 – Chronik](#910-adr-010--chronik)
+- [9.11 ADR-011 – Kommunikation](#911-adr-011--kommunikation)
+- [9.12 ADR-012 – Teststrategie](#912-adr-012--teststrategie)
+- [9.13 Weiterführende Kapitel](#913-weiterführende-kapitel)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
 > **Geplanter Soll-Zustand; nicht als bereits implementiert zu verstehen.** Verbindliche Fachbasis: [minSplit fachlich](../../business/minsplit/README.md) und die dort verlinkten Detailseiten. Dokumentationsauftrag: [#202](https://github.com/waylapwong/minfactory/issues/202). Der Produktumfang entspricht dem fachlich definierten Gesamtumfang, unabhängig von der späteren Aufteilung auf Entwicklungs-Milestones bis v0.5.0.
 
-#### Architekturentscheidungen
+Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Festlegungen bleiben bis zum Konfliktabgleich unverändert.
 
-1. Eigenständiges `minsplit`-Feature in Angular und NestJS im bestehenden minFactory-Monorepo; kein neues Framework.
-2. Firebase/minFactory-Login und Eigentümerprüfung nur für Ersteller-Routen; öffentliche Gruppen-Routen ausschließlich über einen geheimen gemeinsamen Link. Die gewählte handelnde Person ist **keine Authentifizierung**.
-3. MySQL/TypeORM mit fünf Kernressourcen: Gruppe, Teilnehmer, Ausgabe, fixierte Ausgleichszahlung, **append-only Chronik**.
-4. **Eine globale Gruppen-Version, initial 1**: jeder mutierende Request verlangt `expectedVersion`; ein erfolgreicher Vorgang erhöht sie **einmal**, auch wenn er mehrere Ausgaben und Chronikeinträge betrifft.
-5. Alle Mutationen innerhalb einer zur Gruppe serialisierten DB-Transaktion; veraltete Version führt zu `409 VERSION_CONFLICT` ohne Nebeneffekt.
-6. Statusautomat `ACTIVE → SETTLING → CLOSED`; Übergänge nur vorwärts. In `CLOSED` bleiben sämtliche fachlichen Daten unveränderlich; der Ersteller darf weiterhin den Freigabelink erneuern oder die Gruppe löschen.
-7. Ausgaben werden ausschließlich in Integer-Cent gespeichert; Storno statt Editieren, fortlaufende **gruppenweit eindeutige Buchungsnummer**.
-8. Beim Entfernen einer Person werden ihre gültigen Ausgaben **atomar storniert und auf einen verbleibenden Ersatz neu erfasst**; ehemalige Teilnehmer erhalten in minSplit keine weiteren Zahlungsansprüche.
-9. Einmalige centgenaue Schlussabrechnung mit ausgenommenen Rest-Cent und nach Beitrittsreihenfolge deterministisch festgelegtem Zahlungsplan.
-10. Die Chronik besteht aus unveränderlichen Einzelereignissen mit stabilen Referenzen; aktuelle Teilnehmernamen werden dynamisch angezeigt, Umbenennungen bleiben als Alt-/Neu-Ereignis erhalten.
-11. Keine WebSockets/automatischen Retries; Swagger/OpenAPI erzeugt den Angular-Client, generierte Dateien nicht manuell anfassen.
-12. Für diese Version **ausschließlich Unit-Tests** mit bestehenden Werkzeugen und Mocks.
+## 9.1 ADR-001 – Feature-Integration
 
-#### Kapitel
+**Kontext:** Feature-Integration in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Eigenständiges `minsplit`-Feature in Angular und NestJS im bestehenden minFactory-Monorepo; kein neues Framework.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.2 ADR-002 – Ersteller- und Linkzugriff
+
+**Kontext:** Ersteller- und Linkzugriff in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Firebase/minFactory-Login und Eigentümerprüfung nur für Ersteller-Routen; öffentliche Gruppen-Routen ausschließlich über einen geheimen gemeinsamen Link. Die gewählte handelnde Person ist **keine Authentifizierung**.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.3 ADR-003 – Persistenzmodell
+
+**Kontext:** Persistenzmodell in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** MySQL/TypeORM mit fünf Kernressourcen: Gruppe, Teilnehmer, Ausgabe, fixierte Ausgleichszahlung, **append-only Chronik**.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.4 ADR-004 – Gruppenversion
+
+**Kontext:** Gruppenversion in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** **Eine globale Gruppen-Version, initial 1**: jeder mutierende Request verlangt `expectedVersion`; ein erfolgreicher Vorgang erhöht sie **einmal**, auch wenn er mehrere Ausgaben und Chronikeinträge betrifft.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.5 ADR-005 – Atomare Gruppenmutationen
+
+**Kontext:** Atomare Gruppenmutationen in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Alle Mutationen innerhalb einer zur Gruppe serialisierten DB-Transaktion; veraltete Version führt zu `409 VERSION_CONFLICT` ohne Nebeneffekt.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.6 ADR-006 – Gruppenphasen
+
+**Kontext:** Gruppenphasen in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Statusautomat `ACTIVE → SETTLING → CLOSED`; Übergänge nur vorwärts. In `CLOSED` bleiben sämtliche fachlichen Daten unveränderlich; der Ersteller darf weiterhin den Freigabelink erneuern oder die Gruppe löschen.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.7 ADR-007 – Ausgabenmodell
+
+**Kontext:** Ausgabenmodell in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Ausgaben werden ausschließlich in Integer-Cent gespeichert; Storno statt Editieren, fortlaufende **gruppenweit eindeutige Buchungsnummer**.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.8 ADR-008 – Teilnehmerentfernung
+
+**Kontext:** Teilnehmerentfernung in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Beim Entfernen einer Person werden ihre gültigen Ausgaben **atomar storniert und auf einen verbleibenden Ersatz neu erfasst**; ehemalige Teilnehmer erhalten in minSplit keine weiteren Zahlungsansprüche.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.9 ADR-009 – Schlussabrechnung
+
+**Kontext:** Schlussabrechnung in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Einmalige centgenaue Schlussabrechnung mit ausgenommenen Rest-Cent und nach Beitrittsreihenfolge deterministisch festgelegtem Zahlungsplan.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.10 ADR-010 – Chronik
+
+**Kontext:** Chronik in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Die Chronik besteht aus unveränderlichen Einzelereignissen mit stabilen Referenzen; aktuelle Teilnehmernamen werden dynamisch angezeigt, Umbenennungen bleiben als Alt-/Neu-Ereignis erhalten.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.11 ADR-011 – Kommunikation
+
+**Kontext:** Kommunikation in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Keine WebSockets/automatischen Retries; Swagger/OpenAPI erzeugt den Angular-Client, generierte Dateien nicht manuell anfassen.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.12 ADR-012 – Teststrategie
+
+**Kontext:** Teststrategie in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Für diese Version **ausschließlich Unit-Tests** mit bestehenden Werkzeugen und Mocks.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.13 Weiterführende Kapitel
 
 - [Architektur, Gruppenphasen und Transaktionen](04-solution-strategy.md)
 - [Datenbank, Integrität und Migrationen](05-building-block-view.md)

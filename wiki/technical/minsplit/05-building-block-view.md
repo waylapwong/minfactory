@@ -1,10 +1,30 @@
 # 5. Bausteinsicht
 
-## minSplit | REST-API und Fehlervertrag
+## Inhaltsverzeichnis
+
+- [5.1 REST-API und Fehlervertrag](#51-rest-api-und-fehlervertrag)
+  - [5.1.1 Endpunkte](#511-endpunkte)
+    - [5.1.1.1 DTO-Beispiele](#5111-dto-beispiele)
+    - [5.1.1.2 Validierung und Zugriff](#5112-validierung-und-zugriff)
+    - [5.1.1.3 Fehlervertrag](#5113-fehlervertrag)
+- [5.2 Datenmodell, Integrität und Migrationen](#52-datenmodell-integrität-und-migrationen)
+  - [5.2.1 Relationales Modell](#521-relationales-modell)
+    - [5.2.1.1 Historie und Änderungen](#5211-historie-und-änderungen)
+    - [5.2.1.2 Migrationskonzept](#5212-migrationskonzept)
+    - [5.2.1.3 Offene physische Details für Implementierungstickets](#5213-offene-physische-details-für-implementierungstickets)
+- [5.3 Angular-Frontend und UI-Zustände](#53-angular-frontend-und-ui-zustände)
+  - [5.3.1 Architektur](#531-architektur)
+    - [5.3.1.1 Ansichten](#5311-ansichten)
+    - [5.3.1.2 Lokaler State und Konflikte](#5312-lokaler-state-und-konflikte)
+    - [5.3.1.3 Validierung/Barrierefreiheit](#5313-validierungbarrierefreiheit)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
+
+## 5.1 REST-API und Fehlervertrag
 
 > **Geplante Schnittstelle; nicht implementiert.** [Übersicht](README.md). Pfade sind konsistente Implementierungsvorschläge und vor Umsetzung gegen die bestehende API-Namenskonvention zu prüfen.
 
-#### Endpunkte
+### 5.1.1 Endpunkte
 
 | Methode | Pfad                                                       | Zugang           | Wirkung                                                                                              |
 | ------- | ---------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------- |
@@ -25,7 +45,7 @@
 
 Alle Mutationen **außer initialem POST** verlangen `expectedVersion` im Body. Bei DELETE ist ein JSON-Body mit `expectedVersion` und ggf. `replacementPayerId` vorgesehen. Da Clients/Proxies DELETE-Bodys nicht überall zuverlässig behandeln, darf die Implementierung dieselben Parameter alternativ auf einen expliziten Aktionsendpunkt mit POST legen; die Versionierung/Semantik bleiben identisch. **Für alle Änderungen existiert ein gemeinsamer Fehlervertrag.** Erfolg liefert die neue Gruppen-Version; Löschung liefert 204.
 
-#### DTO-Beispiele
+#### 5.1.1.1 DTO-Beispiele
 
 `POST /minsplit/groups`:
 
@@ -94,13 +114,13 @@ Antwort mit neuer `shareUrl` und `version`. Token nicht in öffentlichen Gruppen
 
 `confirmationName` muss dem bestehenden Gruppennamen entsprechen (exakt nach der im UI angezeigten Zeichenfolge); zusätzlich UI-Warndialog, danach vollständiges Entfernen aller Daten.
 
-#### Validierung und Zugriff
+#### 5.1.1.2 Validierung und Zugriff
 
 Öffentliche schreibende Requests benötigen `actorParticipantId`, die nach Tokenprüfung zur **selben Gruppe** gehören und **aktiv** sein muss. Sie ist eine frei gewählte Selbstauskunft; `payerParticipantId` darf unabhängig davon jede aktive Person sein. Bei Erstelleroperationen kommt Actor aus der serverseitig zugeordneten **Ersteller-Teilnehmer-ID**, nie aus einem Client-Parameter.
 
 Namen: `trim`, 1–20 Zeichen, case-insensitiv eindeutig einschließlich entfernter Person. Ausgaben: Titel als erforderlicher nichtleerer Text; `amountCents` positive sichere Ganzzahl. Höchstwerte für Gruppennamen, Beschreibung und Ausgabentitel: in einem Implementierungsticket konsistent mit den bestehenden Formulargrenzen festlegen (keine abweichende fachliche Grenze behaupten). Unbekannte Felder ablehnen; IDs/Fremdschlüssel nie ungeprüft übernehmen.
 
-#### Fehlervertrag
+#### 5.1.1.3 Fehlervertrag
 
 | HTTP | Fehlercode                  | Bedeutung                                                            |
 | ---- | --------------------------- | -------------------------------------------------------------------- |
@@ -119,11 +139,11 @@ Fehlerobjekt folgt dem bestehenden minFactory-Fehlermodell mit stabilem `code` u
 
 ---
 
-## minSplit | Datenmodell, Integrität und Migrationen
+## 5.2 Datenmodell, Integrität und Migrationen
 
 > **Soll-Konzept v1.0.0** · [Übersicht](README.md)
 
-#### Relationales Modell
+### 5.2.1 Relationales Modell
 
 | Tabelle                 | Felder (fachlicher Kern)                                                                                                                                                                                                                             | Integrität                                                                                                                                                           |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -141,29 +161,29 @@ Fehlerobjekt folgt dem bestehenden minFactory-Fehlermodell mit stabilem `code` u
 
 **Kontrollen:** FK für Gruppenzugehörigkeit, positive Geldwerte, nichtnegative/fachlich korrekte Summen, `version >= 1`, eine Schließphase pro Gruppe, mindestens zwei aktive Personen: geeignete DB-Constraints soweit möglich, **gruppenübergreifende/aggregierte Invarianten im transaktionalen Service**. Bei Erstellerlöschung im bestehenden minFactory-Accountlöschpfad zugehörige Gruppen und deren Kinder vollständig entfernen. Den echten DB-User-FK an das vorhandene Modell anpassen.
 
-#### Historie und Änderungen
+#### 5.2.1.1 Historie und Änderungen
 
 Chronikdatensätze speichern Referenz-IDs auf Akteur/Subjekt, nicht eine zweite, später widersprüchliche Anzeigenamensquelle. Für `PARTICIPANT_RENAMED` bleiben alter und neuer Name als **Ereignisdaten** unverändert, während andere Einträge den aktuellen Anzeigenamen auflösen. Bei `EXPENSE_CANCELLED` und `EXPENSE_CREATED` verweisen Eventdetails auf getrennte Expense-IDs und bei Ersatz auch aufeinander. Bei `PAYMENT_CONFIRMED`/`PAYMENT_CANCELLED` wird ausschließlich der aktuelle Zahlungsstatus verändert; die Chronik zeichnet jeden Wechsel neu auf. Events existieren, solange die Gruppe existiert; nach Löschung sind sie einschließlich Tokens vollständig entfernt.
 
-#### Migrationskonzept
+#### 5.2.1.2 Migrationskonzept
 
 Versionierte TypeORM-Migrationen mit Up/Down erstellen, ohne `synchronize` als Produktionsmigrationsweg. Indizes, FKs und passende Cascades von Gruppe zu Kindtabellen in einer kontrollierten DB-Migration vorsehen; Löschungen müssen atomar sein. Namentliche Begrenzungen, Unique-Constraints, offene Historienreferenzen und finanzielle Nichtnegativ-/Integerregeln sowohl im Service als auch dort, wo MySQL es unterstützt, absichern. Keine bestehende minApp-Tabelle umschreiben. UTC-Zeitstempel; keine fachliche Abhängigkeit von lokaler Zeitzone. Reale Migrationen sind **nicht** Teil dieses Dokumentationsauftrags.
 
-#### Offene physische Details für Implementierungstickets
+#### 5.2.1.3 Offene physische Details für Implementierungstickets
 
 Exakte User-FK-Spalte, konkrete MySQL-Kollation und vorhandenes Migrationen-Deployment an bestehendem Code ausrichten; Die Freigabetoken-Spalte erlaubt dem berechtigten Ersteller das erneute Kopieren des aktuell gültigen Links; Rest-Cent-Snapshots können als einfache Spalten/JSON oder bei Bedarf als kleine separate Tabelle abgebildet werden. Keine zusätzliche Event-Sourcing-Infrastruktur: Die Chronik ist ein Audit-Read-Model, die Tabellen bleiben Source of Truth.
 
 ---
 
-## minSplit | Angular-Frontend und UI-Zustände
+## 5.3 Angular-Frontend und UI-Zustände
 
 > **Soll-Konzept v1.0.0** · [Übersicht](README.md) · [Fachliche Benutzerabläufe](../../business/minsplit/03-specific-requirements.md)
 
-#### Architektur
+### 5.3.1 Architektur
 
 Eigenständiges, lazy geladenes `client/src/app/features/minsplit/` mit Standalone-Pages, Feature-Services, `signal`/`computed` für Gruppen- und Zahlungsstände, Reactive Forms für Ersteller-/Ausgaben-/Umbuchungsdialoge. Bestehende Shared-Dialogkomponente, TailwindCSS und vorhandene Layout-/Auth-Patterns verwenden; kein NgRx oder eigener globaler Store. Datenzugriff über aus NestJS-OpenAPI generierten Angular-Client; Observables an Verbrauchsstelle in Signals/Zustand überführen. Ersteller-Routen sind geschützt, öffentliche `/shared/:token`-Route nicht.
 
-#### Ansichten
+#### 5.3.1.1 Ansichten
 
 | Ort                        | Inhalt                                                                                                                            |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -179,12 +199,12 @@ Eigenständiges, lazy geladenes `client/src/app/features/minsplit/` mit Standalo
 
 **CLOSED:** Letzter Stand von Salden, Plan, Zahlungsstatus, Chronik und Teilnehmern schreibgeschützt. Offene Zahlungszeilen bleiben offen. Der Ersteller darf über administrative Einstellungen Link rotieren oder Gruppe löschen; kein fachlicher Statuswechsel mehr.
 
-#### Lokaler State und Konflikte
+#### 5.3.1.2 Lokaler State und Konflikte
 
 Die Personenauswahl speichert **Teilnehmer-ID pro Gruppe und Browser/Endgerät** lokal, nicht einen Anzeigenamen; ein beim erneuten Laden inaktiver Teilnehmer wird verworfen und die Person neu ausgewählt. Jeder mutierende Request nimmt den `expectedVersion` des zuletzt **erfolgreich geladenen/gespeicherten** Gruppenstands. Bei Erfolg Serverantwort mit neuer Version/Salden übernehmen, niemals lokal die Version schätzen.
 
 Bei 409 aktuelle Daten **nicht automatisch über ungespeicherte Formulare legen**. Lokale Entwürfe behalten, verständlichen Dialog mit Aktion „Neu laden“ anzeigen; vor Verwerfen explizit bestätigen. Bei Netzwerkfehlern nicht blind erneut senden: Ausgang ist möglicherweise auf Server angekommen; aktuellen Stand manuell prüfen. Keine automatischen Retries oder WebSockets; andere Änderungen erscheinen beim Neuladen.
 
-#### Validierung/Barrierefreiheit
+#### 5.3.1.3 Validierung/Barrierefreiheit
 
 Reactive Forms mit Trim, Eindeutigkeit aktiver und entfernter Namensreserve (letztlich serverseitig maßgeblich), 20 Zeichen und Betrag in Euro mit maximal zwei Nachkommastellen. Client konvertiert Dezimalstring **ohne Float-Rundung** in Integer-Cent. Loading, Empty, Error und Success States. Mobile-first, Tastaturbedienung, semantische Beschriftung und WCAG 2.2 AA: Diagramme ergänzend mit Text-Salden/-Status darstellen, links/rechts nicht nur durch Farbe unterscheiden, `prefers-reduced-motion` beachten. Öffentliche Ansicht darf keinen globalen Auth-Guard voraussetzen.

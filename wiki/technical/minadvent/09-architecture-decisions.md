@@ -1,28 +1,181 @@
 # 9. Architekturentscheidungen
 
-## minAdvent | Technische Spezifikation v1.0.0
+## Inhaltsverzeichnis
+
+- [9.1 ADR-001 – Feature-Integration](#91-adr-001--feature-integration)
+- [9.2 ADR-002 – Ersteller- und Empfängerzugriff](#92-adr-002--ersteller--und-empfängerzugriff)
+- [9.3 ADR-003 – Türchenmodell](#93-adr-003--türchenmodell)
+- [9.4 ADR-004 – Kalenderjahr](#94-adr-004--kalenderjahr)
+- [9.5 ADR-005 – Persistenz](#95-adr-005--persistenz)
+- [9.6 ADR-006 – Kalenderversion](#96-adr-006--kalenderversion)
+- [9.7 ADR-007 – Atomare Zustandsübergänge](#97-adr-007--atomare-zustandsübergänge)
+- [9.8 ADR-008 – Kalenderstatus](#98-adr-008--kalenderstatus)
+- [9.9 ADR-009 – Archivierung](#99-adr-009--archivierung)
+- [9.10 ADR-010 – Freigabetoken](#910-adr-010--freigabetoken)
+- [9.11 ADR-011 – REST-Ressourcen](#911-adr-011--rest-ressourcen)
+- [9.12 ADR-012 – Versionskonflikte und Idempotenz](#912-adr-012--versionskonflikte-und-idempotenz)
+- [9.13 ADR-013 – Fehlervertrag](#913-adr-013--fehlervertrag)
+- [9.14 ADR-014 – Frontend und Kommunikation](#914-adr-014--frontend-und-kommunikation)
+- [9.15 ADR-015 – Datumsregeln](#915-adr-015--datumsregeln)
+- [9.16 Weiterführende Kapitel](#916-weiterführende-kapitel)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
 > **Technischer Zielzustand** · Verbindliche Fachanforderungen: [minAdvent fachlich](../../business/minadvent/README.md), [#175](https://github.com/waylapwong/minfactory/issues/175). Auftrag: [#176](https://github.com/waylapwong/minfactory/issues/176).
 
-#### Architekturentscheidungen
+Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Festlegungen bleiben bis zum Konfliktabgleich unverändert.
 
-1. Eigenständiges Angular-Standalone-Feature und NestJS-Featuremodul, integriert in die vorhandene minFactory-Architektur.
-2. Firebase/minFactory-Authentifizierung nur für Erstelleraktionen; öffentliche Empfänger-Routen werden ausschließlich durch den aktiven Freigabelink geschützt.
-3. Genau 24 Türchen pro Kalender, `EMPTY`, `FILLED`, `OPENED`; jedes Türchen speichert direkt einen Klartext mit maximal 512 Zeichen, ohne Blockrelation oder Sortierung.
-4. Ein beim Anlegen frei gewähltes, danach unveränderliches Kalenderjahr (Default aktuelles Jahr).
-5. MySQL/TypeORM mit versionierten Migrationen; Entitäten und Repositories nach bestehenden Feature-Konventionen.
-6. **Eine** globale Kalender-Version für alle Mutationen, keine zusätzlichen Türchen- oder Freigabeversionen.
-7. Versionskontrolle und Statusübergänge werden atomar innerhalb derselben synchronisierten Transaktion geprüft.
-8. Kalenderstatus `DRAFT`, `PUBLISHED` oder `ARCHIVED` wird persistent gespeichert und ausschließlich manuell geändert; keine automatische Archivierung.
-9. `ARCHIVED` sperrt direkte Inhalts-, Metadaten- und Freigabeänderungen sowie Erstöffnungen. Erlaubt sind nur Wiederherstellen nach `PUBLISHED` und Löschen; vorhandener Link und bereits geöffnete Inhalte bleiben erhalten.
-10. Shared Token frühestens bei ausdrücklicher Veröffentlichung, mindestens 256 Bit Zufall; er bleibt beim Statuswechsel `PUBLISHED ↔ ARCHIVED` identisch. Widerruf, Rotation und Wiederveröffentlichung sind atomar und im Zustand `ARCHIVED` gesperrt.
-11. Ressourcenorientierte REST-Schnittstellen: `PUT` für Erstöffnung und Kalenderstatuswechsel, `GET` ausschließlich für bereits geöffnete Inhalte; kein `/open` oder `/close`-Action-Endpunkt.
-12. Strikte Version **für jeden PUT**, auch bereits `OPENED`: veraltet stets `409 VERSION_CONFLICT`; bei aktueller Version bleibt wiederholtes Öffnen idempotent.
-13. `409` auch für fachliche Regelverletzungen, `403` für Berechtigungen, `400` für strukturelle Fehler, `404` neutral für ungültige Links; stabile maschinenlesbare Fehlercodes.
-14. Angular Signals/Reactive Forms und aus Swagger generierter Client; kein NgRx, kein gesonderter Testmodus oder Erstellervorschau, keine automatischen PUT-Retries.
-15. Türchen-Datumsregeln verwenden `Europe/Berlin`; Kalenderjahr und Datum beeinflussen niemals den Kalenderstatus.
+## 9.1 ADR-001 – Feature-Integration
 
-#### Kapitel
+**Kontext:** Feature-Integration in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Eigenständiges Angular-Standalone-Feature und NestJS-Featuremodul, integriert in die vorhandene minFactory-Architektur.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.2 ADR-002 – Ersteller- und Empfängerzugriff
+
+**Kontext:** Ersteller- und Empfängerzugriff in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Firebase/minFactory-Authentifizierung nur für Erstelleraktionen; öffentliche Empfänger-Routen werden ausschließlich durch den aktiven Freigabelink geschützt.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.3 ADR-003 – Türchenmodell
+
+**Kontext:** Türchenmodell in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Genau 24 Türchen pro Kalender, `EMPTY`, `FILLED`, `OPENED`; jedes Türchen speichert direkt einen Klartext mit maximal 512 Zeichen, ohne Blockrelation oder Sortierung.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.4 ADR-004 – Kalenderjahr
+
+**Kontext:** Kalenderjahr in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Ein beim Anlegen frei gewähltes, danach unveränderliches Kalenderjahr (Default aktuelles Jahr).
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.5 ADR-005 – Persistenz
+
+**Kontext:** Persistenz in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** MySQL/TypeORM mit versionierten Migrationen; Entitäten und Repositories nach bestehenden Feature-Konventionen.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.6 ADR-006 – Kalenderversion
+
+**Kontext:** Kalenderversion in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** **Eine** globale Kalender-Version für alle Mutationen, keine zusätzlichen Türchen- oder Freigabeversionen.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.7 ADR-007 – Atomare Zustandsübergänge
+
+**Kontext:** Atomare Zustandsübergänge in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Versionskontrolle und Statusübergänge werden atomar innerhalb derselben synchronisierten Transaktion geprüft.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.8 ADR-008 – Kalenderstatus
+
+**Kontext:** Kalenderstatus in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Kalenderstatus `DRAFT`, `PUBLISHED` oder `ARCHIVED` wird persistent gespeichert und ausschließlich manuell geändert; keine automatische Archivierung.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.9 ADR-009 – Archivierung
+
+**Kontext:** Archivierung in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** `ARCHIVED` sperrt direkte Inhalts-, Metadaten- und Freigabeänderungen sowie Erstöffnungen. Erlaubt sind nur Wiederherstellen nach `PUBLISHED` und Löschen; vorhandener Link und bereits geöffnete Inhalte bleiben erhalten.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.10 ADR-010 – Freigabetoken
+
+**Kontext:** Freigabetoken in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Shared Token frühestens bei ausdrücklicher Veröffentlichung, mindestens 256 Bit Zufall; er bleibt beim Statuswechsel `PUBLISHED ↔ ARCHIVED` identisch. Widerruf, Rotation und Wiederveröffentlichung sind atomar und im Zustand `ARCHIVED` gesperrt.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.11 ADR-011 – REST-Ressourcen
+
+**Kontext:** REST-Ressourcen in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Ressourcenorientierte REST-Schnittstellen: `PUT` für Erstöffnung und Kalenderstatuswechsel, `GET` ausschließlich für bereits geöffnete Inhalte; kein `/open` oder `/close`-Action-Endpunkt.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.12 ADR-012 – Versionskonflikte und Idempotenz
+
+**Kontext:** Versionskonflikte und Idempotenz in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Strikte Version **für jeden PUT**, auch bereits `OPENED`: veraltet stets `409 VERSION_CONFLICT`; bei aktueller Version bleibt wiederholtes Öffnen idempotent.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.13 ADR-013 – Fehlervertrag
+
+**Kontext:** Fehlervertrag in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** `409` auch für fachliche Regelverletzungen, `403` für Berechtigungen, `400` für strukturelle Fehler, `404` neutral für ungültige Links; stabile maschinenlesbare Fehlercodes.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.14 ADR-014 – Frontend und Kommunikation
+
+**Kontext:** Frontend und Kommunikation in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Angular Signals/Reactive Forms und aus Swagger generierter Client; kein NgRx, kein gesonderter Testmodus oder Erstellervorschau, keine automatischen PUT-Retries.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.15 ADR-015 – Datumsregeln
+
+**Kontext:** Datumsregeln in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+
+**Entscheidung:** Türchen-Datumsregeln verwenden `Europe/Berlin`; Kalenderjahr und Datum beeinflussen niemals den Kalenderstatus.
+
+**Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
+
+**Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
+
+## 9.16 Weiterführende Kapitel
 
 - [Architektur und kritische Abläufe](04-solution-strategy.md)
 - [Datenmodell und Migrationen](05-building-block-view.md)
