@@ -1,6 +1,8 @@
-# minfactory – Technische Architekturdokumentation (arc42)
+# minFactory – Technische Architekturdokumentation (arc42)
 
-Übergreifende Dokumentation der Plattform.
+> Abgestimmte technische Zielarchitektur. Diese Dokumentation definiert die gemeinsamen Grundlagen, Konventionen und Verträge aller minApps unabhängig vom Implementierungsstand. MinApp-spezifische Entscheidungen und abgestimmte Ausnahmen stehen in der jeweiligen minApp-arc42.
+
+Grundlagen: [Plattform-SRS](../../business/minfactory/README.md), [minDesign](../../design/README.md), [Repository-Konventionen](../../../AGENTS.md).
 
 ## Kapitel
 
