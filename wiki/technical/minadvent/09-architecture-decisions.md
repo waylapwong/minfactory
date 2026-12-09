@@ -2,30 +2,30 @@
 
 ## Inhaltsverzeichnis
 
-- [9.1 ADR-001 – Feature-Integration](#91-adr-001--feature-integration)
-- [9.2 ADR-002 – Ersteller- und Empfängerzugriff](#92-adr-002--ersteller--und-empfängerzugriff)
-- [9.3 ADR-003 – Türchenmodell](#93-adr-003--türchenmodell)
-- [9.4 ADR-004 – Kalenderjahr](#94-adr-004--kalenderjahr)
-- [9.5 ADR-005 – Persistenz](#95-adr-005--persistenz)
-- [9.6 ADR-006 – Kalenderversion](#96-adr-006--kalenderversion)
-- [9.7 ADR-007 – Atomare Zustandsübergänge](#97-adr-007--atomare-zustandsübergänge)
-- [9.8 ADR-008 – Kalenderstatus](#98-adr-008--kalenderstatus)
-- [9.9 ADR-009 – Archivierung](#99-adr-009--archivierung)
-- [9.10 ADR-010 – Freigabetoken](#910-adr-010--freigabetoken)
-- [9.11 ADR-011 – REST-Ressourcen](#911-adr-011--rest-ressourcen)
-- [9.12 ADR-012 – Versionskonflikte und Idempotenz](#912-adr-012--versionskonflikte-und-idempotenz)
-- [9.13 ADR-013 – Fehlervertrag](#913-adr-013--fehlervertrag)
-- [9.14 ADR-014 – Frontend und Kommunikation](#914-adr-014--frontend-und-kommunikation)
-- [9.15 ADR-015 – Datumsregeln](#915-adr-015--datumsregeln)
+- [9.1 MINADVENT-ADR-001 – Feature-Integration](#91-adr-001--feature-integration)
+- [9.2 MINADVENT-ADR-002 – Ersteller- und Empfängerzugriff](#92-adr-002--ersteller--und-empfängerzugriff)
+- [9.3 MINADVENT-ADR-003 – Türchenmodell](#93-adr-003--türchenmodell)
+- [9.4 MINADVENT-ADR-004 – Kalenderjahr](#94-adr-004--kalenderjahr)
+- [9.5 MINADVENT-ADR-005 – Persistenz](#95-adr-005--persistenz)
+- [9.6 MINADVENT-ADR-006 – Kalenderversion](#96-adr-006--kalenderversion)
+- [9.7 MINADVENT-ADR-007 – Atomare Zustandsübergänge](#97-adr-007--atomare-zustandsübergänge)
+- [9.8 MINADVENT-ADR-008 – Kalenderstatus](#98-adr-008--kalenderstatus)
+- [9.9 MINADVENT-ADR-009 – Archivierung](#99-adr-009--archivierung)
+- [9.10 MINADVENT-ADR-010 – Freigabetoken](#910-adr-010--freigabetoken)
+- [9.11 MINADVENT-ADR-011 – REST-Ressourcen](#911-adr-011--rest-ressourcen)
+- [9.12 MINADVENT-ADR-012 – Versionskonflikte und Idempotenz](#912-adr-012--versionskonflikte-und-idempotenz)
+- [9.13 MINADVENT-ADR-013 – Fehlervertrag](#913-adr-013--fehlervertrag)
+- [9.14 MINADVENT-ADR-014 – Frontend und Kommunikation](#914-adr-014--frontend-und-kommunikation)
+- [9.15 MINADVENT-ADR-015 – Datumsregeln](#915-adr-015--datumsregeln)
 - [9.16 Weiterführende Kapitel](#916-weiterführende-kapitel)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
 > **Technischer Zielzustand** · Verbindliche Fachanforderungen: [minAdvent fachlich](../../business/minadvent/README.md), [#175](https://github.com/waylapwong/minfactory/issues/175). Auftrag: [#176](https://github.com/waylapwong/minfactory/issues/176).
 
-Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Festlegungen bleiben bis zum Konfliktabgleich unverändert.
+Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Festlegungen bleiben bis zum Konfliktabgleich unverändert.
 
-## 9.1 ADR-001 – Feature-Integration
+## 9.1 MINADVENT-ADR-001 – Feature-Integration
 
 **Kontext:** Feature-Integration in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -35,7 +35,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.2 ADR-002 – Ersteller- und Empfängerzugriff
+## 9.2 MINADVENT-ADR-002 – Ersteller- und Empfängerzugriff
 
 **Kontext:** Ersteller- und Empfängerzugriff in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -45,7 +45,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.3 ADR-003 – Türchenmodell
+## 9.3 MINADVENT-ADR-003 – Türchenmodell
 
 **Kontext:** Türchenmodell in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -55,7 +55,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.4 ADR-004 – Kalenderjahr
+## 9.4 MINADVENT-ADR-004 – Kalenderjahr
 
 **Kontext:** Kalenderjahr in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -65,7 +65,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.5 ADR-005 – Persistenz
+## 9.5 MINADVENT-ADR-005 – Persistenz
 
 **Kontext:** Persistenz in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -75,7 +75,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.6 ADR-006 – Kalenderversion
+## 9.6 MINADVENT-ADR-006 – Kalenderversion
 
 **Kontext:** Kalenderversion in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -85,7 +85,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.7 ADR-007 – Atomare Zustandsübergänge
+## 9.7 MINADVENT-ADR-007 – Atomare Zustandsübergänge
 
 **Kontext:** Atomare Zustandsübergänge in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -95,7 +95,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.8 ADR-008 – Kalenderstatus
+## 9.8 MINADVENT-ADR-008 – Kalenderstatus
 
 **Kontext:** Kalenderstatus in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -105,7 +105,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.9 ADR-009 – Archivierung
+## 9.9 MINADVENT-ADR-009 – Archivierung
 
 **Kontext:** Archivierung in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -115,7 +115,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.10 ADR-010 – Freigabetoken
+## 9.10 MINADVENT-ADR-010 – Freigabetoken
 
 **Kontext:** Freigabetoken in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -125,7 +125,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.11 ADR-011 – REST-Ressourcen
+## 9.11 MINADVENT-ADR-011 – REST-Ressourcen
 
 **Kontext:** REST-Ressourcen in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -135,7 +135,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.12 ADR-012 – Versionskonflikte und Idempotenz
+## 9.12 MINADVENT-ADR-012 – Versionskonflikte und Idempotenz
 
 **Kontext:** Versionskonflikte und Idempotenz in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -145,7 +145,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.13 ADR-013 – Fehlervertrag
+## 9.13 MINADVENT-ADR-013 – Fehlervertrag
 
 **Kontext:** Fehlervertrag in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -155,7 +155,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.14 ADR-014 – Frontend und Kommunikation
+## 9.14 MINADVENT-ADR-014 – Frontend und Kommunikation
 
 **Kontext:** Frontend und Kommunikation in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -165,7 +165,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.15 ADR-015 – Datumsregeln
+## 9.15 MINADVENT-ADR-015 – Datumsregeln
 
 **Kontext:** Datumsregeln in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 

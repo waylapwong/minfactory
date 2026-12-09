@@ -2,32 +2,32 @@
 
 ## Inhaltsverzeichnis
 
-- [9.1 ADR-001 – Modularer Monolith und Monorepo](#91-adr-001--modularer-monolith-und-monorepo)
-- [9.2 ADR-002 – Verbindlicher Technologiestack](#92-adr-002--verbindlicher-technologiestack)
-- [9.3 ADR-003 – Drei-Schichten-Architektur mit Domain Models](#93-adr-003--drei-schichten-architektur-mit-domain-models)
-- [9.4 ADR-004 – Domain-Driven Design und Bounded Contexts](#94-adr-004--domain-driven-design-und-bounded-contexts)
-- [9.5 ADR-005 – Feature-Isolation und gemeinsame Plattformverträge](#95-adr-005--feature-isolation-und-gemeinsame-plattformverträge)
-- [9.6 ADR-006 – Serverseitige fachliche Autorität](#96-adr-006--serverseitige-fachliche-autorität)
-- [9.7 ADR-007 – Signal-basierte Zustands- und Formularverwaltung](#97-adr-007--signal-basierte-zustands--und-formularverwaltung)
-- [9.8 ADR-008 – Firebase Authentication und interne Accountidentität](#98-adr-008--firebase-authentication-und-interne-accountidentität)
-- [9.9 ADR-009 – Rollen- und ressourcenbasierte Autorisierung](#99-adr-009--rollen--und-ressourcenbasierte-autorisierung)
-- [9.10 ADR-010 – Systemübergreifender Accountlebenszyklus](#910-adr-010--systemübergreifender-accountlebenszyklus)
-- [9.11 ADR-011 – REST, OpenAPI und Socket.IO](#911-adr-011--rest-openapi-und-socketio)
-- [9.12 ADR-012 – Manuelle Wiederverbindung und Echtzeitsynchronisation](#912-adr-012--manuelle-wiederverbindung-und-echtzeitsynchronisation)
-- [9.13 ADR-013 – Einheitlicher Fehlervertrag und Fehlerbehandlung](#913-adr-013--einheitlicher-fehlervertrag-und-fehlerbehandlung)
-- [9.14 ADR-014 – MariaDB, TypeORM und relationale Persistenz](#914-adr-014--mariadb-typeorm-und-relationale-persistenz)
-- [9.15 ADR-015 – Transaktionen und Ressourcenversionierung](#915-adr-015--transaktionen-und-ressourcenversionierung)
-- [9.16 ADR-016 – Flüchtige Zustände ohne Wiederherstellung](#916-adr-016--flüchtige-zustände-ohne-wiederherstellung)
-- [9.17 ADR-017 – UUID-v4-Freigabetokens und Klartextspeicherung](#917-adr-017--uuid-v4-freigabetokens-und-klartextspeicherung)
-- [9.18 ADR-018 – Gemeinsames Hosting und Single-Instance-Betrieb](#918-adr-018--gemeinsames-hosting-und-single-instance-betrieb)
-- [9.19 ADR-019 – Paralleles Deployment und Fix Forward](#919-adr-019--paralleles-deployment-und-fix-forward)
-- [9.20 ADR-020 – Git-Commit-basierte Kompatibilitätsprüfung](#920-adr-020--git-commit-basierte-kompatibilitätsprüfung)
-- [9.21 ADR-021 – Zentrale Observability mit Better Stack](#921-adr-021--zentrale-observability-mit-better-stack)
-- [9.22 ADR-022 – Unit-Tests als automatisierte Teststrategie](#922-adr-022--unit-tests-als-automatisierte-teststrategie)
+- [9.1 MINFACTORY-ADR-001 – Modularer Monolith und Monorepo](#91-adr-001--modularer-monolith-und-monorepo)
+- [9.2 MINFACTORY-ADR-002 – Verbindlicher Technologiestack](#92-adr-002--verbindlicher-technologiestack)
+- [9.3 MINFACTORY-ADR-003 – Drei-Schichten-Architektur mit Domain Models](#93-adr-003--drei-schichten-architektur-mit-domain-models)
+- [9.4 MINFACTORY-ADR-004 – Domain-Driven Design und Bounded Contexts](#94-adr-004--domain-driven-design-und-bounded-contexts)
+- [9.5 MINFACTORY-ADR-005 – Feature-Isolation und gemeinsame Plattformverträge](#95-adr-005--feature-isolation-und-gemeinsame-plattformverträge)
+- [9.6 MINFACTORY-ADR-006 – Serverseitige fachliche Autorität](#96-adr-006--serverseitige-fachliche-autorität)
+- [9.7 MINFACTORY-ADR-007 – Signal-basierte Zustands- und Formularverwaltung](#97-adr-007--signal-basierte-zustands--und-formularverwaltung)
+- [9.8 MINFACTORY-ADR-008 – Firebase Authentication und interne Accountidentität](#98-adr-008--firebase-authentication-und-interne-accountidentität)
+- [9.9 MINFACTORY-ADR-009 – Rollen- und ressourcenbasierte Autorisierung](#99-adr-009--rollen--und-ressourcenbasierte-autorisierung)
+- [9.10 MINFACTORY-ADR-010 – Systemübergreifender Accountlebenszyklus](#910-adr-010--systemübergreifender-accountlebenszyklus)
+- [9.11 MINFACTORY-ADR-011 – REST, OpenAPI und Socket.IO](#911-adr-011--rest-openapi-und-socketio)
+- [9.12 MINFACTORY-ADR-012 – Manuelle Wiederverbindung und Echtzeitsynchronisation](#912-adr-012--manuelle-wiederverbindung-und-echtzeitsynchronisation)
+- [9.13 MINFACTORY-ADR-013 – Einheitlicher Fehlervertrag und Fehlerbehandlung](#913-adr-013--einheitlicher-fehlervertrag-und-fehlerbehandlung)
+- [9.14 MINFACTORY-ADR-014 – MariaDB, TypeORM und relationale Persistenz](#914-adr-014--mariadb-typeorm-und-relationale-persistenz)
+- [9.15 MINFACTORY-ADR-015 – Transaktionen und Ressourcenversionierung](#915-adr-015--transaktionen-und-ressourcenversionierung)
+- [9.16 MINFACTORY-ADR-016 – Flüchtige Zustände ohne Wiederherstellung](#916-adr-016--flüchtige-zustände-ohne-wiederherstellung)
+- [9.17 MINFACTORY-ADR-017 – UUID-v4-Freigabetokens und Klartextspeicherung](#917-adr-017--uuid-v4-freigabetokens-und-klartextspeicherung)
+- [9.18 MINFACTORY-ADR-018 – Gemeinsames Hosting und Single-Instance-Betrieb](#918-adr-018--gemeinsames-hosting-und-single-instance-betrieb)
+- [9.19 MINFACTORY-ADR-019 – Paralleles Deployment und Fix Forward](#919-adr-019--paralleles-deployment-und-fix-forward)
+- [9.20 MINFACTORY-ADR-020 – Git-Commit-basierte Kompatibilitätsprüfung](#920-adr-020--git-commit-basierte-kompatibilitätsprüfung)
+- [9.21 MINFACTORY-ADR-021 – Zentrale Observability mit Better Stack](#921-adr-021--zentrale-observability-mit-better-stack)
+- [9.22 MINFACTORY-ADR-022 – Unit-Tests als automatisierte Teststrategie](#922-adr-022--unit-tests-als-automatisierte-teststrategie)
 
 Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben stabil und werden nicht erneut vergeben. Bei Änderung desselben Themas wird der ADR nach Abstimmung aktualisiert; Git bewahrt die Historie. Relevante Alternativen stehen in der Begründung; Details in den verlinkten Kapiteln. Langfristige Änderungen an Architekturverträgen, Systemgrenzen, Technologien, Sicherheit oder Qualitätsmerkmalen benötigen einen ADR. Abgestimmte minApp-Ausnahmen werden im betreffenden Plattform-ADR kenntlich gemacht und mit dem minApp-ADR verlinkt. Offene Vorschläge und temporäre Umsetzungsstände bleiben außerhalb der verbindlichen arc42.
 
-## 9.1 ADR-001 – Modularer Monolith und Monorepo
+## 9.1 MINFACTORY-ADR-001 – Modularer Monolith und Monorepo
 
 **Kontext:** Eigenständige minApps teilen Plattform und Betrieb.
 
@@ -39,7 +39,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](04-solution-strategy.md)
 
-## 9.2 ADR-002 – Verbindlicher Technologiestack
+## 9.2 MINFACTORY-ADR-002 – Verbindlicher Technologiestack
 
 **Kontext:** Gemeinsame Technologien müssen für einen einzelnen Entwickler wartbar bleiben.
 
@@ -51,7 +51,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](02-architecture-constraints.md)
 
-## 9.3 ADR-003 – Drei-Schichten-Architektur mit Domain Models
+## 9.3 MINFACTORY-ADR-003 – Drei-Schichten-Architektur mit Domain Models
 
 **Kontext:** Fachliche Regeln sollen unabhängig von technischen Details bleiben.
 
@@ -63,7 +63,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](05-building-block-view.md)
 
-## 9.4 ADR-004 – Domain-Driven Design und Bounded Contexts
+## 9.4 MINFACTORY-ADR-004 – Domain-Driven Design und Bounded Contexts
 
 **Kontext:** MinApps besitzen unterschiedliche Geschäftsregeln und Begriffe.
 
@@ -75,7 +75,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](04-solution-strategy.md)
 
-## 9.5 ADR-005 – Feature-Isolation und gemeinsame Plattformverträge
+## 9.5 MINFACTORY-ADR-005 – Feature-Isolation und gemeinsame Plattformverträge
 
 **Kontext:** Gemeinsame Funktionen sollen konsistent bleiben, ohne MinApps zu koppeln.
 
@@ -87,7 +87,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](05-building-block-view.md)
 
-## 9.6 ADR-006 – Serverseitige fachliche Autorität
+## 9.6 MINFACTORY-ADR-006 – Serverseitige fachliche Autorität
 
 **Kontext:** Gemeinsam genutzte Zustände benötigen verlässliche Regeln und Zugriffsprüfungen.
 
@@ -99,7 +99,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](06-runtime-view.md)
 
-## 9.7 ADR-007 – Signal-basierte Zustands- und Formularverwaltung
+## 9.7 MINFACTORY-ADR-007 – Signal-basierte Zustands- und Formularverwaltung
 
 **Kontext:** Angular-Frontend benötigt nachvollziehbare reaktive Zustände.
 
@@ -111,7 +111,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.8 ADR-008 – Firebase Authentication und interne Accountidentität
+## 9.8 MINFACTORY-ADR-008 – Firebase Authentication und interne Accountidentität
 
 **Kontext:** Externe Anmeldedaten und fachliche Accountidentität haben getrennte Verantwortlichkeiten.
 
@@ -123,7 +123,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.9 ADR-009 – Rollen- und ressourcenbasierte Autorisierung
+## 9.9 MINFACTORY-ADR-009 – Rollen- und ressourcenbasierte Autorisierung
 
 **Kontext:** Plattformrollen allein entscheiden nicht über konkrete Ressourcen.
 
@@ -135,7 +135,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.10 ADR-010 – Systemübergreifender Accountlebenszyklus
+## 9.10 MINFACTORY-ADR-010 – Systemübergreifender Accountlebenszyklus
 
 **Kontext:** Firebase und MariaDB besitzen keine gemeinsame ACID-Transaktion.
 
@@ -147,7 +147,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.11 ADR-011 – REST, OpenAPI und Socket.IO
+## 9.11 MINFACTORY-ADR-011 – REST, OpenAPI und Socket.IO
 
 **Kontext:** Reguläre Zugriffe und Echtzeitfunktionen benötigen geeignete Verträge.
 
@@ -159,7 +159,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.12 ADR-012 – Manuelle Wiederverbindung und Echtzeitsynchronisation
+## 9.12 MINFACTORY-ADR-012 – Manuelle Wiederverbindung und Echtzeitsynchronisation
 
 **Kontext:** Verbindungsabbrüche und verspätete Nachrichten dürfen keine unklaren Änderungen verursachen.
 
@@ -171,7 +171,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](06-runtime-view.md)
 
-## 9.13 ADR-013 – Einheitlicher Fehlervertrag und Fehlerbehandlung
+## 9.13 MINFACTORY-ADR-013 – Einheitlicher Fehlervertrag und Fehlerbehandlung
 
 **Kontext:** REST und Socket.IO müssen fachliche und technische Fehler konsistent vermitteln.
 
@@ -183,7 +183,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.14 ADR-014 – MariaDB, TypeORM und relationale Persistenz
+## 9.14 MINFACTORY-ADR-014 – MariaDB, TypeORM und relationale Persistenz
 
 **Kontext:** Dauerhafte Anwendungsdaten benötigen konsistente, kontrolliert migrierbare Speicherung.
 
@@ -195,7 +195,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.15 ADR-015 – Transaktionen und Ressourcenversionierung
+## 9.15 MINFACTORY-ADR-015 – Transaktionen und Ressourcenversionierung
 
 **Kontext:** Konkurrierende Änderungen an fachlichen Ressourcen dürfen keine Daten überschreiben.
 
@@ -207,7 +207,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.16 ADR-016 – Flüchtige Zustände ohne Wiederherstellung
+## 9.16 MINFACTORY-ADR-016 – Flüchtige Zustände ohne Wiederherstellung
 
 **Kontext:** Prozesslokale Zustände erhöhen die Einfachheit des Betriebs.
 
@@ -219,7 +219,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](07-deployment-view.md)
 
-## 9.17 ADR-017 – UUID-v4-Freigabetokens und Klartextspeicherung
+## 9.17 MINFACTORY-ADR-017 – UUID-v4-Freigabetokens und Klartextspeicherung
 
 **Kontext:** Ressourcenbezogene Links sollen sicher zufällig erzeugt und erneut kopierbar sein.
 
@@ -231,7 +231,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.18 ADR-018 – Gemeinsames Hosting und Single-Instance-Betrieb
+## 9.18 MINFACTORY-ADR-018 – Gemeinsames Hosting und Single-Instance-Betrieb
 
 **Kontext:** Einfacher Betrieb ohne eigenständiges Skalierungsziel.
 
@@ -243,7 +243,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](07-deployment-view.md)
 
-## 9.19 ADR-019 – Paralleles Deployment und Fix Forward
+## 9.19 MINFACTORY-ADR-019 – Paralleles Deployment und Fix Forward
 
 **Kontext:** Frontend und Backend werden auf getrennten Hosting-Systemen veröffentlicht.
 
@@ -255,7 +255,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](07-deployment-view.md)
 
-## 9.20 ADR-020 – Git-Commit-basierte Kompatibilitätsprüfung
+## 9.20 MINFACTORY-ADR-020 – Git-Commit-basierte Kompatibilitätsprüfung
 
 **Kontext:** Parallele Releases und alte Browser-Clients können inkompatible Verträge verwenden.
 
@@ -267,7 +267,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
-## 9.21 ADR-021 – Zentrale Observability mit Better Stack
+## 9.21 MINFACTORY-ADR-021 – Zentrale Observability mit Better Stack
 
 **Kontext:** Ein Betreiber benötigt nachvollziehbare Störungen und sichere Korrelation.
 
@@ -279,7 +279,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 [Architekturdetails](08-crosscutting-concepts.md) · [Issue #139](https://github.com/waylapwong/minfactory/issues/139)
 
-## 9.22 ADR-022 – Unit-Tests als automatisierte Teststrategie
+## 9.22 MINFACTORY-ADR-022 – Unit-Tests als automatisierte Teststrategie
 
 **Kontext:** Qualität muss mit begrenztem Entwicklungsaufwand überprüfbar sein.
 

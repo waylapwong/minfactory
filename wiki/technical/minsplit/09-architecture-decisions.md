@@ -2,27 +2,27 @@
 
 ## Inhaltsverzeichnis
 
-- [9.1 ADR-001 – Feature-Integration](#91-adr-001--feature-integration)
-- [9.2 ADR-002 – Ersteller- und Linkzugriff](#92-adr-002--ersteller--und-linkzugriff)
-- [9.3 ADR-003 – Persistenzmodell](#93-adr-003--persistenzmodell)
-- [9.4 ADR-004 – Gruppenversion](#94-adr-004--gruppenversion)
-- [9.5 ADR-005 – Atomare Gruppenmutationen](#95-adr-005--atomare-gruppenmutationen)
-- [9.6 ADR-006 – Gruppenphasen](#96-adr-006--gruppenphasen)
-- [9.7 ADR-007 – Ausgabenmodell](#97-adr-007--ausgabenmodell)
-- [9.8 ADR-008 – Teilnehmerentfernung](#98-adr-008--teilnehmerentfernung)
-- [9.9 ADR-009 – Schlussabrechnung](#99-adr-009--schlussabrechnung)
-- [9.10 ADR-010 – Chronik](#910-adr-010--chronik)
-- [9.11 ADR-011 – Kommunikation](#911-adr-011--kommunikation)
-- [9.12 ADR-012 – Teststrategie](#912-adr-012--teststrategie)
+- [9.1 MINSPLIT-ADR-001 – Feature-Integration](#91-adr-001--feature-integration)
+- [9.2 MINSPLIT-ADR-002 – Ersteller- und Linkzugriff](#92-adr-002--ersteller--und-linkzugriff)
+- [9.3 MINSPLIT-ADR-003 – Persistenzmodell](#93-adr-003--persistenzmodell)
+- [9.4 MINSPLIT-ADR-004 – Gruppenversion](#94-adr-004--gruppenversion)
+- [9.5 MINSPLIT-ADR-005 – Atomare Gruppenmutationen](#95-adr-005--atomare-gruppenmutationen)
+- [9.6 MINSPLIT-ADR-006 – Gruppenphasen](#96-adr-006--gruppenphasen)
+- [9.7 MINSPLIT-ADR-007 – Ausgabenmodell](#97-adr-007--ausgabenmodell)
+- [9.8 MINSPLIT-ADR-008 – Teilnehmerentfernung](#98-adr-008--teilnehmerentfernung)
+- [9.9 MINSPLIT-ADR-009 – Schlussabrechnung](#99-adr-009--schlussabrechnung)
+- [9.10 MINSPLIT-ADR-010 – Chronik](#910-adr-010--chronik)
+- [9.11 MINSPLIT-ADR-011 – Kommunikation](#911-adr-011--kommunikation)
+- [9.12 MINSPLIT-ADR-012 – Teststrategie](#912-adr-012--teststrategie)
 - [9.13 Weiterführende Kapitel](#913-weiterführende-kapitel)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
 > **Geplanter Soll-Zustand; nicht als bereits implementiert zu verstehen.** Verbindliche Fachbasis: [minSplit fachlich](../../business/minsplit/README.md) und die dort verlinkten Detailseiten. Dokumentationsauftrag: [#202](https://github.com/waylapwong/minfactory/issues/202). Der Produktumfang entspricht dem fachlich definierten Gesamtumfang, unabhängig von der späteren Aufteilung auf Entwicklungs-Milestones bis v0.5.0.
 
-Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Festlegungen bleiben bis zum Konfliktabgleich unverändert.
+Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Festlegungen bleiben bis zum Konfliktabgleich unverändert.
 
-## 9.1 ADR-001 – Feature-Integration
+## 9.1 MINSPLIT-ADR-001 – Feature-Integration
 
 **Kontext:** Feature-Integration in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -32,7 +32,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.2 ADR-002 – Ersteller- und Linkzugriff
+## 9.2 MINSPLIT-ADR-002 – Ersteller- und Linkzugriff
 
 **Kontext:** Ersteller- und Linkzugriff in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -42,7 +42,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.3 ADR-003 – Persistenzmodell
+## 9.3 MINSPLIT-ADR-003 – Persistenzmodell
 
 **Kontext:** Persistenzmodell in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -52,7 +52,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.4 ADR-004 – Gruppenversion
+## 9.4 MINSPLIT-ADR-004 – Gruppenversion
 
 **Kontext:** Gruppenversion in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -62,7 +62,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.5 ADR-005 – Atomare Gruppenmutationen
+## 9.5 MINSPLIT-ADR-005 – Atomare Gruppenmutationen
 
 **Kontext:** Atomare Gruppenmutationen in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -72,7 +72,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.6 ADR-006 – Gruppenphasen
+## 9.6 MINSPLIT-ADR-006 – Gruppenphasen
 
 **Kontext:** Gruppenphasen in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -82,7 +82,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.7 ADR-007 – Ausgabenmodell
+## 9.7 MINSPLIT-ADR-007 – Ausgabenmodell
 
 **Kontext:** Ausgabenmodell in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -92,7 +92,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.8 ADR-008 – Teilnehmerentfernung
+## 9.8 MINSPLIT-ADR-008 – Teilnehmerentfernung
 
 **Kontext:** Teilnehmerentfernung in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -102,7 +102,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.9 ADR-009 – Schlussabrechnung
+## 9.9 MINSPLIT-ADR-009 – Schlussabrechnung
 
 **Kontext:** Schlussabrechnung in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -112,7 +112,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.10 ADR-010 – Chronik
+## 9.10 MINSPLIT-ADR-010 – Chronik
 
 **Kontext:** Chronik in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -122,7 +122,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.11 ADR-011 – Kommunikation
+## 9.11 MINSPLIT-ADR-011 – Kommunikation
 
 **Kontext:** Kommunikation in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
@@ -132,7 +132,7 @@ Die ADR-IDs entsprechen der bisherigen Entscheidungsnummer. Nicht gesondert doku
 
 **Konsequenzen:** Die verbindlichen Details ergeben sich aus der Entscheidung und den nachfolgend verlinkten Kapiteln.
 
-## 9.12 ADR-012 – Teststrategie
+## 9.12 MINSPLIT-ADR-012 – Teststrategie
 
 **Kontext:** Teststrategie in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 

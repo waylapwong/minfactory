@@ -2,20 +2,20 @@
 
 ## Inhaltsverzeichnis
 
-- [9.1 ADR-01 – Domänenmodell und Konsistenzgrenze](#91-adr-01--domänenmodell-und-konsistenzgrenze)
-- [9.2 ADR-02 – Persistente Spielzustände](#92-adr-02--persistente-spielzustände)
-- [9.3 ADR-03 – Snapshots und Commands](#93-adr-03--snapshots-und-commands)
-- [9.4 ADR-04 – Account- und Gastidentität](#94-adr-04--account--und-gastidentität)
-- [9.5 ADR-05 – Spielprozess und Recovery](#95-adr-05--spielprozess-und-recovery)
-- [9.6 ADR-06 – Zufall und Handlogik](#96-adr-06--zufall-und-handlogik)
-- [9.7 ADR-07 – REST und Socket.IO](#97-adr-07--rest-und-socketio)
-- [9.8 ADR-08 – Handhistorie und Summary](#98-adr-08--handhistorie-und-summary)
+- [9.1 MINPOKER-ADR-001 – Domänenmodell und Konsistenzgrenze](#91-adr-01--domänenmodell-und-konsistenzgrenze)
+- [9.2 MINPOKER-ADR-002 – Persistente Spielzustände](#92-adr-02--persistente-spielzustände)
+- [9.3 MINPOKER-ADR-003 – Snapshots und Commands](#93-adr-03--snapshots-und-commands)
+- [9.4 MINPOKER-ADR-004 – Account- und Gastidentität](#94-adr-04--account--und-gastidentität)
+- [9.5 MINPOKER-ADR-005 – Spielprozess und Recovery](#95-adr-05--spielprozess-und-recovery)
+- [9.6 MINPOKER-ADR-006 – Zufall und Handlogik](#96-adr-06--zufall-und-handlogik)
+- [9.7 MINPOKER-ADR-007 – REST und Socket.IO](#97-adr-07--rest-und-socketio)
+- [9.8 MINPOKER-ADR-008 – Handhistorie und Summary](#98-adr-08--handhistorie-und-summary)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht implementiert. Die fachliche SRS hat Vorrang. Die bisherigen ADR-Kennungen bleiben erhalten.
+Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht implementiert. Die fachliche SRS hat Vorrang.
 
-## 9.1 ADR-01 – Domänenmodell und Konsistenzgrenze
+## 9.1 MINPOKER-ADR-001 – Domänenmodell und Konsistenzgrenze
 
 **Kontext:** Domänenmodell und Konsistenzgrenze im minPoker-Zielentwurf.
 
@@ -25,7 +25,7 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Konsequenzen:** Root bleibt fachlich fokussiert; reine Bewertungsfunktionen können ausgelagert werden.
 
-## 9.2 ADR-02 – Persistente Spielzustände
+## 9.2 MINPOKER-ADR-002 – Persistente Spielzustände
 
 **Kontext:** Persistente Spielzustände im minPoker-Zielentwurf.
 
@@ -35,7 +35,7 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Konsequenzen:** Snapshot benötigt Schema-Migration und Validierung.
 
-## 9.3 ADR-03 – Snapshots und Commands
+## 9.3 MINPOKER-ADR-003 – Snapshots und Commands
 
 **Kontext:** Snapshots und Commands im minPoker-Zielentwurf.
 
@@ -45,7 +45,7 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Konsequenzen:** Zuschauerlast messen.
 
-## 9.4 ADR-04 – Account- und Gastidentität
+## 9.4 MINPOKER-ADR-004 – Account- und Gastidentität
 
 **Kontext:** Account- und Gastidentität im minPoker-Zielentwurf.
 
@@ -55,7 +55,7 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Konsequenzen:** Browser-Persistenz und Missbrauchsschutz müssen geprüft werden.
 
-## 9.5 ADR-05 – Spielprozess und Recovery
+## 9.5 MINPOKER-ADR-005 – Spielprozess und Recovery
 
 **Kontext:** Spielprozess und Recovery im minPoker-Zielentwurf.
 
@@ -65,7 +65,7 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Konsequenzen:** Prozesswechsel und harte Abstürze verlangen Zeitcheckpoint-Konzept und eindeutige Ownership.
 
-## 9.6 ADR-06 – Zufall und Handlogik
+## 9.6 MINPOKER-ADR-006 – Zufall und Handlogik
 
 **Kontext:** Zufall und Handlogik im minPoker-Zielentwurf.
 
@@ -75,7 +75,7 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Konsequenzen:** Keine zusätzliche Pokerbibliothek ohne Vergleich und Tests.
 
-## 9.7 ADR-07 – REST und Socket.IO
+## 9.7 MINPOKER-ADR-007 – REST und Socket.IO
 
 **Kontext:** REST und Socket.IO im minPoker-Zielentwurf.
 
@@ -85,7 +85,7 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Konsequenzen:** REST-OpenAPI wird generiert; Socket-Payloads explizit validieren und versionieren.
 
-## 9.8 ADR-08 – Handhistorie und Summary
+## 9.8 MINPOKER-ADR-008 – Handhistorie und Summary
 
 **Kontext:** Handhistorie und Summary im minPoker-Zielentwurf.
 

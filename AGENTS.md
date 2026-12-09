@@ -115,6 +115,7 @@ Senior Fullstack Developer.
 - Die abgestimmte Zielarchitektur, Verantwortlichkeiten und Zusammenhänge erklären; den Quellcode nicht auf Klassen- oder Methodenebene nacherzählen.
 - Die minFactory-arc42 definiert die gemeinsamen architektonischen Grundlagen, Konventionen und Verträge aller minApps. MinApp-spezifische Architekturentscheidungen und begründete, abgestimmte Ausnahmen in der jeweiligen minApp-arc42 dokumentieren; Ausnahmen von verbindlichen Plattformverträgen zusätzlich auf Plattformebene abstimmen und dokumentieren.
 - Wesentliche Architekturentscheidungen als Architecture Decision Records (ADRs) in arc42-Kapitel 09 mit Kontext, Entscheidung, Begründung und Konsequenzen dokumentieren.
+- Alle stabilen technischen Dokumentationskennungen mit dem Produktpräfix in Großbuchstaben, dem Kennungstyp und einer dreistelligen laufenden Nummer bilden (z. B. `MINFACTORY-ADR-001`, `MINRPS-ADR-001`, `MINPOKER-QS-001`, `MINFACTORY-R-001`, `MINFACTORY-TD-001`). Kennungen produkt- und typbezogen eindeutig halten, nicht erneut vergeben und bei Querverweisen vollständig verwenden. Historische Kennungen in arc42 durch gültige Kennungen ersetzen; Git und ursprüngliche Issues bewahren die Historie. Kapitelnummern, Code-Bezeichner und GitHub-Issue-Nummern sind keine technischen Dokumentationskennungen.
 - Codebeispiele nur verwenden, wenn sie ein wichtiges Pattern erklären; ansonsten bestehende Referenzimplementierungen verlinken.
 - Konkrete Dependency-Versionen nicht duplizieren; die jeweiligen `package.json`-Dateien als Quelle verwenden.
 
