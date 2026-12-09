@@ -21,15 +21,15 @@ flowchart TD
     EV --> GW
 ```
 
-| Strategie                          | Begründung                                                                                                                                |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Serverautorität                    | Einheitliche Ergebnisse, Rollen- und Rundenvalidierung; Frontend besitzt keine fachliche Entscheidungsautorität                           |
-| Hybrid-Kommunikation               | REST für Spielverwaltung und zustandslosen Singleplayer; Socket.IO für aktive Multiplayer-Teilnahme                                       |
-| Getrennte Datenlebensdauer         | Dauerhafte Spiellinks ohne Wiederherstellung veralteter Begegnungen                                                                       |
-| Empfängerprojektion                | Geheimhaltung an einer zentralen Transportgrenze unabhängig vom auslösenden Ereignis                                                      |
+| Strategie                          | Begründung                                                                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Serverautorität                    | Einheitliche Ergebnisse, Rollen- und Rundenvalidierung; Frontend besitzt keine fachliche Entscheidungsautorität                                   |
+| Hybrid-Kommunikation               | REST für Spielverwaltung und zustandslosen Singleplayer; Socket.IO für aktive Multiplayer-Teilnahme                                               |
+| Getrennte Datenlebensdauer         | Dauerhafte Spiellinks ohne Wiederherstellung veralteter Begegnungen                                                                               |
+| Empfängerprojektion                | Geheimhaltung an einer zentralen Transportgrenze unabhängig vom auslösenden Ereignis                                                              |
 | Synchronisierte Mutation           | Kritische asynchrone Abläufe pro Spiel serialisieren; Existenz, Belegung und aktuelle fachliche Zustände atomar prüfen; keine Ressourcenversionen |
-| Explizite Zustände und Identitäten | Alte Commands, Timer und Antworten können sicher verworfen werden                                                                         |
-| Einfacher Client-State             | Root-Services, Signals und computed ViewModels statt zusätzlichem Store                                                                   |
-| Kontrollierte Fehlerbehandlung     | ACK mit Join-/Sync-Snapshot, ausdrücklich ausgelöster Klärungs-Sync und manuelle Wiederholung statt impliziter Retries                                            |
+| Explizite Zustände und Identitäten | Alte Commands, Timer und Antworten können sicher verworfen werden                                                                                 |
+| Einfacher Client-State             | Root-Services, Signals und computed ViewModels statt zusätzlichem Store                                                                           |
+| Kontrollierte Fehlerbehandlung     | ACK mit Join-/Sync-Snapshot, ausdrücklich ausgelöster Klärungs-Sync und manuelle Wiederholung statt impliziter Retries                            |
 
 Die ausführlichen Verträge und Konsequenzen stehen in [Kapitel 3](03-system-scope-and-context.md), [Kapitel 5](05-building-block-view.md), [Kapitel 6](06-runtime-view.md) und [Kapitel 9](09-architecture-decisions.md).
