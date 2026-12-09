@@ -10,7 +10,7 @@ Produktspezifische technische Begriffe ergänzen das [minFactory-Glossar](../min
 | Principal             | Intern verifizierte registrierte oder Gastidentität, unabhängig von Socket und Anzeigename               |
 | Projektion            | Explizit berechtigungsgefilterte Darstellung des Domain-Zustands                                         |
 | Rehydratisierung      | Wiederaufbau des Domain-Modells aus validiertem Persistenzzustand                                        |
-| Version               | Monoton steigende Version des autoritativen Partiezustands                                               |
+| Version               | Monoton steigende Ressourcenversion nur bei erforderlicher REST-Konfliktprüfung; kein Socket-Vertragsfeld                                               |
 | Room                  | Socket.IO-Zustellgruppe einer Partie, keine eigenständige Autorisierungsquelle                           |
 | Snapshot              | Vollständige aktuelle Zustandsrepräsentation; Persistenz-Snapshot ist nicht gleich öffentlicher Snapshot |
 | Teilnehmer-ID         | Öffentliche partielokale pseudonyme Identität                                                            |

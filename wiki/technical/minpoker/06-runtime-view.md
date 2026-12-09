@@ -27,10 +27,10 @@ sequenceDiagram
   C->>G: Join(gameId, commandId)
   G->>S: validierter Join
   S->>R: Transaktion: Partie + exklusive Teilnahme prüfen
-  R-->>S: Commit mit Version
+  R-->>S: Commit
   S-->>G: öffentliche und berechtigte private Projektion
   G-->>C: Snapshot und Ergebnis
-  C->>G: Seat(commandId, expectedVersion, seat, name, avatar)
+  C->>G: Seat(commandId, seat, name, avatar)
   G->>S: Sitzwahl
   S->>R: Sperren, validieren, speichern
   R-->>S: Commit oder Konflikt
@@ -87,14 +87,14 @@ sequenceDiagram
   participant D as Domain
   participant DB as Repository
   C->>A: Action(commandId, expectedVersion, handId, turnId, totalBet)
-  A->>A: Partie serialisieren und Version prüfen
+  A->>A: Partie serialisieren und aktuellen Zustand prüfen
   A->>D: Identität, Zug, Betrag, Regelprüfung
   D-->>A: Neuer Zustand oder Regelverletzung
   alt Gültige Aktion ohne Handabschluss
     A->>A: Flüchtigen Handzustand atomar aktualisieren
     A-->>C: ACK und sichere Projektionen
   else Vollständiger Handabschluss
-    A->>DB: Turnierstand, Version und Handzähler atomar speichern
+    A->>DB: Turnierstand und Handzähler atomar speichern
     DB-->>A: Commit
     A-->>C: ACK und bestätigtes Ergebnis
   else Regelverletzung
@@ -126,7 +126,7 @@ sequenceDiagram
   A->>DB: Unterbrochenes Turnier pausiert speichern
   Note over A: Laufende Hand verwerfen, keine Rekonstruktion
   C->>A: Manuelle Wiederverbindung mit Principal und Partie-ID
-  A->>DB: Teilnahme, Sperre und Version prüfen
+  A->>DB: Teilnahme, Sperre und aktuellen Zustand prüfen
   A-->>C: Vollständiger berechtigter Snapshot
   C->>A: Ersteller Resume
   A-->>C: Neuer Handzustand mit neuer Hand-ID

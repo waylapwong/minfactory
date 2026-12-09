@@ -27,6 +27,8 @@ Single Instance, flüchtiger Match-Zustand und Unit-Test-Strategie sind bewusste
 
 ## 11.2 Offene Architekturentscheidungen
 
-MINRPS-O-001 und MINRPS-O-003 sind durch die abgestimmten Entscheidungen zu Ressourcenversionierung und Socket-Vertrag erledigt. MINRPS-O-002: Unique-Constraint und VARCHAR(64) sind entschieden; geeignete produktive Kollation und Konfliktfreiheit der Bestandsdaten sind noch nicht nachgewiesen. Falls diese Voraussetzungen nicht erfüllt sind, bleibt die Migration blockiert und die Namensintegritätsentscheidung muss erneut abgestimmt werden. Keine eigenmächtige Auflösung des fachlichen Bestandsschutzes.
+MINRPS-O-002: Unique-Constraint und VARCHAR(64) sind entschieden; geeignete produktive Kollation und Konfliktfreiheit der Bestandsdaten sind noch nicht nachgewiesen. Falls diese Voraussetzungen nicht erfüllt sind, bleibt die Migration blockiert und die Namensintegritätsentscheidung muss erneut abgestimmt werden. Keine eigenmächtige Auflösung des fachlichen Bestandsschutzes.
+
+Die Kennungen der erledigten Entscheidungen werden nicht erneut vergeben.
 
 Weitere Plattformvoraussetzung: gemeinsamer Socket-Auth-Aktualisierungsmechanismus einschließlich Zugriffsschutz vor geschützter Ausgabe muss implementiert sein. Keine zusätzliche Skalierungsinfrastruktur, Pagination, Delta-Updates, Cleanup-Jobs, minRPS-Metriken oder festen Limits ohne nachgewiesenen Bedarf. Gemeinsame Betriebs-/Schutzmechanismen gelten; fehlende Implementierung bleibt Plattformrisiko.
