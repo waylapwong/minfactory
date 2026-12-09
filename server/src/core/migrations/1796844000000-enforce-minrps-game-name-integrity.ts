@@ -1,16 +1,25 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 const NAME_INDEX = 'uq_minrps_games_name';
+const NAME_COLLATION = 'utf8mb4_nopad_bin';
 
 export class EnforceMinRpsGameNameIntegrity1796844000000 implements MigrationInterface {
   name = 'EnforceMinRpsGameNameIntegrity1796844000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const supportedCollations: Array<{ COLLATION_NAME: string }> = await queryRunner.query(
+      'SELECT COLLATION_NAME FROM INFORMATION_SCHEMA.COLLATIONS WHERE COLLATION_NAME = ?',
+      [NAME_COLLATION],
+    );
+    if (supportedCollations.length === 0) {
+      throw new Error(`MariaDB collation ${NAME_COLLATION} is unavailable; migration aborted.`);
+    }
+
     await this.verifyExistingNames(queryRunner);
 
     await queryRunner.query(`
       ALTER TABLE minrps_games
-        MODIFY name VARCHAR(64) NOT NULL,
+        MODIFY name VARCHAR(64) COLLATE ${NAME_COLLATION} NOT NULL,
         ADD CONSTRAINT ${NAME_INDEX} UNIQUE (name)
     `);
   }
@@ -22,10 +31,22 @@ export class EnforceMinRpsGameNameIntegrity1796844000000 implements MigrationInt
       throw new Error(`Cannot restore minrps_games.name to VARCHAR(16); game ${longName.id} exceeds the old limit.`);
     }
 
+    const tableDefaults: Array<{ tableCollation: string | null }> = await queryRunner.query(`
+      SELECT TABLE_COLLATION AS tableCollation
+      FROM INFORMATION_SCHEMA.TABLES
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'minrps_games'
+        AND TABLE_TYPE = 'BASE TABLE'
+    `);
+    const tableCollation = tableDefaults[0]?.tableCollation;
+    if (!tableCollation || !/^[a-zA-Z0-9_]+$/.test(tableCollation)) {
+      throw new Error('Could not determine minrps_games table collation; migration rollback aborted.');
+    }
+
     await queryRunner.query(`
       ALTER TABLE minrps_games
         DROP INDEX ${NAME_INDEX},
-        MODIFY name VARCHAR(16) NOT NULL
+        MODIFY name VARCHAR(16) COLLATE ${tableCollation} NOT NULL
     `);
   }
 
@@ -56,7 +77,7 @@ export class EnforceMinRpsGameNameIntegrity1796844000000 implements MigrationInt
     const conflicts: Array<{ name: string }> = await queryRunner.query(`
       SELECT name
       FROM minrps_games
-      GROUP BY name
+      GROUP BY name COLLATE ${NAME_COLLATION}
       HAVING COUNT(*) > 1
       LIMIT 1
     `);

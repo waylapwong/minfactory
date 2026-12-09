@@ -32,13 +32,16 @@ describe('MinRpsGameController', () => {
   });
 
   describe('create()', () => {
-    it('should validate the create name with the shared Unicode rules', () => {
+    it('should validate the create name with standard minimum and maximum lengths', () => {
       const createDto = new MinRpsCreateGameDto();
-      createDto.name = ` ${'😀'.repeat(32)} `;
+      createDto.name = '\t\n';
 
       expect(validateSync(createDto)).toEqual([]);
 
-      createDto.name = '\t😀';
+      createDto.name = 'A';
+      expect(validateSync(createDto)).not.toEqual([]);
+
+      createDto.name = 'A'.repeat(65);
       expect(validateSync(createDto)).not.toEqual([]);
     });
 

@@ -2,13 +2,12 @@ import { MinRpsGame } from '../models/domains/minrps-game.js';
 import { MinRpsPlayer } from '../models/domains/minrps-player.js';
 import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
 import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
-import { trimName } from '../../../shared/utils/name-utils.js';
 
 export class MinRpsDtoMapper {
   public static createDtoToDomain(dto: MinRpsCreateGameDto): MinRpsGame {
     const domain: MinRpsGame = new MinRpsGame();
 
-    domain.name = trimName(dto.name);
+    domain.name = dto.name;
 
     return domain;
   }

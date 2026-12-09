@@ -3,7 +3,7 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 
 @Entity({ name: 'minrps_games' })
 @Index('uq_minrps_games_name', ['name'], { unique: true })
 export class MinRpsGameEntity {
-  @Column({ type: 'varchar', length: 64 })
+  @Column({ type: 'varchar', length: 64, collation: 'utf8mb4_nopad_bin' })
   public name: string;
   @CreateDateColumn()
   public createdAt: Date;

@@ -80,13 +80,13 @@ describe('MinRpsOverviewComponent', () => {
       expect(component.isNameConflict()).toBe(true);
     });
 
-    it('should trim the name before creating the game', async () => {
+    it('should preserve the exact name when creating the game', async () => {
       MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(true);
       component.newGameFormGroup.patchValue({ name: '  Test Game  ' });
 
       await component.createGame();
 
-      expect(MINRPS_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Test Game');
+      expect(MINRPS_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('  Test Game  ');
     });
 
     it('should not create game when form is invalid', async () => {
@@ -107,7 +107,7 @@ describe('MinRpsOverviewComponent', () => {
       expect(MINRPS_GAME_SERVICE_MOCK.createGame).not.toHaveBeenCalled();
     });
 
-    it('should not create game when the trimmed name is too long', async () => {
+    it('should not create game when name exceeds maximum length', async () => {
       component.newGameFormGroup.patchValue({ name: 'A'.repeat(65) });
 
       await component.createGame();
@@ -185,26 +185,24 @@ describe('MinRpsOverviewComponent', () => {
       expect(control.hasError('required')).toBe(true);
     });
 
-    it('should enforce minimum length of 2 after trimming', () => {
+    it('should enforce minimum length of 2', () => {
       const control = component.newGameName;
       control.setValue('A');
-      expect(control.hasError('invalidName')).toBe(true);
+      expect(control.hasError('minlength')).toBe(true);
     });
 
-    it('should enforce maximum length of 64 after trimming', () => {
+    it('should enforce maximum length of 64', () => {
       const control = component.newGameName;
-      control.setValue(` ${'A'.repeat(64)} `);
-      expect(control.hasError('invalidName')).toBe(false);
+      control.setValue('A'.repeat(64));
+      expect(control.hasError('maxlength')).toBe(false);
       control.setValue('A'.repeat(65));
-      expect(control.hasError('invalidName')).toBe(true);
+      expect(control.hasError('maxlength')).toBe(true);
     });
 
-    it('should count Unicode names using UTF-16 code units', () => {
+    it('should allow characters without additional name restrictions', () => {
       const control = component.newGameName;
-      control.setValue('😀'.repeat(32));
-      expect(control.hasError('invalidName')).toBe(false);
-      control.setValue(`${'😀'.repeat(32)}a`);
-      expect(control.hasError('invalidName')).toBe(true);
+      control.setValue('  \t');
+      expect(control.valid).toBe(true);
     });
 
     it('should be valid with proper length', () => {

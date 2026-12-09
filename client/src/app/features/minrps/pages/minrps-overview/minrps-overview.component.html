@@ -50,14 +50,13 @@
     <min-input
       label="Spielname"
       [formControlInput]="newGameName"
-      [maxLength]="null"
+      [maxLength]="64"
+      [minLength]="2"
       id="game-name-input"
       (valueChanged)="clearNameConflict()"
     ></min-input>
     @if (newGameName.invalid && (newGameName.touched || newGameName.dirty)) {
-      <p class="mt-2 text-sm text-red-600" aria-live="assertive">
-        Der Name muss nach Randbereinigung 2–64 UTF-16-Codeeinheiten lang sein und gültige Unicode-Zeichen enthalten.
-      </p>
+      <p class="mt-2 text-sm text-red-600" aria-live="assertive">Der Name muss 2–64 Zeichen lang sein.</p>
     }
     @if (isNameConflict()) {
       <p class="mt-2 text-sm text-red-600" aria-live="assertive">

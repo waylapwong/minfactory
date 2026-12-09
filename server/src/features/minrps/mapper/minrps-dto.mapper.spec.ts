@@ -16,13 +16,13 @@ describe('MinRpsDtoMapper', () => {
       expect(domain.name).toBe('Test Game');
     });
 
-    it('should trim the create name while preserving its inner whitespace', () => {
+    it('should preserve the create name exactly', () => {
       const dto = new MinRpsCreateGameDto();
       dto.name = '  Ada  Lovelace  ';
 
       const domain: MinRpsGame = MinRpsDtoMapper.createDtoToDomain(dto);
 
-      expect(domain.name).toBe('Ada  Lovelace');
+      expect(domain.name).toBe('  Ada  Lovelace  ');
     });
 
     it('should create new domain with empty name', () => {
