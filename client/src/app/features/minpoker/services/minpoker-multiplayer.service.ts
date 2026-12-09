@@ -65,7 +65,7 @@ export class MinPokerMultiplayerService {
     const command: MinPokerMatchLeaveCommand = new MinPokerMatchLeaveCommand();
     command.matchId = this.cachedMatch().id;
     command.playerId = this.cachedPlayerId();
-    this.socketRepository.emit(MinPokerMatchCommand.Leave, command);
+    this.sendCommand(MinPokerMatchCommand.Leave, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Leave}`);
     this.logger.debug(`END leaveGame(...)`);
   }
@@ -75,7 +75,7 @@ export class MinPokerMultiplayerService {
     const command: MinPokerMatchPauseCommand = new MinPokerMatchPauseCommand();
     command.matchId = this.cachedMatch().id;
     command.playerId = this.cachedPlayerId();
-    this.socketRepository.emit(MinPokerMatchCommand.Pause, command);
+    this.sendCommand(MinPokerMatchCommand.Pause, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Pause}`);
     this.logger.debug(`END pauseGame(...)`);
   }
@@ -85,7 +85,7 @@ export class MinPokerMultiplayerService {
     const command: MinPokerMatchResumeCommand = new MinPokerMatchResumeCommand();
     command.matchId = this.cachedMatch().id;
     command.playerId = this.cachedPlayerId();
-    this.socketRepository.emit(MinPokerMatchCommand.Resume, command);
+    this.sendCommand(MinPokerMatchCommand.Resume, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Resume}`);
     this.logger.debug(`END resumeGame(...)`);
   }
@@ -95,7 +95,7 @@ export class MinPokerMultiplayerService {
     const command: MinPokerMatchStartCommand = new MinPokerMatchStartCommand();
     command.matchId = this.cachedMatch().id;
     command.playerId = this.cachedPlayerId();
-    this.socketRepository.emit(MinPokerMatchCommand.Start, command);
+    this.sendCommand(MinPokerMatchCommand.Start, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Start}`);
     this.logger.debug(`END startGame(...)`);
   }
@@ -113,7 +113,7 @@ export class MinPokerMultiplayerService {
     command.playerName = playerName;
     command.avatar = avatar;
     command.seat = seat;
-    this.socketRepository.emit(MinPokerMatchCommand.Seat, command);
+    this.sendCommand(MinPokerMatchCommand.Seat, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Seat}`);
     this.logger.debug(`END seatGame(...)`);
   }
@@ -135,7 +135,7 @@ export class MinPokerMultiplayerService {
     const command: MinPokerMatchJoinCommand = new MinPokerMatchJoinCommand();
     command.matchId = this.cachedMatch().id;
     command.playerId = this.cachedPlayerId();
-    this.socketRepository.emit(MinPokerMatchCommand.Join, command);
+    this.sendCommand(MinPokerMatchCommand.Join, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Join}`);
     this.logger.debug(`END joinGame(...)`);
   }
@@ -167,6 +167,16 @@ export class MinPokerMultiplayerService {
     this.cachedMatch.set(updatedMatch);
     this.logger.debug(`END onMatchUpdatedEvent(...)`);
   };
+
+  private sendCommand(event: MinPokerMatchCommand, command: object): void {
+    void this.socketRepository.sendCommand(event, command).then((outcome) => {
+      if (outcome.status !== 'success') {
+        const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
+        const reason: string = 'reason' in outcome ? `: ${outcome.reason}` : '';
+        this.logger.warn(`Command ${event} ended with ${outcome.status}${code}${reason} [${outcome.correlationId}]`);
+      }
+    });
+  }
 
   private subscribeToEvents(): void {
     this.logger.debug(`START subscribeToEvents()`);

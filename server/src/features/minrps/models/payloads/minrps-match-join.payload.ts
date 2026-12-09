@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
 
 export class MinRpsMatchJoinPayload {
   @IsString()
@@ -8,4 +8,7 @@ export class MinRpsMatchJoinPayload {
   @IsString()
   @IsNotEmpty()
   public playerId!: string;
+
+  @IsUUID()
+  public correlationId!: string;
 }

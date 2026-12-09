@@ -16,6 +16,8 @@ import {
 import { MINRPS_SOCKET_MOCK } from '../mocks/minrps-socket.mock.js';
 import { MinRpsGateway } from './minrps.gateway.js';
 
+const TEST_CORRELATION_ID: string = '00000000-0000-4000-8000-000000000001';
+
 describe('MinRpsGateway', () => {
   let gateway: MinRpsGateway;
   let mockSocket: Mocked<Socket>;
@@ -65,22 +67,25 @@ describe('MinRpsGateway', () => {
   describe('handleJoinCommand', () => {
     it('should handle join command and broadcast match updated event', () => {
       const joinPayload: MinRpsMatchJoinPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
       };
       const mockEvent = { matchId: 'match-1' };
       MINRPS_MULTIPLAYER_SERVICE_MOCK.joinMatch.mockReturnValue(mockEvent as any);
 
-      gateway.handleJoinCommand(mockSocket, joinPayload);
+      const acknowledgement = gateway.handleJoinCommand(mockSocket, joinPayload);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.joinMatch).toHaveBeenCalledWith(mockSocket, joinPayload);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
+      expect(acknowledgement).toEqual({ success: true });
     });
   });
 
   describe('handleLeaveCommand', () => {
     it('should handle leave command and broadcast match updated event', () => {
       const leavePayload: MinRpsMatchLeavePayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
       };
@@ -97,6 +102,7 @@ describe('MinRpsGateway', () => {
   describe('handlePlayCommand', () => {
     it('should handle play command when only one player has played', () => {
       const playPayload: MinRpsMatchPlayPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerMove: MinRpsMove.Rock,
@@ -139,6 +145,7 @@ describe('MinRpsGateway', () => {
 
     it('should mask player2 move when player2 is the playing client', () => {
       const playPayload: MinRpsMatchPlayPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-2',
         playerMove: MinRpsMove.Paper,
@@ -177,6 +184,7 @@ describe('MinRpsGateway', () => {
       vi.useFakeTimers();
 
       const playPayload: MinRpsMatchPlayPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerMove: MinRpsMove.Rock,
@@ -213,6 +221,7 @@ describe('MinRpsGateway', () => {
   describe('handleSeatCommand', () => {
     it('should handle seat command and broadcast match updated event', () => {
       const seatPayload: MinRpsMatchSeatPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerName: 'Alice',

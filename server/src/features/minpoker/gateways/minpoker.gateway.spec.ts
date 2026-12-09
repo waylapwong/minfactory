@@ -19,6 +19,8 @@ import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.r
 import { MinPokerTournamentService } from '../services/minpoker-tournament.service.js';
 import { MinPokerGateway } from './minpoker.gateway.js';
 
+const TEST_CORRELATION_ID: string = '00000000-0000-4000-8000-000000000001';
+
 describe('MinpokerGateway', () => {
   let gateway: MinPokerGateway;
   let mockSocket: Mocked<Socket>;
@@ -101,20 +103,29 @@ describe('MinpokerGateway', () => {
 
   describe('handleJoinCommand()', () => {
     it('should handle join command and broadcast updated event to room', async () => {
-      const command: MinPokerJoinCommand = { matchId: 'match-1', playerId: 'user-1', requestId: '' };
+      const command: MinPokerJoinCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'user-1',
+      };
       MINPOKER_TOURNAMENT_SERVICE_MOCK.handleJoinCommand.mockResolvedValue({ matchId: 'match-1' });
 
-      await gateway.handleJoinCommand(mockSocket, command);
+      const acknowledgement = await gateway.handleJoinCommand(mockSocket, command);
 
       expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleJoinCommand).toHaveBeenCalledWith(mockSocket, command);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
       expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
+      expect(acknowledgement).toEqual({ success: true });
     });
   });
 
   describe('handleLeaveCommand()', () => {
     it('should handle leave command and broadcast updated event to room', () => {
-      const command: MinPokerLeaveCommand = { matchId: 'match-1', playerId: 'user-1' };
+      const command: MinPokerLeaveCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'user-1',
+      };
       MINPOKER_TOURNAMENT_SERVICE_MOCK.handleLeaveCommand.mockReturnValue({ matchId: 'match-1' });
 
       gateway.handleLeaveCommand(mockSocket, command);
@@ -125,7 +136,11 @@ describe('MinpokerGateway', () => {
     });
 
     it('should not broadcast when match was deleted after last participant left', () => {
-      const command: MinPokerLeaveCommand = { matchId: 'match-1', playerId: 'user-1' };
+      const command: MinPokerLeaveCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'user-1',
+      };
       MINPOKER_TOURNAMENT_SERVICE_MOCK.handleLeaveCommand.mockReturnValue(null);
 
       gateway.handleLeaveCommand(mockSocket, command);
@@ -140,10 +155,10 @@ describe('MinpokerGateway', () => {
     it('should handle seat command and broadcast updated event to room', async () => {
       const command: MinPokerSeatCommand = {
         avatar: 'woman-1.svg',
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'user-1',
         playerName: 'Alice',
-        requestId: '',
         seat: 2,
       };
       MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({
@@ -161,10 +176,10 @@ describe('MinpokerGateway', () => {
     it('should send HandDealt events to each player when a round starts', async () => {
       const command: MinPokerSeatCommand = {
         avatar: 'woman-1.svg',
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'user-1',
         playerName: 'Alice',
-        requestId: '',
         seat: 0,
       };
       const hands: Map<string, { hand: string[] }> = new Map([
@@ -188,10 +203,10 @@ describe('MinpokerGateway', () => {
     it('should not send HandDealt events when no round starts', async () => {
       const command: MinPokerSeatCommand = {
         avatar: 'woman-1.svg',
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'user-1',
         playerName: 'Alice',
-        requestId: '',
         seat: 0,
       };
       MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({
@@ -209,10 +224,10 @@ describe('MinpokerGateway', () => {
     it('should skip HandDealt event when player socket id is not found', async () => {
       const command: MinPokerSeatCommand = {
         avatar: 'woman-1.svg',
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'user-1',
         playerName: 'Alice',
-        requestId: '',
         seat: 0,
       };
       const hands: Map<string, { hand: string[] }> = new Map([['player-1', { hand: ['Ah', 'Ks'] }]]);

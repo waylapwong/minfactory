@@ -1,6 +1,6 @@
 export enum MinPokerEvent {
-  HandDealt = 'minpoker.hand-dealt',
-  MatchConnected = 'minpoker.connected',
-  MatchDisconnected = 'minpoker.disconnected',
-  Updated = 'minpoker.updated',
+  HandDealt = 'minpoker.match.hand-dealt',
+  MatchConnected = 'minpoker.match.connected',
+  MatchDisconnected = 'minpoker.match.disconnected',
+  Updated = 'minpoker.match.updated',
 }

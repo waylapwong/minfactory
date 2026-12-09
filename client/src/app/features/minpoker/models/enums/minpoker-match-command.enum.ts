@@ -1,8 +1,8 @@
 export enum MinPokerMatchCommand {
-  Join = 'minpoker.join',
-  Leave = 'minpoker.leave',
-  Pause = 'minpoker.pause',
-  Resume = 'minpoker.resume',
-  Seat = 'minpoker.seat',
-  Start = 'minpoker.start',
+  Join = 'minpoker.match.join',
+  Leave = 'minpoker.match.leave',
+  Pause = 'minpoker.match.pause',
+  Resume = 'minpoker.match.resume',
+  Seat = 'minpoker.match.seat',
+  Start = 'minpoker.match.start',
 }

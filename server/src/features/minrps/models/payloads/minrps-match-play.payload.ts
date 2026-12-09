@@ -1,4 +1,4 @@
-import { IsIn, IsNotEmpty, IsString } from 'class-validator';
+import { IsIn, IsNotEmpty, IsString, IsUUID } from 'class-validator';
 import { MinRpsMove } from '../enums/minrps-move.enum.js';
 
 export class MinRpsMatchPlayPayload {
@@ -12,4 +12,7 @@ export class MinRpsMatchPlayPayload {
 
   @IsIn([MinRpsMove.Rock, MinRpsMove.Paper, MinRpsMove.Scissors])
   public playerMove: MinRpsMove;
+
+  @IsUUID()
+  public correlationId!: string;
 }

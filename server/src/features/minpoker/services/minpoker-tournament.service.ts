@@ -105,7 +105,7 @@ export class MinPokerTournamentService {
     // ADD SOCKET TO MATCH ROOM
     this.roomSystem.addPlayerToRoom(clientSocket, command.matchId);
     // GET MATCH
-    const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.requestId);
+    const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
     // UPDATE MATCH
     match.addObserver(playerId);
     // SAVE MATCH
@@ -149,7 +149,7 @@ export class MinPokerTournamentService {
       name: command.playerName,
     });
     // GET MATCH
-    const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.requestId);
+    const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
     // UPDATE MATCH
     match.seatPlayer(player, command.seat);
     // DEAL HANDS, ONLY WHEN ROUND STARTS FOR THE FIRST TIME (no deck yet)
@@ -252,12 +252,12 @@ export class MinPokerTournamentService {
     return hands;
   }
 
-  private async findOrCreateMatch(matchId: string, requestId: string): Promise<MinPokerGame> {
+  private async findOrCreateMatch(matchId: string, correlationId: string): Promise<MinPokerGame> {
     const cachedMatch: MinPokerGame | null = this.matchRepository.findOne(matchId);
     if (cachedMatch) {
       return cachedMatch;
     } else {
-      const entity: MinPokerGameEntity = await this.gameRepository.findOne(matchId, requestId);
+      const entity: MinPokerGameEntity = await this.gameRepository.findOne(matchId, correlationId);
       const match: MinPokerGame = MinPokerEntityMapper.toDomain(entity);
       if (match.players.length !== match.tableSize) {
         match.players = Array.from({ length: match.tableSize }, () => null);
