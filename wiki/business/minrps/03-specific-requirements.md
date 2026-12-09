@@ -29,7 +29,7 @@
 
 ## 3.1 Allgemeines und Navigation
 
-- **MINRPS-REQ-001:** Die Anwendung muss die Modi Singleplayer und Multiplayer ohne Accountpflicht bereitstellen. Beide benötigen eine Serververbindung. Spiele und Teilnahmen sind accountunabhängig; die Accountlöschung allein verändert sie nicht.
+- **MINRPS-REQ-001:** Die Anwendung stellt Singleplayer und Multiplayer ohne Accountpflicht im Rahmen der Plattform-Zugriffs- und Lebenszyklusregeln bereit. Beide benötigen eine Serververbindung. Spiele und Teilnahmen sind accountunabhängig; die Accountlöschung allein verändert sie nicht. Bei Änderung des Anmeldestatus (einschließlich Sitzungsverlust oder Abmeldung), der Plattformrolle oder des Profils bleibt eine laufende Teilnahme unverändert, sofern der Plattformzugriff weiterhin zulässig ist und die Spielansicht nicht verlassen wird. Bei entfallenem Zugriff endet die Teilnahme gemäß den Regeln des jeweiligen Modus; die Plattform-Zugriffsregeln bestimmen Hinweis und sichere Navigation. Die regulären Plattform-Navigationsregeln bleiben unberührt.
 - **MINRPS-REQ-002:** Die minRPS-Startseite dient ausschließlich der Spielmodusauswahl. Singleplayer öffnet direkt das Spiel gegen minRobo; Multiplayer öffnet die öffentliche Spielübersicht.
 - **MINRPS-REQ-003:** Eine gesonderte Spielanleitung, ein Tutorial und zusätzliche Spielinformationen auf der Startseite sind nicht vorgesehen.
 - **MINRPS-REQ-004:** Spiele bestehen aus beliebig vielen unabhängigen Runden ohne Zielpunktestand, feste Rundenzahl oder Gesamtsieger.
@@ -64,9 +64,9 @@
 
 ### 3.2.3 Fehlgeschlagene Aktionen
 
-- **MINRPS-REQ-017:** Bei vorübergehend fehlgeschlagenen Spielaktionen bleibt der Nutzer im Spiel. Bei unklarem Ausgang oder Ablehnung einer Multiplayer-Aktion aufgrund eines inzwischen veränderten Zustands bleiben weitere datenverändernde Aktionen bis zur erfolgreichen ausdrücklich ausgelösten Aktualisierung gesperrt. Reguläre Echtzeit-Updates bleiben sichtbar, ersetzen die Klärung jedoch nicht. Verlassen bleibt möglich; eine noch zulässige lokale Gestenauswahl bleibt erhalten.
+- **MINRPS-REQ-017:** Bei vorübergehend fehlgeschlagenen Spielaktionen bleibt der Nutzer im Spiel. Jede serverseitige Ablehnung eines Spielzugs erfordert eine ausdrücklich ausgelöste erfolgreiche Aktualisierung, auch bei eindeutig nicht angenommenem Zug ohne Zustandsänderung (minRPS-spezifische Konkretisierung von MINFACTORY-REQ-076 und MINFACTORY-REQ-080). Im Singleplayer erfolgt die Aktualisierung durch die Verfügbarkeitsprüfung gemäß MINRPS-REQ-024; im Multiplayer durch Abruf des aktuellen zulässigen Spielzustands. Bei unklarem Ausgang oder zustandsbedingter Ablehnung anderer Multiplayer-Aktionen ist dieselbe manuelle Zustandsklärung erforderlich. Bis dahin bleiben weitere datenverändernde Aktionen gesperrt; reguläre Echtzeit-Updates ersetzen die Klärung nicht. Verlassen bleibt möglich. Bei unbekanntem Singleplayer-Ergebnis gilt MINRPS-REQ-025.
 
-- **MINRPS-REQ-018:** Bei einem eindeutig nicht angenommenen Spielzug werden Auswahl und Bestätigung in derselben noch laufenden Runde wieder freigegeben; die gewählte Geste bleibt erhalten. Ein vorübergehender Fehler allein löscht keine Ergebnishistorie. Besondere Verbindungsfehler werden gemäß den jeweiligen Spielmodusregeln behandelt.
+- **MINRPS-REQ-018:** Bei eindeutig nicht angenommenem Spielzug bleibt die gewählte Geste erhalten, sofern dieselbe Runde noch läuft und der Zug weiterhin zulässig ist. Auswahl und Bestätigung werden erst nach erfolgreicher manueller Aktualisierung gemäß MINRPS-REQ-017 wieder freigegeben. Ein vorübergehender Fehler allein löscht keine Ergebnishistorie.
 
 ## 3.3 Singleplayer
 
@@ -81,7 +81,7 @@
 
 ### 3.4.1 Öffentlichkeit und Lebensdauer
 
-- **MINRPS-REQ-026:** Alle Multiplayer-Spiele sind öffentlich, in der Spielübersicht auffindbar und für jeden Nutzer zugänglich. Private Spiele, Passwörter und automatische Spielvermittlung sind nicht vorgesehen.
+- **MINRPS-REQ-026:** Alle Multiplayer-Spiele sind für Nutzer öffentlich, die gemäß den Plattform-Zugriffs- und Lebenszyklusregeln auf minRPS zugreifen dürfen. Sie sind in der Spielübersicht auffindbar und über diese oder den Spiellink zugänglich. Private Spiele, Passwörter und automatische Spielvermittlung sind nicht vorgesehen.
 - **MINRPS-REQ-027:** Jeder Nutzer darf ohne Konto ein Spiel erstellen. Es gibt keine fachliche Obergrenze für gleichzeitig existierende Spiele.
 - **MINRPS-REQ-028:** Spiele besitzen eine unbegrenzte Lebensdauer. Es gibt keine automatische Löschung, Löschfrist, Inaktivitätsbereinigung oder Ablaufdaten.
 - **MINRPS-REQ-029:** Spielname, Erstellungszeitpunkt und individuelle Spielidentität bleiben bis zur manuellen Löschung erhalten, auch bei einem Serverneustart. Teilnehmer, aktuelle Begegnung, Gesten und Historie werden bei einem Neustart zurückgesetzt.
@@ -96,7 +96,7 @@
 
 ### 3.4.3 Teilen und Identität
 
-- **MINRPS-REQ-036:** Jedes Spiel muss einen eigenen, nicht wiederverwendbaren Spiellink besitzen. Eine Teilen-Funktion ermöglicht dessen Kopieren und Weitergeben mit Rückmeldung über erfolgreiches Kopieren. Der Link führt direkt in das Spiel als Zuschauer und vermittelt keine zusätzlichen Berechtigungen. Nach Löschung ist der Name wieder verfügbar und der bisherige Link bleibt dauerhaft ungültig, auch wenn derselbe Spielname erneut vergeben wird.
+- **MINRPS-REQ-036:** Jedes Spiel besitzt einen eigenen, nicht wiederverwendbaren Spiellink. Eine Teilen-Funktion ermöglicht dessen Kopieren und Weitergeben mit Rückmeldung über erfolgreiches Kopieren. Der Link führt direkt in das Spiel als Zuschauer und vermittelt keine zusätzlichen Berechtigungen. Nach Löschung bleibt der bisherige Link dauerhaft ungültig, auch bei erneuter Namensvergabe. Der Name ist erst wieder verfügbar, wenn kein bestehendes Spiel einen nach MINFACTORY-REQ-092 gleichwertigen Namen besitzt.
 
 ### 3.4.4 Manuelle Löschung
 
@@ -104,9 +104,9 @@
 - **MINRPS-REQ-038:** Die Löschung erfordert eine Sicherheitsabfrage und ist unwiderruflich. Abbrechen lässt das Spiel unverändert.
 - **MINRPS-REQ-039:** Zum Zeitpunkt der Löschung muss das Spiel existieren und vollständig leer sein. Betreten und Löschen werden konsistent verarbeitet; keine Teilnahme an einem bereits gelöschten Spiel.
 - **MINRPS-REQ-041:** Nach eigener erfolgreicher Löschung wird nur der betroffene Eintrag aus der Spielübersicht entfernt.
-- **MINRPS-REQ-042:** Ist das Spiel inzwischen belegt, wird die Löschung abgelehnt. Der Nutzer erhält einen Fehlerhinweis und der betroffene Eintrag wird anhand seines tatsächlichen Zustands aktualisiert.
-- **MINRPS-REQ-043:** Wurde das Spiel bereits durch einen anderen Nutzer gelöscht, erscheint ein entsprechender Hinweis und der Eintrag wird entfernt, ohne eine eigene erfolgreiche Löschung vorzutäuschen.
-- **MINRPS-REQ-044:** Andere Spieleinträge behalten bei diesen Aktionen ihren zuletzt geladenen Zustand. Suche, Filter und Sortierung werden weiterhin angewendet.
+- **MINRPS-REQ-042:** Ist das Spiel inzwischen belegt oder wird die Löschung wegen eines zwischenzeitlich veränderten Zustands abgelehnt, erhält der Nutzer einen verständlichen Hinweis. Der aktuelle Stand der Spielübersicht wird erst auf ausdrückliche Nutzeraktion geladen; bis zur erfolgreichen Aktualisierung bleiben Erstellung und Löschung gesperrt. Suche, Filter und Navigation bleiben verfügbar. Eine erneute Löschung ist nur bei vollständiger Leere und mit erneuter Sicherheitsabfrage zulässig.
+- **MINRPS-REQ-043:** Wurde das Spiel bereits durch einen anderen Nutzer gelöscht, erscheint ein entsprechender Hinweis ohne Behauptung eines eigenen Löscherfolgs. Es gilt die manuelle Aktualisierung gemäß MINRPS-REQ-042; nach erfolgreichem Laden fehlt der gelöschte Eintrag.
+- **MINRPS-REQ-044:** Bei bestätigter eigener Erstellung oder Löschung wird ausschließlich der betroffene Spieleintrag geändert. Eine ausdrückliche Aktualisierung lädt die gesamte Übersicht gemäß MINRPS-REQ-052; Suche, Filter und Sortierung bleiben wirksam.
 
 - **MINRPS-REQ-045:** Bei unklarem Ausgang einer Erstellung oder Löschung bleiben beide Aktionen bis zur erfolgreichen manuellen Aktualisierung der Spielübersicht gesperrt. Suche, Filter, Navigation und Aktualisierung bleiben möglich. Nach unklarer Erstellung bleibt der Name erhalten; existiert ein gleichnamiges Spiel, bleibt der Nutzer in der Übersicht und kann es manuell betreten, andernfalls erneut erstellen. Nach unklarer Löschung wird ein nicht mehr existierendes Spiel ohne Behauptung eines eigenen Löscherfolgs entfernt; ein weiterhin existierendes Spiel kann nur bei vollständiger Leere nach erneuter Sicherheitsabfrage gelöscht werden.
 
@@ -149,7 +149,7 @@
 - **MINRPS-REQ-058:** Es gibt genau zwei gleichwertige Spielerplätze und fachlich unbegrenzt viele Zuschauer. Zuschauer dürfen das Geschehen verfolgen und freie Plätze einnehmen, aber keine Spielzüge abgeben.
 - **MINRPS-REQ-059:** Ein Zuschauer wählt einen beliebigen freien Spielerplatz. Es ist keine Namenseingabe erforderlich. Die Spieler heißen ausschließlich Spieler 1 und Spieler 2.
 - **MINRPS-REQ-060:** Ein Teilnehmer kann höchstens einen Spielerplatz belegen; Spieler werden nicht gleichzeitig als Zuschauer gezählt.
-- **MINRPS-REQ-061:** Bei konkurrierender Platzwahl gewinnt genau eine Aktion; der andere Teilnehmer bleibt Zuschauer. Gleichzeitige gültige Spielzüge derselben Runde werden beide angenommen; Zuschauerwechsel beeinträchtigen sie nicht. Bei konkurrierender Platzfreigabe und Spielzug entscheidet die tatsächliche Verarbeitungsreihenfolge; endet die Begegnung zuerst, wird der Zug abgelehnt. Bei zustandsbedingter Ablehnung gilt MINRPS-REQ-017.
+- **MINRPS-REQ-061:** Bei konkurrierender Platzwahl gewinnt genau eine Aktion; der andere Teilnehmer bleibt Zuschauer. Gleichzeitige gültige Spielzüge derselben Runde werden beide angenommen; Zuschauerwechsel beeinträchtigen sie nicht. Bei konkurrierender Platzfreigabe und Spielzug entscheidet die tatsächliche Verarbeitungsreihenfolge; endet die Begegnung zuerst, wird der Zug abgelehnt. Für abgelehnte Spielzüge und zustandsbedingte Ablehnungen anderer Aktionen gilt MINRPS-REQ-017.
 - **MINRPS-REQ-062:** Ein Spieler kann jederzeit seinen Platz mit Sicherheitsabfrage freigeben und bleibt anschließend Zuschauer. Abbrechen verwirft die beabsichtigte Freigabe. Ein direkter Wechsel zwischen Spielerplätzen ist nicht vorgesehen; er erfolgt über die Zuschauerrolle.
 - **MINRPS-REQ-063:** Jeder Browser-Tab nimmt unabhängig teil. Mehrfachteilnahme am selben oder an unterschiedlichen Spielen und Spielen gegen sich selbst sind zulässig. Eine tab- oder geräteübergreifende Identitätsprüfung ist nicht vorgesehen.
 - **MINRPS-REQ-064:** Es gibt keine Ersteller-, Moderator- oder sonstige Sonderrolle. Teilnehmer dürfen andere Teilnehmer weder entfernen noch deren Plätze freigeben. Solange die Verbindung besteht, werden Spieler oder Zuschauer nicht wegen Inaktivität entfernt.
@@ -181,7 +181,7 @@
 
 ### 3.6.4 Darstellung und Aktualisierung
 
-- **MINRPS-REQ-076:** Alle Teilnehmer erhalten innerhalb des Spiels automatisch in Echtzeit den für ihre Rolle zulässigen aktuellen Zustand: Spielerbelegung, Zuschaueranzahl, Spielbereitschaft, Bestätigungsstatus, aufgedeckte Gesten, Ergebnis, Historie und Rundenübergänge. Im regulären Betrieb ist kein manueller Aktualisierungsschritt erforderlich; bei unklarem Aktionsausgang oder zustandsbedingter Ablehnung gilt MINRPS-REQ-017.
+- **MINRPS-REQ-076:** Alle Teilnehmer erhalten innerhalb des Spiels automatisch in Echtzeit den für ihre Rolle zulässigen aktuellen Zustand: Spielerbelegung, Zuschaueranzahl, Spielbereitschaft, Bestätigungsstatus, aufgedeckte Gesten, Ergebnis, Historie und Rundenübergänge. Im regulären Betrieb ist kein manueller Aktualisierungsschritt erforderlich; bei Fehlern mit erforderlicher manueller Klärung gilt MINRPS-REQ-017.
 
 - **MINRPS-REQ-077:** Zuschauer sehen Spieler 1 links und Spieler 2 rechts. Spieler sehen sich selbst links und ihren Gegner rechts, jeweils mit unveränderter nummerierter Spielerbezeichnung; der eigene Platz wird eindeutig gekennzeichnet (z. B. Spieler 2 (Du)). Die Ergebnisperspektive folgt MINRPS-REQ-086.
 

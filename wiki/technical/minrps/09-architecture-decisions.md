@@ -97,7 +97,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Ein unklarer Aktionsausgang muss geklärt werden können, ohne die bestehende Teilnahme unbeabsichtigt zu beenden.
 
-**Entscheidung:** Bei fehlgeschlagenem manuellem Sync bleibt die Teilnahme erhalten und Mutationen bleiben gesperrt. Gemeinsame Fehlerklärung und Timeout gemäß Plattformvertrag.
+**Entscheidung:** Bei fehlgeschlagenem manuellem Sync bleibt die Teilnahme erhalten und Mutationen bleiben gesperrt. Gemeinsame Fehlerklärung und Timeout gemäß Plattformvertrag; jede serverseitige Play-Ablehnung erfordert manuelle Zustandsabfrage.
 
 **Begründung:** Ein fehlgeschlagener Sync darf die bestehende Teilnahme nicht unbeabsichtigt beenden.
 
@@ -131,7 +131,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Begründung:** Singleplayer benötigt keine serverseitige Begegnungspersistenz.
 
-**Konsequenzen:** Keine persistenten Sessions, kein Polling, keine automatische Wiederholung; unbekannte Runde verwerfen
+**Konsequenzen:** Keine persistenten Sessions, kein Polling, keine automatische Wiederholung; jede serverseitige Spielzugablehnung erfordert manuelle Verfügbarkeitsprüfung; unbekannte Runde verwerfen
 
 ## 9.12 MINRPS-ADR-012 – Frontend-State
 
@@ -147,7 +147,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Konkurrierende lokale REST-Operationen erschweren die Klärung eines unbekannten Schreibausgangs.
 
-**Entscheidung:** Gegenseitiger Ausschluss der REST-Operationen innerhalb einer Client-Instanz; bei unbekanntem Schreibausgang gilt die gemeinsame manuelle Fehlerklärung.
+**Entscheidung:** Gegenseitiger Ausschluss der REST-Operationen innerhalb einer Client-Instanz; bei unbekanntem Schreibausgang oder zustandsbedingter Löschablehnung gesamte Übersicht manuell aktualisieren; Erstellung und Löschung bis Erfolg sperren.
 
 **Begründung:** Konkurrierende lokale REST-Operationen könnten die Klärung eines unbekannten Schreibausgangs erschweren.
 
