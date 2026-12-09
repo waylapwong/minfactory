@@ -10,11 +10,11 @@ Die produktspezifischen fachlichen Anforderungen stehen in der [SRS](../../busin
 
 ## 10.1 Produktspezifische Prüffälle
 
-| Prüffokus                                                                                                              | Nachweis                                                     |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Neun Gestenkombinationen und kontrollierter Zufall                                                                     | Domain-/Service-Unit-Tests                                   |
-| Phase, Rolle, Versionskonflikte, konkurrierende und doppelte Commands, veraltete Timer                                                    | Domain-/Service-Unit-Tests mit kontrollierter Zeit und Mocks |
-| Projektion aus jeder Rolle einschließlich unvollständiger Runde                                                        | Projektions- und Gateway-Unit-Tests                          |
-| ACK, ausschließlich manuell ausgelöster Klärungs-Sync, Timeout, alte Antworten, Lifecycle                                                                          | Service-/Repository-/Gateway-Unit-Tests                      |
-| Suche, Filter, Sortierung, Cache und Sperren                                                                           | Frontend-Service-Unit-Tests                                  |
-| Join/Lösch-Race, echte DB-Eindeutigkeit und Migration, Socket-Verträge über reale Clients, Browsernavigation, Neustart | Manuelle bausteinübergreifende Prüfung                       |
+| ID | Prüffokus                                                                                                              | Nachweis                                                     |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| MINRPS-QS-001 | Neun Gestenkombinationen und kontrollierter Zufall                                                                     | Domain-/Service-Unit-Tests                                   |
+| MINRPS-QS-002 | Phase, Rolle, Versionskonflikte, konkurrierende und doppelte Commands, veraltete Timer                                                    | Domain-/Service-Unit-Tests mit kontrollierter Zeit und Mocks |
+| MINRPS-QS-003 | Projektion aus jeder Rolle einschließlich unvollständiger Runde                                                        | Projektions- und Gateway-Unit-Tests                          |
+| MINRPS-QS-004 | ACK, ausschließlich manuell ausgelöster Klärungs-Sync, Timeout, alte Antworten, Lifecycle                                                                          | Service-/Repository-/Gateway-Unit-Tests                      |
+| MINRPS-QS-005 | Suche, Filter, Sortierung, Cache und Sperren                                                                           | Frontend-Service-Unit-Tests                                  |
+| MINRPS-QS-006 | Join/Lösch-Race, echte DB-Eindeutigkeit und Migration, Socket-Verträge über reale Clients, Browsernavigation, Neustart | Manuelle bausteinübergreifende Prüfung                       |

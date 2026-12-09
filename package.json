@@ -2,7 +2,8 @@
   "name": "minfactory",
   "private": true,
   "scripts": {
-    "check": "npm run format:all && concurrently --names client,server \"npm run check:client\" \"npm run check:server\"",
+    "check": "npm run format:all && npm run check:docs && concurrently --names client,server \"npm run check:client\" \"npm run check:server\"",
+    "check:docs": "node scripts/check-documentation-ids.mjs",
     "check:client": "npm --prefix client run check",
     "check:server": "npm --prefix server run check",
     "format": "onchange \"**/*\" --exclude-path .prettierignore -- prettier --write --ignore-unknown --ignore-path .prettierignore {{changed}}",
