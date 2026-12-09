@@ -1,16 +1,98 @@
 # 9. Architekturentscheidungen
 
-Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht implementiert. Die fachliche SRS hat Vorrang.
+## Inhaltsverzeichnis
 
-| ADR    | Kontext und Entscheidung                                                                                                                                      | Alternativen und Konsequenzen                                                                                                                                                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ADR-01 | Bestehende Clean Architecture behalten; MinPokerGame als Root, Hand und Spieler als interne Konsistenzgrenze.                                                 | Separate unabhängige Hand-Services oder Microservice erhöhen Transaktions-/Mapping-Aufwand. Root bleibt fachlich fokussiert; reine Bewertungsfunktionen können ausgelagert werden.                                                                 |
-| ADR-02 | Relationale DB mit versioniertem aktuellem Snapshot und konsistenten Metadaten über TypeORM; Transaktion/Sperre pro Mutation.                                 | Nur In-Memory verliert Zustand; vollständiges Event Sourcing schafft unnötige Historie; vollständig normalisierte Handdaten sind möglich, aber für kleine Aggregate aufwendiger. Snapshot benötigt Schema-Migration und Validierung.               |
-| ADR-03 | Revisionierte Snapshots, typisierte Commands, Deduplizierungsreceipt, private und öffentliche Projektionen; keine optimistischen Pokeränderungen.             | Deltas oder Event-Replay reduzieren Übertragung, erhöhen Recovery-Komplexität. Vollständige kleine Snapshots vereinfachen Sync; Zuschauerlast messen.                                                                                              |
-| ADR-04 | Registrierte Identität über bestehende Firebase-/minFactory-Dienste; Gäste über serverseitig verifizierbares opakes Credential, keine minFactory-Kontoanlage. | Firebase Anonymous Auth wäre möglich, würde aber bestehende Accountauflösung/Anmeldung und getrennte Identitäten betreffen; eigene opake Gastnachweise halten Feature-Grenze klar. Browser-Persistenz und Missbrauchsschutz müssen geprüft werden. |
-| ADR-05 | Zunächst ein aktiver Spielprozess mit vorhandener DB; Timer als persistierbare Zustände plus flüchtiger Scheduler, Recovery pausiert.                         | Redis/Queue/mehrere Worker erst bei belegtem Skalierungsbedarf; Prozesswechsel und harte Abstürze verlangen Zeitcheckpoint-Konzept und eindeutige Ownership.                                                                                       |
-| ADR-06 | Kryptografisch geeignete Zufallsquelle und deterministisch testbare Deck-/Handlogik im Backend.                                                               | Math.random im Ist reicht nicht als Ziel für faire, schwer vorhersagbare Karten. Keine zusätzliche Pokerbibliothek ohne Vergleich und Tests.                                                                                                       |
-| ADR-07 | REST für Übersicht/Verwaltung/Summary, Socket.IO für Live-Spiel; beide verwenden dieselbe Domain-/Transaktionsgrenze.                                         | Alles über einen Transport umzubauen hätte keinen belegten Nutzen. REST-OpenAPI wird generiert; Socket-Payloads explizit validieren und versionieren.                                                                                              |
-| ADR-08 | Keine dauerhafte Handhistorie; nur aktueller Spielzustand, technische Receipts und terminale Summary.                                                         | Eventlog aller Karten/Aktionen erhöht Datenhaltung und Leckrisiko. Fehleranalyse über redigierte technische Logs, nicht private Karten.                                                                                                            |
+- [9.1 ADR-01 – Domänenmodell und Konsistenzgrenze](#91-adr-01--domänenmodell-und-konsistenzgrenze)
+- [9.2 ADR-02 – Persistente Spielzustände](#92-adr-02--persistente-spielzustände)
+- [9.3 ADR-03 – Snapshots und Commands](#93-adr-03--snapshots-und-commands)
+- [9.4 ADR-04 – Account- und Gastidentität](#94-adr-04--account--und-gastidentität)
+- [9.5 ADR-05 – Spielprozess und Recovery](#95-adr-05--spielprozess-und-recovery)
+- [9.6 ADR-06 – Zufall und Handlogik](#96-adr-06--zufall-und-handlogik)
+- [9.7 ADR-07 – REST und Socket.IO](#97-adr-07--rest-und-socketio)
+- [9.8 ADR-08 – Handhistorie und Summary](#98-adr-08--handhistorie-und-summary)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
+
+Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht implementiert. Die fachliche SRS hat Vorrang. Die bisherigen ADR-Kennungen bleiben erhalten.
+
+## 9.1 ADR-01 – Domänenmodell und Konsistenzgrenze
+
+**Kontext:** Domänenmodell und Konsistenzgrenze im minPoker-Zielentwurf.
+
+**Entscheidung:** Bestehende Clean Architecture behalten; MinPokerGame als Root, Hand und Spieler als interne Konsistenzgrenze.
+
+**Begründung:** Separate unabhängige Hand-Services oder Microservice erhöhen Transaktions-/Mapping-Aufwand.
+
+**Konsequenzen:** Root bleibt fachlich fokussiert; reine Bewertungsfunktionen können ausgelagert werden.
+
+## 9.2 ADR-02 – Persistente Spielzustände
+
+**Kontext:** Persistente Spielzustände im minPoker-Zielentwurf.
+
+**Entscheidung:** Relationale DB mit versioniertem aktuellem Snapshot und konsistenten Metadaten über TypeORM; Transaktion/Sperre pro Mutation.
+
+**Begründung:** Nur In-Memory verliert Zustand; vollständiges Event Sourcing schafft unnötige Historie; vollständig normalisierte Handdaten sind möglich, aber für kleine Aggregate aufwendiger.
+
+**Konsequenzen:** Snapshot benötigt Schema-Migration und Validierung.
+
+## 9.3 ADR-03 – Snapshots und Commands
+
+**Kontext:** Snapshots und Commands im minPoker-Zielentwurf.
+
+**Entscheidung:** Revisionierte Snapshots, typisierte Commands, Deduplizierungsreceipt, private und öffentliche Projektionen; keine optimistischen Pokeränderungen.
+
+**Begründung:** Deltas oder Event-Replay reduzieren Übertragung, erhöhen Recovery-Komplexität. Vollständige kleine Snapshots vereinfachen Sync.
+
+**Konsequenzen:** Zuschauerlast messen.
+
+## 9.4 ADR-04 – Account- und Gastidentität
+
+**Kontext:** Account- und Gastidentität im minPoker-Zielentwurf.
+
+**Entscheidung:** Registrierte Identität über bestehende Firebase-/minFactory-Dienste; Gäste über serverseitig verifizierbares opakes Credential, keine minFactory-Kontoanlage.
+
+**Begründung:** Firebase Anonymous Auth wäre möglich, würde aber bestehende Accountauflösung/Anmeldung und getrennte Identitäten betreffen; eigene opake Gastnachweise halten Feature-Grenze klar.
+
+**Konsequenzen:** Browser-Persistenz und Missbrauchsschutz müssen geprüft werden.
+
+## 9.5 ADR-05 – Spielprozess und Recovery
+
+**Kontext:** Spielprozess und Recovery im minPoker-Zielentwurf.
+
+**Entscheidung:** Zunächst ein aktiver Spielprozess mit vorhandener DB; Timer als persistierbare Zustände plus flüchtiger Scheduler, Recovery pausiert.
+
+**Begründung:** Redis/Queue/mehrere Worker erst bei belegtem Skalierungsbedarf.
+
+**Konsequenzen:** Prozesswechsel und harte Abstürze verlangen Zeitcheckpoint-Konzept und eindeutige Ownership.
+
+## 9.6 ADR-06 – Zufall und Handlogik
+
+**Kontext:** Zufall und Handlogik im minPoker-Zielentwurf.
+
+**Entscheidung:** Kryptografisch geeignete Zufallsquelle und deterministisch testbare Deck-/Handlogik im Backend.
+
+**Begründung:** Math.random im Ist reicht nicht als Ziel für faire, schwer vorhersagbare Karten.
+
+**Konsequenzen:** Keine zusätzliche Pokerbibliothek ohne Vergleich und Tests.
+
+## 9.7 ADR-07 – REST und Socket.IO
+
+**Kontext:** REST und Socket.IO im minPoker-Zielentwurf.
+
+**Entscheidung:** REST für Übersicht/Verwaltung/Summary, Socket.IO für Live-Spiel; beide verwenden dieselbe Domain-/Transaktionsgrenze.
+
+**Begründung:** Alles über einen Transport umzubauen hätte keinen belegten Nutzen.
+
+**Konsequenzen:** REST-OpenAPI wird generiert; Socket-Payloads explizit validieren und versionieren.
+
+## 9.8 ADR-08 – Handhistorie und Summary
+
+**Kontext:** Handhistorie und Summary im minPoker-Zielentwurf.
+
+**Entscheidung:** Keine dauerhafte Handhistorie; nur aktueller Spielzustand, technische Receipts und terminale Summary.
+
+**Begründung:** Eventlog aller Karten/Aktionen erhöht Datenhaltung und Leckrisiko.
+
+**Konsequenzen:** Fehleranalyse über redigierte technische Logs, nicht private Karten.
 
 Noch nicht festgelegte Details und Risiken stehen in [Kapitel 11](11-risks-and-technical-debt.md). Die ADRs stellen technische Vorschläge dar, keine Änderung der Produktanforderungen.

@@ -1,5 +1,12 @@
 # 10. Qualitätsanforderungen
 
+## Inhaltsverzeichnis
+
+- [10.1 Qualitätsszenarien](#101-qualitätsszenarien)
+- [10.2 Teststrategie](#102-teststrategie)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/10-quality-requirements.md).
+
 ## 10.1 Qualitätsszenarien
 
 Die fachlichen [56 Prüffälle](../../business/minpoker/04-verification.md) sind die Basis. Die folgenden technischen Szenarien ergänzen sie; keine Tests wurden durch dieses Dokumentationsticket ausgeführt.

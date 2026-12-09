@@ -1,5 +1,12 @@
 # 11. Risiken und technische Schulden
 
+## Inhaltsverzeichnis
+
+- [11.1 Nachgewiesene IST-SOLL-Abweichungen](#111-nachgewiesene-ist-soll-abweichungen)
+- [11.2 Vor Implementierung zu klärende Punkte](#112-vor-implementierung-zu-klärende-punkte)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/11-risks-and-technical-debt.md).
+
 ## 11.1 Nachgewiesene IST-SOLL-Abweichungen
 
 Stand siehe README. Prioritäten sind technische Einschätzungen, keine neuen Milestones oder Issue-Felder.

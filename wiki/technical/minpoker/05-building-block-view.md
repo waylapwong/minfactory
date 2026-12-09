@@ -1,5 +1,14 @@
 # 5. Bausteinsicht
 
+## Inhaltsverzeichnis
+
+- [5.1 Ist-Zustand (Codebasis siehe README)](#51-ist-zustand-codebasis-siehe-readme)
+- [5.2 Zielstruktur (geplant)](#52-zielstruktur-geplant)
+- [5.3 Konsistenzgrenze und Zustandsmodell](#53-konsistenzgrenze-und-zustandsmodell)
+- [5.4 Fachliche Zuständigkeiten](#54-fachliche-zuständigkeiten)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
+
 ## 5.1 Ist-Zustand (Codebasis siehe README)
 
 Quellverzeichnisse: [Frontend](../../../client/src/app/features/minpoker), [Backend](../../../server/src/features/minpoker).

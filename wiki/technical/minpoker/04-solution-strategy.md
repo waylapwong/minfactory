@@ -1,10 +1,17 @@
 # 4. Lösungsstrategie
 
-## Ist und Ziel
+## Inhaltsverzeichnis
+
+- [4.1 Ist und Ziel](#41-ist-und-ziel)
+- [4.2 Zielstrategie](#42-zielstrategie)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/04-solution-strategy.md).
+
+## 4.1 Ist und Ziel
 
 Der Ist-Zustand nutzt bereits MinPokerGame als fachliches Modell und getrennte Repositories für Metadaten, Match und Deck. Die Erweiterung erfolgt entlang dieser Grenzen, nicht durch eine zweite Architektur.
 
-## Zielstrategie
+## 4.2 Zielstrategie
 
 1. **Ein autoritativer Zustand pro Partie:** Das Backend entscheidet Regeln und Zustandsübergänge. Ein Turnier-Aggregat kapselt die Hand als Bestandteil seiner Konsistenzgrenze. Der Client besitzt ausschließlich Ansichts- und Eingabezustand.
 2. **Dauerhafte atomare Mutationen:** Metadaten, vollständiger aktueller Spielzustand und Summary sind innerhalb einer gemeinsamen Datenbank konsistent. Die bestehende TypeORM-Anbindung wird erweitert; flüchtige Maps dürfen nur Cache/Verbindungsindex sein.

@@ -1,8 +1,12 @@
 # 7. Verteilungssicht
 
+## Inhaltsverzeichnis
+
+- [7.1 minPoker-spezifischer Zielentwurf](#71-minpoker-spezifischer-zielentwurf)
+
 Es gilt die [Verteilungssicht der Plattform](../minfactory/07-deployment-view.md). minPoker benötigt keine eigene Deployment-Einheit.
 
-## minPoker-spezifischer Zielentwurf
+## 7.1 minPoker-spezifischer Zielentwurf
 
 Für den initialen Zielbetrieb genügt ein aktiver minPoker-Backend-Prozess mit bestehender DB; kein zusätzliches Deployment. Neustarts dürfen die Partie nicht verlieren. Der Prozess hält nur ausführende Timer und Verbindungsdaten flüchtig. Beim Start erfolgt Recovery vor Annahme spielverändernder Commands, während lesbare terminale Ergebnisse weiterhin verfügbar sein können.
 

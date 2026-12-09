@@ -1,5 +1,14 @@
 # 8. Querschnittliche Konzepte
 
+## Inhaltsverzeichnis
+
+- [8.1 Autorisierung und Identität](#81-autorisierung-und-identität)
+- [8.2 Kommunikation und Fehler](#82-kommunikation-und-fehler)
+- [8.3 Persistenz, Konsistenz und Datenlebenszyklus](#83-persistenz-konsistenz-und-datenlebenszyklus)
+- [8.4 Timer und Wiederherstellung](#84-timer-und-wiederherstellung)
+- [8.5 Zufall, Pokerregeln und Chipintegrität](#85-zufall-pokerregeln-und-chipintegrität)
+- [8.6 Frontend, Logging und Betrieb](#86-frontend-logging-und-betrieb)
+
 ## 8.1 Autorisierung und Identität
 
 Bestehende Plattformauthentifizierung: [minFactory](../minfactory/08-crosscutting-concepts.md). Ist: Gateway verlangt Firebase-Token und User-Auflösung, REST-Controller schützt alle Endpunkte. Soll:

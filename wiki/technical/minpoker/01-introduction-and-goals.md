@@ -1,5 +1,14 @@
 # 1. Einführung und Ziele
 
+## Inhaltsverzeichnis
+
+- [1.1 Anforderungen](#11-anforderungen)
+- [1.2 Qualitätsziele](#12-qualitätsziele)
+- [1.3 Stakeholder](#13-stakeholder)
+- [1.4 Dokumentationsstatus](#14-dokumentationsstatus)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/01-introduction-and-goals.md).
+
 ## 1.1 Anforderungen
 
 minPoker ist ein öffentliches Multiplayer-Single-Table-Turnier. Der vollständige fachliche Umfang, die bewusst ausgeschlossenen Funktionen und die konkreten Regeln stehen in der [SRS](../../business/minpoker/03-specific-requirements.md). Diese Dokumentation leitet daraus eine technische Zielarchitektur ab, ohne fachliche Regeln zu ersetzen.

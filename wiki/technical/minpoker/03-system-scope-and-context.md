@@ -1,10 +1,17 @@
 # 3. Kontextabgrenzung
 
-## Fachlicher Kontext
+## Inhaltsverzeichnis
+
+- [3.1 Fachlicher Kontext](#31-fachlicher-kontext)
+- [3.2 Technischer Kontext (Soll)](#32-technischer-kontext-soll)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/03-system-scope-and-context.md).
+
+## 3.1 Fachlicher Kontext
 
 minPoker ist ein Feature von minFactory. Es besitzt Partien, Teilnehmer, Turnierzustände und Summaries; minFactory besitzt Benutzerkonten und deren Lebenszyklus. Ein Account darf mehrere Partien verwalten, während seine eigentliche Teilnahme exklusiv bleibt. Gäste benötigen kein registriertes minFactory-Konto.
 
-## Technischer Kontext (Soll)
+## 3.2 Technischer Kontext (Soll)
 
 ```mermaid
 flowchart LR

@@ -1,5 +1,15 @@
 # 6. Laufzeitsicht
 
+## Inhaltsverzeichnis
+
+- [6.1 Erstellen, Beitreten und Sitzwahl](#61-erstellen-beitreten-und-sitzwahl)
+- [6.2 Turnier- und Handzustände](#62-turnier--und-handzustände)
+- [6.3 Spieleraktion, Timeout und Handabschluss](#63-spieleraktion-timeout-und-handabschluss)
+- [6.4 Ausscheiden, Pause, Fortsetzen und Abbruch](#64-ausscheiden-pause-fortsetzen-und-abbruch)
+- [6.5 Disconnect, Verbindungswechsel und Recovery](#65-disconnect-verbindungswechsel-und-recovery)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/06-runtime-view.md).
+
 Alle Abläufe sind Soll-Konzeption. Die konkreten fachlichen Regeln und Zeiten stehen in der [SRS](../../business/minpoker/03-specific-requirements.md).
 
 ## 6.1 Erstellen, Beitreten und Sitzwahl
