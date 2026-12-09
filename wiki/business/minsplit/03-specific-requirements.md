@@ -36,7 +36,7 @@
 
 - **MINSPLIT-REQ-002:** Die Gruppe muss einen geheimen gemeinsamen Freigabelink besitzen. Wer ihn kennt, kann ohne Account die für die jeweilige Phase zulässigen nichtadministrativen Aktionen durchführen. Der Ersteller darf den Link erneuern: Der alte Link wird dadurch ungültig; Ausgaben, Teilnehmer, Zahlungen und Chronik bleiben unverändert. Ein ungültiger oder erneuerter Link gewährt keinen Zugriff. Die zuletzt im öffentlichen Gruppenüberblick ausgewählte aktive Person wird auf dem jeweiligen Gerät gemerkt und kann jederzeit gewechselt werden. Dies prüft keine echte Identität und ist kein Ersatz für Erstellerberechtigungen. Entfernte Teilnehmer können nicht mehr ausgewählt werden; technisch wird ihr Linkzugriff nicht individuell widerrufen, da alle denselben Link benutzen.
 
-- **MINSPLIT-REQ-003:** Die Gruppe unterliegt der [Versionsprüfung der Plattform](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Änderungen an Gruppeninhalten und -zustand müssen auf einer aktuellen Gruppenversion beruhen; bei einem Versionskonflikt bleibt die Gruppe unverändert und der aktuelle Stand kann ausdrücklich neu geladen werden.
+- **MINSPLIT-REQ-003:** Änderungen an Gruppeninhalten und -zustand unterliegen der Versionsprüfung auf Basis der Gruppenversion gemäß [MINFACTORY-REQ-079](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) und [MINFACTORY-REQ-080](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz).
 
 ### 3.1.2 Namen und Pflege
 
@@ -175,7 +175,7 @@
 
 ### 3.4.4 GESCHLOSSEN, Löschen, Freigabe
 
-- **MINSPLIT-REQ-045:** Geschlossene Gruppen bleiben über ihren gültigen Link einsehbar (Übersicht, Chronik, Teilnehmer und Abrechnungsstand), aber alle fachlichen Inhalte schreibgeschützt. Freigabelinkverwaltung und dauerhafte Löschung bleiben dem Ersteller mit mindestens der Plattformrolle User vorbehalten; sie ändern den gefrorenen Abrechnungsinhalt nicht. Eine Löschung verlangt Eingabe des Gruppennamens und vernichtet auch die Chronik. Nach Linkerneuerung oder Löschung darf ein alter Link keinen Zugriff mehr eröffnen. Bei [Accountlöschung](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) werden sämtliche eigenen Gruppen unabhängig von der Phase einschließlich Teilnehmern, Ausgaben, Zahlungen, Chronik und Links vollständig gelöscht. Accountunabhängige Beiträge in fremden Gruppen bleiben gemäß deren fachlichen Regeln erhalten.
+- **MINSPLIT-REQ-045:** Geschlossene Gruppen bleiben über ihren gültigen Link einsehbar (Übersicht, Chronik, Teilnehmer und Abrechnungsstand), aber alle fachlichen Inhalte schreibgeschützt. Freigabelinkverwaltung und dauerhafte Löschung bleiben dem Ersteller mit mindestens der Plattformrolle User vorbehalten; sie ändern den gefrorenen Abrechnungsinhalt nicht. Eine Löschung verlangt Eingabe des Gruppennamens und vernichtet auch die Chronik. Nach Linkerneuerung oder Löschung darf ein alter Link keinen Zugriff mehr eröffnen. Für die Accountlöschung gelten [MINFACTORY-REQ-056](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) und [MINFACTORY-REQ-057](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus). Zu den eigenen Gruppendaten zählen insbesondere Teilnehmer, Ausgaben, Zahlungen und Chronik. Accountunabhängige Beiträge in fremden Gruppen bleiben gemäß deren fachlichen Regeln erhalten.
 
 ### 3.4.5 Chronikregeln
 
@@ -201,4 +201,4 @@
 | Gruppe mit offenen Zahlungen schließen                                                             | Zusätzliche ausdrückliche Warnung; nach Schließen keine weitere Buchung                                 |
 | Fehlgeschlagene Aktion/Netzwerkfehler                                                              | Verständliche Fehlermeldung, keine unbelegte Erfolgsmeldung; aktueller Stand kann erneut geladen werden |
 
-- **MINSPLIT-REQ-048:** Die Oberfläche ist mobile-first und minimalistisch; diese Seite legt ausschließlich das fachliche Verhalten fest, keine technische API-, Datenbank- oder Implementierungsarchitektur.
+- **MINSPLIT-REQ-048:** Für die Oberfläche gilt [MINFACTORY-REQ-083](../minfactory/03-specific-requirements.md#312-qualitätsanforderungen); sie ist minimalistisch gestaltet. Diese Seite legt ausschließlich das fachliche Verhalten fest, keine technische API-, Datenbank- oder Implementierungsarchitektur.

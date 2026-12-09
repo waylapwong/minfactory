@@ -91,7 +91,7 @@
 
 ### 3.1.7 Löschen
 
-- **MINADVENT-REQ-022:** Eigene Kalender können in jedem Status nach Sicherheitsabfrage vollständig und unwiderruflich gelöscht werden; aktive Freigabelinks funktionieren danach nicht mehr. Bei [Accountlöschung](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) werden alle eigenen Kalender einschließlich Türchen, Inhalten, Öffnungszeitpunkten, Reaktionen und Freigabelinks entfernt. Accountunabhängige Empfängeraktionen an fremden Kalendern bleiben nach deren fachlichen Regeln erhalten. Gelöschte Kalender können nicht wiederhergestellt werden; das unterscheidet sich von der Wiederherstellung archivierter Kalender.
+- **MINADVENT-REQ-022:** Eigene Kalender können in jedem Status nach Sicherheitsabfrage vollständig und unwiderruflich gelöscht werden; aktive Freigabelinks funktionieren danach nicht mehr. Für die Accountlöschung gelten [MINFACTORY-REQ-056](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus) und [MINFACTORY-REQ-057](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus). Zu den eigenen Kalenderdaten zählen insbesondere Türchen, Inhalte, Öffnungszeitpunkte und Reaktionen. Accountunabhängige Empfängeraktionen an fremden Kalendern bleiben nach deren fachlichen Regeln erhalten. Gelöschte Kalender können nicht wiederhergestellt werden; das unterscheidet sich von der Wiederherstellung archivierter Kalender.
 
 ## 3.2 Inhalte, Bearbeitung und Validierung
 
@@ -99,7 +99,7 @@
 
 - **MINADVENT-REQ-023:** Die Erstelleransicht enthält genau 24 nummerierte Türchen mit sichtbar unterschiedlichen Zuständen `EMPTY`, `FILLED`, `OPENED` sowie „X von 24 Türchen befüllt“. Der Ersteller bearbeitet nur eigene, noch nicht geöffnete Türchen, solange der Kalender nicht `ARCHIVED` ist. Ein geöffnetes Türchen kann im Status `PUBLISHED` vom Ersteller geschlossen und danach neu bearbeitet werden.
 
-- **MINADVENT-REQ-024:** Manuelles Speichern: Der Ersteller speichert den Türchentext durch eine einzige ausdrückliche Aktion. Es gibt weder automatisches Speichern noch ein kalenderweites Sammelspeichern. Kalendertitel und Empfängername werden getrennt davon gespeichert. Werden ungespeicherte Änderungen verlassen, erscheint eine Warnung; insbesondere bei Versionskonflikten bleiben Eingaben zunächst lokal erhalten. Verwerfen und Neuladen benötigen eine ausdrückliche Bestätigung.
+- **MINADVENT-REQ-024:** Manuelles Speichern: Der Ersteller speichert den Türchentext durch eine einzige ausdrückliche Aktion. Es gibt weder automatisches Speichern noch ein kalenderweites Sammelspeichern. Kalendertitel und Empfängername werden getrennt davon gespeichert. Beim Verlassen ungespeicherter Änderungen und bei Versionskonflikten gelten [MINFACTORY-REQ-072](../minfactory/03-specific-requirements.md#39-navigation-und-plattformstruktur) und [MINFACTORY-REQ-080](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Verwerfen und Neuladen benötigen eine ausdrückliche Bestätigung; die Eingaben bleiben bis dahin lokal erhalten.
 
 ### 3.2.2 Türcheninhalt
 
@@ -181,14 +181,14 @@
 
 - **MINADVENT-REQ-052:** Bei verloren gegangener Antwort einer erfolgreichen Erstöffnung muss die Regel für wiederholte Öffnungsanfragen mit veralteter Version gelten; nach bestätigter Aktualisierung muss ein bereits geöffnetes Türchen ohne Animation rein lesend angezeigt werden. Nur die ursprünglich erfolgreiche Öffnung erhöht die Version.
 
-- **MINADVENT-REQ-053:** Keine Internetverbindung, Lade- und Speicherfehler: Verständliche, situationsspezifische Meldungen und manuell auslösbare erneute Versuche; lokale ungespeicherte Eingaben werden nicht ungefragt verworfen. In unklaren Öffnungssituationen wird zunächst der aktuelle Überblick abgefragt, statt blind denselben `PUT` zu wiederholen.
+- **MINADVENT-REQ-053:** Bei fehlender Internetverbindung sowie Lade- und Speicherfehlern gelten [MINFACTORY-REQ-074](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz), [MINFACTORY-REQ-075](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz), [MINFACTORY-REQ-076](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz), [MINFACTORY-REQ-077](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) und [MINFACTORY-REQ-078](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Lokale ungespeicherte Eingaben werden nicht ungefragt verworfen. In unklaren Öffnungssituationen wird zunächst der aktuelle Überblick abgefragt, statt blind denselben `PUT` zu wiederholen.
 
 ### 3.3.4 Ersteller: Statuswechsel und Löschen
 
 - **MINADVENT-REQ-054:** Ein `PUBLISHED`-Kalender kann jederzeit archiviert werden, unabhängig von Jahr, Datum und Türchenzuständen. Der aktive Link bleibt unverändert.
 - **MINADVENT-REQ-055:** `ARCHIVED` verhindert Stammdaten- und Inhaltsänderungen sowie jede Freigabeänderung. Wiederherstellen führt zurück nach `PUBLISHED`, ohne Link, Inhalte oder Türchenzustände anzutasten. Ein `OPENED`-Türchen kann erst nach dem Wiederherstellen geschlossen und bearbeitet werden.
 - **MINADVENT-REQ-056:** Die Türchen-Erstöffnung bleibt für `PUBLISHED` kalenderabhängig vom Dezembertag. `ARCHIVED` sperrt jede Erstöffnung, auch wenn das Türchen nach Datum freigegeben wäre.
-- **MINADVENT-REQ-057:** Löschen erfordert eine Sicherheitsbestätigung und entfernt alle zugehörigen Daten unwiderruflich. Nach Accountlöschung sind sämtliche Kalender und Freigaben weg.
+- **MINADVENT-REQ-057:** Löschen erfordert eine Sicherheitsbestätigung und entfernt alle zugehörigen Daten unwiderruflich. Für die Löschung eigener Kalender und Freigaben bei Accountlöschung gilt [MINFACTORY-REQ-056](../minfactory/03-specific-requirements.md#38-accountlöschung-und-datenlebenszyklus).
 
 ### 3.3.5 Konflikt-, Berechtigungs- und Zeitgrenzen
 
