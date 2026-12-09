@@ -6,7 +6,7 @@
 
 #### Einordnung
 
-Neues Feature `server/src/features/minsplit/` mit NestJS-Modul im bestehenden `FeaturesModule`, Domain-/Service-/Repository-Grenzen und richtungsgetrennten DTO-/Domain-/Entity-Mappern gemäß [AGENTS.md](../../../AGENTS.md). `client/src/app/features/minsplit/` verwendet lazy geladene Angular Standalone-Seiten, Signals, Reactive Forms, Tailwind und Shared-Dialoge. Die bestehenden Firebase-/minFactory-Guards schützen Erstelleraktionen; öffentliche Linkzugriffe besitzen einen separaten Controller ohne Login-Guard. Business-Logik, Cent-Berechnung und Versionsprüfung liegen im Backend.
+Es gelten die [Lösungsstrategie](../minfactory/04-solution-strategy.md), [Bausteinsicht](../minfactory/05-building-block-view.md) und [Randbedingungen](../minfactory/02-architecture-constraints.md) der Plattform. minSplit ist ein eigenständiges Feature mit der Gruppe als fachlicher Konsistenzgrenze. Erstelleraktionen sind geschützt; öffentliche Linkzugriffe besitzen einen separaten Controller ohne Login-Guard. Cent-Berechnung und Gruppenregeln liegen im Backend. Die bisherige Festlegung auf Reactive Forms in [Kapitel 5](05-building-block-view.md) bleibt bis zur Abstimmung des Konflikts mit Signal Forms erhalten.
 
 #### Gruppenphasen
 

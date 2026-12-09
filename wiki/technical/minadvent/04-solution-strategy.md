@@ -6,9 +6,9 @@
 
 #### 1. Einordnung in minFactory
 
-Das Repository ist ein Monorepo mit `client/` (Angular 20 Standalone, Signals, Reactive Forms, TailwindCSS 4) und `server/` (NestJS 12, TypeORM 0.3, MySQL). Derzeit importiert `server/src/app.module.ts` ein gemeinsames `FeaturesModule`, in das andere Featuremodule eingebunden werden. Das neue minAdvent-Modul wird dort wie minRPS/minPoker registriert. Fachliche Domänenobjekte (Aggregate Root, Value Objects), Services, Repository und richtungsgetrennte Mapper folgen `AGENTS.md`; triviale reine Durchreichungen benötigen keine Mapper. Controllerebene validiert und delegiert, Services entscheiden fachlich und verwalten Transaktionen, Repositories kapseln TypeORM. Keine neue Zustandsbibliothek oder Event-Infrastruktur.
+Es gelten die [Lösungsstrategie](../minfactory/04-solution-strategy.md), [Bausteinsicht](../minfactory/05-building-block-view.md) und [Randbedingungen](../minfactory/02-architecture-constraints.md) der Plattform. minAdvent ist ein eigenständiges Feature mit Kalender als fachlicher Konsistenzgrenze. Die bisherige Festlegung auf Reactive Forms in [Kapitel 5](05-building-block-view.md) bleibt bis zur Abstimmung des Konflikts mit Signal Forms erhalten.
 
-Die Angular-Seite ergänzt die bestehenden `APP_ROUTES` mit lazy geladenem Standalone-Feature. Erstellerzugriff nutzt vorhandene Firebase/minFactory-Authentifizierung und Autorisierung; öffentlicher Linkzugriff darf keinen Login-Guard erfordern. Gemeinsame Dialoge, Ladezustände und Übersetzungsmuster wiederverwenden. Keine Änderung an generiertem `client/src/app/core/generated/` von Hand: OpenAPI aus NestJS aktualisieren und `npm --prefix client run api` zum Generieren verwenden.
+Erstellerzugriff folgt der [plattformweiten Authentication und Authorization](../minfactory/08-crosscutting-concepts.md); der öffentliche Empfängerlink darf keinen Login-Guard erfordern. minAdvent nutzt REST für Kalenderverwaltung und Empfängerzugriffe.
 
 #### 2. Kalender- und Türchenzustände
 

@@ -8,7 +8,7 @@ Diese arc42-Dokumentation beschreibt die abgestimmte **Zielarchitektur** für mi
 
 ## Qualitätsziele
 
-Es gelten ausschließlich die [plattformweiten Qualitätsanforderungen](../minfactory/10-quality-requirements.md). Produktspezifische technische Verträge, insbesondere die Rundensteuerung und Fehlerbehandlung, sind in den folgenden Kapiteln beschrieben.
+Es gelten die [plattformweiten Qualitätsanforderungen](../minfactory/10-quality-requirements.md). Produktspezifische technische Verträge, insbesondere die Rundensteuerung und Fehlerbehandlung, sind in den folgenden Kapiteln beschrieben.
 
 ## Stakeholder
 
