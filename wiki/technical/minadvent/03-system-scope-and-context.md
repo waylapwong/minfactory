@@ -12,7 +12,7 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/03-s
 
 ## 3.1 REST-API-Vertrag
 
-> Implementierter API-Vertrag. [Übersicht](README.md). DTO-Beispiele zeigen den fachlichen Kern.
+> API-Vertrag. [Übersicht](README.md). DTO-Beispiele zeigen den fachlichen Kern.
 
 ### 3.1.1 Endpunkte
 

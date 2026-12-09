@@ -26,7 +26,7 @@
   - [3.4.5 Chronikregeln](#345-chronikregeln)
   - [3.4.6 Fehler- und Sonderfälle](#346-fehler--und-sonderfälle)
 
-> Abgestimmter fachlicher Soll-Zustand v1.0.0. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Der Soll-Ist-Abgleich erfolgt separat. Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/03-specific-requirements.md).
+> Abgestimmter fachlicher Soll-Zustand v1.0.0. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/03-specific-requirements.md).
 
 ## 3.1 Gruppen, Teilnehmer und Lebenszyklus
 

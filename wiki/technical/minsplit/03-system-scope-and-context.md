@@ -12,7 +12,7 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/03-s
 
 ## 3.1 REST-API und Fehlervertrag
 
-> Geplante Schnittstelle; nicht implementiert. [Übersicht](README.md). Pfade sind konsistente Implementierungsvorschläge und vor Umsetzung gegen die bestehende API-Namenskonvention zu prüfen.
+> Schnittstellenentwurf. [Übersicht](README.md). Pfade sind konsistente Implementierungsvorschläge und vor Umsetzung gegen die bestehende API-Namenskonvention zu prüfen.
 
 ### 3.1.1 Endpunkte
 

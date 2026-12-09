@@ -14,7 +14,7 @@ minFactory ist eine gemeinsame Webplattform für eigenständige minApps (minTool
 
 Diese arc42 ist die übergreifende technische Architekturdokumentation der minFactory-Plattform. Sie definiert die verbindlichen gemeinsamen Architekturgrundlagen, Konventionen und Verträge für alle minApps. Die jeweilige minApp-arc42 dokumentiert ausschließlich domänenspezifische Architektur, zusätzliche technische Anforderungen und begründete, abgestimmte Ausnahmen. Gemeinsame Vorgaben werden referenziert statt wiederholt. Ausnahmen von verbindlichen Plattformverträgen müssen zusätzlich auf Plattformebene abgestimmt und dokumentiert werden.
 
-Die [Plattform-SRS](../../business/minfactory/README.md) bestimmt die gemeinsamen fachlichen Anforderungen; die jeweilige minApp-SRS definiert die produktspezifischen Anforderungen. [minDesign](../../design/README.md) bestimmt die verabschiedeten UI-Vorgaben. Der Produktivcode beschreibt den Ist-Zustand, nicht den verbindlichen Soll-Zustand.
+Die [Plattform-SRS](../../business/minfactory/README.md) bestimmt die gemeinsamen fachlichen Anforderungen; die jeweilige minApp-SRS definiert die produktspezifischen Anforderungen. [minDesign](../../design/README.md) bestimmt die verabschiedeten UI-Vorgaben.
 
 ## 1.2 Architekturtreibende Anforderungen
 

@@ -35,7 +35,6 @@ Technische Begriffe im Kontext von minFactory. Fachliche Begriffe stehen in der 
 | Idempotency | Wiederholung einer Operation erzeugt keine zusätzlichen unbeabsichtigten fachlichen Effekte. |
 | In-Memory Repository | Eigenständiger flüchtiger Datenspeicher mit synchronen Zugriffsmethoden. |
 | Invariant | Fachliche Bedingung, die an maßgeblichen Konsistenzgrenzen eingehalten werden muss. |
-| Ist-Zustand | Tatsächlich implementierter Zustand; der Produktivcode dient als Nachweis. |
 | Mapper | Baustein zur Konvertierung zwischen getrennten Modelltypen nach Quellmodell und Verantwortung. |
 | Migration | Versionierte, explizite Änderung des Datenbankschemas oder vorhandener Daten. |
 | Mock | Test-Double zur kontrollierten Nachbildung einer Abhängigkeit. |
@@ -59,7 +58,7 @@ Technische Begriffe im Kontext von minFactory. Fachliche Begriffe stehen in der 
 | Signal Forms | Native Angular-Formulararchitektur auf Signal-Basis; Standard für neue fachliche Formulare. |
 | Single Instance | Genau eine gleichzeitig aktive Backend-Instanz. |
 | Snapshot | Vollständiger, für den jeweiligen Empfänger zulässiger Zustand einer Ressource. |
-| Soll-Zustand | Abgestimmte fachliche bzw. technische Zielbeschreibung unabhängig vom Implementierungsstand. |
+| Soll-Zustand | Abgestimmte fachliche bzw. technische Zielbeschreibung. |
 | SPA (Single Page Application) | Statisch bereitgestellte Angular-Anwendung mit clientseitigem Rendering und Routing. |
 | Technical Debt | Bewusst akzeptierte technisch nachteilige Lösung mit konkretem möglichem späterem Verbesserungsnutzen. |
 | Timeout | Festgelegte Wartezeitgrenze für eine Kommunikationsoperation; kein Beleg für fehlgeschlagene Mutation. |

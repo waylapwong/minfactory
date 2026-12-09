@@ -8,7 +8,7 @@
 
 ## 4.1 Fachliche Prüffälle
 
-Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie sind keine Aussage über bereits ausgeführte oder bestandene Tests.
+Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md).
 
 | ID | Anforderungen                     | Prüfung und erwartetes Ergebnis                                                                                                                                                      |
 | --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

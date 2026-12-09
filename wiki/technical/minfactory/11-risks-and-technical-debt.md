@@ -12,7 +12,7 @@ Dauerhaft relevante Risiken und bewusst akzeptierte technische Schulden mit stab
 
 Technische Schulden sind bewusst gewählte oder beibehaltene technisch nachteilige Lösungen, deren spätere Verbesserung konkreten Nutzen verspricht. Gegenmaßnahmen nach Sicherheit, Datenintegrität, Fachlichkeit und Qualitätszielen priorisieren; Planung über Issues und Milestones. Bei Architekturänderungen, neuen Erkenntnissen oder Störungen aktualisieren. Beseitigte Risiken und Schulden entfernen, IDs nicht wiederverwenden; Git bewahrt die Historie.
 
-Temporäre Soll-Ist-Abweichungen separat behandeln: geplante Maßnahmen Issues zuordnen, ungeplante Abweichungen zur Abstimmung vorlegen. Keine Umsetzungslisten in der arc42. MinApp-spezifische Risiken in deren arc42 dokumentieren, plattformweite Abhängigkeiten verlinken. Nicht verifizierte Betriebsparameter und offene Datenschutzanforderungen separat prüfen und abstimmen.
+Keine Umsetzungslisten in der arc42. MinApp-spezifische Risiken in deren arc42 dokumentieren, plattformweite Abhängigkeiten verlinken. Nicht verifizierte Betriebsparameter und offene Datenschutzanforderungen separat prüfen und abstimmen.
 
 ## 11.2 Architekturrisiken
 

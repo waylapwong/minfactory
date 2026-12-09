@@ -11,7 +11,7 @@
 
 minSplit verwaltet gemeinsame Euro-Ausgaben einer Gruppe und verteilt den verrechenbaren Anteil der gültigen Ausgaben ohne individuelle Beteiligungen oder Gewichtungen gleichmäßig. Nicht gleichmäßig teilbare Rest-Cent verbleiben beim jeweiligen Zahler. Beim unwiderruflichen Start der Abrechnung erstellt minSplit einen festen Zahlungsplan. Ausgleichszahlungen werden außerhalb von minSplit tatsächlich ausgeführt und anschließend innerhalb der Gruppe einzeln als erledigt markiert. minSplit überweist kein Geld.
 
-Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie trifft keine Aussage über den vollständigen Lieferumfang einer einzelnen Version oder den aktuellen Implementierungsstand. Der dokumentierte fachliche Geltungsbereich ist v1.0.0. Beträge werden fachlich in ganzen Cent betrachtet und in Euro angezeigt. Maßgeblich sind [Kapitel 3](03-specific-requirements.md) und die [Referenzen](02-references.md).
+Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Der dokumentierte fachliche Geltungsbereich ist v1.0.0. Beträge werden fachlich in ganzen Cent betrachtet und in Euro angezeigt. Maßgeblich sind [Kapitel 3](03-specific-requirements.md) und die [Referenzen](02-references.md).
 
 ## 1.2 Zielgruppen
 
