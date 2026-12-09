@@ -268,23 +268,23 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 ### 5.3.3 Empfänger-Ansicht
 
 - Anonymous Freigabelink, keine Anmeldung. Vor 1.12. des **ausgewählten Jahres** bei `PUBLISHED` nur Titel und Countdown; bei `ARCHIVED` stets das Raster mit lesbaren `OPENED`-Türchen.
-- Kalenderüberblick enthält Status und Version, **keine Inhalte**. Geöffnete Türchen erhalten grüne, freigegebene ungeöffnete Türchen blaue und gesperrte Türchen gelbe Flächen und Status-Icons; eine gemeinsame Legende erklärt die Icons. `EMPTY` und `FILLED` sind vor dem Öffnen visuell sowie über zugängliche Beschriftungen nicht unterscheidbar. Zeitlich freigegebene leere Türchen zeigen beim Öffnen eine neutrale Rückmeldung.
-- Während des 1.–24. Dezembers im Kalenderjahr wird bei `PUBLISHED` das heutige Türchen zusätzlich mit blauem Rahmen hervorgehoben und das aktuelle Datum unter dem Titel angezeigt; die Statusfläche bleibt dabei erhalten und weder Status noch Öffnungslogik ändern sich. Türchen außerhalb ihres Freigabetags und bei `ARCHIVED` sind gesperrt und optisch zurückgenommen.
-- Nach erfolgreichem Erstöffnungs-`PUT` (nur `firstOpened: true`) kurze dezente Animation und Inhaltsdialog. Geöffnetes Türchen wiederansehen immer mit **GET ohne Animation**; der Dialog zeigt „Türchen N“, Klartext ohne eingabefeldähnlichen Rahmen und eine bestehende Schließen-Aktion, ohne Vor/Zurück-Navigation oder Fortschrittsanzeige. Eine gespeicherte Reaktion erscheint wie in der Erstellersicht oben links auf dem Türchen. Die fünf kompakten Reaktionsbuttons mit Auswahlzustand bleiben erhalten; Setzen, Ändern und Entfernen sind in `PUBLISHED` möglich, in `ARCHIVED` bleibt die Reaktion nur lesbar.
+- Kalenderüberblick enthält Status und Version, **keine Inhalte**. Die UI leitet die fachlichen Türchenzustände für die Darstellung gemäß [MINADVENT-REQ-004 und MINADVENT-REQ-048](../../business/minadvent/03-specific-requirements.md) ab; die Gestaltung folgt [minDesign](../../design/README.md). `EMPTY` und `FILLED` sind vor dem Öffnen visuell sowie über zugängliche Beschriftungen nicht unterscheidbar. Zeitlich freigegebene leere Türchen zeigen beim Öffnen eine neutrale Rückmeldung.
+- Während des 1.–24. Dezembers im Kalenderjahr wird bei `PUBLISHED` das heutige Türchen gemäß MINADVENT-REQ-049 hervorgehoben und das aktuelle Datum unter dem Titel angezeigt; die Statusfläche bleibt dabei erhalten und weder Status noch Öffnungslogik ändern sich. Türchen außerhalb ihres Freigabetags und bei `ARCHIVED` sind gesperrt und optisch zurückgenommen.
+- Nach erfolgreichem Erstöffnungs-`PUT` steuert `firstOpened: true` die erstmalige Öffnungsanimation gemäß SRS; erneutes Ansehen erfolgt mit GET ohne Animation. Der Inhaltsdialog erhält Klartext und den aktuellen Reaktionszustand. Setzen, Ändern und Entfernen sind in `PUBLISHED` möglich, in `ARCHIVED` bleibt die Reaktion nur lesbar. Gestaltung und Interaktion gemäß [minAdvent-SRS](../../business/minadvent/03-specific-requirements.md) und minDesign.
 - Bei `409 VERSION_CONFLICT` zeigt UI Hinweis und lädt **erst nach ausdrücklicher Bestätigung** den Überblick neu. Tür inzwischen OPENED → GET; weiter FILLED → erneuter Klick erforderlich; kein stiller PUT-Retry. Trifft GET zwischenzeitlich auf wieder geschlossenes Türchen, keine alten Inhalte zeigen, Übersicht nach bestätigter Aktualisierung neu laden.
 - Nach verlorener Öffnungsantwort oder Netzwerkausfall Zustand zunächst durch Übersicht feststellen; keine blinden Wiederholungen. `409`-Fehlercodes differenzieren fachliche Meldungen. Ungültige Links zeigen nur neutrale Nichtverfügbarkeit.
 
 ### 5.3.4 Technische Zustandsführung
 
-Signals für kalenderlokalen Snapshot (`version`, `status`, `published`, Türenstatus) und Lade-/Fehlerzustände; Signal Forms für Entwürfe und Validierung. Aus OpenAPI generierte Services liefern bestehende RxJS Observables, bei Bedarf an der Konsumstelle in Signals umwandeln. Nach **jeder** bestätigten Mutation lokale globale Version aus Response übernehmen, nicht clientseitig schätzen; weder NgRx noch automatisches Polling oder automatische Netzwerk-Retries.
+Signals für kalenderlokalen Snapshot (`version`, `status`, `published`, Türenstatus) und Lade-/Fehlerzustände; Signal Forms für Entwürfe und Validierung. REST-Zugriffe und Zustandsführung folgen den [Plattformkonzepten](../minfactory/08-crosscutting-concepts.md). Nach **jeder** bestätigten Mutation lokale globale Version aus Response übernehmen, nicht clientseitig schätzen; weder NgRx noch automatisches Polling oder automatische Netzwerk-Retries.
 
 Bei Ersteller-409 lokale Entwürfe und Fokus erhalten, Dialog zur explizit bestätigten Aktualisierung/Verwerfung; nach Reload gegebenenfalls den Schreibschutz für `ARCHIVED` darstellen. Normale Aktionen haben Loading, Success, Error und Empty States. Im Layout berücksichtigen, dass ein veröffentlichter Kalender parallel vom Empfänger geändert werden kann.
 
 ### 5.3.5 Client-Generierung
 
-Backend-Dekoratoren bilden sämtliche DTOs, Auth-Schemata und Fehlerresponses in Swagger/OpenAPI ab (`server/src/main.ts` exponiert `/openapi-json`). Aktualisiertes JSON in `client/openapi.json` übernehmen und **`npm --prefix client run api`** ausführen; Dateien in `client/src/app/core/generated/` niemals manuell ändern. Diese Dokumentation erstellt keine Clients.
+Für die Client-Generierung gilt der gemeinsame OpenAPI-Vertrag gemäß [Plattformkapitel 8](../minfactory/08-crosscutting-concepts.md).
 
-Der API-Wechsel von `CLOSED`/`CALENDAR_CLOSED` zu `ARCHIVED`/`CALENDAR_ARCHIVED` ist nicht rückwärtskompatibel. Backend und Frontend müssen mit dem aktualisierten OpenAPI-Client koordiniert ausgeliefert werden; gemischte Versionen dürfen nicht als kompatibel vorausgesetzt werden.
+Die Umstellung von `CLOSED`/`CALENDAR_CLOSED` auf `ARCHIVED`/`CALENDAR_ARCHIVED` ist eine Vertragsänderung. Die Git-SHA-Kompatibilitätsprüfung gemäß MINFACTORY-ADR-020 gilt.
 
 ## 5.4 Fachliche Bausteine im Überblick
 

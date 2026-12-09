@@ -184,7 +184,7 @@ Exakte User-FK-Spalte, konkrete MariaDB-Kollation und vorhandenes Migrationen-De
 
 ### 5.3.1 Architektur
 
-Eigenständiges, lazy geladenes `client/src/app/features/minsplit/` mit Standalone-Pages, Feature-Services, `signal`/`computed` für Gruppen- und Zahlungsstände, Signal Forms für Ersteller-/Ausgaben-/Umbuchungsdialoge. Bestehende Shared-Dialogkomponente, TailwindCSS und vorhandene Layout-/Auth-Patterns verwenden; kein NgRx oder eigener globaler Store. Datenzugriff über aus NestJS-OpenAPI generierten Angular-Client; Observables an Verbrauchsstelle in Signals/Zustand überführen. Ersteller-Routen sind geschützt, öffentliche `/shared/:token`-Route nicht.
+Das minSplit-Feature folgt der [Plattform-Bausteinsicht](../minfactory/05-building-block-view.md) und den [Frontend-Konzepten](../minfactory/08-crosscutting-concepts.md). Feature-Services halten Gruppen- und Zahlungsstände; Ersteller-, Ausgaben- und Umbuchungsdialoge verwenden Signal Forms. Ersteller-Routen sind geschützt, öffentliche `/shared/:token`-Route nicht.
 
 ### 5.3.2 Ansichten
 
@@ -210,7 +210,7 @@ Bei 409 aktuelle Daten **nicht automatisch über ungespeicherte Formulare legen*
 
 ### 5.3.4 Validierung/Barrierefreiheit
 
-Signal Forms mit Trim, Eindeutigkeit aktiver und entfernter Namensreserve (letztlich serverseitig maßgeblich), 20 Zeichen und Betrag in Euro mit maximal zwei Nachkommastellen. Client konvertiert Dezimalstring **ohne Float-Rundung** in Integer-Cent. Loading, Empty, Error und Success States. Mobile-first, Tastaturbedienung, semantische Beschriftung und WCAG 2.2 AA: Diagramme ergänzend mit Text-Salden/-Status darstellen, links/rechts nicht nur durch Farbe unterscheiden, `prefers-reduced-motion` beachten. Öffentliche Ansicht darf keinen globalen Auth-Guard voraussetzen.
+Signal Forms mit Trim, Eindeutigkeit aktiver und entfernter Namensreserve (letztlich serverseitig maßgeblich), 20 Zeichen und Betrag in Euro mit maximal zwei Nachkommastellen. Client konvertiert Dezimalstring **ohne Float-Rundung** in Integer-Cent. Gemeinsame UI- und Barrierefreiheitsvorgaben gemäß [minDesign](../../design/README.md) und Plattform-SRS. Diagramme stellen Salden und Zahlungsstatus zusätzlich textuell bereit; die fachliche Darstellung folgt der [minSplit-SRS](../../business/minsplit/03-specific-requirements.md). Öffentliche Ansicht darf keinen globalen Auth-Guard voraussetzen.
 
 ## 5.4 Fachliche Bausteine im Überblick
 

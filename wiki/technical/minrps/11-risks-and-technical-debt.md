@@ -50,6 +50,6 @@ Die Ticketzuordnung ist eine technische Orientierung, keine Aussage, dass alle t
 | Unbekannter REST-Ausgang trotz manuellem Refresh                                         | In-flight Backend-Operation kann noch abschließen; erneute serverseitige Integritätsprüfung, keine Erfolgsvortäuschung       |
 | Ergebnisdauer und Disconnect-Erkennung abhängig von Transport                            | Server bestimmt Ergebnisphase; Cleanup bei erkanntem Disconnect, nicht garantiert zum physikalischen Verbindungsverlust      |
 | Browser-Navigationsschutz                                                                | Browserabhängige beforeunload-Einschränkungen, keine garantierte Abfrage bei jedem Prozessabbruch                            |
-| Getrenntes Frontend-/Backend-Deployment                                                  | Kompatible Rollout-Reihenfolge bei Vertragsänderungen prüfen; bestehende Clients dürfen keine unzulässigen Aktionen bewirken |
+| Getrenntes Frontend-/Backend-Deployment                                                  | Paralleles Deployment gemäß MINFACTORY-ADR-019; Git-SHA-Prüfung gemäß MINFACTORY-ADR-020 verhindert inkompatible Mutationen, bei Abweichung manuelles Neuladen und gegebenenfalls Fix Forward |
 
 Single Instance, flüchtiger Match-Zustand und Unit-Test-Strategie sind bewusste Architekturentscheidungen, nicht pauschal technische Schulden. Die dargestellten Risiken sind statisch identifiziert; es wurden keine Produktionsdaten, Laufzeit-, Last- oder Integrationstests für die Zielarchitektur geprüft.

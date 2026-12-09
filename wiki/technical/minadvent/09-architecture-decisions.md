@@ -140,6 +140,6 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 - [REST-API und Fehlervertrag](05-building-block-view.md)
 - [Angular-Frontend](05-building-block-view.md)
 - [Sicherheit und Datenschutz](08-crosscutting-concepts.md)
-- [Teststrategie und Architektur-Review](08-crosscutting-concepts.md)
+- [Querschnittliche Konzepte](08-crosscutting-concepts.md)
 
 Die konkreten Bezeichner im technischen Entwurf sind Vorschläge, keine zwingend vorgegebenen Klassennamen.

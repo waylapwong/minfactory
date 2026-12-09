@@ -69,7 +69,7 @@ Plattformweite Schutzmechanismen nutzen, keine minRPS-spezifischen Rate-Limits d
 
 ## 8.5 Teststrategie
 
-Ausschließlich automatisierte Unit-Tests mit vorhandenen Vitest-/Angular-TestBed- bzw. NestJS-TestingModule-Konventionen und zentralen Mocks. Keine zusätzliche Integrations-, API- oder E2E-Testinfrastruktur. Getrennte Socket-Vertragstypen mit isolierten Tests anhand konsistenter Fixtures an den Mapper-/Adapter-Grenzen prüfen; der Backend-Vertrag ist maßgeblich. Solche Tests beweisen keine vollständige Transportkompatibilität.
+Es gilt die gemeinsame [Teststrategie](../minfactory/10-quality-requirements.md) gemäß MINFACTORY-ADR-022. Getrennte Socket-Vertragstypen mit isolierten Tests anhand konsistenter Fixtures an den Mapper-/Adapter-Grenzen prüfen; der Backend-Vertrag ist maßgeblich. Solche Tests beweisen keine vollständige Transportkompatibilität.
 
 Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requirements.md).
 
