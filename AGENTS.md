@@ -22,7 +22,7 @@ Senior Fullstack Developer.
 ## Grundregeln
 
 - Vor Änderungen den relevanten aktuellen Code prüfen.
-- Bestehende Projektstruktur, Naming Conventions und Patterns fortführen.
+- Bestehende Projektstruktur, Naming Conventions und Patterns fortführen, soweit sie der abgestimmten Zielarchitektur entsprechen.
 - Einfache, lesbare und wartbare Lösungen bevorzugen.
 - Kein Overengineering.
 - Keine neuen Patterns oder Abstraktionen ohne klaren Mehrwert.
@@ -34,15 +34,15 @@ Senior Fullstack Developer.
 
 ## Architektur
 
-- Bestehende Clean Architecture und Feature-Isolation beibehalten.
+- Die verbindliche [minFactory-Zielarchitektur](wiki/technical/minfactory/README.md) anwenden: Drei-Schichten-Architektur (Presentation, Application, Data) mit frameworkunabhängigen Domain Models und Feature-Isolation.
 - Bestehende Verantwortlichkeiten und Abhängigkeitsgrenzen respektieren.
-- Domain Objects bestehen aus Aggregate Roots und Value Objects.
+- Aggregate Roots und Value Objects entsprechend fachlicher Komplexität einsetzen; keine künstlichen Domain-Abstraktionen.
 - Fachliche Regeln, Invarianten und Zustandsübergänge möglichst in Domain Objects kapseln.
 - Domain Objects dürfen keine Abhängigkeiten zu Angular, NestJS, HTTP, Socket.IO oder Persistenztechnologien besitzen.
 - Controller und Gateways sind Transportadapter und enthalten keine unnötige Business-Logik.
 - Services orchestrieren Anwendungsfälle und koordinieren Domain Objects und Repositories.
-- Repositories kapseln externe Systeme und Datenzugriffe.
-- Komponenten verantworten Darstellung und Benutzerinteraktion.
+- Repositories kapseln externe Datenquellen und eigenständige In-Memory-Datenbestände; lokale Zugriffe synchron, externe asynchron. Keine reaktive Zustandsführung oder Orchestrierung in Repositories.
+- Pages koordinieren Darstellung, Benutzerinteraktionen und Service-Aufrufe; untergeordnete Components sind Presentational Components mit Inputs und Outputs sowie gegebenenfalls temporärem technischem UI-Zustand. Kein direkter Presentation-Zugriff auf Repositories.
 - Keine Business-Logik oder Mapping-Logik zwischen mehreren Schichten duplizieren.
 - Neue Abstraktionen nur einführen, wenn sie eine tatsächlich benötigte Verantwortung trennen.
 - Cross-Feature-Abhängigkeiten vermeiden, sofern keine fachliche Notwendigkeit besteht.
@@ -60,7 +60,7 @@ Senior Fullstack Developer.
 - Nur tatsächlich benötigte Mapper anlegen.
 - Triviale Durchreichungen nicht unnötig abstrahieren.
 - Mapping-Logik nicht in Controllern, Services, Repositories oder Angular-Komponenten duplizieren.
-- Bestehende Clean-Architecture-, Feature- und Repository-Grenzen wahren.
+- Schichten-, Feature- und Repository-Grenzen gemäß Plattform-arc42 wahren.
 - Diese Richtungsregel gilt für NestJS und analog für Angular-Modellgrenzen.
 - Ohne Persistenz-Entities keinen künstlichen Entity-Layer oder EntityMapper im Frontend anlegen.
 
@@ -141,21 +141,21 @@ Senior Fullstack Developer.
 - Sichtbarkeit und Veränderbarkeit möglichst restriktiv halten.
 - Bestehende Typen, Enums und Utilities wiederverwenden, statt parallele Definitionen anzulegen.
 - Keine unnötigen Wrapper, Helper, Interfaces oder zusätzlichen Services erstellen.
-- Bestehende Fehlerbehandlung und Logging-Konventionen fortführen.
+- Fehlerbehandlung und Logging gemäß Plattform-arc42 umsetzen.
 - Fehler nicht ohne fachliche Begründung unterdrücken.
 
 ## Frontend
 
 - Angular Standalone Components verwenden.
-- Bestehende Feature-Struktur mit Pages, Components, Services, Repositories, Models, Mappern und Mocks fortführen.
+- Feature-Struktur mit Pages, Components, Services, Repositories, Models, Mappern und Mocks gemäß [Plattform-Bausteinsicht](wiki/technical/minfactory/05-building-block-view.md) verwenden; nur benötigte Bausteine anlegen.
 - Angular Signals für lokalen und geteilten Anwendungszustand bevorzugen.
 - Veränderbaren Feature-State möglichst in Services kapseln.
 - Interne WritableSignals und öffentliche readonly Signals beziehungsweise computed Signals verwenden, wenn dadurch Zustandsänderungen kontrolliert werden können.
 - Abgeleitete Werte über `computed()` statt über redundanten veränderbaren State bereitstellen.
-- Bei generierten OpenAPI-Services RxJS Observables verwenden und sie bei Bedarf an der Verbrauchsstelle in Signals umwandeln.
-- API-Zugriffe über bestehende Repositories kapseln.
-- Angular-Komponenten sollen keine generierten API-Services direkt verwenden, wenn ein passendes Feature-Repository existiert.
-- Für Formulare die bestehenden Angular-Reactive-Forms-Patterns fortführen.
+- Einmalige generierte REST-Observables mit `firstValueFrom` und `async/await` verarbeiten; kontinuierliche Datenströme mit RxJS. Anwendungszustand in Services über Signals bereitstellen.
+- API-Zugriffe ausschließlich über Repositories kapseln.
+- Pages und Components greifen nicht direkt auf generierte API-Services oder Repositories zu.
+- Native Angular Signal Forms für neue fachliche Formulare verwenden. Bestehende Reactive Forms und betroffene minDesign-Komponenten schrittweise migrieren.
 - Feature-Pages nach bestehenden Routing-Patterns lazy laden.
 - Bei laufenden Spielen oder schützenswerten Zuständen vorhandene CanDeactivate-Patterns berücksichtigen.
 - Feature-Root-Components mit separaten HTML-Templates und Router-Outlets entsprechend bestehenden Patterns umsetzen.
@@ -182,9 +182,9 @@ Senior Fullstack Developer.
 ## Backend
 
 - NestJS mit Constructor Injection verwenden.
-- Bestehende Module-, Controller-, Service-, Repository-, DTO- und Entity-Patterns fortführen.
+- Module-, Controller-, Service-, Repository-, DTO- und Entity-Patterns gemäß Plattform-Bausteinsicht verwenden.
 - Feature-spezifische Provider im zuständigen NestJS-Modul registrieren.
-- REST APIs, Socket.IO und Swagger/OpenAPI konsistent mit dem bestehenden Code verwenden.
+- REST APIs, Socket.IO und Swagger/OpenAPI gemäß den [Plattformverträgen](wiki/technical/minfactory/08-crosscutting-concepts.md) verwenden.
 - Controller und Gateways möglichst schlank halten.
 - Fachliche Validierung und Zustandsübergänge nicht unnötig in Transportadapter verlagern.
 - DTO-Validierung und bestehende Fehlerkonventionen verwenden.
@@ -211,7 +211,7 @@ Senior Fullstack Developer.
 - Socket-Event-Handler nicht mehrfach registrieren.
 - Beim Disconnect beziehungsweise Destroy registrierte Event-Handler zuverlässig entfernen.
 - Für die Registrierung und Entfernung dieselben Handler-Referenzen verwenden.
-- Socket-Verbindungen und Listener entsprechend dem Lifecycle der betreffenden Features verwalten.
+- Socket-Verbindungen und Listener entsprechend dem Lifecycle der betreffenden Features verwalten. Automatische Wiederverbindung deaktivieren; Wiederverbindung ausschließlich ausdrücklich auslösen. Keine automatische Wiederholung fehlgeschlagener Lese- oder Schreiboperationen; reguläre Echtzeitupdates bleiben zulässig.
 - Clientseitig übermittelte Spieleridentitäten nicht ungeprüft vertrauen.
 - Spieleridentitäten serverseitig gegen die authentifizierte Socket-Identität prüfen.
 - Multiplayer-Zustandsänderungen serverseitig validieren.
@@ -248,7 +248,7 @@ Senior Fullstack Developer.
 - Bei Socket-Logik Registrierung, Deregistrierung und wiederholte Lifecycle-Aufrufe berücksichtigen.
 - Zufalls- oder zeitabhängiges Verhalten für deterministische Tests kontrollieren.
 - Flaky Tests und unnötige Abhängigkeiten von Ausführungsreihenfolgen vermeiden.
-- Unit-Tests als Standard bevorzugen. Zusätzliche API-, Integrations-, Regressions- oder E2E-Tests nur bei ausdrücklicher Anforderung oder wenn ein relevantes Risiko mit Unit-Tests nicht ausreichend abgedeckt werden kann; die Ausnahme begründen.
+- Automatisiert ausschließlich Unit-Tests gemäß [Plattform-Teststrategie](wiki/technical/minfactory/08-crosscutting-concepts.md) vorsehen. Relevante bausteinübergreifende Szenarien gezielt manuell prüfen; weitere automatisierte Testarten nur nach gesonderter Architekturentscheidung.
 - Für Datenbankmigrationen standardmäßig keine separaten Unit-Tests ergänzen; bei begründetem Bedarf außerhalb des Migrationsverzeichnisses testen. Keine `*.spec.ts`-Dateien im Migrationsverzeichnis ablegen.
 
 ### Verifikation
