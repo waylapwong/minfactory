@@ -20,13 +20,13 @@ Die [Plattform-SRS](../../business/minfactory/README.md) bestimmt die gemeinsame
 
 | Fachlicher Treiber | Architekturantwort |
 | --- | --- |
-| Eigenständige minApps und gemeinsamer Katalog (MINFACTORY-REQ-001, -004, -017 bis -019, -063 bis -070) | Feature-Isolation, gemeinsame Registrierung und Routing |
-| Browserzugang ohne Installation, keine Drittanbieter-API (MINFACTORY-REQ-003, -005) | Responsive SPA und interne Backend-Verträge |
-| Plattformrollen, ressourcenbezogener Zugriff und Freigabelinks (MINFACTORY-REQ-008 bis -016) | Zentrale Authentication und Authorization, minApp-spezifische Identitäten und Berechtigungen |
+| Eigenständige minApps und gemeinsamer Katalog (MINFACTORY-REQ-001, MINFACTORY-REQ-004, MINFACTORY-REQ-017 bis MINFACTORY-REQ-019, MINFACTORY-REQ-063 bis MINFACTORY-REQ-070) | Feature-Isolation, gemeinsame Registrierung und Routing |
+| Browserzugang ohne Installation, keine Drittanbieter-API (MINFACTORY-REQ-003, MINFACTORY-REQ-005) | Responsive SPA und interne Backend-Verträge |
+| Plattformrollen, ressourcenbezogener Zugriff und Freigabelinks (MINFACTORY-REQ-008 bis MINFACTORY-REQ-016) | Zentrale Authentication und Authorization, minApp-spezifische Identitäten und Berechtigungen |
 | Accountlebenszyklus (SRS Kapitel 3.4 bis 3.8) | Getrennte Firebase- und interne Accountidentität; koordinierte systemübergreifende Löschung |
-| Konfliktanfällige gemeinsame Ressourcen (MINFACTORY-REQ-076 bis -081) | Serverseitige Autorität, atomare Mutationen, Versionsprüfung und manuelle Zustandsklärung |
+| Konfliktanfällige gemeinsame Ressourcen (MINFACTORY-REQ-076 bis MINFACTORY-REQ-081) | Serverseitige Autorität, atomare Mutationen, Versionsprüfung und manuelle Zustandsklärung |
 | Echtzeitbedarf einzelner minGames (jeweilige minApp-SRS) | Socket.IO, autoritative Zustände und empfängerbezogene Snapshots |
-| Bedienbarkeit, Zuverlässigkeit und Erweiterbarkeit (MINFACTORY-REQ-082 bis -091) | Gemeinsames minDesign, bedarfsgerechte Initialisierung und prüfbare Architekturgrenzen |
+| Bedienbarkeit, Zuverlässigkeit und Erweiterbarkeit (MINFACTORY-REQ-082 bis MINFACTORY-REQ-091) | Gemeinsames minDesign, bedarfsgerechte Initialisierung und prüfbare Architekturgrenzen |
 
 Die vollständigen Anforderungen stehen in der [Plattform-SRS](../../business/minfactory/03-specific-requirements.md) und den jeweiligen minApp-SRS. Die Übersicht begründet Architekturentscheidungen, ohne neue fachliche Anforderungen einzuführen.
 

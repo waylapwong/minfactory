@@ -8,7 +8,7 @@
 
 ## 10.1 Qualitätsziele und Prüfstrategie
 
-Die [Plattform-SRS](../../business/minfactory/03-specific-requirements.md) (MINFACTORY-REQ-074 bis -091) und die Prioritäten aus [Kapitel 1](01-introduction-and-goals.md) bestimmen die Qualitätsziele. Wartbarkeit hat Vorrang vor Erweiterbarkeit, Zuverlässigkeit und Performance in dieser Reihenfolge, ohne verbindliche fachliche oder Sicherheitsanforderungen aufzuheben. Keine zusätzlichen quantitativen Performance-, Coverage- oder Verfügbarkeitsvorgaben. Performance qualitativ bewerten und bei belegten Engpässen oder konkretem Bedarf messen und optimieren; keine vorsorglichen Caches oder Infrastruktur. MinApps dürfen bei fachlichem Bedarf zusätzliche oder strengere Anforderungen definieren, ohne gemeinsame Vorgaben aufzuheben.
+Die [Plattform-SRS](../../business/minfactory/03-specific-requirements.md) (MINFACTORY-REQ-074 bis MINFACTORY-REQ-091) und die Prioritäten aus [Kapitel 1](01-introduction-and-goals.md) bestimmen die Qualitätsziele. Wartbarkeit hat Vorrang vor Erweiterbarkeit, Zuverlässigkeit und Performance in dieser Reihenfolge, ohne verbindliche fachliche oder Sicherheitsanforderungen aufzuheben. Keine zusätzlichen quantitativen Performance-, Coverage- oder Verfügbarkeitsvorgaben. Performance qualitativ bewerten und bei belegten Engpässen oder konkretem Bedarf messen und optimieren; keine vorsorglichen Caches oder Infrastruktur. MinApps dürfen bei fachlichem Bedarf zusätzliche oder strengere Anforderungen definieren, ohne gemeinsame Vorgaben aufzuheben.
 
 ## 10.2 Qualitätsszenarien
 

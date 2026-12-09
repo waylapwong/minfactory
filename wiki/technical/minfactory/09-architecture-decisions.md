@@ -143,7 +143,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 **Begründung:** Einfache sequenzielle Löschung ohne Wiederaufnahme gefährdet fachliche Vollständigkeit; allgemeines Saga-Framework unnötig.
 
-**Konsequenzen:** Teilausfälle müssen sicher fortsetzbar sein; Erfolg erst bei vollständigem fachlichem Abschluss (MINFACTORY-REQ-054 bis -062).
+**Konsequenzen:** Teilausfälle müssen sicher fortsetzbar sein; Erfolg erst bei vollständigem fachlichem Abschluss (MINFACTORY-REQ-054 bis MINFACTORY-REQ-062).
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
