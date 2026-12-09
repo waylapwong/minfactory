@@ -14,9 +14,9 @@ sequenceDiagram
     participant A as Shared API
     participant D as MySQL
     U->>A: PUT shared/{token}/doors/24 (expectedVersion=8)
-    A->>D: BEGIN; Kalenderzeile sperren
+    A->>D: BEGIN und Kalenderzeile sperren
     A->>D: Status PUBLISHED, Token, Version, FILLED + Datum prüfen
-    A->>D: OPENED setzen; calendar.version=9
+    A->>D: OPENED setzen und calendar.version=9
     D-->>A: COMMIT
     A-->>U: 200, firstOpened=true, version=9, text
 ```

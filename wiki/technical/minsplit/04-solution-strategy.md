@@ -62,3 +62,5 @@ Jede erfolgreiche fachliche Änderung erzeugt ein oder mehrere **append-only** E
 ### 4.1.6 Nebenläufigkeit und Betrieb
 
 Keine WebSockets, kein Background-Recompute. Eigene Aktionen aktualisieren Client-State aus Serverantwort oder Refresh; fremde erst bei Neuladen. Fehler und Netzwerkunterbrechungen dürfen weder als Erfolg gelten noch automatisch doppelt schreiben. Vor manuellem Reload mit ungespeicherten Formulardaten Bestätigung verlangen.
+
+Die architekturrelevanten Gruppenabläufe sind in der [Laufzeitsicht](06-runtime-view.md) visualisiert.

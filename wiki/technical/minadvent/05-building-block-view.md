@@ -17,6 +17,9 @@
   - [5.3.3 Empfänger-Ansicht](#533-empfänger-ansicht)
   - [5.3.4 Technische Zustandsführung](#534-technische-zustandsführung)
   - [5.3.5 Client-Generierung](#535-client-generierung)
+- [5.4 Fachliche Bausteine im Überblick](#54-fachliche-bausteine-im-überblick)
+  - [5.4.1 Frontend](#541-frontend)
+  - [5.4.2 Backend](#542-backend)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
 
@@ -282,3 +285,45 @@ Bei Ersteller-409 lokale Entwürfe und Fokus erhalten, Dialog zur explizit best�
 Backend-Dekoratoren bilden sämtliche DTOs, Auth-Schemata und Fehlerresponses in Swagger/OpenAPI ab (`server/src/main.ts` exponiert `/openapi-json`). Aktualisiertes JSON in `client/openapi.json` übernehmen und **`npm --prefix client run api`** ausführen; Dateien in `client/src/app/core/generated/` niemals manuell ändern. Diese Dokumentation erstellt keine Clients.
 
 Der API-Wechsel von `CLOSED`/`CALENDAR_CLOSED` zu `ARCHIVED`/`CALENDAR_ARCHIVED` ist nicht rückwärtskompatibel. Backend und Frontend müssen mit dem aktualisierten OpenAPI-Client koordiniert ausgeliefert werden; gemischte Versionen dürfen nicht als kompatibel vorausgesetzt werden.
+
+## 5.4 Fachliche Bausteine im Überblick
+
+Die folgende Whitebox konkretisiert die Feature-Ebene der [Plattform-Bausteinsicht](../minfactory/05-building-block-view.md). Die Bezeichnungen beschreiben logische Verantwortlichkeiten, keine zusätzlich vorgeschriebenen Klassen.
+
+### 5.4.1 Frontend
+
+```mermaid
+flowchart TD
+    E["Ersteller-Ansichten"] --> S["Feature-Services und Kalenderzustand"]
+    R["Empfänger-Ansicht"] --> S
+    S --> A["REST-Datenzugriff / Repository"]
+    A --> C["Generierter OpenAPI-Client"]
+```
+
+| Baustein | Verantwortung |
+| --- | --- |
+| Ersteller-Ansichten | Kalenderliste, Anlage, Editor und Freigabeverwaltung |
+| Empfänger-Ansicht | Linkgebundene Übersicht, Türchenöffnung, Inhaltsdialog und Reaktionen |
+| Feature-Services | Kalender-Snapshot, Version, Lade- und Fehlerzustände, Koordination bestätigter Aktionen |
+| REST-Datenzugriff | Kapselung der Ersteller- und Empfänger-Schnittstellen |
+
+### 5.4.2 Backend
+
+```mermaid
+flowchart TD
+    E["Geschützte Ersteller-Schnittstelle"] --> S["Kalender-Anwendungsfälle"]
+    R["Öffentliche Empfänger-Schnittstelle"] --> S
+    S --> D["Kalender-Aggregat mit 24 Türchen"]
+    S --> P["Persistenz-Repository"]
+    P --> DB[("Kalender- und Türchendaten")]
+```
+
+| Baustein | Verantwortung |
+| --- | --- |
+| Ersteller-Schnittstelle | Authentifizierte Kalenderverwaltung und Freigabe |
+| Empfänger-Schnittstelle | Tokengebundene Lese- und Öffnungsaktionen sowie Reaktionen |
+| Kalender-Anwendungsfälle | Eigentümer- und Tokenprüfung, Versionskontrolle, Transaktionskoordination |
+| Kalender-Aggregat | Kalenderstatus, Türchenzustände und fachliche Datumsregeln |
+| Persistenz-Repository | Laden und atomare Speicherung des Kalenderzustands |
+
+Die konkreten Schnittstellen, Datenmodelle und Frontend-Vorgaben stehen in den vorangehenden Abschnitten; offene technische Festlegungen bleiben unverändert.

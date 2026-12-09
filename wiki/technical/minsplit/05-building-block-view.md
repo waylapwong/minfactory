@@ -17,6 +17,9 @@
   - [5.3.2 Ansichten](#532-ansichten)
   - [5.3.3 Lokaler State und Konflikte](#533-lokaler-state-und-konflikte)
   - [5.3.4 Validierung/Barrierefreiheit](#534-validierungbarrierefreiheit)
+- [5.4 Fachliche Bausteine im Überblick](#54-fachliche-bausteine-im-überblick)
+  - [5.4.1 Frontend](#541-frontend)
+  - [5.4.2 Backend](#542-backend)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
 
@@ -208,3 +211,50 @@ Bei 409 aktuelle Daten **nicht automatisch über ungespeicherte Formulare legen*
 ### 5.3.4 Validierung/Barrierefreiheit
 
 Reactive Forms mit Trim, Eindeutigkeit aktiver und entfernter Namensreserve (letztlich serverseitig maßgeblich), 20 Zeichen und Betrag in Euro mit maximal zwei Nachkommastellen. Client konvertiert Dezimalstring **ohne Float-Rundung** in Integer-Cent. Loading, Empty, Error und Success States. Mobile-first, Tastaturbedienung, semantische Beschriftung und WCAG 2.2 AA: Diagramme ergänzend mit Text-Salden/-Status darstellen, links/rechts nicht nur durch Farbe unterscheiden, `prefers-reduced-motion` beachten. Öffentliche Ansicht darf keinen globalen Auth-Guard voraussetzen.
+
+## 5.4 Fachliche Bausteine im Überblick
+
+Die folgende Whitebox konkretisiert die Feature-Ebene der [Plattform-Bausteinsicht](../minfactory/05-building-block-view.md). Die Bezeichnungen beschreiben logische Verantwortlichkeiten, keine zusätzlich vorgeschriebenen Klassen.
+
+### 5.4.1 Frontend
+
+```mermaid
+flowchart TD
+    E["Ersteller-Ansichten und Einstellungen"] --> S["Feature-Services und Gruppenstate"]
+    G["Gruppenansichten"] --> S
+    S --> A["REST-Datenzugriff / Repository"]
+    A --> C["Generierter OpenAPI-Client"]
+    S --> L["Lokale Teilnehmerauswahl"]
+```
+
+| Baustein | Verantwortung |
+| --- | --- |
+| Ersteller-Ansichten | Gruppenverwaltung, Teilnehmerpflege, Phasenwechsel und Freigabe |
+| Gruppenansichten | Übersicht, Ausgaben, Salden, Zahlungsplan und Chronik |
+| Feature-Services | Bestätigter Gruppenstand, Version, Lade- und Fehlerzustände, lokale Teilnehmerauswahl |
+| REST-Datenzugriff | Kapselung geschützter und linkgebundener Schnittstellen |
+
+### 5.4.2 Backend
+
+```mermaid
+flowchart TD
+    E["Geschützte Ersteller-Schnittstelle"] --> S["Gruppen-Anwendungsfälle"]
+    G["Öffentliche Gruppen-Schnittstelle"] --> S
+    S --> D["Gruppen-Aggregat"]
+    D --> B["Ausgaben- und Saldenregeln"]
+    D --> Z["Abrechnungs- und Zahlungsregeln"]
+    S --> P["Persistenz-Repository"]
+    P --> DB[("Gruppe, Teilnehmer, Ausgaben, Zahlungen und Chronik")]
+```
+
+| Baustein | Verantwortung |
+| --- | --- |
+| Ersteller-Schnittstelle | Eigentümergebundene Verwaltung und administrative Aktionen |
+| Gruppen-Schnittstelle | Linkgebundener Zugriff und zulässige Aktionen aktiver Teilnehmer |
+| Gruppen-Anwendungsfälle | Berechtigungen, Versionsprüfung und atomare Transaktionskoordination |
+| Gruppen-Aggregat | Gruppenphasen, Teilnehmerbestand und fachliche Konsistenz |
+| Ausgaben- und Saldenregeln | Ganzzahlige Cent-Berechnung, Storno und Ersatzbuchung |
+| Abrechnungs- und Zahlungsregeln | Rest-Cent, deterministischer Zahlungsplan und Zahlungsstatus |
+| Persistenz-Repository | Gemeinsames Speichern der Änderung, Version und Chronikereignisse |
+
+Die konkreten Schnittstellen, Datenmodelle und Frontend-Vorgaben stehen in den vorangehenden Abschnitten; offene technische Festlegungen bleiben unverändert.
