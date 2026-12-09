@@ -2,7 +2,7 @@
 
 > Abgestimmter fachlicher Soll-Zustand. Datenschutz und Informationssicherheit werden in der Plattform-SRS separat erarbeitet.
 
-Die [minFactory-Plattform-SRS](../minfactory/README.md) ist die verbindliche übergreifende fachliche Grundlage. Diese minApp-SRS ergänzt sie ausschließlich um Anforderungen der eigenen fachlichen Domäne. Gemeinsame Plattformanforderungen werden referenziert statt wiederholt; ausdrücklich vorgesehene minApp-spezifische Konkretisierungen bleiben zulässig.
+Die [minFactory-Plattform-SRS](../minfactory/README.md) ist die verbindliche übergreifende fachliche Grundlage. Diese minApp-SRS ergänzt sie ausschließlich um Anforderungen der eigenen fachlichen Domäne. Gemeinsame Plattformanforderungen werden referenziert statt wiederholt; ausdrücklich gekennzeichnete domänenspezifische Abweichungen haben Vorrang.
 
 ## Kapitel
 

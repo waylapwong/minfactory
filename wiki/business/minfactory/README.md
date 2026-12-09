@@ -2,7 +2,7 @@
 
 > Abgestimmter fachlicher Soll-Zustand. Datenschutz und Informationssicherheit werden separat erarbeitet.
 
-Diese SRS ist die übergreifende fachliche Spezifikation der minFactory-Plattform. Sie definiert die gemeinsamen fachlichen Anforderungen und verbindlichen Geschäftsregeln für alle minApps. Die jeweilige minApp-SRS ergänzt diese ausschließlich um ihre eigenen fachlichen Anforderungen und verweist auf gemeinsame Plattformanforderungen, statt sie erneut zu definieren. Plattformanforderungen gelten im jeweiligen fachlichen Geltungsbereich; ausdrücklich vorgesehene minApp-spezifische Konkretisierungen bleiben zulässig.
+Diese SRS ist die übergreifende fachliche Spezifikation der minFactory-Plattform. Sie definiert die gemeinsamen fachlichen Anforderungen und verbindlichen Geschäftsregeln für alle minApps. Die jeweilige minApp-SRS ergänzt diese ausschließlich um ihre eigenen fachlichen Anforderungen und verweist auf gemeinsame Plattformanforderungen, statt sie erneut zu definieren. Plattformanforderungen gelten im jeweiligen fachlichen Geltungsbereich; ausdrücklich gekennzeichnete minApp-spezifische Abweichungen haben im jeweiligen Geltungsbereich Vorrang.
 
 ## Kapitel
 

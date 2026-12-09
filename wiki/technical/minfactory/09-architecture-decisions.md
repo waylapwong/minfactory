@@ -199,7 +199,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 **Kontext:** Konkurrierende Änderungen an fachlichen Ressourcen dürfen keine Daten überschreiben.
 
-**Entscheidung:** Atomare Konsistenzgrenzen, vom Service koordinierte Transaktionen, Versionsprüfung mit `expectedVersion` und genau einmaliger Erhöhung der monoton steigenden ganzzahligen `version` bei erfolgreicher fachlicher Mutation. Auch nach Prozessneustart oder Neuerzeugung flüchtiger Zustände darf keine alte Version erneut gültig werden. Das Vergabeverfahren bleibt offen.
+**Entscheidung:** Atomare fachliche Konsistenzgrenzen und vom Service koordinierte Transaktionen. Ressourcenversionierung ausschließlich für konfliktanfällige REST-Ressourcen: `expectedVersion` prüfen und bei erfolgreicher Mutation die monoton steigende ganzzahlige `version` genau einmal erhöhen; alte Werte dürfen nicht erneut gültig werden. WebSocket-Verträge enthalten keine Ressourcenversionen. Aktionen werden geordnet anhand des aktuellen Zustands geprüft; unabhängige gültige Aktionen blockieren einander nicht. Bei zustandsbedingter Ablehnung oder unklarem Ausgang manuelle Zustandsabfrage vor weiteren betroffenen Mutationen. Technische Kompatibilitätsprüfung bleibt unberührt.
 
 **Begründung:** Last-write-wins und globale Sperren sind für konfliktanfällige Ressourcen ungeeignet bzw. unnötig restriktiv.
 

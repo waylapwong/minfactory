@@ -30,7 +30,7 @@ Technische Referenzen beschreiben keine zusätzlichen fachlichen Funktionszusage
 
 ## 2.4 Übergreifende Anforderungen
 
-Die [Plattformanforderungen](../minfactory/03-specific-requirements.md) gelten zusätzlich zu dieser minApp-SRS. Insbesondere:
+Die [Plattformanforderungen](../minfactory/03-specific-requirements.md) gelten, soweit diese minApp-SRS keine ausdrücklich gekennzeichnete domänenspezifische Abweichung definiert. Insbesondere:
 
 - [Rollen und Zugriff](../minfactory/03-specific-requirements.md#32-rollen-und-zugriff)
 - [minApp-Lebenszyklus und Versionierung](../minfactory/03-specific-requirements.md#33-minapp-lebenszyklus-und-versionierung)

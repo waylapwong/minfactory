@@ -78,7 +78,7 @@ sequenceDiagram
 
 Die parallelen Zweige sind durch dieselbe Sperre serialisiert; das Diagramm zeigt einen möglichen erfolgreichen Join zuerst. Die Sperre umfasst Existenzprüfung, Beitritts-Commit bzw. Belegungsprüfung und Abschluss der DB-Löschung. Sie gilt auch für konkurrierende Disconnect-Bereinigung und relevante Zustandsänderungen. Join nach erfolgreicher Löschung wird abgelehnt. Keine globale Sperre. Synchrone Domain-Mutationen werden nicht durch await unterbrochen; asynchrone kritische Schritte werden gezielt serialisiert. Sperren in jedem Fehlerpfad freigeben und ungenutzte Sperreinträge bereinigen.
 
-Bei eindeutiger Ablehnung wegen Belegung darf der Client den aktuellen Eintrag aus der Fehlerantwort übernehmen; bei Versionskonflikt zeigt er einen Hinweis und lädt den betroffenen Eintrag ausschließlich auf ausdrückliche Nutzeraktion neu. 404 entfernt ihn mit Hinweis, nicht als eigener Löscherfolg. Bei unbekanntem Ausgang von POST oder DELETE (Timeout, Transportfehler, nicht eindeutig klassifizierbarer Fehler) keine automatische Abfrage oder Wiederholung: Hinweis anzeigen und weitere Schreiboperationen bis zu einer erfolgreichen manuellen Aktualisierung sperren. Der eingegebene Name bleibt bei fehlgeschlagener Erstellung erhalten. Ein bereits ausgelöster Backend-Request kann trotz Client-Timeout noch abschließen; auch ein Refresh garantiert nicht dessen Abschluss. Der Unique-Index bzw. die erneute serverseitige Existenz- und Belegungsprüfung schützt vor doppelter Erstellung desselben Namens bzw. unzulässiger Löschung. Keine Idempotency-Keys, kein behaupteter eigener Erfolg ohne Bestätigung.
+Bei eindeutiger Ablehnung wegen Belegung darf der Client den aktuellen Eintrag aus der Fehlerantwort übernehmen; bei Versionskonflikt zeigt er einen Hinweis und lädt den betroffenen Eintrag ausschließlich auf ausdrückliche Nutzeraktion neu. 404 entfernt ihn mit Hinweis, nicht als eigener Löscherfolg. Bei unbekanntem Ausgang von POST oder DELETE (Timeout, Transportfehler, nicht eindeutig klassifizierbarer Fehler) keine automatische Abfrage oder Wiederholung: Hinweis anzeigen und weitere Schreiboperationen bis zu einer erfolgreichen manuellen Aktualisierung sperren. Der eingegebene Name bleibt bei fehlgeschlagener Erstellung erhalten. Nach unklarer Erstellung bleibt der Nutzer in der Übersicht, kann ein gleichnamiges Spiel manuell betreten oder bei fehlendem Namen erneut erstellen. Nach unklarer Löschung wird ein fehlender Eintrag ohne eigenen Löscherfolg entfernt; ein vorhandener darf nur bei vollständiger Leere nach erneuter Sicherheitsabfrage gelöscht werden. Ein bereits ausgelöster Backend-Request kann trotz Client-Timeout noch abschließen; auch ein Refresh garantiert nicht dessen Abschluss. Der Unique-Index bzw. die erneute serverseitige Existenz- und Belegungsprüfung schützt vor doppelter Erstellung desselben Namens bzw. unzulässiger Löschung. Keine Idempotency-Keys, kein behaupteter eigener Erfolg ohne Bestätigung.
 
 ## 6.3 Multiplayer-Verbindungslebenszyklus
 
@@ -134,7 +134,7 @@ stateDiagram-v2
     WAITING --> WAITING: Teilnehmerwechsel ohne zweiten Spieler
 ```
 
-Zuschauerwechsel beeinflussen Begegnung, Runde und Timer nicht. Seat ist nur für Zuschauer und freie Plätze zulässig. Release ist nur für den eigenen Platz zulässig; Spieler bleiben als Zuschauer im Spiel. Bei konkurrierender Platzwahl gewinnt genau eine Aktion. Seat, Release und Play prüfen die erwartete Spielversion unter derselben Sperre wie die Mutation. Zwei Commands auf derselben Version können nicht beide erfolgreich sein; auch ein zweiter Spielzug benötigt die aktuelle Version. Bei Konflikt bleibt eine noch zulässige lokale Gestenauswahl erhalten und die erneute Bestätigung ist ausschließlich manuell möglich. Jede erfolgreiche Zustandsänderung einschließlich Join, Disconnect und Timer aktualisiert die Spielversion atomar. Beim Freiwerden eines Platzes werden Begegnung, Gesten und Historie unmittelbar verworfen; nie nachträglich eine unvollständige Runde offenlegen. Die verbleibende Spielerpartei erhält eine nicht blockierende Benachrichtigung, ebenso beim erneuten Besetzen des zweiten Platzes.
+Zuschauerwechsel beeinflussen Begegnung, Runde und Timer nicht. Seat ist nur für Zuschauer und freie Plätze zulässig. Release ist nur für den eigenen Platz zulässig; Spieler bleiben als Zuschauer im Spiel. Bei konkurrierender Platzwahl gewinnt genau eine Aktion. Seat, Release und Play prüfen den aktuellen Zustand unter derselben Sperre wie die Mutation, ohne Ressourcenversion. Zwei gültige Spielzüge derselben Runde werden unabhängig angenommen. Zuschauerwechsel beeinflussen die Annahme nicht. Bei Platzfreigabe und Play entscheidet die Reihenfolge; endet die Begegnung zuerst, ist der Zug unzulässig. Bei zustandsbedingter Ablehnung bleibt eine noch zulässige lokale Gestenauswahl erhalten; weitere Mutationen erfordern manuelle Zustandsabfrage. Belegungsrelevante Änderungen aktualisieren nur die REST-Löschversion atomar. Beim Freiwerden eines Platzes werden Begegnung, Gesten und Historie unmittelbar verworfen; nie nachträglich eine unvollständige Runde offenlegen. Die verbleibende Spielerpartei erhält eine nicht blockierende Benachrichtigung, ebenso beim erneuten Besetzen des zweiten Platzes.
 
 ```mermaid
 sequenceDiagram
@@ -143,16 +143,16 @@ sequenceDiagram
     participant S as Multiplayer-Service / Domain
     participant B as Spieler 2
     participant V as Zuschauer
-    A->>G: Play(move, encounterId, roundNumber, expectedVersion)
+    A->>G: Play(move, encounterId, roundNumber)
     G->>S: Play mit Socket-Akteur
-    S->>S: Version / Phase / Rolle / Runde / Einmaligkeit prüfen
+    S->>S: Phase / Rolle / Begegnung / Runde / Einmaligkeit prüfen
     S-->>G: Zustandsänderung
     G-->>A: Snapshot mit eigener Geste
     G-->>B: Snapshot ohne fremde Geste
     G-->>V: Snapshot nur Bestätigungsstatus
     G-->>A: ACK
-    B->>G: Play(move, encounterId, roundNumber, expectedVersion)
-    G->>S: Version prüfen, gültigen zweiten Zug verarbeiten
+    B->>G: Play(move, encounterId, roundNumber)
+    G->>S: Aktuellen Zustand prüfen, gültigen zweiten Zug verarbeiten
     S->>S: Ergebnis einmal berechnen, Historie ergänzen, Timer starten
     S-->>G: RESULT
     G-->>A: erlaubter RESULT-Snapshot
@@ -192,9 +192,9 @@ sequenceDiagram
     Note over F: ursprüngliche Aktion nur manuell und falls noch zulässig
 ```
 
-Der Service stellt ein read-only RxJS Observable für alle erfolgreichen Zustandsänderungen bereit (Join, Seat, Release, Play, Timer, Disconnect). Gateway abonniert einmal, projiziert für jeden Empfänger und sendet in Mutationsreihenfolge. Zustände müssen zum Zeitpunkt der Mutation unveränderlich erfasst oder synchron projiziert werden; kein verspätetes Senden alter Snapshots durch asynchrone Projektion. Sync liefert einen aktuellen Snapshot in derselben Ordnung, nur an den Anfragenden. Keine globale Eventbus-Infrastruktur. Jeder Snapshot enthält die aktuelle Spielversion gemäß Kapitel 3.
+Der Service stellt ein read-only RxJS Observable für alle erfolgreichen Zustandsänderungen bereit (Join, Seat, Release, Play, Timer, Disconnect). Gateway abonniert einmal, projiziert für jeden Empfänger und sendet in Mutationsreihenfolge. Zustände müssen zum Zeitpunkt der Mutation unveränderlich erfasst oder synchron projiziert werden; kein verspätetes Senden alter Snapshots durch asynchrone Projektion. Sync liefert einen aktuellen Snapshot in derselben Ordnung, nur an den Anfragenden. Keine globale Eventbus-Infrastruktur. Snapshots enthalten keine Ressourcenversion.
 
-Während eines mutierenden Commands ist die lokale Verarbeitung gesperrt. Erfolg-ACK allein erfindet keinen Zustand; ein gültiger Snapshot ist maßgeblich. Eindeutige Ablehnung gibt die weiterhin erlaubte Aktion wieder frei; bei Play bleibt die Auswahl nur in derselben noch laufenden und unbestätigten Runde erhalten. Timeout oder unbekannter Ausgang zeigt einen Hinweis und sperrt mutierende Aktionen bis zur erfolgreichen, ausdrücklich vom Nutzer ausgelösten lesenden Sync-Anfrage. Keine automatische Klärungsanfrage. Reguläre Snapshots bleiben sichtbar, heben die Sperre jedoch nicht auf. Bei einem Versionskonflikt gilt dieselbe manuelle Klärung; der veraltete Command wird ohne Mutation abgelehnt. Scheitert der Sync, bleibt die Teilnahme bestehen und eine erneute manuelle Anfrage möglich. Verlassen bleibt möglich. Verspätete ACKs, ungültige Snapshots und Antworten aus alten Verbindungen oder Aktionskontexten dürfen aktuelle Aktionen nicht entsperren oder überschreiben. Keine automatischen Mutations-Retries, keine gepufferten Commands nach Disconnect.
+Während eines mutierenden Commands ist die lokale Verarbeitung gesperrt. Erfolg-ACK allein erfindet keinen Zustand; ein gültiger Snapshot ist maßgeblich. Eindeutige Ablehnung ohne Zustandsänderung gibt die weiterhin erlaubte Aktion wieder frei; bei Play bleibt die Auswahl nur in derselben noch laufenden und unbestätigten Runde erhalten. Timeout oder unbekannter Ausgang zeigt einen Hinweis und sperrt mutierende Aktionen bis zur erfolgreichen, ausdrücklich vom Nutzer ausgelösten lesenden Sync-Anfrage. Keine automatische Klärungsanfrage. Reguläre Snapshots bleiben sichtbar, heben die Sperre jedoch nicht auf. Bei Ablehnung aufgrund eines inzwischen veränderten Zustands gilt dieselbe manuelle Klärung; der unzulässige Command wird ohne Mutation abgelehnt. Scheitert der Sync, bleibt die Teilnahme bestehen und eine erneute manuelle Anfrage möglich. Verlassen bleibt möglich. Verspätete ACKs, ungültige Snapshots und Antworten aus alten Verbindungen oder Aktionskontexten dürfen aktuelle Aktionen nicht entsperren oder überschreiben. Keine automatischen Mutations-Retries, keine gepufferten Commands nach Disconnect.
 
 ## 6.6 Disconnect und Navigation
 

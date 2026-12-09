@@ -57,7 +57,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Spielnamen müssen auch bei konkurrierender Erstellung eindeutig bleiben.
 
-**Entscheidung:** Case-insensitiver, akzentsensitiver Unique-Index, kanonische Unicode-Äquivalenz, keine normalisierte Spalte; automatische Konfliktumbenennung bei Migration
+**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen nach gemeinsamer fachlicher Unicode- und Vergleichssemantik validieren und Eindeutigkeit gegenüber sämtlichen Bestandsnamen atomar durchsetzen. Konkretes Verfahren bei Bestandskonflikten gemäß MINRPS-O-002 abstimmen.
 
 **Begründung:** Die fachliche Namenseindeutigkeit muss auch bei konkurrierender Erstellung gelten.
 

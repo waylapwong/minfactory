@@ -49,9 +49,9 @@ Namespace /minrps. Eine Verbindung besitzt genau eine serverseitig erzeugte Teil
 | Command              | Payload                                         | Wirkung bei Erfolg                                      |
 | -------------------- | ----------------------------------------------- | ------------------------------------------------------- |
 | minrps.match.join    | matchId (UUID)                                  | Existierendes Spiel als Zuschauer betreten              |
-| minrps.match.seat    | seat (1 oder 2), expectedVersion                | Freien Platz einnehmen                                  |
-| minrps.match.release | expectedVersion                                 | Eigenen Platz freigeben, Zuschauer bleiben              |
-| minrps.match.play    | move, encounterId, roundNumber, expectedVersion | Eigenen Zug genau einmal bestätigen                     |
+| minrps.match.seat    | seat (1 oder 2)                | Freien Platz einnehmen                                  |
+| minrps.match.release | keine                                            | Eigenen Platz freigeben, Zuschauer bleiben              |
+| minrps.match.play    | move, encounterId, roundNumber | Eigenen Zug genau einmal bestätigen                     |
 | minrps.match.sync    | Keine                                           | Aktuellen zulässigen Snapshot an den Anfragenden senden |
 
 Kein separates Leave-Command; Disconnect beendet die Teilnahme. Die Zuordnung zu Spiel und Akteur wird nach Join ausschließlich aus dem serverseitigen Verbindungskontext abgeleitet. Gesten sind rock, paper oder scissors; none ist kein gültiger Command-Wert. Jeder Command erhält ein natives Socket.IO-Acknowledgement mit eindeutigem Erfolg oder Fehlercode (ggf. sichere Zusatzinformationen). Der fachliche Zustand wird separat als vollständiges Event übertragen. Ein Connected-Event kann die eigene serverseitige Teilnehmer-ID mitteilen; es ersetzt keine Join-Bestätigung.
@@ -72,7 +72,7 @@ flowchart LR
 
 | Feldgruppe  | Inhalt                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------ |
-| Kontext     | Spiel-ID, Spielversion, eigene Rolle bzw. eigener Platz, optional eigene Teilnehmer-ID           |
+| Kontext     | Spiel-ID, eigene Rolle bzw. eigener Platz, optional eigene Teilnehmer-ID           |
 | Belegung    | Spielerplätze 1/2 belegt oder frei, Zuschaueranzahl                                              |
 | Runde       | Phase WAITING / PLAYING / RESULT, Begegnungs-ID und Rundennummer (in WAITING nicht gesetzt)      |
 | Bestätigung | Bestätigungsstatus für beide Plätze                                                              |
@@ -82,4 +82,4 @@ flowchart LR
 
 Keine Zuschauerliste, keine vollständigen internen Domain-Objekte, keine verborgenen gegnerischen Gesten, keine Ergebnis-Restzeit. Perspektivische Darstellung ist Aufgabe des Frontends. Jeder Snapshot ersetzt den vorherigen gültigen Zustand vollständig. Fehler-ACKs und Sync unterliegen denselben Geheimhaltungsregeln.
 
-Die Spielversion ist gemäß MINFACTORY-ADR-015 eine serverseitig vergebene, monoton steigende Ganzzahl (`version`). Auch bei Entfernen und Neuerzeugen des flüchtigen Matches oder einem Neustart darf eine alte Version nicht erneut gültig werden. Zum Vergabeverfahren siehe MINRPS-O-001. Sie ist für REST-Übersicht und Socket-Snapshot desselben Spiels identisch. Jede erfolgreiche Änderung von Belegung, Teilnahme, Bestätigung, Begegnung oder Runde erhöht die Version genau einmal; lesende Anfragen und abgelehnte Aktionen verändern sie nicht. Die erwartete Version von DELETE, Seat, Release und Play wird unter derselben Spiel-ID-Sperre wie die fachliche Mutation geprüft; veraltete Versionen werden ohne Mutation abgelehnt. Join ist eine eigenständige Aufnahme ohne vorausgesetzten Snapshot und prüft Existenz und Teilnahme atomar. Disconnect und Timer sind serverseitige Ereignisse mit eigener Kontextprüfung. Ein Versionskonflikt erfordert Hinweis und ausdrückliches Neuladen; die ursprüngliche Mutation wird nicht automatisch wiederholt. Begegnungs-ID und Rundennummer bleiben zusätzlich zur Versionsprüfung erforderlich.
+Die Spielversion ist ausschließlich Teil des REST-Vertrags für Übersicht und DELETE gemäß MINFACTORY-ADR-015. Sie darf nach Neustart oder Neuerzeugung des flüchtigen Matches nicht erneut gültig werden (MINRPS-O-001). Belegungsänderungen, die für die Löschbarkeit relevant sind, aktualisieren die REST-Version unter derselben Spiel-ID-Sperre. DELETE prüft erwartete Version, Existenz und tatsächliche Leere atomar. Socket-Commands und Snapshots enthalten keine Ressourcenversion. Join, Seat, Release, Play, Disconnect und Timer werden geordnet anhand des aktuellen Zustands geprüft; unabhängige gültige Spielzüge werden beide angenommen. Begegnungs-ID und Rundennummer schützen vor verspäteten Spielzügen. Bei zustandsbedingter Ablehnung oder unklarem Ausgang ist eine manuelle Zustandsabfrage erforderlich. Ein REST-Versionskonflikt erfordert ebenfalls manuelle Aktualisierung.
