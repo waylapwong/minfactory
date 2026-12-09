@@ -158,10 +158,10 @@
 
 - **MINRPS-REQ-065:** Die folgenden Spielzustände und zulässigen Aktionen müssen gelten.
 
-| Zustand         | Voraussetzung                         | Zulässige spielbezogene Aktionen                                                                    |
-| --------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Wartezustand    | Weniger als zwei Spielerplätze belegt | Freie Plätze einnehmen oder eigenen Platz freigeben; keine Gestenauswahl oder Spielzugbestätigung   |
-| Laufende Runde  | Beide Plätze belegt, Runde noch offen | Eigene Geste auswählen und einmal bestätigen, solange noch nicht bestätigt; eigenen Platz freigeben |
+| Zustand         | Voraussetzung                            | Zulässige spielbezogene Aktionen                                                                    |
+| --------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Wartezustand    | Weniger als zwei Spielerplätze belegt    | Freie Plätze einnehmen oder eigenen Platz freigeben; keine Gestenauswahl oder Spielzugbestätigung   |
+| Laufende Runde  | Beide Plätze belegt, Runde noch offen    | Eigene Geste auswählen und einmal bestätigen, solange noch nicht bestätigt; eigenen Platz freigeben |
 | Ergebnisanzeige | Runde abgeschlossen, Ergebnisphase läuft | Ergebnis betrachten; eigenen Platz freigeben; keine neuen Spielzüge                                 |
 
 - **MINRPS-REQ-066:** Zuschauer können das Spiel in allen Zuständen betreten oder verlassen; alle Teilnehmer können es gemäß den Navigationsregeln verlassen. Vollständig leer ist eine Belegungseigenschaft des Wartezustands, kein zusätzlicher Rundenzustand.
@@ -201,4 +201,3 @@
 - **MINRPS-REQ-085:** Die Reihenfolge ist chronologisch von links (ältestes) nach rechts (neuestes). Bei Überschreitung der Grenze wird der älteste Eintrag entfernt.
 - **MINRPS-REQ-086:** Singleplayer und Multiplayer-Spieler sehen Sieg, Niederlage oder Unentschieden aus eigener Perspektive. Zuschauer sehen Sieg Spieler 1, Sieg Spieler 2 oder Unentschieden. Die zugrunde liegenden Ergebnisse sind für alle gleich.
 - **MINRPS-REQ-089:** Es gibt keine separate Zurücksetzfunktion, keine zusätzlichen Statistiken, kumulierten Siege, Gewinnquoten, Ranglisten oder dauerhaft gespeicherten Begegnungsergebnisse.
-

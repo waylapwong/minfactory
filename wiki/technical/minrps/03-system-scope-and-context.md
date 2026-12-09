@@ -29,14 +29,14 @@ minRPS ist ein isoliertes Feature der Plattform, kein eigener Deployment-Service
 
 Die aufgeführten Operationen und Pfade bilden den REST-Vertrag. DTOs und Fehlerantworten werden über den [plattformweiten OpenAPI-Vertrag](../minfactory/08-crosscutting-concepts.md) beschrieben.
 
-| Methode und Pfad         | Eingabe                      | Erfolg                         | Fachliche Ablehnung                              |
-| ------------------------ | ---------------------------- | ------------------------------ | ------------------------------------------------ |
-| GET /minrps/games        | Keine                        | 200, vollständige Liste        | —                                                |
-| GET /minrps/games/:id    | UUID                         | 200, einzelner Eintrag         | 404 unbekannt                                    |
-| POST /minrps/games       | name                         | 201, neuer Eintrag             | 400 ungültig, 409 Namenskonflikt                 |
-| DELETE /minrps/games/:id | UUID | 204                            | 404 unbekannt, 409 nicht leer |
-| POST /minrps/play        | player1Move                  | 201, beide Gesten und Ergebnis | 400 ungültiger Zug                               |
-| GET /health              | Keine                        | 200, Backend erreichbar        | Technischer Fehler                               |
+| Methode und Pfad         | Eingabe     | Erfolg                         | Fachliche Ablehnung              |
+| ------------------------ | ----------- | ------------------------------ | -------------------------------- |
+| GET /minrps/games        | Keine       | 200, vollständige Liste        | —                                |
+| GET /minrps/games/:id    | UUID        | 200, einzelner Eintrag         | 404 unbekannt                    |
+| POST /minrps/games       | name        | 201, neuer Eintrag             | 400 ungültig, 409 Namenskonflikt |
+| DELETE /minrps/games/:id | UUID        | 204                            | 404 unbekannt, 409 nicht leer    |
+| POST /minrps/play        | player1Move | 201, beide Gesten und Ergebnis | 400 ungültiger Zug               |
+| GET /health              | Keine       | 200, Backend erreichbar        | Technischer Fehler               |
 
 Spielübersichtseinträge enthalten ID, Name, Erstellungszeitpunkt, Anzahl belegter Spielerplätze (0–2), Zuschaueranzahl. Keine Teilnehmeridentitäten oder Gesten. Bei zustandsbedingter Löschablehnung (Belegung oder 404) Hinweis ohne eigenen Löscherfolg; gesamte Übersicht nur auf ausdrückliche Nutzeraktion neu laden. Erstellung und Löschung bis erfolgreichem Laden sperren. Ein Ladefehler führt zum seitenweiten Fehlerzustand. Unbekannte Ausgänge von Schreiboperationen folgen Kapitel 6.
 
@@ -46,13 +46,13 @@ REST verwendet die plattformweiten Request-ID-, DTO- und Fehlerkonventionen. Der
 
 Namespace /minrps. Eine Verbindung besitzt genau eine serverseitig erzeugte Teilnehmer-ID und höchstens eine aktive Spielzuordnung. Kein Command vertraut einer vom Client übermittelten Teilnehmer-ID. Die folgenden Namen sind verbindlich gemäß dem gemeinsamen Socket-Vertrag.
 
-| Command              | Payload                                         | Wirkung bei Erfolg                                      |
-| -------------------- | ----------------------------------------------- | ------------------------------------------------------- |
-| minrps.match.join    | matchId (UUID)                                  | Existierendes Spiel als Zuschauer betreten              |
+| Command              | Payload                        | Wirkung bei Erfolg                                      |
+| -------------------- | ------------------------------ | ------------------------------------------------------- |
+| minrps.match.join    | matchId (UUID)                 | Existierendes Spiel als Zuschauer betreten              |
 | minrps.match.seat    | seat (1 oder 2)                | Freien Platz einnehmen                                  |
-| minrps.match.release | keine                                            | Eigenen Platz freigeben, Zuschauer bleiben              |
+| minrps.match.release | keine                          | Eigenen Platz freigeben, Zuschauer bleiben              |
 | minrps.match.play    | move, encounterId, roundNumber | Eigenen Zug genau einmal bestätigen                     |
-| minrps.match.sync    | Keine                                           | Aktuellen zulässigen Snapshot an den Anfragenden senden |
+| minrps.match.sync    | Keine                          | Aktuellen zulässigen Snapshot an den Anfragenden senden |
 
 Kein separates Leave-Command; Disconnect beendet die Teilnahme. Die Zuordnung zu Spiel und Akteur wird nach Join ausschließlich aus dem serverseitigen Verbindungskontext abgeleitet. Gesten sind rock, paper oder scissors; none ist kein gültiger Command-Wert. Jeder Command erhält den typisierten Plattform-ACK. Join und Sync liefern im Erfolgs-ACK `data` mit vollständigem empfängerbezogenem Snapshot; Seat, Release und Play liefern Erfolg ohne fachliche Daten. `minrps.match.updated` überträgt vollständige reguläre Snapshots. Kein Connected-Event. Join-ACK ist initialer Zustand; Sync-ACK ist ausdrücklich angeforderter Zustand. Alle fünf Commands tragen die gemeinsame Korrelations-ID (UUID), die keine fachliche Ressourcenversion ist. `matchId` und `encounterId` sind UUID-Strings, `seat` ist 1 oder 2, `roundNumber` positive Ganzzahl, `move` ist rock/paper/scissors. Release und Sync haben keine fachliche Payload.
 
@@ -72,9 +72,9 @@ flowchart LR
 
 | Feldgruppe  | Inhalt                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------ |
-| Kontext     | Spiel-ID und eigener Platz (null für Zuschauer)           |
+| Kontext     | Spiel-ID und eigener Platz (null für Zuschauer)                                                  |
 | Belegung    | Spielerplätze 1/2 belegt oder frei, Zuschaueranzahl                                              |
-| Runde       | Phase WAITING / PLAYING / RESULT, Begegnungs-ID und Rundennummer (in WAITING null)      |
+| Runde       | Phase WAITING / PLAYING / RESULT, Begegnungs-ID und Rundennummer (in WAITING null)               |
 | Bestätigung | Bestätigungsstatus für beide Plätze                                                              |
 | Gesten      | Vor RESULT ausschließlich eigene bestätigte Geste; in RESULT beide Gesten; sonst nicht vorhanden |
 | Ergebnis    | Neutraler Gewinnerplatz oder Unentschieden in RESULT                                             |
