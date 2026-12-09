@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { MINRPS_GAME_SERVICE_MOCK } from '../mocks/minrps-game.service.mock.js';
 import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
@@ -32,17 +33,14 @@ describe('MinRpsGameController', () => {
   });
 
   describe('create()', () => {
-    it('should validate the create name with standard minimum and maximum lengths', () => {
-      const createDto = new MinRpsCreateGameDto();
-      createDto.name = '\t\n';
+    it('should trim the create name before validating standard minimum and maximum lengths', () => {
+      const createDto = plainToInstance(MinRpsCreateGameDto, { name: '  Test Game \t' });
 
+      expect(createDto.name).toBe('Test Game');
       expect(validateSync(createDto)).toEqual([]);
-
-      createDto.name = 'A';
-      expect(validateSync(createDto)).not.toEqual([]);
-
-      createDto.name = 'A'.repeat(65);
-      expect(validateSync(createDto)).not.toEqual([]);
+      expect(validateSync(plainToInstance(MinRpsCreateGameDto, { name: ' \t ' }))).not.toEqual([]);
+      expect(validateSync(plainToInstance(MinRpsCreateGameDto, { name: 'A' }))).not.toEqual([]);
+      expect(validateSync(plainToInstance(MinRpsCreateGameDto, { name: 'A'.repeat(65) }))).not.toEqual([]);
     });
 
     it('should create a game', async () => {

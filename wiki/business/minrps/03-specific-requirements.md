@@ -88,9 +88,9 @@
 
 ### 3.4.2 Erstellung und Spielname
 
-- **MINRPS-REQ-030:** Der Nutzer erstellt ein Spiel manuell mit einem unveränderten Namen von 2 bis 64 Zeichen gemäß MINFACTORY-REQ-092. Alle Zeichen des verwendeten Speicherstandards sind zulässig. Namensgleichheit ist exakt und case-sensitive; `Test` und `test` sind verschieden. Ein bereits existierender, exakt gleicher Name ist nicht zulässig.
-- **MINRPS-REQ-091:** Bestehende Spielnamen bleiben unverändert. Die Längenvalidierung gilt ausschließlich bei Neuerstellung; vorhandene Namen bleiben bei der case-sensitiven Eindeutigkeitsprüfung berücksichtigt.
-- **MINRPS-REQ-032:** Bei gleichzeitig beantragten Spielen mit exakt gleichem Namen darf höchstens eine Erstellung erfolgreich sein. Namen, die sich nur durch Groß-/Kleinschreibung unterscheiden, gelten als verschieden. Ungültige oder exakt vergebene Namen führen zu einem verständlichen Hinweis.
+- **MINRPS-REQ-030:** Der Nutzer erstellt ein Spiel manuell mit einem gemäß MINFACTORY-REQ-092 an den Rändern getrimmten Namen von 2 bis 64 Zeichen. Alle Zeichen des verwendeten Speicherstandards sind zulässig; innere Leerzeichen bleiben erhalten. Namensgleichheit und Eindeutigkeit folgen der Standardvergleichssemantik der Persistenz. Ein nach dieser Semantik bereits vorhandener Name ist nicht zulässig.
+- **MINRPS-REQ-091:** Bestehende Spielnamen bleiben unverändert. Nur bei Neuerstellung werden Eingaben vor der Längenvalidierung getrimmt; vorhandene Namen bleiben bei der Eindeutigkeitsprüfung nach Standardvergleichssemantik der Persistenz berücksichtigt.
+- **MINRPS-REQ-032:** Bei gleichzeitig beantragten Spielen mit nach Standardvergleichssemantik gleichen Namen darf höchstens eine Erstellung erfolgreich sein. Ungültige oder bereits vergebene Namen führen zu einem verständlichen Hinweis.
 - **MINRPS-REQ-034:** Bei fehlgeschlagener Erstellung bleibt der eingegebene Name erhalten. Nach erfolgreicher Erstellung betritt der Ersteller das Spiel automatisch als Zuschauer. Er erhält keinen reservierten Platz und keine Sonderrechte. Scheitert der anschließende Beitritt technisch, bleibt das erstellte Spiel bestehen und es gilt die Fehlerregel zum Spielbeitritt.
 - **MINRPS-REQ-035:** Der Spielname ist nach Erstellung unveränderlich.
 
@@ -120,7 +120,7 @@
 
 ### 3.5.2 Suche und Filter
 
-- **MINRPS-REQ-048:** Die Namenssuche unterstützt case-insensitive Teilübereinstimmungen; diese Suchregel ändert nicht die case-sensitive Namensgleichheit gemäß MINRPS-REQ-030. Es kann höchstens einer der folgenden Filter aktiv sein:
+- **MINRPS-REQ-048:** Die Namenssuche unterstützt case-insensitive Teilübereinstimmungen; diese Suchregel ist unabhängig von der Standardvergleichssemantik für Namensgleichheit gemäß MINRPS-REQ-030. Es kann höchstens einer der folgenden Filter aktiv sein:
 
 - **MINRPS-REQ-049:** Die Filterbedingungen müssen der folgenden Tabelle entsprechen.
 

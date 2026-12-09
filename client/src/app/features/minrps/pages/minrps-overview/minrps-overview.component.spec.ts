@@ -80,13 +80,23 @@ describe('MinRpsOverviewComponent', () => {
       expect(component.isNameConflict()).toBe(true);
     });
 
-    it('should preserve the exact name when creating the game', async () => {
+    it('should trim leading and trailing whitespace when creating the game', async () => {
       MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(true);
       component.newGameFormGroup.patchValue({ name: '  Test Game  ' });
 
       await component.createGame();
 
-      expect(MINRPS_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('  Test Game  ');
+      expect(component.newGameName.value).toBe('Test Game');
+      expect(MINRPS_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Test Game');
+    });
+
+    it('should reject a name that is too short after trimming', async () => {
+      component.newGameFormGroup.patchValue({ name: '  ' });
+
+      await component.createGame();
+
+      expect(component.newGameName.value).toBe('');
+      expect(MINRPS_GAME_SERVICE_MOCK.createGame).not.toHaveBeenCalled();
     });
 
     it('should not create game when form is invalid', async () => {

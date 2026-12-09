@@ -57,11 +57,11 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Spielnamen müssen auch bei konkurrierender Erstellung eindeutig bleiben.
 
-**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen ausschließlich mit Standard-Mindest-/Höchstlängenprüfungen validieren; alle unterstützten Zeichen zulassen und exakt speichern. Persistente Eindeutigkeit atomar case-sensitive durch einen Unique-Constraint auf `VARCHAR(64)` mit Kollation `utf8mb4_nopad_bin` durchsetzen; keine Charset-Angabe. Die Migration prüft vorab exakte Bestandsduplikate und bricht bei Konflikten ohne Datenänderung ab, siehe Kapitel 8/11.
+**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen vor der Längenvalidierung im Frontend und erneut im Backend mit `trim()` an den Rändern bereinigen; alle unterstützten Zeichen und innere Leerzeichen zulassen. Persistente Eindeutigkeit atomar durch einen Unique-Constraint auf `VARCHAR(64)` unter den Datenbank- und Tabellenvorgaben durchsetzen; keine spaltenspezifischen Zeichensatz- oder Vergleichs-Overrides verwenden. Die bereits ausgeführte Migration bleibt unverändert; eine neue Migration stellt die Standardvorgaben wieder her, ohne Bestandsnamen zu ändern, siehe Kapitel 8/11.
 
 **Begründung:** Die fachliche Namenseindeutigkeit muss auch bei konkurrierender Erstellung gelten.
 
-**Konsequenzen:** `Test` und `test` sind verschiedene Namen; exakt gleiche Namen werden durch den Index atomar abgewiesen. Case-insensitive Namenssuche bleibt davon unabhängig.
+**Konsequenzen:** Die Datenbank-Standardsemantik bestimmt, welche Namen gleich sind; entsprechende Duplikate werden durch den Index atomar abgewiesen. Case-insensitive Namenssuche bleibt davon unabhängig.
 
 ## 9.5 MINRPS-ADR-005 – Kommunikation
 

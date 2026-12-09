@@ -65,6 +65,7 @@ export class MinRpsOverviewComponent implements OnInit {
   }
 
   public async createGame(): Promise<void> {
+    this.newGameName.setValue(this.newGameName.value.trim());
     if (this.newGameFormGroup.valid) {
       this.isNameConflict.set(false);
       const created: boolean = await this.gameService.createGame(this.newGameName.value);
