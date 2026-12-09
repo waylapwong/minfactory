@@ -149,7 +149,7 @@ Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Fe
 
 **Kontext:** Fehlervertrag in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
-**Entscheidung:** `409` auch für fachliche Regelverletzungen, `403` für Berechtigungen, `400` für strukturelle Fehler, `404` neutral für ungültige Links; stabile maschinenlesbare Fehlercodes.
+**Entscheidung:** `409` auch für fachliche Regelverletzungen, `403` für fehlende Aktionsberechtigung bei berechtigt bekannter Ressource, `400` für strukturelle Fehler, `404` neutral für geschützte Kalenderexistenz, nicht verfügbare Kalender oder ungültige Links gemäß MINFACTORY-ADR-013; stabile maschinenlesbare Fehlercodes.
 
 **Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
 

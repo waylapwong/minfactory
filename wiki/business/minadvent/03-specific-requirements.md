@@ -143,11 +143,11 @@
 | ---------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Veraltete globale Version                            | **409** | `VERSION_CONFLICT`, Vorrang bei `PUT`                                                                                                    |
 | Fachliche Regelverletzung / Zustandskonflikt         | **409** | `CALENDAR_ARCHIVED`, `INVALID_STATUS_TRANSITION`, `DOOR_EMPTY`, `DOOR_NOT_YET_UNLOCKED`, `DOOR_NOT_OPENED`, Inhalts- und Feldvalidierung |
-| Unzureichende Berechtigung                           | **403** | Fremden Kalender bearbeiten                                                                                                              |
+| Fehlende Aktionsberechtigung bei berechtigt bekanntem Kalender | **403** | Keine Berechtigung für die angeforderte Aktion |
 | Formal fehlerhafter Request                          | **400** | Ungültige JSON-Struktur, Türchennummer außerhalb 1–24                                                                                    |
-| Ungültiger, ersetzter oder widerrufener Freigabelink | **404** | Einheitlich: „Dieser Adventskalender ist nicht verfügbar.“                                                                               |
+| Nicht verfügbarer Kalender, geschützte Kalenderexistenz oder ungültiger, ersetzter oder widerrufener Freigabelink | **404** | Einheitlich: „Dieser Adventskalender ist nicht verfügbar.“ |
 
-- **MINADVENT-REQ-036:** Jeder Fehler besitzt einen **stabilen maschinenlesbaren Code**, anhand dessen das Frontend eine passende Meldung zeigt. Der Status `403` ist Berechtigungsproblemen vorbehalten; fachliche Regeln werden nicht durch Einführung von `422` behandelt. Ungültige Tokens liefern keine Informationen über Existenz oder Fortschritt des Kalenders.
+- **MINADVENT-REQ-036:** Jeder Fehler besitzt einen **stabilen maschinenlesbaren Code**, anhand dessen das Frontend eine passende Meldung zeigt. Der Status `403` bezeichnet fehlende Aktionsberechtigung bei einer berechtigt bekannten Ressource. Wenn bereits die Existenz eines Kalenders geschützt ist, antwortet der Server unabhängig von seiner tatsächlichen Existenz neutral mit `404`; fachliche Regeln werden nicht durch Einführung von `422` behandelt. Ungültige Tokens liefern keine Informationen über Existenz oder Fortschritt des Kalenders.
 
 - **MINADVENT-REQ-037:** Die URL-Länge darf fachlich und technisch höchstens **50 Zeichen** betragen.
 
@@ -192,7 +192,7 @@
 
 ### 3.3.5 Konflikt-, Berechtigungs- und Zeitgrenzen
 
-- **MINADVENT-REQ-058:** Die globale Versionsprüfung und die Statusübergänge werden bei schreibenden Requests **innerhalb derselben atomaren und synchronisierten Datenbanktransaktion** ermittelt. Das gilt auch für Reaktionsänderungen: nur `OPENED`-Türchen in `PUBLISHED` können geändert werden; `ARCHIVED` bleibt lesbar. Fachliche und Versionsfehler verwenden `409` mit unterscheidbaren **maschinenlesbaren Fehlercodes**. `403` bezeichnet Berechtigungsmängel, `400` strukturell ungültige Requests, `404` ungültige Freigabelinks. Implementierungsspezifische Schritte und Payloads werden in [#176](https://github.com/waylapwong/minfactory/issues/176) dokumentiert.
+- **MINADVENT-REQ-058:** Die globale Versionsprüfung und die Statusübergänge werden bei schreibenden Requests **innerhalb derselben atomaren und synchronisierten Datenbanktransaktion** ermittelt. Das gilt auch für Reaktionsänderungen: nur `OPENED`-Türchen in `PUBLISHED` können geändert werden; `ARCHIVED` bleibt lesbar. Fachliche und Versionsfehler verwenden `409` mit unterscheidbaren **maschinenlesbaren Fehlercodes**. `403` bezeichnet fehlende Aktionsberechtigung bei berechtigt bekanntem Kalender, `400` strukturell ungültige Requests und `404` nicht verfügbare Kalender, geschützte Kalenderexistenz oder ungültige Freigabelinks. Implementierungsspezifische Schritte und Payloads werden in [#176](https://github.com/waylapwong/minfactory/issues/176) dokumentiert.
 
 ### 3.3.6 V1.0.0-Abgrenzung
 

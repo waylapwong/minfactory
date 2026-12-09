@@ -47,7 +47,7 @@ Anforderungen: MINADVENT-REQ-003–MINADVENT-REQ-008, MINADVENT-REQ-009–MINADV
 | Kalender vergangenes Jahr; Status `PUBLISHED`          | Ersteller oder Empfänger verwendet Kalender       | Kein automatischer Statuswechsel; Veröffentlichungs- und Türchenregeln bleiben manuell steuerbar.                          |
 | Empfänger-Öffnung und Ersteller-Speichern gleichzeitig | Beide nutzen dieselbe alte Version                | Genau eine Änderung erfolgreich; andere erhält `409 VERSION_CONFLICT`, keine Teilmutation.                                 |
 | Linkwiderruf und Empfänger-Öffnung gleichzeitig        | Gleichzeitige Requests                            | Erste erfolgreiche Änderung gewinnt: anderer Request 409 oder bei bereits invalidem Link neutrale Nicht-verfügbar-Meldung. |
-| Andere Person verwaltet fremden Kalender               | Mutation                                          | **403 Forbidden**.                                                                                                         |
+| Andere Person versucht fremden privaten Kalender zu verwalten | Lese- oder Schreibzugriff | Neutraler **404**, keine Auskunft über Existenz oder Inhalt; keine Mutation. Bei berechtigt bekannter Ressource und fehlender Aktionsberechtigung **403**. |
 | Ungültiger/widerrufener Freigabelink                   | Lese- oder Öffnungszugriff                        | **404**, neutral „Dieser Adventskalender ist nicht verfügbar.“                                                             |
 | Aktive Freigabe, Status `ARCHIVED`                     | Widerruf/Rotation/Neuveröffentlichung             | **409 CALENDAR_ARCHIVED**; erst wiederherstellen, dann Freigabe ändern.                                                    |
 

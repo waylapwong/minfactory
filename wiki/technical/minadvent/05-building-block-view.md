@@ -191,11 +191,11 @@ Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zul�
 | 409  | `DOOR_EMPTY`                  | Öffnen einer leeren Tür                                                            |
 | 409  | `DOOR_NOT_YET_UNLOCKED`       | Öffnen vor dem ausgewählten Dezembertag                                            |
 | 409  | `INVALID_CONTENT`             | Türchentext überschreitet die fachliche Längengrenze                               |
-| 403  | `FORBIDDEN`                   | Ersteller ohne Berechtigung (fremder Kalender)                                     |
+| 403 | `FORBIDDEN` | Fehlende Aktionsberechtigung bei berechtigt bekanntem Kalender |
 | 400  | `INVALID_REQUEST`             | Struktureller Fehler, Tag außerhalb 1–24                                           |
-| 404  | `SHARED_CALENDAR_UNAVAILABLE` | Ungültiger, widerrufener oder ersetzter Token, gelöschter Kalender                 |
+| 404 | Neutraler Nichtverfügbarkeitscode (Shared Link: `SHARED_CALENDAR_UNAVAILABLE`) | Unbekannter, gelöschter oder nicht zugänglicher privater Kalender bzw. ungültiger, widerrufener oder ersetzter Token; keine Offenlegung geschützter Existenz |
 
-Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen über die Ressource preisgegeben werden. **Bei vorhandenem Zugriff** prüft jeder PUT die erwartete Version vor sonstigen fachlichen Konflikten. `GET` ohne OPENED liefert keinen Türchentext (fachlicher 409, z. B. `DOOR_NOT_OPENED`). 403 ist ausdrücklich **Berechtigungen** vorbehalten, nicht fachlichen Sperren. Serverseitige Fehlerantworten dürfen keine Tokens, privaten Inhalte oder Existenzinformationen bei ungültigen Freigabelinks verraten.
+Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen über die Ressource preisgegeben werden. **Bei vorhandenem Zugriff** prüft jeder PUT die erwartete Version vor sonstigen fachlichen Konflikten. `GET` ohne OPENED liefert keinen Türchentext (fachlicher 409, z. B. `DOOR_NOT_OPENED`). 403 ist ausdrücklich fehlender Aktionsberechtigung bei berechtigt bekannter Ressource vorbehalten, nicht fachlichen Sperren. Geschützte Existenz wird durch denselben neutralen 404 wie bei unbekanntem Kalender verborgen (MINFACTORY-ADR-013). Serverseitige Fehlerantworten dürfen keine Tokens, privaten Inhalte oder Existenzinformationen bei ungültigen Freigabelinks verraten.
 
 ### 5.1.4 Konflikt und atomare Mutationen
 
