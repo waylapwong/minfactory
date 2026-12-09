@@ -2,36 +2,34 @@
 
 ## Inhaltsverzeichnis
 
-- [11.1 Nachgewiesene IST-SOLL-Abweichungen](#111-nachgewiesene-ist-soll-abweichungen)
-- [11.2 Vor Implementierung zu klärende Punkte](#112-vor-implementierung-zu-klärende-punkte)
+- [11.1 Architekturrisiken](#111-architekturrisiken)
+- [11.2 Offene Architekturentscheidungen](#112-offene-architekturentscheidungen)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/11-risks-and-technical-debt.md).
 
-## 11.1 Nachgewiesene IST-SOLL-Abweichungen
+## 11.1 Architekturrisiken
 
-Stand siehe README. Prioritäten sind technische Einschätzungen, keine neuen Milestones oder Issue-Felder.
+Die historischen Ist-Befunde und Quellen stehen im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md). Die folgenden Ziele und Risiken sind aus diesem Referenzstand übernommen; Prioritäten sind technische Einschätzungen.
 
-| ID   | Ist-Befund / Quelle                                                                                                             | Ziel / Risiko                                                                      | Priorität |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------- |
-| MINPOKER-R-001 | GameEntity/Migration: Name 32, Visibility private/public, Blinds 1/2; CreateGameDto 2–32                                        | Name 1–64, öffentlich, feste Konfiguration; Altbestand migrieren                   | Hoch      |
-| MINPOKER-R-002 | GameController schützt auch Liste; Gateway verlangt Firebase-User                                                               | Gastzugang und öffentliche Summary fehlen; Principal/Policy trennen                | Hoch      |
-| MINPOKER-R-003 | GamePolicy erlaubt Admin-Delete, GameService prüft keinen Status; löscht nur DB-Metadaten                                       | Nur berechtigter Ersteller, erlaubte Status, atomare Löschung inkl. Live-Zustand   | Hoch      |
-| MINPOKER-R-004 | MinPokerGame.seatPlayer erlaubt Sitzwechsel und prüft keinen Waiting-Status                                                     | Keine Sitzwechsel/späte aktive Teilnahme; eindeutige Namen und Avatarvalidierung   | Hoch      |
-| MINPOKER-R-005 | MinPokerGame.start prüft Anzahl belegter Sitze, nicht verbundene Spieler; Player-Stack 200                                      | Startvoraussetzung, 1.000 Chips, Dealer-Ziehung, Blindplan                         | Hoch      |
-| MINPOKER-R-006 | GameStatus nur Waiting/Active/Paused; kein vollständiger Wett-/Handablauf                                                       | Finished/Aborted, vollständige Domain-Regeln, Summary                              | Hoch      |
-| MINPOKER-R-007 | MatchRepository und DeckRepository sind Maps; Entity speichert nur Metadaten                                                    | Neustart verliert Partie; dauerhafte Turnierstände an Handgrenzen                  | Kritisch  |
-| MINPOKER-R-008 | TournamentService entfernt bei Disconnect Spieler und löscht Match/Deck ohne Teilnehmer                                         | Sitzreservierung, Reconnect, Sit-out; ausdrückliche Aufgabe gesondert              | Hoch      |
-| MINPOKER-R-009 | PlayerIdRepository bindet Socket→User, findByPlayerId nimmt erste Zuordnung; Join entfernt Räume vor Laden der Partie           | Exklusive Session/Teilnahme, sichere Join-Reihenfolge, alte Verbindung entziehen   | Hoch      |
-| MINPOKER-R-010 | Gateway sendet private Hände gezielt, aber loggt JSON; Client loggt HandDealt und Domain; öffentliche Events enthalten User-IDs | Keine Kartendaten in Logs; pseudonyme IDs und explizite Projektionen               | Kritisch  |
-| MINPOKER-R-011 | Client-MultiplayerService übernimmt Updated ohne Revision und erhält Hand bei gleichem Match; HandDealt ohne Hand-ID            | Alte/falsche Daten und Karten bei Rollenwechsel; Snapshot-Versionierung            | Hoch      |
-| MINPOKER-R-012 | MinPokerDeck.shuffle nutzt Math.random; Deck nicht dauerhaft gespeichert                                                        | Sichere Zufallsquelle, flüchtige Reihenfolge, kontrollierbare Tests             | Hoch      |
-| MINPOKER-R-013 | Spielseite hat konstante Beispielwerte für Bet/Call/Pot und Board; keine Pokeraktionscommands im aktuellen Command-Enum         | Autoritative Aktionsmöglichkeiten, Werte und Karten; keine Client-Regelduplikation | Hoch      |
-| MINPOKER-R-014 | GameService listet DB-Metadaten; DTO-Mapper zählt aus Domain ohne geladenen Live-Match                                          | Aktuelle öffentliche Liste und Status aus konsistenter Quelle                      | Mittel    |
-| MINPOKER-R-015 | Keine belastbare atomare Command-/Timer-Versionierung in geprüften Services                                                     | Konkurrenz, doppelte Aktion und stale Timer absichern                              | Hoch      |
+| ID | Ziel / Risiko | Priorität |
+| --- | --- | --- |
+| MINPOKER-R-001 | Name 1–64, öffentlich, feste Konfiguration; Altbestand migrieren | Hoch |
+| MINPOKER-R-002 | Gastzugang und öffentliche Summary fehlen; Principal/Policy trennen | Hoch |
+| MINPOKER-R-003 | Nur berechtigter Ersteller, erlaubte Status, atomare Löschung inkl. Live-Zustand | Hoch |
+| MINPOKER-R-004 | Keine Sitzwechsel/späte aktive Teilnahme; eindeutige Namen und Avatarvalidierung | Hoch |
+| MINPOKER-R-005 | Startvoraussetzung, 1.000 Chips, Dealer-Ziehung, Blindplan | Hoch |
+| MINPOKER-R-006 | Finished/Aborted, vollständige Domain-Regeln, Summary | Hoch |
+| MINPOKER-R-007 | Neustart verliert Partie; dauerhafte Turnierstände an Handgrenzen | Kritisch |
+| MINPOKER-R-008 | Sitzreservierung, Reconnect, Sit-out; ausdrückliche Aufgabe gesondert | Hoch |
+| MINPOKER-R-009 | Exklusive Session/Teilnahme, sichere Join-Reihenfolge, alte Verbindung entziehen | Hoch |
+| MINPOKER-R-010 | Keine Kartendaten in Logs; pseudonyme IDs und explizite Projektionen | Kritisch |
+| MINPOKER-R-011 | Alte/falsche Daten und Karten bei Rollenwechsel; Snapshot-Versionierung | Hoch |
+| MINPOKER-R-012 | Sichere Zufallsquelle, flüchtige Reihenfolge, kontrollierbare Tests | Hoch |
+| MINPOKER-R-013 | Autoritative Aktionsmöglichkeiten, Werte und Karten; keine Client-Regelduplikation | Hoch |
+| MINPOKER-R-014 | Aktuelle öffentliche Liste und Status aus konsistenter Quelle | Mittel |
+| MINPOKER-R-015 | Konkurrenz, doppelte Aktion und stale Timer absichern | Hoch |
 
-Quellen: [Backend](../../../server/src/features/minpoker), [Frontend](../../../client/src/app/features/minpoker), [Migration](../../../server/src/core/migrations/1760802000000-create-minpoker-games.ts). Konkrete Klassen und Pfade sind in Kapitel 5 benannt.
-
-## 11.2 Vor Implementierung zu klärende Punkte
+## 11.2 Offene Architekturentscheidungen
 
 | ID   | Offener Punkt                                                                                | Vorschlag / erforderliche Entscheidung                                                                                                                                                                                               |
 | ---- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

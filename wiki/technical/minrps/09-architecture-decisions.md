@@ -25,7 +25,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.1 MINRPS-ADR-001 – Persistenz und Betrieb
 
-**Kontext:** Persistenz und Betrieb.
+**Kontext:** Spielmetadaten und laufende Begegnungen besitzen unterschiedliche fachliche Lebensdauern.
 
 **Entscheidung:** Spielmetadaten dauerhaft speichern; Matches ausschließlich flüchtig, bei erstem gültigem Join erzeugen und bei null Teilnehmern entfernen. Gemeinsame Betriebsregeln siehe MINFACTORY-ADR-016 und MINFACTORY-ADR-018.
 
@@ -35,7 +35,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.2 MINRPS-ADR-002 – Autorität und Regeln
 
-**Kontext:** Autorität und Regeln.
+**Kontext:** Verspätete Aktionen müssen eindeutig von gültigen Aktionen einer laufenden Begegnung unterschieden werden.
 
 **Entscheidung:** Explizite Begegnungsphase, Begegnungs-ID und Rundennummer; gemeinsame reine serverseitige Ergebnisregel für Singleplayer und Multiplayer.
 
@@ -45,7 +45,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.3 MINRPS-ADR-003 – Nebenläufigkeit
 
-**Kontext:** Nebenläufigkeit.
+**Kontext:** Beitritt, Löschung und Spielaktionen konkurrieren um denselben Spielzustand.
 
 **Entscheidung:** Kritische asynchrone Abläufe durch gemeinsame Sperre pro Spiel-ID serialisieren; synchrone Domain-Mutationen und geordnete Zustellung. Versionierung gemäß MINFACTORY-ADR-015.
 
@@ -55,7 +55,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.4 MINRPS-ADR-004 – Namensintegrität
 
-**Kontext:** Namensintegrität.
+**Kontext:** Spielnamen müssen auch bei konkurrierender Erstellung eindeutig bleiben.
 
 **Entscheidung:** Case-insensitiver, akzentsensitiver Unique-Index, kanonische Unicode-Äquivalenz, keine normalisierte Spalte; automatische Konfliktumbenennung bei Migration
 
@@ -65,7 +65,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.5 MINRPS-ADR-005 – Kommunikation
 
-**Kontext:** Kommunikation.
+**Kontext:** Die Spielverwaltung benötigt keine laufende Echtzeitteilnahme; Spielaktionen benötigen einen geordneten Zustandspfad.
 
 **Entscheidung:** REST für Verwaltung und Singleplayer, Socket.IO für aktive Teilnahme. Vollständige empfängerbezogene Snapshots über Service-lokalen read-only Observable statt globalem Eventbus.
 
@@ -75,7 +75,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.6 MINRPS-ADR-006 – Geheimhaltung
 
-**Kontext:** Geheimhaltung.
+**Kontext:** Die gewählten Gesten unterliegen rollen- und phasenabhängigen Sichtbarkeitsregeln.
 
 **Entscheidung:** Eigener Projektionsservice statt Maskierung einzelner Eventpfade
 
@@ -85,7 +85,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.7 MINRPS-ADR-007 – Rundensteuerung
 
-**Kontext:** Rundensteuerung.
+**Kontext:** Die verbindliche Ergebnisphase darf nicht von einem Client-Timer abhängen.
 
 **Entscheidung:** Service besitzt Ergebnis-Timer; Serverübergang statt Client-Timer oder Restzeit im Multiplayer
 
@@ -95,7 +95,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.8 MINRPS-ADR-008 – Command-Fehler
 
-**Kontext:** Command-Fehler.
+**Kontext:** Ein unklarer Aktionsausgang muss geklärt werden können, ohne die bestehende Teilnahme unbeabsichtigt zu beenden.
 
 **Entscheidung:** Bei fehlgeschlagenem manuellem Sync bleibt die Teilnahme erhalten und Mutationen bleiben gesperrt. Gemeinsame Fehlerklärung und Timeout gemäß Plattformvertrag.
 
@@ -105,7 +105,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.9 MINRPS-ADR-009 – Verbindung und Identität
 
-**Kontext:** Verbindung und Identität.
+**Kontext:** Die Teilnahme ist verbindungsbezogen; Transportmitgliedschaft und fachliche Rollen sind getrennt.
 
 **Entscheidung:** UUID pro Socket; native Rooms und typisiertes socket.data gemäß MINFACTORY-ADR-011. Disconnect statt Leave; nur Join enthält Spiel-ID, keine Client-Akteur-ID. Fehlgeschlagener Join baut Verbindung ab.
 
@@ -115,7 +115,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.10 MINRPS-ADR-010 – Fehler- und Schnittstellenverträge
 
-**Kontext:** Fehler- und Schnittstellenverträge.
+**Kontext:** REST- und Socket.IO-Schnittstellen benötigen ihre jeweiligen Fehler- und Datenverträge.
 
 **Entscheidung:** Getrennte Socket-Typen und isolierte Vertragstests statt Shared-Package oder AsyncAPI. Gemeinsame Validierungs- und Fehlerverträge gelten.
 
@@ -125,7 +125,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.11 MINRPS-ADR-011 – Singleplayer
 
-**Kontext:** Singleplayer.
+**Kontext:** Singleplayer benötigt serverseitige Spielregeln, aber keine dauerhafte Begegnungspersistenz.
 
 **Entscheidung:** Zustandslose REST-Ergebnisberechnung; lokale Begegnungs-, Runden- und Versuchsidentität und Ergebnisphase; manuelle Verfügbarkeitsprüfung über öffentlichen GET /health ohne DB.
 
@@ -135,7 +135,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.12 MINRPS-ADR-012 – Frontend-State
 
-**Kontext:** Frontend-State.
+**Kontext:** Die Spielübersicht und der laufende Spielzustand besitzen unterschiedliche Lebensdauern im Frontend.
 
 **Entscheidung:** Root-Services mit explizitem Reset, lokale Filter und Sortierung auf vollständiger Liste; vorhandener Guard plus beforeunload.
 
@@ -145,7 +145,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.13 MINRPS-ADR-013 – REST-Übersicht
 
-**Kontext:** REST-Übersicht.
+**Kontext:** Konkurrierende lokale REST-Operationen erschweren die Klärung eines unbekannten Schreibausgangs.
 
 **Entscheidung:** Gegenseitiger Ausschluss der REST-Operationen innerhalb einer Client-Instanz; bei unbekanntem Schreibausgang gilt die gemeinsame manuelle Fehlerklärung.
 
@@ -155,7 +155,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.14 MINRPS-ADR-014 – Sicherheit und Logging
 
-**Kontext:** Sicherheit und Logging.
+**Kontext:** Die gemeinsame Schutzarchitektur gilt auch für minRPS; Gesten sind während einer Runde vertraulich.
 
 **Entscheidung:** Keine minRPS-spezifischen Rate-Limits oder Audit-Infrastruktur; Gesten und vollständige Spiel-Payloads nicht protokollieren.
 

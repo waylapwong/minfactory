@@ -19,7 +19,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.1 MINPOKER-ADR-001 – Domänenmodell und Konsistenzgrenze
 
-**Kontext:** Domänenmodell und Konsistenzgrenze im minPoker-Zielentwurf.
+**Kontext:** Turnier, laufende Hand und Teilnehmer besitzen zusammenhängende fachliche Zustände, die konsistent geändert werden müssen.
 
 **Entscheidung:** MinPokerGame bildet die fachliche Konsistenzgrenze für Turnier, Hand und Spieler. Die gemeinsame Schichtenarchitektur gilt gemäß MINFACTORY-ADR-003.
 
@@ -29,7 +29,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.2 MINPOKER-ADR-002 – Persistente Spielzustände
 
-**Kontext:** Persistente Spielzustände im minPoker-Zielentwurf.
+**Kontext:** Abgeschlossene Hände sollen erhalten bleiben, während eine laufende Hand bei Neustart verloren gehen darf.
 
 **Entscheidung:** Persistenter Turnierstand vor der ersten Hand und atomar nach jeder vollständig abgeschlossenen Hand; nur laufende Hand flüchtig. Dauerhafte Verwaltungsdaten und terminale Ergebnisse bei Änderung speichern.
 
@@ -39,7 +39,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.3 MINPOKER-ADR-003 – Snapshots und Commands
 
-**Kontext:** Snapshots und Commands im minPoker-Zielentwurf.
+**Kontext:** Die Synchronisation öffentlicher und privater Spielzustände muss auch nach verlorenen Ereignissen zuverlässig möglich sein.
 
 **Entscheidung:** Empfängerbezogene vollständige Poker-Snapshots mit Hand-/Zugidentität und bedarfsgerechter Command-Deduplizierung. Versionierung und Fehlerklärung gemäß MINFACTORY-ADR-015 und MINFACTORY-ADR-013.
 
@@ -49,7 +49,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.4 MINPOKER-ADR-004 – Account- und Gastidentität
 
-**Kontext:** Account- und Gastidentität im minPoker-Zielentwurf.
+**Kontext:** Registrierte und nicht registrierte Teilnehmer benötigen getrennte, eindeutig zuordenbare Identitäten.
 
 **Entscheidung:** Registrierte Identität über bestehende Firebase-/minFactory-Dienste; Gäste über serverseitig verifizierbares opakes Credential, keine minFactory-Kontoanlage.
 
@@ -59,7 +59,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.5 MINPOKER-ADR-005 – Spielprozess und Recovery
 
-**Kontext:** Spielprozess und Recovery im minPoker-Zielentwurf.
+**Kontext:** Der Spielprozess benötigt Timer und einen definierten Wiederanlauf nach einem Prozessausfall.
 
 **Entscheidung:** Nach Neustart letzten bestätigten Turnierstand laden, pausieren und beim Fortsetzen neue Hand beginnen. Laufende Hand und Timer bleiben flüchtig.
 
@@ -69,7 +69,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.6 MINPOKER-ADR-006 – Zufall und Handlogik
 
-**Kontext:** Zufall und Handlogik im minPoker-Zielentwurf.
+**Kontext:** Die Kartenreihenfolge muss fair und schwer vorhersagbar sein; die Handregeln müssen prüfbar bleiben.
 
 **Entscheidung:** Kryptografisch geeignete Zufallsquelle und deterministisch testbare Deck-/Handlogik im Backend.
 
@@ -79,7 +79,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.7 MINPOKER-ADR-007 – REST und Socket.IO
 
-**Kontext:** REST und Socket.IO im minPoker-Zielentwurf.
+**Kontext:** Verwaltungsfunktionen und laufende Spielkommunikation haben unterschiedliche Schnittstellenanforderungen.
 
 **Entscheidung:** REST für Übersicht, Verwaltung und Summary; Socket.IO für Live-Spiel. Beide verwenden dieselbe fachliche Konsistenzgrenze.
 
@@ -89,7 +89,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.8 MINPOKER-ADR-008 – Handhistorie und Summary
 
-**Kontext:** Handhistorie und Summary im minPoker-Zielentwurf.
+**Kontext:** Das dauerhaft verfügbare Ergebnis benötigt keine vollständige Historie aller Karten und Aktionen.
 
 **Entscheidung:** Keine dauerhafte Handhistorie; nur bestätigter Turnierstand an Handgrenzen, erforderliche dauerhafte Verwaltungsdaten und terminale Summary. Laufende Hand und handbezogene Deduplizierung sind flüchtig.
 

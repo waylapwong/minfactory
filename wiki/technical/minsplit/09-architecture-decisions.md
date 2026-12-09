@@ -23,7 +23,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.1 MINSPLIT-ADR-002 – Ersteller- und Linkzugriff
 
-**Kontext:** Ersteller- und Linkzugriff in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Erstellerrechte und linkgebundene Teilnahme besitzen unterschiedliche Berechtigungen.
 
 **Entscheidung:** Firebase/minFactory-Login und Eigentümerprüfung nur für Ersteller-Routen; öffentliche Gruppen-Routen ausschließlich über einen geheimen gemeinsamen Link. Die gewählte handelnde Person ist **keine Authentifizierung**.
 
@@ -33,7 +33,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.2 MINSPLIT-ADR-003 – Persistenzmodell
 
-**Kontext:** Persistenzmodell in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Gruppendaten und unveränderliche Chronik haben unterschiedliche Verantwortlichkeiten.
 
 **Entscheidung:** Persistenz gemäß MINFACTORY-ADR-014 mit fünf Kernressourcen: Gruppe, Teilnehmer, Ausgabe, fixierte Ausgleichszahlung, **append-only Chronik**.
 
@@ -43,7 +43,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.3 MINSPLIT-ADR-004 – Gruppenversion
 
-**Kontext:** Gruppenversion in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Änderungen an Teilnehmern, Ausgaben, Zahlungsplan und Chronik betreffen dieselbe Konsistenzgrenze.
 
 **Entscheidung:** **Eine globale Gruppen-Version, initial 1**: jeder mutierende Request verlangt `expectedVersion`; ein erfolgreicher Vorgang erhöht sie **einmal**, auch wenn er mehrere Ausgaben und Chronikeinträge betrifft.
 
@@ -53,7 +53,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.4 MINSPLIT-ADR-006 – Gruppenphasen
 
-**Kontext:** Gruppenphasen in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Die Abrechnung fixiert nach fachlicher Vorgabe einmalig einen Zahlungsplan.
 
 **Entscheidung:** Statusautomat `ACTIVE → SETTLING → CLOSED`; Übergänge nur vorwärts. In `CLOSED` bleiben sämtliche fachlichen Daten unveränderlich; der Ersteller darf weiterhin den Freigabelink erneuern oder die Gruppe löschen.
 
@@ -63,7 +63,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.5 MINSPLIT-ADR-007 – Ausgabenmodell
 
-**Kontext:** Ausgabenmodell in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Nachvollziehbare Stornos und eine eindeutige Buchungsreihenfolge sind für die Rest-Cent-Zuordnung erforderlich.
 
 **Entscheidung:** Storno statt Editieren; gruppenweit eindeutige fortlaufende Buchungsnummer. Geldbeträge gemäß Plattformvertrag in Integer-Cent.
 
@@ -73,7 +73,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.6 MINSPLIT-ADR-008 – Teilnehmerentfernung
 
-**Kontext:** Teilnehmerentfernung in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Entfernte Teilnehmer erhalten keine weiteren Zahlungsansprüche; gültige Auslagen müssen entsprechend den Fachregeln behandelt werden.
 
 **Entscheidung:** Beim Entfernen einer Person werden ihre gültigen Ausgaben **atomar storniert und auf einen verbleibenden Ersatz neu erfasst**; ehemalige Teilnehmer erhalten in minSplit keine weiteren Zahlungsansprüche.
 
@@ -83,7 +83,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.7 MINSPLIT-ADR-009 – Schlussabrechnung
 
-**Kontext:** Schlussabrechnung in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Dieselben Abrechnungsdaten müssen stets denselben Zahlungsplan ergeben.
 
 **Entscheidung:** Einmalige centgenaue Schlussabrechnung mit ausgenommenen Rest-Cent und nach Beitrittsreihenfolge deterministisch festgelegtem Zahlungsplan.
 
@@ -93,7 +93,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.8 MINSPLIT-ADR-010 – Chronik
 
-**Kontext:** Chronik in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Historische Aktionen müssen nachvollziehbar bleiben, ohne eine zweite veränderliche Namensquelle zu führen.
 
 **Entscheidung:** Die Chronik besteht aus unveränderlichen Einzelereignissen mit stabilen Referenzen; aktuelle Teilnehmernamen werden dynamisch angezeigt, Umbenennungen bleiben als Alt-/Neu-Ereignis erhalten.
 
@@ -103,7 +103,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.9 MINSPLIT-ADR-011 – Kommunikation
 
-**Kontext:** Kommunikation in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Fremde Änderungen werden nach dem fachlichen Modell erst beim Neuladen sichtbar.
 
 **Entscheidung:** Gruppenverwaltung und Abrechnung ausschließlich über REST, ohne WebSockets. Fremde Änderungen erscheinen beim Neuladen.
 

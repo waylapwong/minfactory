@@ -6,7 +6,7 @@ Die [minFactory-Plattform-arc42](../minfactory/README.md) ist die verbindliche Ã
 
 Grundlagen: [minPoker-SRS](../../business/minpoker/README.md), [minDesign](../../design/README.md), [Repository-Konventionen](../../../AGENTS.md).
 
-Referenzstand der Ist-Analyse: [1343a24](https://github.com/waylapwong/minfactory/commit/1343a249aea1b125eda7c1f844904cf1df62aaa5). Die Zielarchitektur ist noch nicht implementiert; offene Punkte und Abweichungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).
+Referenzstand der Ist-Analyse: [1343a24](https://github.com/waylapwong/minfactory/commit/1343a249aea1b125eda7c1f844904cf1df62aaa5). Die Zielarchitektur ist noch nicht implementiert; offene Punkte stehen in [Kapitel 11](11-risks-and-technical-debt.md), historische Befunde im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md).
 
 ## Kapitel
 

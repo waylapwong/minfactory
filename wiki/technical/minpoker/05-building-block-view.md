@@ -2,38 +2,16 @@
 
 ## Inhaltsverzeichnis
 
-- [5.1 Ist-Zustand (Codebasis siehe README)](#51-ist-zustand-codebasis-siehe-readme)
+- [5.1 Architekturgrundlage](#51-architekturgrundlage)
 - [5.2 Zielstruktur (geplant)](#52-zielstruktur-geplant)
 - [5.3 Konsistenzgrenze und Zustandsmodell](#53-konsistenzgrenze-und-zustandsmodell)
 - [5.4 Fachliche Zuständigkeiten](#54-fachliche-zuständigkeiten)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
 
-## 5.1 Ist-Zustand (Codebasis siehe README)
+## 5.1 Architekturgrundlage
 
-Quellverzeichnisse: [Frontend](../../../client/src/app/features/minpoker), [Backend](../../../server/src/features/minpoker).
-
-| Baustein                                 | Nachgewiesene Verantwortung                                                                                                         |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| minpoker.routes.ts                       | Lazy Pages Root, Game/:id, MyGames, PublicGames; Leave-Guard für Game                                                               |
-| MinPokerGameComponent                    | Sitzdialog, Avatarwahl, Kartenanzeige, Hero-Sitzrotation; feste Beispielwerte für Bet/Call/Pot und verdeckte Board-Platzhalter      |
-| MinPokerGameService                      | Signal-Caches für eigene/öffentliche Listen; Erstellung mit Visibility, Löschen, Laden                                              |
-| MinPokerMultiplayerService               | Token-basierter Connect, Commands Join/Leave/Seat/Start/Pause/Resume; Signals für Match und Player-ID                               |
-| Client-Repositories                      | Generierte REST-API bzw. ngx-socket-io Namespace /minpoker                                                                          |
-| Client-Mapping                           | DtoMapper → Domain; EventMapper → Match; DomainMapper → ViewModels                                                                  |
-| MinPokerModule                           | Registriert Controller, Gateway, Services, Repositories, Policy und Room-System                                                     |
-| MinPokerGameController / GameService     | REST minpoker/games; Firebase-, User- und Authorization-Guards; Metadaten an TypeORM, öffentliche oder eigene Liste über Visibility |
-| MinPokerGamePolicy                       | Löschen erlaubt für Eigentümer oder Admin; kein Statusguard im GameService                                                          |
-| MinPokerGateway                          | Verifiziert Firebase-Token, lädt minFactory-User, bindet Socket; Room-Update und gezieltes HandDealt                                |
-| MinPokerTournamentService                | Koordiniert Sitzwahl, Join/Leave, Start/Pause/Resume, initiales Austeilen; Disconnect entfernt Teilnehmer                           |
-| MinPokerGame                             | Spielerarray, Beobachtermap, Waiting/Active/Paused, Startprüfung ab zwei Sitzen, Sitzwechsel möglich                                |
-| MinPokerPlayer / MinPokerDeck            | Stack 200, Hand; 52 Karten, Shuffle mit Math.random, Deal                                                                           |
-| MinPokerGameRepository                   | TypeORM-Zugriff auf MinPokerGameEntity (Metadaten)                                                                                  |
-| MinPokerMatchRepository / DeckRepository | Flüchtige Maps für Match und Deck                                                                                                   |
-| MinPokerPlayerIdRepository / RoomSystem  | Flüchtige Socket-/Player- und Room-Zuordnung                                                                                        |
-| Backend-Mapping                          | DtoMapper → Domain, EntityMapper → Domain, DomainMapper → DTO/Entity/Events                                                         |
-
-Die Codebasis enthält keinen vollständigen Wett-/Turnierablauf. Die DB-Entity enthält weder laufenden Handzustand noch Turnierstatus/Ergebnis. Die vorhandenen Unit-Tests beweisen nicht automatisch Zielkonformität.
+Die historische Bausteinsicht steht im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md).
 
 ## 5.2 Zielstruktur (geplant)
 

@@ -2,14 +2,14 @@
 
 ## Inhaltsverzeichnis
 
-- [4.1 Ist und Ziel](#41-ist-und-ziel)
+- [4.1 Architekturgrundlage](#41-architekturgrundlage)
 - [4.2 Zielstrategie](#42-zielstrategie)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/04-solution-strategy.md).
 
-## 4.1 Ist und Ziel
+## 4.1 Architekturgrundlage
 
-Der Ist-Zustand nutzt bereits MinPokerGame als fachliches Modell und getrennte Repositories für Metadaten, Match und Deck. Die Erweiterung erfolgt entlang dieser Grenzen, nicht durch eine zweite Architektur.
+Die Erweiterung erfolgt entlang der bestehenden Modell- und Repository-Grenzen, nicht durch eine zweite Architektur. Der historische Befund steht im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md).
 
 ## 4.2 Zielstrategie
 

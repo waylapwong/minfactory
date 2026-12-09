@@ -25,7 +25,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.1 MINADVENT-ADR-002 – Ersteller- und Empfängerzugriff
 
-**Kontext:** Ersteller- und Empfängerzugriff in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Ersteller verwalten eigene Kalender, während Empfänger über einen Freigabelink auf freigegebene Inhalte zugreifen.
 
 **Entscheidung:** Erstelleraktionen erfordern eine Accountidentität; Empfängerzugriffe nutzen ausschließlich den aktiven Freigabelink.
 
@@ -35,7 +35,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.2 MINADVENT-ADR-003 – Türchenmodell
 
-**Kontext:** Türchenmodell in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Die fachliche Spezifikation sieht genau einen Textinhalt je Türchen vor; eine zusätzliche Blockstruktur ist nicht erforderlich.
 
 **Entscheidung:** Türchen sind direkt dem Kalender zugeordnet, ohne Blockrelation oder Sortierung; Zustände und Inhaltsgrenzen gemäß SRS.
 
@@ -45,7 +45,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.3 MINADVENT-ADR-004 – Kalenderjahr
 
-**Kontext:** Kalenderjahr in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Die zeitliche Freigabe der Türchen richtet sich nach dem gewählten Kalenderjahr.
 
 **Entscheidung:** Das bei Anlage gewählte Kalenderjahr wird unveränderlich gespeichert.
 
@@ -55,7 +55,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.4 MINADVENT-ADR-006 – Kalenderversion
 
-**Kontext:** Kalenderversion in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Änderungen an Kalender, Türchen und Freigabe können miteinander konkurrieren.
 
 **Entscheidung:** **Eine** globale Kalender-Version für alle Mutationen, keine zusätzlichen Türchen- oder Freigabeversionen.
 
@@ -65,7 +65,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.5 MINADVENT-ADR-008 – Kalenderstatus
 
-**Kontext:** Kalenderstatus in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Der manuelle Kalenderlebenszyklus ist unabhängig von der datumsabhängigen Türchenfreigabe.
 
 **Entscheidung:** Kalenderstatus persistent speichern; ausschließlich manuelle Übergänge gemäß SRS.
 
@@ -75,7 +75,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.6 MINADVENT-ADR-009 – Archivierung
 
-**Kontext:** Archivierung in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Bereits geöffnete Inhalte sollen beim Archivieren lesbar bleiben.
 
 **Entscheidung:** Archivierung sperrt Änderungen und Erstöffnungen, erhält jedoch Freigabelink und bereits geöffnete Inhalte.
 
@@ -85,7 +85,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.7 MINADVENT-ADR-010 – Freigabetoken
 
-**Kontext:** Freigabetoken in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Archivieren und Wiederherstellen dürfen die bestehende Freigabe nicht verändern.
 
 **Entscheidung:** Freigabetoken gemäß MINFACTORY-ADR-017 erst bei Veröffentlichung erzeugen. Statuswechsel zwischen PUBLISHED und ARCHIVED erhalten den Token; Widerruf, Rotation und Wiederveröffentlichung erfolgen atomar und sind in ARCHIVED gesperrt.
 
@@ -95,7 +95,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.8 MINADVENT-ADR-011 – REST-Ressourcen
 
-**Kontext:** REST-Ressourcen in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Eine erstmalige Türchenöffnung verändert den Zustand, ein erneuter Abruf dagegen nicht.
 
 **Entscheidung:** Ressourcenorientierte REST-Schnittstellen: `PUT` für Erstöffnung und Kalenderstatuswechsel, `GET` ausschließlich für bereits geöffnete Inhalte; kein `/open` oder `/close`-Action-Endpunkt.
 
@@ -105,7 +105,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.9 MINADVENT-ADR-012 – Versionskonflikte und Idempotenz
 
-**Kontext:** Versionskonflikte und Idempotenz in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Wiederholte Öffnungsanfragen können auf einer veralteten Kalenderversion beruhen.
 
 **Entscheidung:** Strikte Version **für jeden PUT**, auch bereits `OPENED`: veraltet stets `409 VERSION_CONFLICT`; bei aktueller Version bleibt wiederholtes Öffnen idempotent.
 
@@ -115,7 +115,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.10 MINADVENT-ADR-014 – Frontend und Kommunikation
 
-**Kontext:** Frontend und Kommunikation in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Die Anwendung benötigt getrennte Ersteller- und Empfängeransichten für die fachlich vorgesehenen Zugriffe.
 
 **Entscheidung:** Kein gesonderter Testmodus oder Erstellervorschau. Gemeinsame Frontend- und REST-Verträge gelten unverändert.
 
@@ -125,7 +125,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 ## 9.11 MINADVENT-ADR-015 – Datumsregeln
 
-**Kontext:** Datumsregeln in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
+**Kontext:** Die Datumsfreigabe muss die fachlich festgelegte Zeitzone Europe/Berlin berücksichtigen.
 
 **Entscheidung:** Türchen-Datumsregeln verwenden `Europe/Berlin`; Kalenderjahr und Datum beeinflussen niemals den Kalenderstatus.
 

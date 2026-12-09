@@ -8,6 +8,7 @@
 - [8.4 Timer und Wiederherstellung](#84-timer-und-wiederherstellung)
 - [8.5 Zufall, Pokerregeln und Chipintegrität](#85-zufall-pokerregeln-und-chipintegrität)
 - [8.6 Frontend, Logging und Betrieb](#86-frontend-logging-und-betrieb)
+- [8.7 Teststrategie](#87-teststrategie)
 
 ## 8.1 Autorisierung und Identität
 
@@ -77,4 +78,18 @@ Invarianten je Mutation: alle Karten eindeutig, Stack/Einsätze nicht negativ, k
 
 ## 8.6 Frontend, Logging und Betrieb
 
-Signals halten autoritative Projektionen und lokale UI-Eingaben getrennt. ViewModels berechnen Anzeige in BB (max. zwei Dezimalstellen), Rotation und Formatierung; Einsatzeingabe bleibt Chips. Server liefert Call-/Min-/Max-Grenzen, Raise-Recht und Pot-Grundlage oder fertige Quick-Select-Werte aus derselben Domain-Berechnung. Client blockiert Interaktion bei fehlender Verbindung/Sync, zeigt zuletzt bekannten öffentlichen Zustand und behandelt Bestätigungen nach minDesign. Gemeinsame Loggingregeln gemäß MINFACTORY-ADR-021; insbesondere keine Handkarten oder Secrets in Browser- oder Server-Logs. Log nur korrelierbare Request-/Command-ID, Partie-ID, Version, Fehlerklasse und Dauer; keine vollständigen Snapshots. Teststrategie siehe Kapitel 10.
+Signals halten autoritative Projektionen und lokale UI-Eingaben getrennt. ViewModels berechnen Anzeige in BB (max. zwei Dezimalstellen), Rotation und Formatierung; Einsatzeingabe bleibt Chips. Server liefert Call-/Min-/Max-Grenzen, Raise-Recht und Pot-Grundlage oder fertige Quick-Select-Werte aus derselben Domain-Berechnung. Client blockiert Interaktion bei fehlender Verbindung/Sync, zeigt zuletzt bekannten öffentlichen Zustand und behandelt Bestätigungen nach minDesign. Gemeinsame Loggingregeln gemäß MINFACTORY-ADR-021; insbesondere keine Handkarten oder Secrets in Browser- oder Server-Logs. Log nur korrelierbare Request-/Command-ID, Partie-ID, Version, Fehlerklasse und Dauer; keine vollständigen Snapshots. Die Teststrategie steht in [Abschnitt 8.7](#87-teststrategie).
+
+## 8.7 Teststrategie
+
+| Ebene                     | Geplante Prüfungen / bestehende Konvention                                                                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain                    | Vitest-Unit-Tests für Root, Hand, Karten/Ranking, No-Limit-Regeln, Potberechnung, Platzierungen; feste Deckreihenfolge und kontrollierte Zeit, Grenzwerte der SRS                                                           |
+| Application               | Vitest mit vorhandenen Mock-Providern für Repositories, Policies, Uhr/Scheduler und Room-System; Commit/Rejection, Version, Deduplizierung, Handgrenzen, Projektion                                                  |
+| Adapter/Mapper            | DTO-/Command-Validierung, öffentliche/private Payload-Felder, Entity-Roundtrip, keine Credentials/Karten in Logs                                                                                                          |
+| Frontend                  | Vitest mit Angular TestBed, vorhandene zentrale Mocks; Subscription-Lifecycle, stale Snapshot, Reconnect, erlaubte Aktionen, Eingabeeinheit, responsive Views                                                                  |
+| Persistenz und Konkurrenz | Technische Prüfszenarien an realer DB für Locks/Unique Constraints, Crash zwischen Commit/Emit, Migration/Roundtrip; gezielte manuelle Systemprüfungen gemäß [Plattform-Teststrategie](../minfactory/10-quality-requirements.md) |
+
+Fachliche Fälle MINPOKER-V-001–MINPOKER-V-008, MINPOKER-V-028, MINPOKER-V-052 decken Identität/Zugang ab; MINPOKER-V-009–MINPOKER-V-024, MINPOKER-V-039, MINPOKER-V-047–MINPOKER-V-048, MINPOKER-V-053–MINPOKER-V-054 Pokerregeln; MINPOKER-V-025–MINPOKER-V-037, MINPOKER-V-040–MINPOKER-V-041, MINPOKER-V-049–MINPOKER-V-051, MINPOKER-V-056 Lebenszyklus/Timer; MINPOKER-V-042–MINPOKER-V-046, MINPOKER-V-055 Integrität und Neustart. Alle Fälle werden bei Implementierung auf zuständige Tests/Prüfungen abgebildet. Tests kontrollieren fachliche Ergebnisse statt bloßer Existenz, verwenden keine probabilistischen Shuffle-Assertions und setzen Mock-Zustände zurück.
+
+Bei Implementierung gelten die bestehenden Skripte und Prüfungen aus AGENTS.md. Softwaretests, Build und Laufzeitmessungen sind separat vom Architekturentwurf zu verifizieren.
