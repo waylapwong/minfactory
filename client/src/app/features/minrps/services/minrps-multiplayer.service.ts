@@ -46,7 +46,7 @@ export class MinRpsMultiplayerService {
     const command: MinRpsMatchLeavePayload = new MinRpsMatchLeavePayload();
     command.matchId = this.cachedGame().id;
     command.playerId = this.cachedPlayerId();
-    this.socketRepository.emit(MinRpsMatchCommand.Leave, command);
+    this.sendCommand(MinRpsMatchCommand.Leave, command);
     this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Leave}`);
   }
 
@@ -67,7 +67,7 @@ export class MinRpsMultiplayerService {
       command.playerMove = playerMove;
     }
     // send command
-    this.socketRepository.emit(MinRpsMatchCommand.Play, command);
+    this.sendCommand(MinRpsMatchCommand.Play, command);
     this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Play}`);
   }
 
@@ -77,7 +77,7 @@ export class MinRpsMultiplayerService {
     command.playerId = this.cachedPlayerId();
     command.playerName = playerName;
     command.seat = seat;
-    this.socketRepository.emit(MinRpsMatchCommand.Seat, command);
+    this.sendCommand(MinRpsMatchCommand.Seat, command);
     this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Seat}`);
   }
 
@@ -91,7 +91,7 @@ export class MinRpsMultiplayerService {
     const command: MinRpsMatchJoinPayload = new MinRpsMatchJoinPayload();
     command.matchId = this.cachedGame().id;
     command.playerId = this.cachedPlayerId();
-    this.socketRepository.emit(MinRpsMatchCommand.Join, command);
+    this.sendCommand(MinRpsMatchCommand.Join, command);
     this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Join}`);
   }
 
@@ -105,6 +105,16 @@ export class MinRpsMultiplayerService {
     this.logger.debug('Incoming Event: Updated');
     this.cachedGame.set(MinRpsPayloadMapper.matchUpdatedPayloadToDomain(event));
   };
+
+  private sendCommand(event: MinRpsMatchCommand, command: object): void {
+    void this.socketRepository.sendCommand(event, command).then((outcome) => {
+      if (outcome.status !== 'success') {
+        const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
+        const reason: string = 'reason' in outcome ? `: ${outcome.reason}` : '';
+        this.logger.warn(`Command ${event} ended with ${outcome.status}${code}${reason} [${outcome.correlationId}]`);
+      }
+    });
+  }
 
   private subscribeToEvents(): void {
     if (this.isSubscribed) {

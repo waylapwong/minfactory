@@ -182,20 +182,20 @@
 
 - **MINSPLIT-REQ-047:** Die folgenden fachlichen Fehler- und Sonderfälle müssen wie beschrieben behandelt werden.
 
-| Situation                                                                                          | Erwartetes Verhalten                                                                                    |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Ungültiger/erneuerter Link                                                                         | Neutraler Zugriffsfehler, keine Daten preisgeben                                                        |
+| Situation                                                                                                       | Erwartetes Verhalten                                                                                    |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Ungültiger/erneuerter Link                                                                                      | Neutraler Zugriffsfehler, keine Daten preisgeben                                                        |
 | Name leer, >20 UTF-16-Codeeinheiten, bereits verwendet (auch andere Großschreibung oder früher entfernter Name) | Verständlicher Validierungshinweis, keine Änderung                                                      |
-| Ersteller oder vorletzten aktiven Teilnehmer entfernen                                             | Aktion untersagt, bisherige Gruppe bleibt unverändert                                                   |
-| Entfernung/Umbuchung scheitert                                                                     | Keiner der Teilvorgänge wird übernommen                                                                 |
-| Ausgabe nicht positiv oder mehr als zwei Nachkommastellen                                          | Keine Buchung, konkrete Eingabemeldung                                                                  |
-| Ausgabe nach Phasenwechsel erfassen/stornieren                                                     | Abweisung, aktueller Zustand anzeigen                                                                   |
-| Zahlungen vor Abrechnungsphase oder nach Schließen                                                 | Abweisung                                                                                               |
-| Bereits bezahlte Zahlung erneut bestätigen bzw. offene Zahlung stornieren                          | Abweisung ohne Doppelbuchung                                                                            |
-| Zwei Personen ändern denselben Eintrag gleichzeitig                                                | Nur eine gültige Aktion wird übernommen; keine stillschweigende Überschreibung, Benutzer kann neu laden |
-| Andere Teilnehmer ändern die Gruppe                                                                | Sichtbar nach manuellem Neu-/Wiederladen; keine Echtzeitaktualisierung                                  |
-| Leere oder rechnerisch unverrechenbare Gruppe                                                      | Keine vorgeschlagenen Zahlungen, verständlicher Hinweis, Abschluss dennoch möglich                      |
-| Gruppe mit offenen Zahlungen schließen                                                             | Zusätzliche ausdrückliche Warnung; nach Schließen keine weitere Buchung                                 |
-| Fehlgeschlagene Aktion/Netzwerkfehler                                                              | Verständliche Fehlermeldung, keine unbelegte Erfolgsmeldung; aktueller Stand kann erneut geladen werden |
+| Ersteller oder vorletzten aktiven Teilnehmer entfernen                                                          | Aktion untersagt, bisherige Gruppe bleibt unverändert                                                   |
+| Entfernung/Umbuchung scheitert                                                                                  | Keiner der Teilvorgänge wird übernommen                                                                 |
+| Ausgabe nicht positiv oder mehr als zwei Nachkommastellen                                                       | Keine Buchung, konkrete Eingabemeldung                                                                  |
+| Ausgabe nach Phasenwechsel erfassen/stornieren                                                                  | Abweisung, aktueller Zustand anzeigen                                                                   |
+| Zahlungen vor Abrechnungsphase oder nach Schließen                                                              | Abweisung                                                                                               |
+| Bereits bezahlte Zahlung erneut bestätigen bzw. offene Zahlung stornieren                                       | Abweisung ohne Doppelbuchung                                                                            |
+| Zwei Personen ändern denselben Eintrag gleichzeitig                                                             | Nur eine gültige Aktion wird übernommen; keine stillschweigende Überschreibung, Benutzer kann neu laden |
+| Andere Teilnehmer ändern die Gruppe                                                                             | Sichtbar nach manuellem Neu-/Wiederladen; keine Echtzeitaktualisierung                                  |
+| Leere oder rechnerisch unverrechenbare Gruppe                                                                   | Keine vorgeschlagenen Zahlungen, verständlicher Hinweis, Abschluss dennoch möglich                      |
+| Gruppe mit offenen Zahlungen schließen                                                                          | Zusätzliche ausdrückliche Warnung; nach Schließen keine weitere Buchung                                 |
+| Fehlgeschlagene Aktion/Netzwerkfehler                                                                           | Verständliche Fehlermeldung, keine unbelegte Erfolgsmeldung; aktueller Stand kann erneut geladen werden |
 
 - **MINSPLIT-REQ-048:** Für die Oberfläche gilt [MINFACTORY-REQ-083](../minfactory/03-specific-requirements.md#312-qualitätsanforderungen).

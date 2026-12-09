@@ -1,6 +1,7 @@
 import { ApplicationRef, Injectable } from '@angular/core';
 import { Socket, SocketIoConfig } from 'ngx-socket-io';
 import { ENVIRONMENT } from '../../../../environments/environment';
+import { sendSocketCommand, SocketCommandOutcome } from '../../../core/socket/socket-ack';
 
 @Injectable({
   providedIn: 'root',
@@ -8,6 +9,10 @@ import { ENVIRONMENT } from '../../../../environments/environment';
 export class MinPokerSocketRepository extends Socket {
   constructor(appRef: ApplicationRef) {
     super(MINPOKER_SOCKET_CONFIG, appRef);
+  }
+
+  public sendCommand(event: string, command: object): Promise<SocketCommandOutcome> {
+    return sendSocketCommand(this.ioSocket, event, command);
   }
 }
 

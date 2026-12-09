@@ -1,3 +1,4 @@
+import { UseFilters } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -10,6 +11,8 @@ import {
 import { Server, Socket } from 'socket.io';
 import { AuthenticationService } from '../../../core/authentication/services/authentication.service.js';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { SocketAckExceptionFilter } from '../../../core/socket/filters/socket-ack-exception.filter.js';
+import type { SocketAck } from '../../../core/socket/models/socket-ack.js';
 import { MinFactoryUserService } from '../../minfactory/services/minfactory-user.service.js';
 import { Namespace } from '../../../shared/enums/namespace.enum.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
@@ -37,6 +40,7 @@ import { DecodedIdToken } from 'firebase-admin/auth';
   cors: { origin: '*' },
   namespace: Namespace.MinPoker,
 })
+@UseFilters(new SocketAckExceptionFilter())
 export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger: LoggerService = new LoggerService(MinPokerGateway.name);
 
@@ -54,74 +58,80 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
   public async handleJoinCommand(
     @ConnectedSocket() clientSocket: Socket,
     @MessageBody() command: MinPokerJoinCommand,
-  ): Promise<void> {
-    this.logger.debug(`Incoming Command: ${MinPokerCommand.Join} ${JSON.stringify(command)}`);
+  ): Promise<SocketAck> {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.Join}`, command.correlationId);
     const event: MinPokerUpdatedEvent = await this.tournamentService.handleJoinCommand(clientSocket, command);
-    this.sendMatchUpdatedEvent(event);
+    this.sendMatchUpdatedEvent(event, command.correlationId);
+    return { success: true };
   }
 
   @SubscribeMessage(MinPokerCommand.Leave)
   public handleLeaveCommand(
     @ConnectedSocket() clientSocket: Socket,
     @MessageBody() command: MinPokerLeaveCommand,
-  ): void {
-    this.logger.debug(`Incoming Command: ${MinPokerCommand.Leave} ${JSON.stringify(command)}`);
+  ): SocketAck {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.Leave}`, command.correlationId);
     const event: MinPokerUpdatedEvent | null = this.tournamentService.handleLeaveCommand(clientSocket, command);
     if (event) {
-      this.sendMatchUpdatedEvent(event);
+      this.sendMatchUpdatedEvent(event, command.correlationId);
     }
+    return { success: true };
   }
 
   @SubscribeMessage(MinPokerCommand.Pause)
   public handlePauseCommand(
     @ConnectedSocket() clientSocket: Socket,
     @MessageBody() command: MinPokerPauseCommand,
-  ): void {
-    this.logger.debug(`Incoming Command: ${MinPokerCommand.Pause} ${JSON.stringify(command)}`);
+  ): SocketAck {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.Pause}`, command.correlationId);
     const event: MinPokerUpdatedEvent = this.tournamentService.handlePauseCommand(clientSocket, command);
-    this.sendMatchUpdatedEvent(event);
+    this.sendMatchUpdatedEvent(event, command.correlationId);
+    return { success: true };
   }
 
   @SubscribeMessage(MinPokerCommand.Resume)
   public handleResumeCommand(
     @ConnectedSocket() clientSocket: Socket,
     @MessageBody() command: MinPokerResumeCommand,
-  ): void {
-    this.logger.debug(`Incoming Command: ${MinPokerCommand.Resume} ${JSON.stringify(command)}`);
+  ): SocketAck {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.Resume}`, command.correlationId);
     const event: MinPokerUpdatedEvent = this.tournamentService.handleResumeCommand(clientSocket, command);
-    this.sendMatchUpdatedEvent(event);
+    this.sendMatchUpdatedEvent(event, command.correlationId);
+    return { success: true };
   }
 
   @SubscribeMessage(MinPokerCommand.Seat)
   public async handleSeatCommand(
     @ConnectedSocket() clientSocket: Socket,
     @MessageBody() command: MinPokerSeatCommand,
-  ): Promise<void> {
-    this.logger.debug(`Incoming Command: ${MinPokerCommand.Seat} ${JSON.stringify(command)}`);
+  ): Promise<SocketAck> {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.Seat}`, command.correlationId);
     const result: MinPokerSeatResult = await this.tournamentService.handleSeatCommand(clientSocket, command);
-    this.sendMatchUpdatedEvent(result.updatedEvent);
+    this.sendMatchUpdatedEvent(result.updatedEvent, command.correlationId);
 
     if (result.hands) {
       for (const [playerId, hand] of result.hands) {
-        this.sendHandDealtEvent(playerId, hand);
+        this.sendHandDealtEvent(playerId, hand, command.correlationId);
       }
     }
+    return { success: true };
   }
 
   @SubscribeMessage(MinPokerCommand.Start)
   public handleStartCommand(
     @ConnectedSocket() clientSocket: Socket,
     @MessageBody() command: MinPokerStartCommand,
-  ): void {
-    this.logger.debug(`Incoming Command: ${MinPokerCommand.Start} ${JSON.stringify(command)}`);
+  ): SocketAck {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.Start}`, command.correlationId);
     const result: MinPokerStartResult = this.tournamentService.handleStartCommand(clientSocket, command);
-    this.sendMatchUpdatedEvent(result.updatedEvent);
+    this.sendMatchUpdatedEvent(result.updatedEvent, command.correlationId);
 
     if (result.hands) {
       for (const [playerId, hand] of result.hands) {
-        this.sendHandDealtEvent(playerId, hand);
+        this.sendHandDealtEvent(playerId, hand, command.correlationId);
       }
     }
+    return { success: true };
   }
 
   public async handleConnection(clientSocket: Socket): Promise<void> {
@@ -158,7 +168,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
   }
 
-  private sendClientEvent(clientSocket: Socket, eventName: MinPokerEvent, event: any): void {
+  private sendClientEvent(clientSocket: Socket, eventName: MinPokerEvent, event: unknown): void {
     clientSocket.emit(eventName, event);
     this.logger.debug(`Outgoing Event: ${eventName} ${JSON.stringify(event)}`);
   }
@@ -172,16 +182,16 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.logger.debug(`Outgoing Event: ${MinPokerEvent.MatchDisconnected} ${JSON.stringify(event)}`);
   }
 
-  private sendHandDealtEvent(playerId: string, event: MinPokerHandDealtEvent): void {
+  private sendHandDealtEvent(playerId: string, event: MinPokerHandDealtEvent, correlationId: string = ''): void {
     const socketId: string | null = this.playerIdRepository.findByPlayerId(playerId);
     if (socketId) {
       this.server.to(socketId).emit(MinPokerEvent.HandDealt, event);
-      this.logger.debug(`Outgoing Event: ${MinPokerEvent.HandDealt} to ${playerId} ${JSON.stringify(event)}`);
+      this.logger.debug(`Outgoing Event: ${MinPokerEvent.HandDealt} to ${playerId}`, correlationId);
     }
   }
 
-  private sendMatchUpdatedEvent(event: MinPokerUpdatedEvent): void {
+  private sendMatchUpdatedEvent(event: MinPokerUpdatedEvent, correlationId: string = ''): void {
     this.server.to(event.matchId).emit(MinPokerEvent.Updated, event);
-    this.logger.debug(`Outgoing Event: ${MinPokerEvent.Updated} ${JSON.stringify(event)}`);
+    this.logger.debug(`Outgoing Event: ${MinPokerEvent.Updated}`, correlationId);
   }
 }

@@ -1,4 +1,4 @@
-import { IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsNotEmpty, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class MinRpsMatchSeatPayload {
   @IsString()
@@ -16,4 +16,7 @@ export class MinRpsMatchSeatPayload {
 
   @IsIn([1, 2])
   public seat: 1 | 2;
+
+  @IsUUID()
+  public correlationId!: string;
 }

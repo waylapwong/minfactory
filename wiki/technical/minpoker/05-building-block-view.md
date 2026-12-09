@@ -38,7 +38,7 @@ Pfeile beschreiben Nutzung, keine Framework-Abhängigkeit der Domain. Die konkre
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Pages / UI                      | Sitzwahl, Übersicht, Spielfeld, Summary, Verbindungs-/Fehlerzustände, Bestätigung und lokale Eingabe                      |
 | Client GameService              | REST-Liste/Verwaltung/Summary, getrennt vom Live-Spielzustand                                                             |
-| Client MultiplayerService       | Session-Lifecycle, Command-Versand, Kontextprüfung, Reconnect, empfängerbezogene Snapshots              |
+| Client MultiplayerService       | Session-Lifecycle, Command-Versand, Kontextprüfung, Reconnect, empfängerbezogene Snapshots                                |
 | Client DomainMapper             | ViewModels mit lokaler Rotation, Anzeigeeinheit, Timerprojektion und erlaubten Aktionen                                   |
 | REST Controller                 | Metadaten, Übersicht, Summary, Create/Delete; Auth- und DTO-Grenze                                                        |
 | Gateway                         | Authentifizierte Socket-Session, validierte Commands, private/public Emission; keine Pokerlogik                           |
@@ -69,14 +69,14 @@ Für die laufende Hand werden Beiträge pro Spieler auch nach Fold/Entfernung er
 
 ## 5.4 Fachliche Zuständigkeiten
 
-| SRS                               | Domain-/Service-Verantwortung                                                                                                |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| MINPOKER-REQ-001–MINPOKER-REQ-016 | Principal-/Teilnahmeprüfung im Service; Sitz-/Namensinvarianten in Root                                                      |
-| MINPOKER-REQ-017–MINPOKER-REQ-030 | Root startet Turnier/Blind-Level; Hand bestimmt Positionen, Deck und Blinds                                                  |
-| MINPOKER-REQ-031–MINPOKER-REQ-044 | Hand prüft Aktionen, Raise-Wiedereröffnung, Rundenschluss, Handranking und Pots                                              |
-| MINPOKER-REQ-045–MINPOKER-REQ-050 | Root verarbeitet Platzierungen, entnommene Chips und verzögertes All-in-Ausscheiden                                          |
-| MINPOKER-REQ-051–MINPOKER-REQ-063 | Root verwaltet Pause, Sit-out, Ende/Abbruch; Scheduler und Service orchestrieren                                             |
-| MINPOKER-REQ-064–MINPOKER-REQ-076 | Domain liefert autoritative Werte; Mapper erzeugt Aktionen, Ergebnisse und Ansichten                                         |
+| SRS                               | Domain-/Service-Verantwortung                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| MINPOKER-REQ-001–MINPOKER-REQ-016 | Principal-/Teilnahmeprüfung im Service; Sitz-/Namensinvarianten in Root                                                               |
+| MINPOKER-REQ-017–MINPOKER-REQ-030 | Root startet Turnier/Blind-Level; Hand bestimmt Positionen, Deck und Blinds                                                           |
+| MINPOKER-REQ-031–MINPOKER-REQ-044 | Hand prüft Aktionen, Raise-Wiedereröffnung, Rundenschluss, Handranking und Pots                                                       |
+| MINPOKER-REQ-045–MINPOKER-REQ-050 | Root verarbeitet Platzierungen, entnommene Chips und verzögertes All-in-Ausscheiden                                                   |
+| MINPOKER-REQ-051–MINPOKER-REQ-063 | Root verwaltet Pause, Sit-out, Ende/Abbruch; Scheduler und Service orchestrieren                                                      |
+| MINPOKER-REQ-064–MINPOKER-REQ-076 | Domain liefert autoritative Werte; Mapper erzeugt Aktionen, Ergebnisse und Ansichten                                                  |
 | MINPOKER-REQ-077–MINPOKER-REQ-083 | Domain-Invarianten, Transaktionen und REST-Konfliktstrategie, sichere Projektionen und Laden des bestätigten Turnierstands im Service |
 
 Die Domain muss weder Socket noch TypeORM kennen. Zeit und Zufallsquelle werden als Werte/Inputs übergeben. Neue Value Objects für Chips, Karten und Sitz/Handidentität nur dort einsetzen, wo sie Invarianten tatsächlich absichern; keine parallelen Regeln in Client und Backend.

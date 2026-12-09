@@ -13,6 +13,8 @@ import { MinRpsPlayerIdRepository } from '../repositories/minrps-player-id.repos
 import { MinRpsRoomSystem } from '../systems/minrps-room.system.js';
 import { MinRpsMultiplayerService } from './minrps-multiplayer.service.js';
 
+const TEST_CORRELATION_ID: string = '00000000-0000-4000-8000-000000000001';
+
 describe('MinRpsMultiplayerService', () => {
   let service: MinRpsMultiplayerService;
   let playerIdRepository: MinRpsPlayerIdRepository;
@@ -53,6 +55,7 @@ describe('MinRpsMultiplayerService', () => {
   describe('joinMatch', () => {
     it('should add player to room and return match updated payload', () => {
       const joinPayload: MinRpsMatchJoinPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
       };
@@ -67,12 +70,14 @@ describe('MinRpsMultiplayerService', () => {
   describe('leaveMatch', () => {
     it('should remove player from room', () => {
       const joinPayload: MinRpsMatchJoinPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
       };
       service.joinMatch(mockSocket, joinPayload);
 
       const leavePayload: MinRpsMatchLeavePayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
       };
@@ -85,6 +90,7 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should throw NotFoundException when match does not exist', () => {
       const leavePayload: MinRpsMatchLeavePayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'non-existent-match',
         playerId: 'player-1',
       };
@@ -96,6 +102,7 @@ describe('MinRpsMultiplayerService', () => {
   describe('seatPlayer', () => {
     it('should seat player1', () => {
       const seatPayload: MinRpsMatchSeatPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerName: 'Alice',
@@ -110,6 +117,7 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should seat two players in the same match', () => {
       const seat1: MinRpsMatchSeatPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerName: 'Alice',
@@ -118,6 +126,7 @@ describe('MinRpsMultiplayerService', () => {
       service.seatPlayer(seat1);
 
       const seat2: MinRpsMatchSeatPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-2',
         playerName: 'Bob',
@@ -131,23 +140,45 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should reset result history when a new player takes a vacated seat', () => {
       service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerName: 'Alice',
         seat: 1,
       });
-      service.seatPlayer({ matchId: 'match-1', playerId: 'player-2', playerName: 'Bob', seat: 2 });
+      service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-2',
+        playerName: 'Bob',
+        seat: 2,
+      });
 
       // Build up history
-      service.playMatch({ matchId: 'match-1', playerId: 'player-1', playerMove: MinRpsMove.Rock });
-      service.playMatch({ matchId: 'match-1', playerId: 'player-2', playerMove: MinRpsMove.Paper });
+      service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-1',
+        playerMove: MinRpsMove.Rock,
+      });
+      service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-2',
+        playerMove: MinRpsMove.Paper,
+      });
       service.resetMatch('match-1');
 
       // Player2 leaves
-      service.leaveMatch(mockSocket, { matchId: 'match-1', playerId: 'player-2' });
+      service.leaveMatch(mockSocket, {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-2',
+      });
 
       // New player takes seat2
       const result = service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-3',
         playerName: 'Charlie',
@@ -161,12 +192,14 @@ describe('MinRpsMultiplayerService', () => {
   describe('playMatch', () => {
     beforeEach(() => {
       service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerName: 'Alice',
         seat: 1,
       });
       service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-2',
         playerName: 'Bob',
@@ -176,6 +209,7 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should return match state when player makes a move', () => {
       const playPayload: MinRpsMatchPlayPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerMove: MinRpsMove.Rock,
@@ -190,12 +224,14 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should hide opponent move until both players have played', () => {
       service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerMove: MinRpsMove.Rock,
       });
 
       const result = service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-2',
         playerMove: MinRpsMove.Paper,
@@ -208,6 +244,7 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should not add history entry when only one player has played', () => {
       const result = service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerMove: MinRpsMove.Rock,
@@ -218,6 +255,7 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should throw error when player not in match tries to play', () => {
       const playPayload: MinRpsMatchPlayPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'unknown-player',
         playerMove: MinRpsMove.Rock,
@@ -228,6 +266,7 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should throw error when match does not exist', () => {
       const playPayload: MinRpsMatchPlayPayload = {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'non-existent',
         playerId: 'player-1',
         playerMove: MinRpsMove.Rock,
@@ -240,12 +279,14 @@ describe('MinRpsMultiplayerService', () => {
   describe('resetMatch', () => {
     it('should reset player moves', () => {
       service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerName: 'Alice',
         seat: 1,
       });
       service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-2',
         playerName: 'Bob',
@@ -253,11 +294,13 @@ describe('MinRpsMultiplayerService', () => {
       });
 
       service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
         playerMove: MinRpsMove.Rock,
       });
       service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-2',
         playerMove: MinRpsMove.Paper,
@@ -273,12 +316,14 @@ describe('MinRpsMultiplayerService', () => {
 
     it('should keep only last 10 results in history', () => {
       service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-2',
         playerId: 'player-1',
         playerName: 'Alice',
         seat: 1,
       });
       service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-2',
         playerId: 'player-2',
         playerName: 'Bob',
@@ -287,11 +332,13 @@ describe('MinRpsMultiplayerService', () => {
 
       for (let i = 0; i < 11; i++) {
         service.playMatch({
+          correlationId: TEST_CORRELATION_ID,
           matchId: 'match-2',
           playerId: 'player-1',
           playerMove: MinRpsMove.Rock,
         });
         service.playMatch({
+          correlationId: TEST_CORRELATION_ID,
           matchId: 'match-2',
           playerId: 'player-2',
           playerMove: i % 2 === 0 ? MinRpsMove.Paper : MinRpsMove.Scissors,
@@ -300,6 +347,7 @@ describe('MinRpsMultiplayerService', () => {
       }
 
       const finalResult = service.playMatch({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-2',
         playerId: 'player-1',
         playerMove: MinRpsMove.Rock,
@@ -324,10 +372,12 @@ describe('MinRpsMultiplayerService', () => {
     it('should return match state when player disconnects from active match', () => {
       const connectionPayload = service.handleConnection(mockSocket);
       service.joinMatch(mockSocket, {
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: connectionPayload.playerId,
       });
       service.seatPlayer({
+        correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: connectionPayload.playerId,
         playerName: 'Alice',

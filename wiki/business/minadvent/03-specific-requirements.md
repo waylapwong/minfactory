@@ -117,7 +117,7 @@
 
 | Inhalt        | Regel                                                                      |
 | ------------- | -------------------------------------------------------------------------- |
-| Kalendertitel | Erforderlich, höchstens **50 UTF-16-Codeeinheiten nach Randbereinigung**                                     |
+| Kalendertitel | Erforderlich, höchstens **50 UTF-16-Codeeinheiten nach Randbereinigung**   |
 | Empfängername | Erforderlich, höchstens **50 Zeichen**                                     |
 | Kalenderjahr  | Erforderlich, vorbelegt mit aktuellem Jahr; nach Erstellung unveränderlich |
 | Widmung       | Optional, höchstens **512 Zeichen**; reiner Whitespace gilt als leer       |

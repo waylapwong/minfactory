@@ -34,15 +34,15 @@ flowchart TD
     MP --> Guard
 ```
 
-| Baustein            | Verantwortung                                                                                        |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Pages / Components  | Darstellung, Nutzerinteraktion, Bestätigungen, minDesign-Zustände              |
-| GameService         | Übersichtscache, Suche, Filter, Sortierung, zentraler REST-Verarbeitungszustand und Fehlerbehandlung |
-| SingleplayerService | Lokale Gestenauswahl, Begegnung, Runde, Versuch, Ergebnisphase, Historie, Verfügbarkeit                             |
-| MultiplayerService  | Verbindungs- und Join-Lifecycle, Snapshot, lokale Gestenauswahl, ACK/Sync, ausstehende Aktionen, Rollen-ViewModel          |
-| Repositories        | HTTP über generierte Services bzw. Socket.IO kapseln; Timeout und kontrollierter Lifecycle           |
-| Mapper              | DTO/Event zu Domain; Domain zu DTO/ViewModel gemäß Repository-Konventionen                           |
-| Shared Guard        | Bestätigung bei Verlassen aktiver Spielansichten                                                     |
+| Baustein            | Verantwortung                                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Pages / Components  | Darstellung, Nutzerinteraktion, Bestätigungen, minDesign-Zustände                                                 |
+| GameService         | Übersichtscache, Suche, Filter, Sortierung, zentraler REST-Verarbeitungszustand und Fehlerbehandlung              |
+| SingleplayerService | Lokale Gestenauswahl, Begegnung, Runde, Versuch, Ergebnisphase, Historie, Verfügbarkeit                           |
+| MultiplayerService  | Verbindungs- und Join-Lifecycle, Snapshot, lokale Gestenauswahl, ACK/Sync, ausstehende Aktionen, Rollen-ViewModel |
+| Repositories        | HTTP über generierte Services bzw. Socket.IO kapseln; Timeout und kontrollierter Lifecycle                        |
+| Mapper              | DTO/Event zu Domain; Domain zu DTO/ViewModel gemäß Repository-Konventionen                                        |
+| Shared Guard        | Bestätigung bei Verlassen aktiver Spielansichten                                                                  |
 
 Root-Services bleiben bestehen. Veränderbarer State ist privat, öffentliche Signals readonly oder computed. Initialisierung und Reset sind explizit und invalidieren ausstehende Requests, Timer und Listener. Suche und Filter bleiben innerhalb des Multiplayer-Bereichs erhalten; beim Verlassen oder Reload werden sie zurückgesetzt. Komponenten verwenden keine direkten generierten API-Aufrufe.
 
