@@ -1,5 +1,5 @@
 # 8. Querschnittliche Konzepte
 
-In diesem Kapitel sind derzeit keine eigenständigen Architekturinformationen dokumentiert.
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/08-crosscutting-concepts.md).
 
-Übergreifende Vorgaben: [minFactory](../minfactory/README.md).
+minRPG-spezifische Ergänzungen sind noch nicht dokumentiert.

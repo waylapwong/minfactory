@@ -1,5 +1,5 @@
 # 12. Glossar
 
-In diesem Kapitel sind derzeit keine eigenständigen Architekturinformationen dokumentiert.
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/12-glossary.md).
 
-Übergreifende Vorgaben: [minFactory](../minfactory/README.md).
+Für dieses Kapitel sind derzeit keine zusätzlichen minApp-spezifischen Inhalte dokumentiert.
