@@ -115,11 +115,11 @@ describe('MinAdventCalendarComponent', () => {
     expect(reactionSection.classList).toContain('text-center');
     expect(reactionSection.querySelector('p.text-4xl')?.textContent).toBe('🥹');
     expect(statusBadge.classList).toContain('border-green-500');
-    expect(dialog.querySelector('p.whitespace-pre-wrap')?.classList).toContain('border-gray-300');
+    expect(dialog.querySelector('p.whitespace-pre-wrap')?.classList).toContain('border-gray-500');
     expect(dialog.querySelector('p.whitespace-pre-wrap')?.classList).toContain('border-4');
   });
 
-  it('omits unavailable close actions and reaction details for an archived calendar', () => {
+  it('keeps the dialog close action available but omits door-closing and reaction actions for an archived calendar', () => {
     const calendar = createMinAdventCalendar({
       status: 'ARCHIVED',
       doors: [
@@ -143,9 +143,94 @@ describe('MinAdventCalendarComponent', () => {
     expect(dialog.textContent).not.toContain('Um den Inhalt zu bearbeiten');
     expect(dialog.querySelector('[aria-label="Reaktion des Empfängers"]')).toBeNull();
     expect(dialog.querySelector('textarea#door-text')).toBeNull();
-    expect(dialog.querySelector('footer')).toBeNull();
+    expect(dialog.querySelector('footer')?.textContent).toContain('Schließen');
+    expect(dialog.querySelector('min-collapsible')).toBeNull();
     expect(content.textContent).toBe('First line\n\nSecond line');
     expect(content.querySelector('p')?.classList).toContain('whitespace-pre-wrap');
+  });
+
+  it('closes the dialog without changing an opened door and resets the disclosure when reopened', () => {
+    const calendar = createMinAdventCalendar({
+      status: 'PUBLISHED',
+      version: 4,
+      doors: [
+        {
+          day: 1,
+          status: 'OPENED',
+          text: 'Opened text',
+          openedAt: '2026-12-01T10:15:00.000Z',
+          reaction: '🥹',
+        },
+      ],
+    });
+    const door = calendar.doors[0];
+    component.calendar.set(calendar);
+    component.selectDoor(door);
+    fixture.detectChanges();
+
+    let dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
+    let disclosure: HTMLDetailsElement = dialog.querySelector('min-collapsible details') as HTMLDetailsElement;
+    expect(disclosure.open).toBe(false);
+
+    const summary: HTMLElement = disclosure.querySelector('summary') as HTMLElement;
+    summary.click();
+    fixture.detectChanges();
+    expect(disclosure.open).toBe(true);
+
+    summary.click();
+    fixture.detectChanges();
+    expect(disclosure.open).toBe(false);
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor).not.toHaveBeenCalled();
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor).not.toHaveBeenCalled();
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
+    expect(component.calendar()).toEqual(calendar);
+
+    const closeButton: HTMLButtonElement = dialog.querySelector('footer button') as HTMLButtonElement;
+    expect(closeButton.textContent).toContain('Schließen');
+    closeButton.click();
+    fixture.detectChanges();
+
+    expect(component.selectedDoor()).toBeNull();
+    expect(component.calendar()).toEqual(calendar);
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor).not.toHaveBeenCalled();
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor).not.toHaveBeenCalled();
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
+
+    component.selectDoor(door);
+    fixture.detectChanges();
+    dialog = fixture.nativeElement.querySelector('min-dialog dialog');
+    disclosure = dialog.querySelector('min-collapsible details') as HTMLDetailsElement;
+    expect(disclosure.open).toBe(false);
+  });
+
+  it('closes the opened-door dialog through the X without changing the door or calendar version', () => {
+    const calendar = createMinAdventCalendar({
+      status: 'PUBLISHED',
+      version: 4,
+      doors: [
+        {
+          day: 1,
+          status: 'OPENED',
+          text: 'Opened text',
+          openedAt: '2026-12-01T10:15:00.000Z',
+          reaction: '🥹',
+        },
+      ],
+    });
+    component.calendar.set(calendar);
+    component.selectDoor(calendar.doors[0]);
+    fixture.detectChanges();
+
+    const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
+    const xButton: HTMLButtonElement = dialog.querySelector('button[aria-label="Schließen"]') as HTMLButtonElement;
+    xButton.click();
+    fixture.detectChanges();
+
+    expect(component.selectedDoor()).toBeNull();
+    expect(component.calendar()).toEqual(calendar);
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor).not.toHaveBeenCalled();
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateDoor).not.toHaveBeenCalled();
+    expect(MINADVENT_CALENDAR_SERVICE_MOCK.updateCalendar).not.toHaveBeenCalled();
   });
 
   describe('ngOnInit()', () => {
@@ -674,7 +759,9 @@ describe('MinAdventCalendarComponent', () => {
       fixture.detectChanges();
       expect(component.doorText.disabled).toBe(true);
       const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
-      const closeButton: HTMLButtonElement = dialog.querySelector('footer button') as HTMLButtonElement;
+      const disclosure: HTMLDetailsElement = dialog.querySelector('min-collapsible details') as HTMLDetailsElement;
+      const closeButton: HTMLButtonElement = disclosure.querySelector('button') as HTMLButtonElement;
+      expect(disclosure.open).toBe(false);
       expect(dialog.querySelector('textarea#door-text')).toBeNull();
       expect(dialog.querySelector('[aria-label="Türcheninhalt"]')?.textContent).toContain('Opened text');
       expect(dialog.textContent).toContain(
@@ -682,13 +769,17 @@ describe('MinAdventCalendarComponent', () => {
       );
       expect(closeButton.textContent).toContain('Türchen wieder schließen');
       expect(closeButton.classList).toContain('bg-blue-300');
+      disclosure.querySelector('summary')?.click();
+      fixture.detectChanges();
+      expect(disclosure.open).toBe(true);
       MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor.mockResolvedValue({
         day: 2,
         status: 'FILLED',
         version: 2,
       });
 
-      await component.closeDoor();
+      closeButton.click();
+      await fixture.whenStable();
 
       expect(MINADVENT_CALENDAR_SERVICE_MOCK.closeDoor).toHaveBeenCalledWith('calendar-id', 2, 1);
       expect(component.selectedDoor()?.status).toBe('FILLED');
@@ -698,7 +789,7 @@ describe('MinAdventCalendarComponent', () => {
       expect(component.selectedDoor()?.openedAt).toBeNull();
       fixture.detectChanges();
       expect(dialog.querySelector('textarea#door-text')).toBeTruthy();
-      expect(dialog.querySelector('footer')?.textContent).toContain('Abbrechen');
+      expect(dialog.querySelector('footer')?.textContent).toContain('Schließen');
       expect(dialog.querySelector('footer')?.textContent).toContain('Speichern');
     });
 
@@ -724,11 +815,16 @@ describe('MinAdventCalendarComponent', () => {
         Object.assign(new Error('Request failed'), { status: 500 }),
       );
 
-      await component.closeDoor();
+      fixture.detectChanges();
+      const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
+      const disclosure: HTMLDetailsElement = dialog.querySelector('min-collapsible details') as HTMLDetailsElement;
+      disclosure.querySelector('summary')?.click();
+      fixture.detectChanges();
+      disclosure.querySelector('button')?.click();
+      await fixture.whenStable();
       fixture.detectChanges();
 
-      const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('min-dialog dialog');
-      const closeButton: HTMLButtonElement | null = dialog.querySelector('footer button') as HTMLButtonElement | null;
+      const closeButton: HTMLButtonElement | null = disclosure.querySelector('button') as HTMLButtonElement | null;
       expect(dialog.textContent).toContain('Das Türchen konnte nicht geschlossen werden.');
       expect(dialog.querySelector('textarea#door-text')).toBeNull();
       expect(closeButton?.disabled).toBe(false);
@@ -882,7 +978,7 @@ describe('MinAdventCalendarComponent', () => {
 
       expect(dialog.textContent).toContain('Leer');
       expect(dialog.textContent).not.toContain('Geöffnet am');
-      expect(footerButtons.map((button) => button.textContent?.trim())).toEqual(['Speichern', 'Abbrechen']);
+      expect(footerButtons.map((button) => button.textContent?.trim())).toEqual(['Speichern', 'Schließen']);
       expect(footerButtons[0].classList).toContain('bg-blue-300');
       expect(footerButtons[1].classList).toContain('bg-white');
 
@@ -926,7 +1022,8 @@ describe('MinAdventCalendarComponent', () => {
       expect(dialog.textContent).toContain('Befüllt');
       expect(dialog.textContent).toContain('Saved content');
       expect(dialog.querySelector('textarea#door-text')).toBeNull();
-      expect(dialog.querySelector('footer')).toBeNull();
+      expect(dialog.querySelector('footer')?.textContent).toContain('Schließen');
+      expect(dialog.querySelector('footer button')?.textContent).not.toContain('Speichern');
       expect(dialog.textContent).toContain('Der Kalender ist archiviert.');
     });
 
