@@ -2,7 +2,6 @@
 
 ## Inhaltsverzeichnis
 
-- [Inhaltsverzeichnis](#inhaltsverzeichnis)
 - [4.1 Architektur, Zustandslogik und Konsistenz](#41-architektur-zustandslogik-und-konsistenz)
   - [4.1.1 Einordnung](#411-einordnung)
   - [4.1.2 Gruppenphasen](#412-gruppenphasen)
@@ -10,16 +9,6 @@
   - [4.1.4 Rechnerische Domäne](#414-rechnerische-domäne)
   - [4.1.5 Chronik](#415-chronik)
   - [4.1.6 Nebenläufigkeit und Betrieb](#416-nebenläufigkeit-und-betrieb)
-
-## Inhaltsverzeichnis
-
-- [4.1 Architektur, Zustandslogik und Konsistenz](#41-architektur-zustandslogik-und-konsistenz)
-  - [4.1.1 Einordnung](#411-einordnung)
-    - [4.1.1.1 Gruppenphasen](#4111-gruppenphasen)
-    - [4.1.1.2 Globale Version und atomare Transaktionen](#4112-globale-version-und-atomare-transaktionen)
-    - [4.1.1.3 Rechnerische Domäne](#4113-rechnerische-domäne)
-    - [4.1.1.4 Chronik](#4114-chronik)
-    - [4.1.1.5 Nebenläufigkeit und Betrieb](#4115-nebenläufigkeit-und-betrieb)
 
 ## 4.1 Architektur, Zustandslogik und Konsistenz
 

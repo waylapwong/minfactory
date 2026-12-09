@@ -2,7 +2,6 @@
 
 ## Inhaltsverzeichnis
 
-- [Inhaltsverzeichnis](#inhaltsverzeichnis)
 - [8.1 Sicherheit und Datenschutz](#81-sicherheit-und-datenschutz)
   - [8.1.1 Authentifizierte Ersteller](#811-authentifizierte-ersteller)
   - [8.1.2 Öffentliche Empfängerlinks](#812-öffentliche-empfängerlinks)
@@ -14,20 +13,6 @@
   - [8.2.2 Fachliche und technische Szenarien](#822-fachliche-und-technische-szenarien)
   - [8.2.3 Review der Architektur](#823-review-der-architektur)
   - [8.2.4 Konkret vor Umsetzung zu entscheiden](#824-konkret-vor-umsetzung-zu-entscheiden)
-
-## Inhaltsverzeichnis
-
-- [8.1 Sicherheit und Datenschutz](#81-sicherheit-und-datenschutz)
-  - [8.1.1 Authentifizierte Ersteller](#811-authentifizierte-ersteller)
-    - [8.1.1.1 Öffentliche Empfängerlinks](#8111-öffentliche-empfängerlinks)
-    - [8.1.1.2 Abwehrmaßnahmen und Eingaben](#8112-abwehrmaßnahmen-und-eingaben)
-    - [8.1.1.3 Accountlöschung](#8113-accountlöschung)
-    - [8.1.1.4 Sicherheits-Unit-Tests](#8114-sicherheits-unit-tests)
-- [8.2 Teststrategie und Architektur-Review](#82-teststrategie-und-architektur-review)
-  - [8.2.1 Testwerkzeuge und Umfang](#821-testwerkzeuge-und-umfang)
-    - [8.2.1.1 Fachliche und technische Szenarien](#8211-fachliche-und-technische-szenarien)
-    - [8.2.1.2 Review der Architektur](#8212-review-der-architektur)
-    - [8.2.1.3 Konkret vor Umsetzung zu entscheiden](#8213-konkret-vor-umsetzung-zu-entscheiden)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/08-crosscutting-concepts.md).
 

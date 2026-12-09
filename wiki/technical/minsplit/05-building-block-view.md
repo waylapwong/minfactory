@@ -2,7 +2,6 @@
 
 ## Inhaltsverzeichnis
 
-- [Inhaltsverzeichnis](#inhaltsverzeichnis)
 - [5.1 REST-API und Fehlervertrag](#51-rest-api-und-fehlervertrag)
   - [5.1.1 Endpunkte](#511-endpunkte)
   - [5.1.2 DTO-Beispiele](#512-dto-beispiele)
@@ -18,24 +17,6 @@
   - [5.3.2 Ansichten](#532-ansichten)
   - [5.3.3 Lokaler State und Konflikte](#533-lokaler-state-und-konflikte)
   - [5.3.4 Validierung/Barrierefreiheit](#534-validierungbarrierefreiheit)
-
-## Inhaltsverzeichnis
-
-- [5.1 REST-API und Fehlervertrag](#51-rest-api-und-fehlervertrag)
-  - [5.1.1 Endpunkte](#511-endpunkte)
-    - [5.1.1.1 DTO-Beispiele](#5111-dto-beispiele)
-    - [5.1.1.2 Validierung und Zugriff](#5112-validierung-und-zugriff)
-    - [5.1.1.3 Fehlervertrag](#5113-fehlervertrag)
-- [5.2 Datenmodell, Integrität und Migrationen](#52-datenmodell-integrität-und-migrationen)
-  - [5.2.1 Relationales Modell](#521-relationales-modell)
-    - [5.2.1.1 Historie und Änderungen](#5211-historie-und-änderungen)
-    - [5.2.1.2 Migrationskonzept](#5212-migrationskonzept)
-    - [5.2.1.3 Offene physische Details für Implementierungstickets](#5213-offene-physische-details-für-implementierungstickets)
-- [5.3 Angular-Frontend und UI-Zustände](#53-angular-frontend-und-ui-zustände)
-  - [5.3.1 Architektur](#531-architektur)
-    - [5.3.1.1 Ansichten](#5311-ansichten)
-    - [5.3.1.2 Lokaler State und Konflikte](#5312-lokaler-state-und-konflikte)
-    - [5.3.1.3 Validierung/Barrierefreiheit](#5313-validierungbarrierefreiheit)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
 

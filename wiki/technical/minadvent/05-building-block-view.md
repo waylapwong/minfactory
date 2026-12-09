@@ -2,7 +2,6 @@
 
 ## Inhaltsverzeichnis
 
-- [Inhaltsverzeichnis](#inhaltsverzeichnis)
 - [5.1 REST-API-Vertrag](#51-rest-api-vertrag)
   - [5.1.1 Endpunkte](#511-endpunkte)
   - [5.1.2 DTOs und Beispiel-Payloads](#512-dtos-und-beispiel-payloads)
@@ -18,24 +17,6 @@
   - [5.3.3 Empfänger-Ansicht](#533-empfänger-ansicht)
   - [5.3.4 Technische Zustandsführung](#534-technische-zustandsführung)
   - [5.3.5 Client-Generierung](#535-client-generierung)
-
-## Inhaltsverzeichnis
-
-- [5.1 REST-API-Vertrag](#51-rest-api-vertrag)
-  - [5.1.1 Endpunkte](#511-endpunkte)
-    - [5.1.1.1 DTOs und Beispiel-Payloads](#5111-dtos-und-beispiel-payloads)
-    - [5.1.1.2 Fehlervertrag und Priorität](#5112-fehlervertrag-und-priorität)
-    - [5.1.1.3 Konflikt und atomare Mutationen](#5113-konflikt-und-atomare-mutationen)
-- [5.2 Datenmodell und Migrationen](#52-datenmodell-und-migrationen)
-  - [5.2.1 Relationales Modell (Vorschlag)](#521-relationales-modell-vorschlag)
-    - [5.2.1.1 Globale Version und Zeitfelder](#5211-globale-version-und-zeitfelder)
-    - [5.2.1.2 TypeORM-/MySQL-Migration](#5212-typeorm-mysql-migration)
-- [5.3 Angular-Frontend](#53-angular-frontend)
-  - [5.3.1 Integration und Routen](#531-integration-und-routen)
-    - [5.3.1.1 Ersteller-Ansichten](#5311-ersteller-ansichten)
-    - [5.3.1.2 Empfänger-Ansicht](#5312-empfänger-ansicht)
-    - [5.3.1.3 Technische Zustandsführung](#5313-technische-zustandsführung)
-    - [5.3.1.4 Client-Generierung](#5314-client-generierung)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
 

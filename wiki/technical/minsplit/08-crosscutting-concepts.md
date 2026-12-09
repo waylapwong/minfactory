@@ -2,7 +2,6 @@
 
 ## Inhaltsverzeichnis
 
-- [Inhaltsverzeichnis](#inhaltsverzeichnis)
 - [8.1 Sicherheit, Zugriffe und Datenschutz](#81-sicherheit-zugriffe-und-datenschutz)
   - [8.1.1 Authentifizierte Ersteller](#811-authentifizierte-ersteller)
   - [8.1.2 Freigabelink als Bearer Secret](#812-freigabelink-als-bearer-secret)
@@ -13,19 +12,6 @@
   - [8.2.2 Prüffälle](#822-prüffälle)
   - [8.2.3 Dokumentations-Review](#823-dokumentations-review)
   - [8.2.4 Vor Implementierung am aktuellen Code konkretisieren](#824-vor-implementierung-am-aktuellen-code-konkretisieren)
-
-## Inhaltsverzeichnis
-
-- [8.1 Sicherheit, Zugriffe und Datenschutz](#81-sicherheit-zugriffe-und-datenschutz)
-  - [8.1.1 Authentifizierte Ersteller](#811-authentifizierte-ersteller)
-    - [8.1.1.1 Freigabelink als Bearer Secret](#8111-freigabelink-als-bearer-secret)
-    - [8.1.1.2 Bedrohungsmodell und Schutz](#8112-bedrohungsmodell-und-schutz)
-    - [8.1.1.3 Account- und Gruppenlöschung](#8113-account--und-gruppenlöschung)
-- [8.2 Unit-Tests und Review](#82-unit-tests-und-review)
-  - [8.2.1 Teststrategie](#821-teststrategie)
-    - [8.2.1.1 Prüffälle](#8211-prüffälle)
-    - [8.2.1.2 Dokumentations-Review](#8212-dokumentations-review)
-    - [8.2.1.3 Vor Implementierung am aktuellen Code konkretisieren](#8213-vor-implementierung-am-aktuellen-code-konkretisieren)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/08-crosscutting-concepts.md).
 

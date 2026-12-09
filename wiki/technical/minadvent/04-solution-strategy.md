@@ -2,7 +2,6 @@
 
 ## Inhaltsverzeichnis
 
-- [Inhaltsverzeichnis](#inhaltsverzeichnis)
 - [4.1 Architektur und Zustandslogik](#41-architektur-und-zustandslogik)
   - [4.1.1 Einordnung in minFactory](#411-einordnung-in-minfactory)
   - [4.1.2 Kalender- und Türchenzustände](#412-kalender--und-türchenzustände)
@@ -10,16 +9,6 @@
   - [4.1.4 Transaktions- und Konsistenzregeln](#414-transaktions--und-konsistenzregeln)
   - [4.1.5 Laufzeitszenarien](#415-laufzeitszenarien)
   - [4.1.6 Offene Umsetzungsdetails](#416-offene-umsetzungsdetails)
-
-## Inhaltsverzeichnis
-
-- [4.1 Architektur und Zustandslogik](#41-architektur-und-zustandslogik)
-  - [4.1.1 Einordnung in minFactory](#411-einordnung-in-minfactory)
-    - [4.1.1.1 Kalender- und Türchenzustände](#4111-kalender--und-türchenzustände)
-    - [4.1.1.2 Kalenderjahr und Datum](#4112-kalenderjahr-und-datum)
-    - [4.1.1.3 Transaktions- und Konsistenzregeln](#4113-transaktions--und-konsistenzregeln)
-    - [4.1.1.4 Laufzeitszenarien](#4114-laufzeitszenarien)
-    - [4.1.1.5 Offene Umsetzungsdetails](#4115-offene-umsetzungsdetails)
 
 ## 4.1 Architektur und Zustandslogik
 
