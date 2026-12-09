@@ -32,9 +32,9 @@
 
 ### 3.1.1 Anlage, Eigentum, Freigabe
 
-- **MINSPLIT-REQ-001:** Ein User oder Admin gemäß [Plattformrollen](../minfactory/03-specific-requirements.md#32-rollen-und-zugriff) legt als Ersteller beliebig viele unabhängige Gruppen mit Gruppenname und optionaler Beschreibung an. Er ist automatisch Mitglied, darf nicht entfernt werden und legt wenigstens eine weitere Person namentlich an. Die Gruppe hat stets mindestens zwei aktive Teilnehmer, auch nach einer Entfernung. Nur der Ersteller sieht seine Verwaltungsübersicht; dort erscheinen Gruppen nach Phase: `AKTIV`, `IN ABRECHNUNG`, `GESCHLOSSEN`.
+- **MINSPLIT-REQ-001:** Ein User oder Admin gemäß [MINFACTORY-REQ-012](../minfactory/03-specific-requirements.md#32-rollen-und-zugriff) legt als Ersteller beliebig viele unabhängige Gruppen mit Gruppenname und optionaler Beschreibung an. Er ist automatisch Mitglied, darf nicht entfernt werden und legt wenigstens eine weitere Person namentlich an. Die Gruppe hat stets mindestens zwei aktive Teilnehmer, auch nach einer Entfernung. Nur der Ersteller sieht seine Verwaltungsübersicht; dort erscheinen Gruppen nach Phase: `AKTIV`, `IN ABRECHNUNG`, `GESCHLOSSEN`.
 
-- **MINSPLIT-REQ-002:** Die Gruppe muss einen geheimen gemeinsamen Freigabelink besitzen. Wer ihn kennt, kann ohne Account die für die jeweilige Phase zulässigen nichtadministrativen Aktionen durchführen. Der Ersteller darf den Link erneuern: Der alte Link wird dadurch ungültig; Ausgaben, Teilnehmer, Zahlungen und Chronik bleiben unverändert. Ein ungültiger oder erneuerter Link gewährt keinen Zugriff. Die zuletzt im öffentlichen Gruppenüberblick ausgewählte aktive Person wird auf dem jeweiligen Gerät gemerkt und kann jederzeit gewechselt werden. Dies prüft keine echte Identität und ist kein Ersatz für Erstellerberechtigungen. Entfernte Teilnehmer können nicht mehr ausgewählt werden; technisch wird ihr Linkzugriff nicht individuell widerrufen, da alle denselben Link benutzen.
+- **MINSPLIT-REQ-002:** Die Gruppe muss einen geheimen gemeinsamen Freigabelink gemäß [MINFACTORY-REQ-014](../minfactory/03-specific-requirements.md#32-rollen-und-zugriff) besitzen. Wer ihn kennt, kann ohne Account die für die jeweilige Phase zulässigen nichtadministrativen Aktionen durchführen. Der Ersteller darf den Link erneuern: Der alte Link wird dadurch ungültig; Ausgaben, Teilnehmer, Zahlungen und Chronik bleiben unverändert. Ein ungültiger oder erneuerter Link gewährt keinen Zugriff. Die zuletzt im öffentlichen Gruppenüberblick ausgewählte aktive Person wird auf dem jeweiligen Gerät gemerkt und kann jederzeit gewechselt werden. Dies prüft keine echte Identität und ist kein Ersatz für Erstellerberechtigungen. Entfernte Teilnehmer können nicht mehr ausgewählt werden; technisch wird ihr Linkzugriff nicht individuell widerrufen, da alle denselben Link benutzen.
 
 - **MINSPLIT-REQ-003:** Änderungen an Gruppeninhalten und -zustand unterliegen der Versionsprüfung auf Basis der Gruppenversion gemäß [MINFACTORY-REQ-079](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) und [MINFACTORY-REQ-080](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz).
 
@@ -55,7 +55,7 @@
   3. Die Person aus dem Teilnehmerbestand entfernen; danach alle gültigen Kosten rückwirkend gleichmäßig auf die verbleibenden Teilnehmer verteilen.
   4. Jedes Storno, jede Neuanlage und die Entfernung als gesonderte Ereignisse in der Chronik aufführen; alle dieser Ereignisse benennen den handelnden Ersteller.
 
-- **MINSPLIT-REQ-007:** Die Gesamtausgabensumme darf sich nicht verändern. Frühere historische Chronikeinträge bleiben sichtbar, jedoch nicht die entfernte Person in der aktiven Teilnehmerliste oder den Diagrammen bzw. dem späteren Zahlungsplan. Eine Übernahme der Auslagen und etwaige private Erstattung zwischen der entfernten Person und ihrem Ersatz sind außerhalb von minSplit zu regeln. Scheitert ein Schritt, findet keine Teilentfernung statt. Bereits anderweitig stornierte Ausgaben werden nicht erneut übertragen.
+- **MINSPLIT-REQ-007:** Die Gesamtausgabensumme darf sich nicht verändern. Frühere historische Chronikeinträge bleiben sichtbar, jedoch nicht die entfernte Person in der aktiven Teilnehmerliste oder der Saldenübersicht beziehungsweise dem späteren Zahlungsplan. Eine Übernahme der Auslagen und etwaige private Erstattung zwischen der entfernten Person und ihrem Ersatz sind außerhalb von minSplit zu regeln. Scheitert ein Schritt, findet keine Teilentfernung statt. Bereits anderweitig stornierte Ausgaben werden nicht erneut übertragen.
 
 ### 3.1.4 Zustände und erlaubte Aktionen
 
@@ -84,7 +84,7 @@
 
 ### 3.2.1 Erfassen und Stornieren
 
-- **MINSPLIT-REQ-012:** Während `AKTIV` kann jeder mit gültigem Gruppenlink eine Ausgabe im Modal-Dialog erfassen: Titel, zahlende aktive Person aus einer Liste und positiver Euro-Betrag mit höchstens zwei Nachkommastellen. Die zahlende Person darf von der aktuell als handelnd gewählten Person abweichen. Die Kosten betreffen immer alle aktiven Teilnehmer gemeinsam; keine individuellen Beteiligungen, Gewichte oder prozentualen Anteile. Jede Erfassung ist eine atomare Einzelaktion.
+- **MINSPLIT-REQ-012:** Während `AKTIV` kann jeder mit gültigem Gruppenlink eine Ausgabe erfassen: Titel, zahlende aktive Person und positiver Euro-Betrag mit höchstens zwei Nachkommastellen. Die zahlende Person darf von der aktuell als handelnd gewählten Person abweichen. Die Kosten betreffen immer alle aktiven Teilnehmer gemeinsam; keine individuellen Beteiligungen, Gewichte oder prozentualen Anteile. Jede Erfassung ist eine atomare Einzelaktion.
 
 - **MINSPLIT-REQ-013:** Ausgaben werden nicht nachträglich bearbeitet oder gelöscht, sondern in `AKTIV` einzeln storniert und gegebenenfalls als neue Ausgabe erfasst. Das Storno hebt die finanzielle Wirkung auf, lässt Ursprungsereignis und Storno in der Chronik stehen. Stornierte Ausgaben zählen weder zum aktuellen Gesamtbetrag noch zur endgültigen Verteilung. Anzeigen der Ausgaben/Chronik sind zeitlich neueste zuerst.
 
@@ -127,12 +127,9 @@
 
 - **MINSPLIT-REQ-024:** Mit bestätigten Überweisungen wird der Ausgangssaldo aktualisiert: Beim Zahler steigt er um den bestätigten Betrag in Richtung null; beim Empfänger sinkt er um den Betrag in Richtung null. Stornierung kehrt dies um.
 
-- **MINSPLIT-REQ-025:** Im Tab Übersicht während `IN ABRECHNUNG` erscheinen horizontale Saldenbalken für aktive Teilnehmer um eine Nullmitte:
-  - **links**: negativer Saldo, Person schuldet noch Geld;
-  - **rechts**: positiver Saldo, Person erhält noch Geld;
-  - **null**: keine offene Forderung/Schuld.
+- **MINSPLIT-REQ-025:** Während der Abrechnung muss der aktuelle Saldo jeder aktiven Person erkennbar sein: negativer Saldo bedeutet offene Schuld, positiver Saldo offene Forderung, null vollständigen Ausgleich.
 
-- **MINSPLIT-REQ-026:** Ausgeklammerte Rest-Cent gehen nicht in diese Balken ein. Darunter stehen der festgelegte Zahlungsplan mit offen/erledigt-Markierung, der Fortschrittsbalken nach Anzahl erledigter Zahlungen sowie eine Aktion zum Erfassen der Zahlung. Jede erfolgreiche Bestätigung/Stornierung aktualisiert Saldenbalken, Einträge und Fortschritt. Erledigte Einträge verschwinden nicht. Sind alle Zahlungen erledigt, sind sämtliche Salden null.
+- **MINSPLIT-REQ-026:** Ausgeklammerte Rest-Cent gehen nicht in die Salden ein. Der festgelegte Zahlungsplan zeigt alle Zahlungen mit offenem oder erledigtem Status und den Fortschritt anhand der Anzahl erledigter Zahlungen. Eine Zahlung kann ausdrücklich erfasst werden. Jede erfolgreiche Bestätigung oder Stornierung aktualisiert Salden, Zahlungsstatus und Fortschritt. Erledigte Einträge bleiben sichtbar; bei vollständigem Plan sind alle Salden null.
 
 - **MINSPLIT-REQ-027:** Wenn keine Zahlung nötig ist, steht „Keine Ausgleichszahlungen erforderlich“; es gibt keine auswählbare Zahlung. Der Fortschritt gilt als vollständig und ist verständlich ohne eine künstliche 0/0-Prozentrechnung darzustellen.
 
@@ -146,7 +143,7 @@
 
 ### 3.3.5 Endgültiger Abschluss
 
-- **MINSPLIT-REQ-030:** Der Ersteller darf `IN ABRECHNUNG → GESCHLOSSEN` jederzeit wählen. Eine ausdrücklich bestätigte Warnung erläutert die endgültige Schreibsperre; bei noch offenen Zahlungen wird deren Zahl und die verbleibende Verpflichtung zusätzlich gewarnt. Auch bei nicht ausgeglichenen Salden ist die Schließung erlaubt. Es bleiben letzte Balkenstände, Fortschritt, Zahlungsliste und Chronik nur lesbar; weder Zahlung noch Storno noch Umbenennung ist danach möglich.
+- **MINSPLIT-REQ-030:** Der Ersteller darf `IN ABRECHNUNG → GESCHLOSSEN` jederzeit wählen. Eine ausdrücklich bestätigte Warnung erläutert die endgültige Schreibsperre; bei noch offenen Zahlungen wird deren Zahl und die verbleibende Verpflichtung zusätzlich gewarnt. Auch bei nicht ausgeglichenen Salden ist die Schließung erlaubt. Es bleiben letzte Salden, Fortschritt, Zahlungsliste und Chronik nur lesbar; weder Zahlung noch Storno noch Umbenennung ist danach möglich.
 
 ## 3.4 Benutzerabläufe, Ansichten und Grenzfälle
 
@@ -158,20 +155,20 @@
 
 ### 3.4.2 Während AKTIV
 
-- **MINSPLIT-REQ-034:** Im Tab Übersicht stehen Kreisdiagramm mit tatsächlich bezahlten gültigen Ausgaben pro aktivem Zahler und Gesamtausgaben im Mittelpunkt, darunter vorläufige Salden je Person („erhält …“, „schuldet …“) sowie ein Button „Ausgabe erfassen“.
-- **MINSPLIT-REQ-035:** Button öffnet Modal-Dialog mit Titel, Zahlendem (aus aktiver Liste) und positivem Betrag in Euro. Bestätigen erzeugt genau eine Ausgabe mit Chronikeintrag „… von [handelnder Person]“.
-- **MINSPLIT-REQ-036:** Im Tab Chronik werden alle Einzelereignisse neueste zuerst angezeigt. Eine Ausgabe kann ausschließlich storniert, nicht editiert werden; das Storno ist ein eigenständiger Eintrag. Ggf. wird eine korrigierte Ausgabe anschließend neu erfasst.
-- **MINSPLIT-REQ-037:** Im Tab Teilnehmer darf nur der Ersteller hinzufügen, entfernen und umbenennen. Entfernen eines Zahlers erfordert vorher Auswahl des verbleibenden Ersatz-Zahlers und ausdrückliche Bestätigung; alle Umbuchungen werden einzeln protokolliert, aber die Entfernung erfolgt als eine unteilbare Gesamtaktion. Benutzernamen sind nach Trim nicht leer, maximal 20 Zeichen und über aktive/historisch entfernte Namen ohne Beachtung von Groß-/Kleinschreibung eindeutig.
-- **MINSPLIT-REQ-038:** Im nur für den Ersteller sichtbaren Tab Einstellungen führt „Abrechnung starten“ erst nach Bestätigung zum unwiderruflichen Statuswechsel. Ab diesem Moment können keine Ausgaben mehr erfasst oder Teilnehmer hinzugefügt/entfernt werden.
+- **MINSPLIT-REQ-034:** Die Gruppenübersicht zeigt tatsächlich bezahlte gültige Ausgaben je aktivem Zahler, Gesamtausgaben und vorläufige Salden je Person als Forderung oder Schuld. Eine Ausgabe kann erfasst werden.
+- **MINSPLIT-REQ-035:** Zur Erfassung einer Ausgabe gibt der Nutzer Titel, einen aktiven Zahler und einen positiven Euro-Betrag an. Die Bestätigung erzeugt genau eine Ausgabe mit Chronikeintrag und der aktuell handelnden Person.
+- **MINSPLIT-REQ-036:** In der Chronik werden alle Einzelereignisse neueste zuerst angezeigt. Eine Ausgabe kann ausschließlich storniert, nicht editiert werden; das Storno ist ein eigenständiger Eintrag. Ggf. wird eine korrigierte Ausgabe anschließend neu erfasst.
+- **MINSPLIT-REQ-037:** In der Teilnehmerverwaltung darf nur der Ersteller hinzufügen, entfernen und umbenennen. Entfernen eines Zahlers erfordert vorher Auswahl des verbleibenden Ersatz-Zahlers und ausdrückliche Bestätigung; alle Umbuchungen werden einzeln protokolliert, aber die Entfernung erfolgt als eine unteilbare Gesamtaktion. Benutzernamen sind nach Trim nicht leer, maximal 20 Zeichen und über aktive/historisch entfernte Namen ohne Beachtung von Groß-/Kleinschreibung eindeutig.
+- **MINSPLIT-REQ-038:** In der nur für den Ersteller zugänglichen Verwaltung führt „Abrechnung starten“ erst nach Bestätigung zum unwiderruflichen Statuswechsel. Ab diesem Moment können keine Ausgaben mehr erfasst oder Teilnehmer hinzugefügt/entfernt werden.
 
 ### 3.4.3 Während IN ABRECHNUNG
 
-- **MINSPLIT-REQ-039:** Im Tab Übersicht zeigt die Anwendung Saldenbalken nur für aktive Personen: zu wenig getragen links, zu viel ausgelegt rechts, ausgeglichen in der Mitte. Dazu erscheinen verrechenbare Gesamtausgaben und ggf. separat die nicht verrechenbaren Rest-Cent mit Namen der betroffenen Zahler.
-- **MINSPLIT-REQ-040:** Unter den Balken stehen alle einmalig errechneten vorgeschlagenen Überweisungen mit Empfänger, Zahler, Betrag, Status (offen/erledigt) und Fortschrittsbalken auf Basis erledigter Anzahl.
+- **MINSPLIT-REQ-039:** Während der Abrechnung zeigt die Gruppenübersicht die offenen Forderungen oder Schulden ausschließlich aktiver Personen, die verrechenbaren Gesamtausgaben und gegebenenfalls separat die nicht verrechenbaren Rest-Cent mit Namen der betroffenen Zahler.
+- **MINSPLIT-REQ-040:** Der einmalig errechnete Zahlungsplan zeigt alle vorgeschlagenen Überweisungen mit Empfänger, Zahler, Betrag und Status sowie den Fortschritt auf Basis der Anzahl erledigter Zahlungen.
 - **MINSPLIT-REQ-041:** Über „Ausgleichszahlung erfassen“ wählt der Linkinhaber eine der offenen Zahlungen; Bestätigen verbucht exakt diese eine vollständige Zahlung. Die Personenauswahl kennzeichnet den Handelnden unabhängig vom Zahler der Überweisung.
-- **MINSPLIT-REQ-042:** Jeder Linkinhaber kann eine erledigte Zahlung einzeln stornieren, womit sie wieder offen wird. Chronik, Balken und Fortschritt aktualisieren sich nach Erfolg; der ursprüngliche feste Plan bleibt bestehen.
+- **MINSPLIT-REQ-042:** Jeder Linkinhaber kann eine erledigte Zahlung einzeln stornieren, womit sie wieder offen wird. Chronik, Salden und Fortschritt aktualisieren sich nach Erfolg; der ursprüngliche feste Plan bleibt bestehen.
 - **MINSPLIT-REQ-043:** Nur der Ersteller kann hier noch Teilnehmer umbenennen. Die Änderung wird protokolliert und in allen historischen Einträgen als aktueller Name angezeigt.
-- **MINSPLIT-REQ-044:** Der Ersteller kann im Einstellungs-Tab jederzeit nach bestätigter Warnung endgültig schließen; bei offenen Zahlungen mit zusätzlicher Warnung.
+- **MINSPLIT-REQ-044:** Der Ersteller kann in der Verwaltung jederzeit nach bestätigter Warnung endgültig schließen; bei offenen Zahlungen mit zusätzlicher Warnung.
 
 ### 3.4.4 GESCHLOSSEN, Löschen, Freigabe
 
