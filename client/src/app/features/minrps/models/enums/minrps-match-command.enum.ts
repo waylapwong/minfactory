@@ -3,4 +3,5 @@ export enum MinRpsMatchCommand {
   Leave = 'minrps.match.leave',
   Play = 'minrps.match.play',
   Seat = 'minrps.match.seat',
+  Sync = 'minrps.match.sync',
 }

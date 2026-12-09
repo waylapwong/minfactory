@@ -6,4 +6,5 @@ export const MINRPS_MULTIPLAYER_SERVICE_MOCK = {
   seatPlayer: vi.fn(),
   playMatch: vi.fn(),
   resetMatch: vi.fn(),
+  syncMatch: vi.fn(),
 };

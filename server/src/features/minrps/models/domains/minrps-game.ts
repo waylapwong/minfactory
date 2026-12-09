@@ -52,6 +52,10 @@ export class MinRpsGame {
     return this.observers.has(observerId);
   }
 
+  public isEmpty(): boolean {
+    return this.observers.size === 0 && this.player1.id === '' && this.player2.id === '';
+  }
+
   public isPlayer1(playerId: string): boolean {
     return this.player1.id === playerId;
   }

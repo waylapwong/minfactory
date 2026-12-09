@@ -31,6 +31,7 @@ export class MinRpsGameController {
   @API_204()
   @API_400()
   @API_404({ description: 'minRPS game not found', type: MinRpsErrorDto })
+  @API_409({ description: 'minRPS game is not empty', type: MinRpsErrorDto })
   @API_500()
   public async delete(
     @Param('id', new ParseUUIDPipe()) id: string,

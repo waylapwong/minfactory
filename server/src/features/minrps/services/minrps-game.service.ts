@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinRpsGameNotEmptyException } from '../errors/exceptions/minrps-game-not-empty.exception.js';
 import { MinRpsGameSaveFailedException } from '../errors/exceptions/minrps-game-save-failed.exceptions.js';
 import { MinRpsGameNotFoundException } from '../errors/exceptions/minrps-game-not-found.exceptions.js';
 import { MinRpsNameConflictException } from '../errors/exceptions/minrps-name-conflict.exceptions.js';
@@ -13,6 +14,7 @@ import { MinRpsGameDto } from '../models/dtos/minrps-game.dto.js';
 import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository.js';
 import { MinRpsMatchRepository } from '../repositories/minrps-match.repository.js';
+import { MinRpsGameOperationLock } from '../systems/minrps-game-operation-lock.js';
 
 @Injectable()
 export class MinRpsGameService {
@@ -21,6 +23,7 @@ export class MinRpsGameService {
   constructor(
     private readonly gameRepository: MinRpsGameRepository,
     private readonly matchRepository: MinRpsMatchRepository,
+    private readonly gameOperationLock: MinRpsGameOperationLock,
   ) {}
 
   public async createGame(dto: MinRpsCreateGameDto, requestId: string): Promise<MinRpsGameDto> {
@@ -52,15 +55,26 @@ export class MinRpsGameService {
   }
 
   public async deleteGame(id: string, requestId: string): Promise<void> {
-    // Log start
     this.logger.debug(`START deleteGame(id: ${id})`, requestId);
-    // Delete Entity from DB
-    const deleted: boolean = await this.gameRepository.delete(id, requestId);
-    // Check if Entity was deleted
-    if (!deleted) {
-      throw new MinRpsGameNotFoundException(id, requestId);
-    }
-    // Log end
+    const gameId: string = id.toLowerCase();
+    await this.gameOperationLock.runExclusive(gameId, async () => {
+      const entity: MinRpsGameEntity | null = await this.gameRepository.findOne(gameId, requestId);
+      if (!entity) {
+        throw new MinRpsGameNotFoundException(gameId, requestId);
+      }
+
+      const match: MinRpsGame | null = this.matchRepository.findOne(gameId);
+      if (match && !match.isEmpty()) {
+        throw new MinRpsGameNotEmptyException(gameId, requestId);
+      }
+
+      const deleted: boolean = await this.gameRepository.delete(gameId, requestId);
+      if (!deleted) {
+        throw new MinRpsGameNotFoundException(gameId, requestId);
+      }
+
+      this.matchRepository.delete(gameId);
+    });
     this.logger.debug(`END deleteGame(...)`, requestId);
   }
 
@@ -84,17 +98,17 @@ export class MinRpsGameService {
   public async getGame(id: string, requestId: string): Promise<MinRpsGameDto> {
     // Log start
     this.logger.debug(`START getGame(id: ${id})`, requestId);
-    // Get Entity from DB
-    const entity: MinRpsGameEntity | null = await this.gameRepository.findOne(id, requestId);
-    if (!entity) {
-      throw new MinRpsGameNotFoundException(id, requestId);
-    }
-    // Map Entity to Domain
-    let domain: MinRpsGame = MinRpsEntityMapper.toDomain(entity);
-    // Apply Match State
-    domain = this.applyMatchState(domain);
-    // Map Domain to DTO
-    const dto: MinRpsGameDto = MinRpsDomainMapper.toDto(domain);
+    const gameId: string = id.toLowerCase();
+    const dto: MinRpsGameDto = await this.gameOperationLock.runExclusive(gameId, async () => {
+      const entity: MinRpsGameEntity | null = await this.gameRepository.findOne(gameId, requestId);
+      if (!entity) {
+        throw new MinRpsGameNotFoundException(gameId, requestId);
+      }
+
+      let domain: MinRpsGame = MinRpsEntityMapper.toDomain(entity);
+      domain = this.applyMatchState(domain);
+      return MinRpsDomainMapper.toDto(domain);
+    });
     // Log end
     this.logger.debug(`END getGame(...)`, requestId);
     // Return DTO

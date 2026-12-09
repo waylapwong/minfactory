@@ -27,6 +27,7 @@ import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.pay
 import type { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload.js';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
+import { MinRpsMatchSyncPayload } from '../models/payloads/minrps-match-sync.payload.js';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload.js';
 import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service.js';
 
@@ -38,6 +39,10 @@ import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service
 @UseGuards(SocketAuthenticationGuard)
 export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger: LoggerService = new LoggerService(MinRpsGateway.name);
+  private readonly resetTimers: Map<string, ReturnType<typeof setTimeout>> = new Map<
+    string,
+    ReturnType<typeof setTimeout>
+  >();
 
   @WebSocketServer()
   public server!: Server;
@@ -59,42 +64,61 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage(MinRpsMatchCommand.Join)
-  public handleJoinCommand(
+  public async handleJoinCommand(
     @ConnectedSocket() client: Socket,
     @MessageBody() command: MinRpsMatchJoinPayload,
-  ): SocketAck {
+  ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Join}`, command.correlationId);
-    const event: MinRpsMatchUpdatedPayload = this.multiplayerService.joinMatch(client, command);
+    const event: MinRpsMatchUpdatedPayload = await this.multiplayerService.joinMatch(client, command);
     this.sendMatchUpdatedEvent(event, command.correlationId);
     return { success: true };
   }
 
   @SubscribeMessage(MinRpsMatchCommand.Leave)
-  public handleLeaveCommand(
+  public async handleLeaveCommand(
     @ConnectedSocket() client: Socket,
     @MessageBody() command: MinRpsMatchLeavePayload,
-  ): SocketAck {
+  ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Leave}`, command.correlationId);
-    const event: MinRpsMatchUpdatedPayload = this.multiplayerService.leaveMatch(client, command);
+    const event: MinRpsMatchUpdatedPayload = await this.multiplayerService.leaveMatch(client, command);
+    if (this.isMatchEmpty(event)) {
+      this.clearResetTimer(command.matchId);
+    }
     this.sendMatchUpdatedEvent(event, command.correlationId);
     return { success: true };
   }
 
   @SubscribeMessage(MinRpsMatchCommand.Play)
-  public handlePlayCommand(
+  public async handlePlayCommand(
     @ConnectedSocket() client: Socket,
     @MessageBody() command: MinRpsMatchPlayPayload,
-  ): SocketAck {
+  ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Play}`, command.correlationId);
-    const event: MinRpsMatchUpdatedPayload = this.multiplayerService.playMatch(command);
+    const event: MinRpsMatchUpdatedPayload = await this.multiplayerService.playMatch(command);
 
     const bothPlayed = event.player1Move !== MinRpsMove.None && event.player2Move !== MinRpsMove.None;
     if (bothPlayed) {
       this.sendMatchUpdatedEvent(event, command.correlationId);
-      setTimeout(() => {
-        const resetEvent: MinRpsMatchUpdatedPayload = this.multiplayerService.resetMatch(command.matchId);
-        this.sendMatchUpdatedEvent(resetEvent, command.correlationId);
+      this.clearResetTimer(command.matchId);
+      const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
+        void this.multiplayerService
+          .resetMatch(command.matchId)
+          .then((resetEvent: MinRpsMatchUpdatedPayload) => {
+            this.sendMatchUpdatedEvent(resetEvent, command.correlationId);
+          })
+          .catch((error: unknown) => {
+            this.logger.error(
+              `Failed to reset minRPS match ${command.matchId}: ${error instanceof Error ? error.message : String(error)}`,
+              command.correlationId,
+            );
+          })
+          .finally(() => {
+            if (this.resetTimers.get(command.matchId) === timer) {
+              this.resetTimers.delete(command.matchId);
+            }
+          });
       }, 3000);
+      this.resetTimers.set(command.matchId, timer);
     } else {
       client.emit(MinRpsMatchEvent.Updated, event);
       const maskedEvent = { ...event };
@@ -109,11 +133,21 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage(MinRpsMatchCommand.Seat)
-  public handleSeatCommand(@MessageBody() command: MinRpsMatchSeatPayload): SocketAck {
+  public async handleSeatCommand(@MessageBody() command: MinRpsMatchSeatPayload): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Seat}`, command.correlationId);
-    const event: MinRpsMatchUpdatedPayload = this.multiplayerService.seatPlayer(command);
+    const event: MinRpsMatchUpdatedPayload = await this.multiplayerService.seatPlayer(command);
     this.sendMatchUpdatedEvent(event, command.correlationId);
     return { success: true };
+  }
+
+  @SubscribeMessage(MinRpsMatchCommand.Sync)
+  public async handleSyncCommand(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() command: MinRpsMatchSyncPayload,
+  ): Promise<SocketAck<MinRpsMatchUpdatedPayload>> {
+    this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Sync}`, command.correlationId);
+    const snapshot: MinRpsMatchUpdatedPayload = await this.multiplayerService.syncMatch(client, command);
+    return { success: true, data: snapshot };
   }
 
   public async handleConnection(client: Socket): Promise<void> {
@@ -140,10 +174,13 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
-  public handleDisconnect(client: Socket): void {
+  public async handleDisconnect(client: Socket): Promise<void> {
     this.logger.debug('Incoming Command: Disconnect');
-    const event: MinRpsMatchUpdatedPayload | null = this.multiplayerService.handleDisconnect(client);
+    const event: MinRpsMatchUpdatedPayload | null = await this.multiplayerService.handleDisconnect(client);
     if (event) {
+      if (this.isMatchEmpty(event)) {
+        this.clearResetTimer(event.matchId);
+      }
       this.sendMatchUpdatedEvent(event);
     } else {
       this.logger.debug('No event to send on disconnect');
@@ -158,5 +195,17 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private sendMatchUpdatedEvent(payload: MinRpsMatchUpdatedPayload, correlationId: string = ''): void {
     this.server.to(payload.matchId).emit(MinRpsMatchEvent.Updated, payload);
     this.logger.debug(`Outgoing Event: ${MinRpsMatchEvent.Updated}`, correlationId);
+  }
+
+  private isMatchEmpty(payload: MinRpsMatchUpdatedPayload): boolean {
+    return payload.observers.length === 0 && payload.player1Id === '' && payload.player2Id === '';
+  }
+
+  private clearResetTimer(matchId: string): void {
+    const timer: ReturnType<typeof setTimeout> | undefined = this.resetTimers.get(matchId);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      this.resetTimers.delete(matchId);
+    }
   }
 }

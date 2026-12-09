@@ -12,6 +12,7 @@ import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.pay
 import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
+import { MinRpsMatchSyncPayload } from '../models/payloads/minrps-match-sync.payload';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
 import { MinRpsMultiplayerViewModel } from '../models/viewmodels/minrps-multiplayer.viewmodel';
 import { MinRpsSocketRepository } from '../repositories/minrps-socket.repository';
@@ -85,6 +86,26 @@ export class MinRpsMultiplayerService {
     this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Seat}`);
   }
 
+  public async syncGame(): Promise<void> {
+    const command: MinRpsMatchSyncPayload = new MinRpsMatchSyncPayload();
+    command.matchId = this.cachedGame().id;
+    const outcome = await this.socketRepository.sendCommand(MinRpsMatchCommand.Sync, command);
+
+    if (outcome.status !== 'success') {
+      const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
+      const reason: string = 'reason' in outcome ? `: ${outcome.reason}` : '';
+      this.logger.warn(`Command ${MinRpsMatchCommand.Sync} ended with ${outcome.status}${code}${reason}`);
+      return;
+    }
+
+    if (!this.isMatchUpdatedPayload(outcome.data)) {
+      this.logger.error('The minRPS sync response did not contain a valid match snapshot.');
+      return;
+    }
+
+    this.cachedGame.set(MinRpsPayloadMapper.matchUpdatedPayloadToDomain(outcome.data));
+  }
+
   public setGameId(id: string): void {
     const newGame: MinRpsGame = new MinRpsGame(this.cachedGame());
     newGame.id = id;
@@ -136,5 +157,38 @@ export class MinRpsMultiplayerService {
     this.socketRepository.off(MinRpsMatchEvent.Connected, this.onMatchConnectedEvent);
     this.socketRepository.off(MinRpsMatchEvent.Updated, this.onMatchUpdatedEvent);
     this.isSubscribed = false;
+  }
+
+  private isMatchUpdatedPayload(value: unknown): value is MinRpsMatchUpdatedPayload {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      'matchId' in value &&
+      typeof value.matchId === 'string' &&
+      'observers' in value &&
+      Array.isArray(value.observers) &&
+      value.observers.every((observer: unknown) => typeof observer === 'string') &&
+      'player1HasSelectedMove' in value &&
+      typeof value.player1HasSelectedMove === 'boolean' &&
+      'player1Id' in value &&
+      typeof value.player1Id === 'string' &&
+      'player1Move' in value &&
+      typeof value.player1Move === 'string' &&
+      'player1Name' in value &&
+      typeof value.player1Name === 'string' &&
+      'player2HasSelectedMove' in value &&
+      typeof value.player2HasSelectedMove === 'boolean' &&
+      'player2Id' in value &&
+      typeof value.player2Id === 'string' &&
+      'player2Move' in value &&
+      typeof value.player2Move === 'string' &&
+      'player2Name' in value &&
+      typeof value.player2Name === 'string' &&
+      'result' in value &&
+      typeof value.result === 'string' &&
+      'resultHistory' in value &&
+      Array.isArray(value.resultHistory) &&
+      value.resultHistory.every((result: unknown) => typeof result === 'string')
+    );
   }
 }

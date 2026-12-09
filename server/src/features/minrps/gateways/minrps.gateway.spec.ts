@@ -93,16 +93,16 @@ describe('MinRpsGateway', () => {
   });
 
   describe('handleJoinCommand', () => {
-    it('should handle join command and broadcast match updated event', () => {
+    it('should handle join command and broadcast match updated event', async () => {
       const joinPayload: MinRpsMatchJoinPayload = {
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
       };
       const mockEvent = { matchId: 'match-1' };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.joinMatch.mockReturnValue(mockEvent as any);
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.joinMatch.mockResolvedValue(mockEvent as any);
 
-      const acknowledgement = gateway.handleJoinCommand(mockSocket, joinPayload);
+      const acknowledgement = await gateway.handleJoinCommand(mockSocket, joinPayload);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.joinMatch).toHaveBeenCalledWith(mockSocket, joinPayload);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
@@ -111,16 +111,16 @@ describe('MinRpsGateway', () => {
   });
 
   describe('handleLeaveCommand', () => {
-    it('should handle leave command and broadcast match updated event', () => {
+    it('should handle leave command and broadcast match updated event', async () => {
       const leavePayload: MinRpsMatchLeavePayload = {
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
       };
-      const mockEvent = { matchId: 'match-1' };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.leaveMatch.mockReturnValue(mockEvent as any);
+      const mockEvent = { matchId: 'match-1', observers: ['player-2'], player1Id: '', player2Id: '' };
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.leaveMatch.mockResolvedValue(mockEvent as any);
 
-      gateway.handleLeaveCommand(mockSocket, leavePayload);
+      await gateway.handleLeaveCommand(mockSocket, leavePayload);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.leaveMatch).toHaveBeenCalledWith(mockSocket, leavePayload);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
@@ -128,7 +128,7 @@ describe('MinRpsGateway', () => {
   });
 
   describe('handlePlayCommand', () => {
-    it('should handle play command when only one player has played', () => {
+    it('should handle play command when only one player has played', async () => {
       const playPayload: MinRpsMatchPlayPayload = {
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
@@ -148,9 +148,9 @@ describe('MinRpsGateway', () => {
         player2Name: 'Bob',
         result: 'None',
       };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockReturnValue(mockEvent as any);
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockResolvedValue(mockEvent as any);
 
-      gateway.handlePlayCommand(mockSocket, playPayload);
+      await gateway.handlePlayCommand(mockSocket, playPayload);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch).toHaveBeenCalledWith(playPayload);
       // Playing client receives the event with their own move visible
@@ -171,7 +171,7 @@ describe('MinRpsGateway', () => {
       );
     });
 
-    it('should mask player2 move when player2 is the playing client', () => {
+    it('should mask player2 move when player2 is the playing client', async () => {
       const playPayload: MinRpsMatchPlayPayload = {
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
@@ -191,9 +191,9 @@ describe('MinRpsGateway', () => {
         player2Name: 'Bob',
         result: 'None',
       };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockReturnValue(mockEvent as any);
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockResolvedValue(mockEvent as any);
 
-      gateway.handlePlayCommand(mockSocket, playPayload);
+      await gateway.handlePlayCommand(mockSocket, playPayload);
 
       // Opponent notification: player2's move is hidden (masked to None), hasSelectedMove stays true
       expect(MINRPS_SERVER_TO_EXCEPT_EMIT_MOCK).toHaveBeenCalledWith(
@@ -208,7 +208,7 @@ describe('MinRpsGateway', () => {
       );
     });
 
-    it('should handle play command when both players have played', () => {
+    it('should handle play command when both players have played', async () => {
       vi.useFakeTimers();
 
       const playPayload: MinRpsMatchPlayPayload = {
@@ -227,17 +227,17 @@ describe('MinRpsGateway', () => {
         player1Move: MinRpsMove.None,
         player2Move: MinRpsMove.None,
       };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockReturnValue(mockEvent as any);
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.resetMatch.mockReturnValue(resetEvent as any);
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockResolvedValue(mockEvent as any);
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.resetMatch.mockResolvedValue(resetEvent as any);
 
-      gateway.handlePlayCommand(mockSocket, playPayload);
+      await gateway.handlePlayCommand(mockSocket, playPayload);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch).toHaveBeenCalledWith(playPayload);
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.resetMatch).not.toHaveBeenCalled();
       expect(mockServer.to).toHaveBeenCalledTimes(1);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
 
-      vi.advanceTimersByTime(3000);
+      await vi.advanceTimersByTimeAsync(3000);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.resetMatch).toHaveBeenCalledWith('match-1');
       expect(mockServer.to).toHaveBeenCalledTimes(2);
@@ -247,7 +247,7 @@ describe('MinRpsGateway', () => {
   });
 
   describe('handleSeatCommand', () => {
-    it('should handle seat command and broadcast match updated event', () => {
+    it('should handle seat command and broadcast match updated event', async () => {
       const seatPayload: MinRpsMatchSeatPayload = {
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
@@ -256,30 +256,46 @@ describe('MinRpsGateway', () => {
         seat: 1,
       };
       const mockEvent = { matchId: 'match-1' };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer.mockReturnValue(mockEvent as any);
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer.mockResolvedValue(mockEvent as any);
 
-      gateway.handleSeatCommand(seatPayload);
+      await gateway.handleSeatCommand(seatPayload);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer).toHaveBeenCalledWith(seatPayload);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
     });
   });
 
-  describe('handleDisconnect', () => {
-    it('should handle disconnect and broadcast if player was in a match', () => {
-      const mockEvent = { matchId: 'match-1' };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect.mockReturnValue(mockEvent as any);
+  describe('handleSyncCommand', () => {
+    it('returns the read-only snapshot in the acknowledgement', async () => {
+      const command = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+      };
+      const snapshot = { matchId: 'match-1' };
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.syncMatch.mockResolvedValue(snapshot as any);
 
-      gateway.handleDisconnect(mockSocket);
+      const acknowledgement = await gateway.handleSyncCommand(mockSocket, command);
+
+      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.syncMatch).toHaveBeenCalledWith(mockSocket, command);
+      expect(acknowledgement).toEqual({ success: true, data: snapshot });
+    });
+  });
+
+  describe('handleDisconnect', () => {
+    it('should handle disconnect and broadcast if player was in a match', async () => {
+      const mockEvent = { matchId: 'match-1', observers: ['player-2'], player1Id: '', player2Id: '' };
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect.mockResolvedValue(mockEvent as any);
+
+      await gateway.handleDisconnect(mockSocket);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect).toHaveBeenCalledWith(mockSocket);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
     });
 
-    it('should handle disconnect with no active match', () => {
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect.mockReturnValue(null);
+    it('should handle disconnect with no active match', async () => {
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect.mockResolvedValue(null);
 
-      gateway.handleDisconnect(mockSocket);
+      await gateway.handleDisconnect(mockSocket);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect).toHaveBeenCalledWith(mockSocket);
       expect(mockServer.to).not.toHaveBeenCalled();
