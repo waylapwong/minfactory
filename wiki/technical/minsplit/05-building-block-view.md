@@ -170,11 +170,11 @@ Chronikdatensätze speichern Referenz-IDs auf Akteur/Subjekt, nicht eine zweite,
 
 ### 5.2.3 Migrationskonzept
 
-Versionierte TypeORM-Migrationen mit Up/Down erstellen, ohne `synchronize` als Produktionsmigrationsweg. Indizes, FKs und passende Cascades von Gruppe zu Kindtabellen in einer kontrollierten DB-Migration vorsehen; Löschungen müssen atomar sein. Namentliche Begrenzungen, Unique-Constraints, offene Historienreferenzen und finanzielle Nichtnegativ-/Integerregeln sowohl im Service als auch dort, wo MySQL es unterstützt, absichern. Keine bestehende minApp-Tabelle umschreiben. UTC-Zeitstempel; keine fachliche Abhängigkeit von lokaler Zeitzone. Reale Migrationen sind **nicht** Teil dieses Dokumentationsauftrags.
+Versionierte TypeORM-Migrationen mit Up/Down erstellen, gemäß den [plattformweiten Migrationsregeln](../minfactory/07-deployment-view.md) ohne Schema-Synchronisierung in allen Umgebungen. Indizes, FKs und passende Cascades von Gruppe zu Kindtabellen in einer kontrollierten DB-Migration vorsehen; Löschungen müssen atomar sein. Namentliche Begrenzungen, Unique-Constraints, offene Historienreferenzen und finanzielle Nichtnegativ-/Integerregeln sowohl im Service als auch dort, wo MariaDB es unterstützt, absichern. Keine bestehende minApp-Tabelle umschreiben. UTC-Zeitstempel; keine fachliche Abhängigkeit von lokaler Zeitzone. Reale Migrationen sind **nicht** Teil dieses Dokumentationsauftrags.
 
 ### 5.2.4 Offene physische Details für Implementierungstickets
 
-Exakte User-FK-Spalte, konkrete MySQL-Kollation und vorhandenes Migrationen-Deployment an bestehendem Code ausrichten; Die Freigabetoken-Spalte erlaubt dem berechtigten Ersteller das erneute Kopieren des aktuell gültigen Links; Rest-Cent-Snapshots können als einfache Spalten/JSON oder bei Bedarf als kleine separate Tabelle abgebildet werden. Keine zusätzliche Event-Sourcing-Infrastruktur: Die Chronik ist ein Audit-Read-Model, die Tabellen bleiben Source of Truth.
+Exakte User-FK-Spalte, konkrete MariaDB-Kollation und vorhandenes Migrationen-Deployment an bestehendem Code ausrichten; Die Freigabetoken-Spalte erlaubt dem berechtigten Ersteller das erneute Kopieren des aktuell gültigen Links; Rest-Cent-Snapshots können als einfache Spalten/JSON oder bei Bedarf als kleine separate Tabelle abgebildet werden. Keine zusätzliche Event-Sourcing-Infrastruktur: Die Chronik ist ein Audit-Read-Model, die Tabellen bleiben Source of Truth.
 
 ---
 
@@ -184,7 +184,7 @@ Exakte User-FK-Spalte, konkrete MySQL-Kollation und vorhandenes Migrationen-Depl
 
 ### 5.3.1 Architektur
 
-Eigenständiges, lazy geladenes `client/src/app/features/minsplit/` mit Standalone-Pages, Feature-Services, `signal`/`computed` für Gruppen- und Zahlungsstände, Reactive Forms für Ersteller-/Ausgaben-/Umbuchungsdialoge. Bestehende Shared-Dialogkomponente, TailwindCSS und vorhandene Layout-/Auth-Patterns verwenden; kein NgRx oder eigener globaler Store. Datenzugriff über aus NestJS-OpenAPI generierten Angular-Client; Observables an Verbrauchsstelle in Signals/Zustand überführen. Ersteller-Routen sind geschützt, öffentliche `/shared/:token`-Route nicht.
+Eigenständiges, lazy geladenes `client/src/app/features/minsplit/` mit Standalone-Pages, Feature-Services, `signal`/`computed` für Gruppen- und Zahlungsstände, Signal Forms für Ersteller-/Ausgaben-/Umbuchungsdialoge. Bestehende Shared-Dialogkomponente, TailwindCSS und vorhandene Layout-/Auth-Patterns verwenden; kein NgRx oder eigener globaler Store. Datenzugriff über aus NestJS-OpenAPI generierten Angular-Client; Observables an Verbrauchsstelle in Signals/Zustand überführen. Ersteller-Routen sind geschützt, öffentliche `/shared/:token`-Route nicht.
 
 ### 5.3.2 Ansichten
 
@@ -210,7 +210,7 @@ Bei 409 aktuelle Daten **nicht automatisch über ungespeicherte Formulare legen*
 
 ### 5.3.4 Validierung/Barrierefreiheit
 
-Reactive Forms mit Trim, Eindeutigkeit aktiver und entfernter Namensreserve (letztlich serverseitig maßgeblich), 20 Zeichen und Betrag in Euro mit maximal zwei Nachkommastellen. Client konvertiert Dezimalstring **ohne Float-Rundung** in Integer-Cent. Loading, Empty, Error und Success States. Mobile-first, Tastaturbedienung, semantische Beschriftung und WCAG 2.2 AA: Diagramme ergänzend mit Text-Salden/-Status darstellen, links/rechts nicht nur durch Farbe unterscheiden, `prefers-reduced-motion` beachten. Öffentliche Ansicht darf keinen globalen Auth-Guard voraussetzen.
+Signal Forms mit Trim, Eindeutigkeit aktiver und entfernter Namensreserve (letztlich serverseitig maßgeblich), 20 Zeichen und Betrag in Euro mit maximal zwei Nachkommastellen. Client konvertiert Dezimalstring **ohne Float-Rundung** in Integer-Cent. Loading, Empty, Error und Success States. Mobile-first, Tastaturbedienung, semantische Beschriftung und WCAG 2.2 AA: Diagramme ergänzend mit Text-Salden/-Status darstellen, links/rechts nicht nur durch Farbe unterscheiden, `prefers-reduced-motion` beachten. Öffentliche Ansicht darf keinen globalen Auth-Guard voraussetzen.
 
 ## 5.4 Fachliche Bausteine im Überblick
 

@@ -69,7 +69,7 @@ Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Fe
 
 **Kontext:** Persistenz in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
-**Entscheidung:** MySQL/TypeORM mit versionierten Migrationen; Entitäten und Repositories nach bestehenden Feature-Konventionen.
+**Entscheidung:** Persistenz gemäß MINFACTORY-ADR-014 und den plattformweiten Migrationsregeln; kalenderbezogenes Datenmodell siehe [Kapitel 5](05-building-block-view.md).
 
 **Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
 
@@ -119,7 +119,7 @@ Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Fe
 
 **Kontext:** Freigabetoken in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
-**Entscheidung:** Shared Token frühestens bei ausdrücklicher Veröffentlichung, mindestens 256 Bit Zufall; er bleibt beim Statuswechsel `PUBLISHED ↔ ARCHIVED` identisch. Widerruf, Rotation und Wiederveröffentlichung sind atomar und im Zustand `ARCHIVED` gesperrt.
+**Entscheidung:** Shared Token gemäß MINFACTORY-ADR-017 frühestens bei ausdrücklicher Veröffentlichung; er bleibt beim Statuswechsel `PUBLISHED ↔ ARCHIVED` identisch. Widerruf, Rotation und Wiederveröffentlichung sind atomar und im Zustand `ARCHIVED` gesperrt.
 
 **Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
 
@@ -159,7 +159,7 @@ Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Fe
 
 **Kontext:** Frontend und Kommunikation in minAdvent; siehe verlinkte Fach- und Architekturgrundlagen.
 
-**Entscheidung:** Angular Signals/Reactive Forms und aus Swagger generierter Client; kein NgRx, kein gesonderter Testmodus oder Erstellervorschau, keine automatischen PUT-Retries.
+**Entscheidung:** Frontend-Zustand und Formulare gemäß MINFACTORY-ADR-007 sowie REST-Client gemäß MINFACTORY-ADR-011; kein gesonderter Testmodus oder Erstellervorschau, keine automatischen PUT-Retries.
 
 **Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
 

@@ -46,7 +46,7 @@ Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Fe
 
 **Kontext:** Persistenzmodell in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
-**Entscheidung:** MySQL/TypeORM mit fünf Kernressourcen: Gruppe, Teilnehmer, Ausgabe, fixierte Ausgleichszahlung, **append-only Chronik**.
+**Entscheidung:** Persistenz gemäß MINFACTORY-ADR-014 mit fünf Kernressourcen: Gruppe, Teilnehmer, Ausgabe, fixierte Ausgleichszahlung, **append-only Chronik**.
 
 **Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
 
@@ -136,7 +136,7 @@ Nicht gesondert dokumentierte Begründungen werden nicht ergänzt; bestehende Fe
 
 **Kontext:** Teststrategie in minSplit; siehe verlinkte Fach- und Architekturgrundlagen.
 
-**Entscheidung:** Für diese Version **ausschließlich Unit-Tests** mit bestehenden Werkzeugen und Mocks.
+**Entscheidung:** Es gilt die gemeinsame Teststrategie gemäß MINFACTORY-ADR-022: automatisierte Unit-Tests und gezielte manuelle Systemprüfungen.
 
 **Begründung:** Nicht separat in der bisherigen Entscheidungsliste dokumentiert.
 

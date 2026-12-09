@@ -10,7 +10,7 @@
 - [5.2 Datenmodell und Migrationen](#52-datenmodell-und-migrationen)
   - [5.2.1 Relationales Modell (Vorschlag)](#521-relationales-modell-vorschlag)
   - [5.2.2 Globale Version und Zeitfelder](#522-globale-version-und-zeitfelder)
-  - [5.2.3 TypeORM-/MySQL-Migration](#523-typeorm-mysql-migration)
+  - [5.2.3 TypeORM-/MariaDB-Migration](#523-typeorm-mariadb-migration)
 - [5.3 Angular-Frontend](#53-angular-frontend)
   - [5.3.1 Integration und Routen](#531-integration-und-routen)
   - [5.3.2 Ersteller-Ansichten](#532-ersteller-ansichten)
@@ -234,14 +234,14 @@ Zeitstempel `created_at` / `updated_at` UTC, keine einzelnen `openedAt`-Felder. 
 
 `opened_at` speichert ausschließlich den Zeitpunkt der letzten erfolgreichen Erstöffnung (UTC). Wiederholtes Ansehen ändert ihn nicht; `OPENED → FILLED` setzt ihn atomar auf NULL. Die Reaktion ist pro Türchen nullable; `OPENED → FILLED` setzt sie ebenfalls atomar auf NULL. Die additive Migration lässt Bestandswerte NULL. Owner- und Shared-DTOs geben die Reaktion aus; die Admin-Ansicht zeigt sie am Türchen. Der Öffnungszeitpunkt bleibt owner-only, wird minutengenau in `Europe/Berlin` dargestellt und kennzeichnet geöffnete Bestands-Türchen ohne Wert als „Öffnungszeitpunkt unbekannt“. Reaktionen und Öffnungszeitpunkte haben keine Historie.
 
-### 5.2.3 TypeORM-/MySQL-Migration
+### 5.2.3 TypeORM-/MariaDB-Migration
 
 1. Als versionierte TypeORM-Migration die Tabellen, passenden FKs, Indizes, Constraints und Löschkaskaden anlegen; Schema nicht über `synchronize` ausliefern.
-2. Bei der Einführung bestehende MySQL-TypeORM-Konfiguration prüfen. Falls `DB_SYNCHRONIZE` in Entwicklungsumgebungen genutzt wird, für kontrollierte Migrationen und **insbesondere Produktion** deaktivieren bzw. den Deploymentablauf verbindlich klären.
+2. Es gelten die [plattformweiten Migrations- und Deploymentregeln](../minfactory/07-deployment-view.md); Schema-Synchronisierung ist in allen Umgebungen ausgeschlossen.
 3. Eine versionierte Migration führt bestehende Inhalte je Türchen nach `position` geordnet mit Absatztrennung zusammen. Textformatierungen werden als Klartext mit Zeilenumbrüchen übernommen, Links als Titel und URL und Gutscheine als Titel und Beschreibung. Die Migration erhält Überlängen und Türchenzustände; anschließend wird die Blocktabelle entfernt.
 
 4. Eine neue versionierte Migration ändert `CLOSED` verlustfrei zu `ARCHIVED`; ihre Down-Migration kehrt genau diese Zuordnung um. Historische Migrationen bleiben unverändert. Up-/Down-Anweisungen und betroffene Bestandsdaten prüfen; keine Migration-Unit-Tests anlegen, da TypeORM diese über die Migrations-Discovery laden kann.
-5. FK-Löschkaskaden und die 24-Türchen-Transaktion ausschließlich mit Unit-Tests und gemocktem TypeORM-`QueryRunner`/`EntityManager` abdecken; echte MySQL-Testläufe sind für v1.0.0 nicht vorgesehen.
+5. FK-Löschkaskaden und die 24-Türchen-Transaktion mit Unit-Tests und gemocktem TypeORM-`QueryRunner`/`EntityManager` abdecken und gezielte manuelle Systemprüfungen gemäß [Plattform-Teststrategie](../minfactory/10-quality-requirements.md) durchführen.
 
 ---
 
@@ -251,7 +251,7 @@ Zeitstempel `created_at` / `updated_at` UTC, keine einzelnen `openedAt`-Felder. 
 
 ### 5.3.1 Integration und Routen
 
-Neues lazy geladenes Angular-Standalone-Feature unter `client/src/app/features/`, in `APP_ROUTES` registriert. Projekt nutzt Angular 20, Signals, Reactive Forms, zoneless Change Detection, TailwindCSS 4 sowie `min-`-Prefix für Shared Components; vorhandene Dialoge/Formular-/Loading-Komponenten bevorzugen. UI mobile-first, Tastaturzugänglichkeit, Kontrast und ARIA entsprechend WCAG 2.2 AA.
+Neues lazy geladenes Angular-Standalone-Feature unter `client/src/app/features/`, in `APP_ROUTES` registriert. Technologiestack und Dependency-Versionen richten sich nach den [Plattformrandbedingungen](../minfactory/02-architecture-constraints.md) und den Paketkonfigurationen. Gemeinsame UI-Vorgaben siehe [minDesign](../../design/README.md).
 
 Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent/calendars/new`, `/minadvent/calendars/:id`, `/minadvent/shared/:token` (anonym). Die Tokenroute darf nicht mit Auth-Guard gesperrt werden. Routebezeichner können an bestehende Angular-Konventionen angepasst werden.
 
@@ -276,7 +276,7 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 ### 5.3.4 Technische Zustandsführung
 
-Signals für kalenderlokalen Snapshot (`version`, `status`, `published`, Türenstatus) und Lade-/Fehlerzustände; Reactive Forms für Entwürfe und Validierung. Aus OpenAPI generierte Services liefern bestehende RxJS Observables, bei Bedarf an der Konsumstelle in Signals umwandeln. Nach **jeder** bestätigten Mutation lokale globale Version aus Response übernehmen, nicht clientseitig schätzen; weder NgRx noch automatisches Polling oder automatische Netzwerk-Retries.
+Signals für kalenderlokalen Snapshot (`version`, `status`, `published`, Türenstatus) und Lade-/Fehlerzustände; Signal Forms für Entwürfe und Validierung. Aus OpenAPI generierte Services liefern bestehende RxJS Observables, bei Bedarf an der Konsumstelle in Signals umwandeln. Nach **jeder** bestätigten Mutation lokale globale Version aus Response übernehmen, nicht clientseitig schätzen; weder NgRx noch automatisches Polling oder automatische Netzwerk-Retries.
 
 Bei Ersteller-409 lokale Entwürfe und Fokus erhalten, Dialog zur explizit bestätigten Aktualisierung/Verwerfung; nach Reload gegebenenfalls den Schreibschutz für `ARCHIVED` darstellen. Normale Aktionen haben Loading, Success, Error und Empty States. Im Layout berücksichtigen, dass ein veröffentlichter Kalender parallel vom Empfänger geändert werden kann.
 

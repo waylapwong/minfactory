@@ -16,7 +16,7 @@
 
 ### 4.1.1 Einordnung
 
-Es gelten die [Lösungsstrategie](../minfactory/04-solution-strategy.md), [Bausteinsicht](../minfactory/05-building-block-view.md) und [Randbedingungen](../minfactory/02-architecture-constraints.md) der Plattform. minSplit ist ein eigenständiges Feature mit der Gruppe als fachlicher Konsistenzgrenze. Erstelleraktionen sind geschützt; öffentliche Linkzugriffe besitzen einen separaten Controller ohne Login-Guard. Cent-Berechnung und Gruppenregeln liegen im Backend. Die bisherige Festlegung auf Reactive Forms in [Kapitel 5](05-building-block-view.md) bleibt bis zur Abstimmung des Konflikts mit Signal Forms erhalten.
+Es gelten die [Lösungsstrategie](../minfactory/04-solution-strategy.md), [Bausteinsicht](../minfactory/05-building-block-view.md) und [Randbedingungen](../minfactory/02-architecture-constraints.md) der Plattform. minSplit ist ein eigenständiges Feature mit der Gruppe als fachlicher Konsistenzgrenze. Erstelleraktionen sind geschützt; öffentliche Linkzugriffe besitzen einen separaten Controller ohne Login-Guard. Cent-Berechnung und Gruppenregeln liegen im Backend.
 
 ### 4.1.2 Gruppenphasen
 
@@ -35,7 +35,7 @@ In ACTIVE dürfen Linkinhaber Ausgaben erfassen/stornieren und Ersteller Teilneh
 Einzelner transaktionaler Ablauf für alle Gruppenmutationen:
 
 1. Anonymen Token bzw. authentifizierten Nutzer identifizieren; für Ersteller Owner-Berechtigung, für öffentliche Änderungen eine **aktive** handelnde Teilnehmer-ID prüfen.
-2. Innerhalb **einer** MySQL/TypeORM-Transaktion die Gruppenzeile über `SELECT ... FOR UPDATE` sperren und Token/Eigentümerschaft erneut prüfen (besonders relevant bei Linkrotation).
+2. Innerhalb **einer** MariaDB/TypeORM-Transaktion die Gruppenzeile über `SELECT ... FOR UPDATE` sperren und Token/Eigentümerschaft erneut prüfen (besonders relevant bei Linkrotation).
 3. **Zuerst `expectedVersion`** mit gespeicherter Version vergleichen, dann Status-, Ressourcen- und Geschäftsregeln; bei Konflikt Transaktion abbrechen.
 4. Gesamte Änderung, zugehörige Einzel-Chronikereignisse und genau eine Versionsinkrementierung schreiben. Erst danach committen; erfolgreiche Response liefert neue Version.
 5. Parallele Anfragen treffen nach dem Sperren auf die inzwischen aktualisierte Version und werden mit `409 VERSION_CONFLICT` abgelehnt, nicht stillschweigend wiederholt. Gesperrte/gelöschte Tokens ergeben neutralen 404.

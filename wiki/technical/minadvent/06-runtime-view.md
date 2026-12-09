@@ -12,7 +12,7 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/06-r
 sequenceDiagram
     participant U as Empfänger
     participant A as Shared API
-    participant D as MySQL
+    participant D as MariaDB
     U->>A: PUT shared/{token}/doors/24 (expectedVersion=8)
     A->>D: BEGIN und Kalenderzeile sperren
     A->>D: Status PUBLISHED, Token, Version, FILLED + Datum prüfen
@@ -26,7 +26,7 @@ sequenceDiagram
     participant E as Ersteller
     participant R as Empfänger
     participant A as API
-    participant D as MySQL
+    participant D as MariaDB
     par Archivieren
         E->>A: Kalender archivieren, version=12
     and Öffnung

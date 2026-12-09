@@ -28,7 +28,7 @@ Der letzte Türchen-Öffnungszeitpunkt ist ein owner-only Verhaltensdatum und wi
 
 ### 8.1.2 Öffentliche Empfängerlinks
 
-Ein Kalender besitzt vor **ausdrücklicher Veröffentlichung keinen** Shared Token. Veröffentlichen erzeugt mit kryptografischem CSPRNG **mindestens 256 Bit Entropie**; pro Kalender höchstens ein aktiver Token. Fachlich bewusst gewählte Klartextspeicherung in der Datenbank erhöht den Schutzbedarf: Token nie in Logs, Tracing-Daten, Telemetrie oder Client-Fehlermeldungen schreiben; DB-Zugriff begrenzen, Backups schützen. Keine Tokenhistorie nötig.
+Ein Kalender besitzt vor **ausdrücklicher Veröffentlichung keinen** Shared Token. Bei Veröffentlichung wird ein Freigabetoken gemäß MINFACTORY-ADR-017 ([Plattformentscheidungen](../minfactory/09-architecture-decisions.md)) erzeugt; pro Kalender höchstens ein aktiver Token. Fachlich bewusst gewählte Klartextspeicherung in der Datenbank erhöht den Schutzbedarf: Token nie in Logs, Tracing-Daten, Telemetrie oder Client-Fehlermeldungen schreiben; DB-Zugriff begrenzen, Backups schützen. Keine Tokenhistorie nötig.
 
 Token steht im Browser-URL-Pfad und ist ein **Bearer Secret**: jeder Besitzer darf den persönlich adressierten Kalender sehen und verfügbare Türen öffnen. Empfängername ist kein Identitätsnachweis. Freigabe-Token nicht in Indexen, Sitemaps, Referer oder Analytics übertragen; `Referrer-Policy: no-referrer`, restriktive Cache-Header (`Cache-Control: no-store`) für geteilte Antworten, CSP und bestehendes Helmet beachten. Keine localStorage-Persistenz des Tokens. Externe Links mit `rel="noopener noreferrer"` öffnen. HTTPS voraussetzen.
 
@@ -36,7 +36,7 @@ Widerruf muss den Token **sofort atomar** invalidieren. In `ARCHIVED` bleiben To
 
 ### 8.1.3 Abwehrmaßnahmen und Eingaben
 
-- Angemessene **Rate Limits** für Shared GET/PUT, tokenbasierte Brute-Force-Abwehr ohne neue unnötige Infrastruktur; ungültige Token gleich behandeln.
+- Gemeinsamen Rate-Limiting-Mechanismus gemäß den [plattformweiten Querschnittskonzepten](../minfactory/08-crosscutting-concepts.md) für Shared GET/PUT nutzen; strengere minApp-spezifische Limits bei Bedarf, ungültige Token gleich behandeln.
 - Jedes Türchen speichert einen einfachen Text von höchstens 512 Zeichen, keine HTML-Inhalte. Inhalte bei der Darstellung als Text behandeln; Angulars Standard-Sanitization nicht durch generelles Bypass-Trust aushebeln.
 - Textlänge serverseitig durchsetzen. Bestehende formatierte Texte während der Migration in Klartext mit Zeilenumbrüchen umwandeln, nicht als HTML interpretieren.
 - Angemeldete Ersteller-CORS und anonyme Shared-Routen ohne unbeabsichtigte Cross-Origin-Ausweitung prüfen; Content- und Auth-Guards getrennt anwenden.
@@ -44,11 +44,11 @@ Widerruf muss den Token **sofort atomar** invalidieren. In `ARCHIVED` bleiben To
 
 ### 8.1.4 Accountlöschung
 
-Vorhandenen Firebase/MySQL-Konto-Löschpfad prüfen und um die **vollständige** Entfernung sämtlicher Kalender, Türen, Veröffentlichungstokens und Fortschrittszustände ergänzen. FK-Kaskaden gelten für MySQL, aber Accountlöschung über Firebase und MySQL ist nicht eine einzige verteilte ACID-Transaktion: Teilausfälle explizit im bestehenden Löschablauf behandeln (z. B. idempotente Wiederaufnahme gemäß vorhandenem Pattern), keine zusätzliche persistente Job-Tabelle erfinden. Alte Freigabelinks müssen nach erfolgreicher Entfernung sofort nicht mehr verfügbar sein. Keine Wiederherstellung oder Aufbewahrung von geöffneten Türchen nach Accountlöschung.
+Vorhandenen Firebase/MariaDB-Konto-Löschpfad prüfen und um die **vollständige** Entfernung sämtlicher Kalender, Türen, Veröffentlichungstokens und Fortschrittszustände ergänzen. FK-Kaskaden gelten für MariaDB, aber Accountlöschung über Firebase und MariaDB ist nicht eine einzige verteilte ACID-Transaktion: Teilausfälle explizit im bestehenden Löschablauf behandeln (z. B. idempotente Wiederaufnahme gemäß vorhandenem Pattern), keine zusätzliche persistente Job-Tabelle erfinden. Alte Freigabelinks müssen nach erfolgreicher Entfernung sofort nicht mehr verfügbar sein. Keine Wiederherstellung oder Aufbewahrung von geöffneten Türchen nach Accountlöschung.
 
 ### 8.1.5 Sicherheits-Unit-Tests
 
-Für v1.0.0 ausschließlich isolierte Unit-Tests mit Mocks vorsehen: fremder Kalenderzugriff und Owner-Filterung, ungültige Tokens ohne Existenzinformationen, Tokenrotation/Widerruf, validierte Inhalte, fehlende Token-/Inhaltsdaten in Logs oder Fehlerantworten sowie idempotente Accountlöschung bei simuliertem Teilausfall. HTTP-/Security-Integrationsläufe, Lasttests und Tests gegen echte Datenbanken sind nicht vorgesehen. Rate Limits, Referrer-/Cache-Header und CORS bleiben verbindliche Implementierungsanforderungen; ihre Konfiguration wird nicht als eigener Testlauf vorausgesetzt.
+Isolierte Unit-Tests mit Mocks gemäß [Plattform-Teststrategie](../minfactory/08-crosscutting-concepts.md): fremder Kalenderzugriff und Owner-Filterung, ungültige Tokens ohne Existenzinformationen, Tokenrotation/Widerruf, validierte Inhalte, fehlende Token-/Inhaltsdaten in Logs oder Fehlerantworten sowie idempotente Accountlöschung bei simuliertem Teilausfall. Rate Limits, Referrer-/Cache-Header und CORS bleiben verbindliche Implementierungsanforderungen. Relevante systemübergreifende Eigenschaften werden gezielt manuell geprüft.
 
 ---
 
@@ -58,7 +58,7 @@ Für v1.0.0 ausschließlich isolierte Unit-Tests mit Mocks vorsehen: fremder Kal
 
 ### 8.2.1 Testwerkzeuge und Umfang
 
-Für v1.0.0 sind ausschließlich Unit-Tests vorgesehen: Backend mit Jest/ts-jest, Frontend mit Jasmine/Karma. Datenbankzugriffe, Guards, Zeitquellen und externe Dienste werden über wiederverwendbare Feature-Mocks ersetzt; keine API-, Integrations-, Datenbank-, E2E-, Last-, Security- oder Regressionstestläufe. Bestehende Mock-Verzeichnisse verwenden, keine Inline-Mocks. Die Produktivregeln bleiben serverseitig maßgeblich.
+Es gilt die [Plattform-Teststrategie](../minfactory/10-quality-requirements.md): Vitest-Unit-Tests und gezielte manuelle Systemprüfungen. Datenbankzugriffe, Guards, Zeitquellen und externe Dienste werden in Unit-Tests über wiederverwendbare Feature-Mocks ersetzt. Bestehende Mock-Verzeichnisse verwenden, keine Inline-Mocks. Die Produktivregeln bleiben serverseitig maßgeblich.
 
 ### 8.2.2 Fachliche und technische Szenarien
 
@@ -69,10 +69,10 @@ Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requiremen
 - Repository-Konventionen: Angular Standalone/Signals, TailwindCSS, NestJS-Module, DTO/Domain/Entity-Mapper, TypeORM-Repositories, Firebase/minFactory-Guards, Swagger-Generierung.
 - Fachliche Vollständigkeit: Jahreswahl, 24 Türen, ein Textfeld mit maximal 512 Zeichen, Türchen-Datumsregeln, manuelle Statuswechsel, Bearbeitbarkeit, löschen, keine Sondervorschau; Regeln als isolierte Service-Unit-Tests mit festen Eingaben und Mocks abbilden.
 - Sicherheit: Token-Entropie, Widerruf/Rotation, Caching/Referrer/Logs, Klartextdarstellung, Fremdeigentum und Kontolöschung durch gezielte Unit-Tests der jeweiligen Fachlogik abdecken.
-- Transaktionen: Versions-, Status- und ARCHIVED-Sperren über Unit-Tests mit gemocktem TypeORM-Manager prüfen; keine echten Datenbank- oder Race-Testläufe voraussetzen.
+- Transaktionen: Versions-, Status- und ARCHIVED-Sperren über Unit-Tests mit gemocktem TypeORM-Manager prüfen; relevante Datenbank- und Konkurrenzszenarien zusätzlich gezielt manuell prüfen.
 - Fehlervertrag: 409 für Versionen/fachliche Regeln, 403 für Rechte, 400 für Formfehler, 404 für Shared Token, getrennte maschinenlesbare Codes.
 - Keine vorgeschriebene unnötige Klassenstruktur und keine neuen Frameworks.
 
 ### 8.2.4 Konkret vor Umsetzung zu entscheiden
 
-Die vertragliche HTTP-Semantik ist verbindlich; kleinere umsetzungsabhängige Details bleiben im späteren Implementierungsticket zu bestätigen: tatsächliche Ersteller-Routen/-DTO-Bezeichner, physische Block-Payload-Abbildung, genaue Rate-Limits, Rollout/DB_SYNCHRONIZE-Strategie und konkrete Account-Löschwiederaufnahme. Sie dürfen die beschriebenen Fachregeln nicht ändern. Dokumentations-PR implementiert keine Funktionalität.
+Die vertragliche HTTP-Semantik ist verbindlich; kleinere umsetzungsabhängige Details bleiben im späteren Implementierungsticket zu bestätigen: tatsächliche Ersteller-Routen/-DTO-Bezeichner, physische Block-Payload-Abbildung, genaue Rate-Limits, konkrete Account-Löschwiederaufnahme. Sie dürfen die beschriebenen Fachregeln nicht ändern. Dokumentations-PR implementiert keine Funktionalität.
