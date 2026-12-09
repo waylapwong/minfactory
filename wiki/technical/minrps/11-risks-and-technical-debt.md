@@ -1,10 +1,18 @@
 # 11. Risiken und technische Schulden
 
-## Referenzstand
+## Inhaltsverzeichnis
+
+- [11.1 Referenzstand](#111-referenzstand)
+- [11.2 Zentraler Soll-Ist-Abgleich](#112-zentraler-soll-ist-abgleich)
+- [11.3 Verbleibende Risiken und Verifikation](#113-verbleibende-risiken-und-verifikation)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/11-risks-and-technical-debt.md).
+
+## 11.1 Referenzstand
 
 Statische Prüfung von main bzw. Ausgangsstand task/329: [a794fbb vom 08.12.2026](https://github.com/waylapwong/minfactory/commit/a794fbbbdd10ae71b81bf278ad8ad99b8875cd52). Quellen: [Frontend](../../../client/src/app/features/minrps), [Backend](../../../server/src/features/minrps), [fachliche Verifikation](../../business/minrps/04-verification.md), [AGENTS.md](../../../AGENTS.md), [CD-Workflow](../../../.github/workflows/cd.yml). Kapitel 1–10 beschreiben das abgestimmte Soll, nicht den nachgewiesenen Ist-Zustand. Diese Dokumentationsänderung implementiert keine der Zieländerungen.
 
-## Zentraler Soll-Ist-Abgleich
+## 11.2 Zentraler Soll-Ist-Abgleich
 
 | Bereich              | Referenzstand / Abweichung                                                                                                                                                                                            | Ziel / Zuordnung                                                                                                                                                                                                                                                          |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +37,7 @@ Statische Prüfung von main bzw. Ausgangsstand task/329: [a794fbb vom 08.12.2026
 
 Die Ticketzuordnung ist eine technische Orientierung, keine Aussage, dass alle technischen Maßnahmen bereits in den jeweiligen Issue-Texten enthalten sind. Nach Freigabe der Dokumentation müssen insbesondere Health, gemeinsame Sperren, Projektionsservice, ACK/Sync, Logging, Migration und Fehlerverträge mit den Umsetzungsschritten der 15 Tickets #342–#356 abgeglichen werden. Übergreifende Schutzmaßnahmen und Plattformkonventionen gegebenenfalls separat planen; keine neuen Tickets im Dokumentationsauftrag.
 
-## Verbleibende Risiken und Verifikation
+## 11.3 Verbleibende Risiken und Verifikation
 
 | Risiko / offene Verifikation                                                             | Behandlung                                                                                                                   |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |

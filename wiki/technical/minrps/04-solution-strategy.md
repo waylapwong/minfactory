@@ -1,5 +1,7 @@
 # 4. Lösungsstrategie
 
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/04-solution-strategy.md).
+
 minRPS bleibt innerhalb der bestehenden Clean Architecture und Feature-Isolation. Services koordinieren Anwendungsfälle; frameworkunabhängige Domain Objects kapseln Spielregeln und Zustandsübergänge; Controller und Gateways sind Transportadapter.
 
 ```mermaid

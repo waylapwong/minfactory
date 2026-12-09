@@ -1,6 +1,15 @@
 # 3. Kontextabgrenzung
 
-## Fachlicher und technischer Kontext
+## Inhaltsverzeichnis
+
+- [3.1 Fachlicher und technischer Kontext](#31-fachlicher-und-technischer-kontext)
+- [3.2 REST-Vertrag (Ziel)](#32-rest-vertrag-ziel)
+- [3.3 Socket.IO-Vertrag (Ziel)](#33-socketio-vertrag-ziel)
+  - [3.3.1 Snapshot-Vertrag](#331-snapshot-vertrag)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/03-system-scope-and-context.md).
+
+## 3.1 Fachlicher und technischer Kontext
 
 ```mermaid
 flowchart LR
@@ -16,7 +25,7 @@ flowchart LR
 
 minRPS ist ein isoliertes Feature der Plattform, kein eigener Deployment-Service. minRobo ist serverseitige Spiellogik, kein externer Dienst. Firebase-Authentifizierung ist keine Voraussetzung für minRPS. Die Plattformmechanismen für Routing, API-Zugriff, Logging und UI bleiben maßgeblich.
 
-## REST-Vertrag (Ziel)
+## 3.2 REST-Vertrag (Ziel)
 
 Die bestehenden Operationen und Pfade bleiben erhalten. Änderungen an DTOs und dokumentierten Fehlern werden über Swagger/OpenAPI und die bestehende Generierung übernommen.
 
@@ -33,7 +42,7 @@ Spielübersichtseinträge enthalten ID, Name, Erstellungszeitpunkt, Anzahl beleg
 
 REST verwendet die bestehenden Request-ID-, DTO- und Fehlerkonventionen. Der Health-Endpunkt ist eine geplante gemeinsame, öffentliche, zustandslose Erreichbarkeitsprüfung ohne Datenbankzugriff und ohne Spielzug.
 
-## Socket.IO-Vertrag (Ziel)
+## 3.3 Socket.IO-Vertrag (Ziel)
 
 Namespace /minrps. Eine Verbindung besitzt genau eine serverseitig erzeugte Teilnehmer-ID und höchstens eine aktive Spielzuordnung. Kein Command vertraut einer vom Client übermittelten Teilnehmer-ID. Die folgenden Bezeichnungen sind logische Vertragsnamen; bestehende Event-Namenskonventionen werden fortgeführt (neue Namen sind hier als Zielvorschläge beschrieben).
 
@@ -59,7 +68,7 @@ flowchart LR
     P -->|"Updated: vollständiger erlaubter Snapshot"| C
 ```
 
-### Snapshot-Vertrag
+### 3.3.1 Snapshot-Vertrag
 
 | Feldgruppe  | Inhalt                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------ |

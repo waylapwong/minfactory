@@ -1,6 +1,14 @@
 # 5. Bausteinsicht
 
-## Frontend
+## Inhaltsverzeichnis
+
+- [5.1 Frontend](#51-frontend)
+- [5.2 Backend](#52-backend)
+- [5.3 Logisches Datenmodell](#53-logisches-datenmodell)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
+
+## 5.1 Frontend
 
 Referenzstruktur: [client/src/app/features/minrps](../../../client/src/app/features/minrps).
 
@@ -38,7 +46,7 @@ flowchart TD
 
 Root-Services bleiben bestehen. Veränderbarer State ist privat, öffentliche Signals readonly oder computed. Initialisierung und Reset sind explizit und invalidieren ausstehende Requests, Timer und Listener. Suche und Filter bleiben innerhalb des Multiplayer-Bereichs erhalten; beim Verlassen oder Reload werden sie zurückgesetzt. Komponenten verwenden keine direkten generierten API-Aufrufe.
 
-## Backend
+## 5.2 Backend
 
 Referenzstruktur: [server/src/features/minrps](../../../server/src/features/minrps).
 
@@ -81,7 +89,7 @@ flowchart TD
 
 Native Socket.IO-Rooms sind die Transportmitgliedschaft. Typisiertes socket.data enthält playerId und matchId (anfangs null); die Rolle liegt ausschließlich in der Match-Domain. Ein optionaler schlanker Room-Adapter darf native Operationen kapseln, aber keinen zweiten Mitgliederbestand führen. Die bisherigen Player-ID- und Room-Maps entfallen für minRPS. Dies ist eine bewusste produktspezifische Abweichung von der bisherigen allgemeinen Repository-Empfehlung; andere Features bleiben unverändert.
 
-## Logisches Datenmodell
+## 5.3 Logisches Datenmodell
 
 ```mermaid
 classDiagram
