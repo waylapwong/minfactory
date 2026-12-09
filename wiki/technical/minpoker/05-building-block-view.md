@@ -11,7 +11,7 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-b
 
 ## 5.1 Architekturgrundlage
 
-Die historische Bausteinsicht steht im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md).
+Die Bausteine folgen der gemeinsamen Schichtenarchitektur gemäß MINFACTORY-ADR-003.
 
 ## 5.2 Zielstruktur (geplant)
 

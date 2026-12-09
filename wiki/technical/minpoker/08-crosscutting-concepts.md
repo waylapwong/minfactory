@@ -12,7 +12,7 @@
 
 ## 8.1 Autorisierung und Identität
 
-Bestehende Plattformauthentifizierung: [minFactory](../minfactory/08-crosscutting-concepts.md). Ist: Gateway verlangt Firebase-Token und User-Auflösung, REST-Controller schützt alle Endpunkte. Soll:
+Für Authentication und Authorization gelten die [Plattformkonzepte](../minfactory/08-crosscutting-concepts.md).
 
 - Registrierter Principal wird aus verifiziertem Token und minFactory-Benutzer abgeleitet. Gäste erhalten einen serverseitig ausgestellten, kryptografisch zufälligen, langlebigen und widerrufbaren Identitätsnachweis, getrennt von Account und öffentlicher Teilnehmer-ID. Vorschlag: featurebezogenes opakes Token, nur Hash serverseitig speichern; sichere Browser-Persistenz und Übertragung über TLS. Konkrete Cookie-/Origin-Konfiguration ist vor Implementierung zu prüfen (Kapitel 11). Kein Vertrauen in übermittelte Player-ID oder Namen.
 - Autorisierung jedes Commands anhand Principal, aktueller Verbindungsgeneration, Partie, Rolle, Phase und fachlicher Berechtigung. Der öffentliche Link ist keine Authentifizierung. Nur Ersteller verwaltet laut SRS; Plattformadmin-Ausnahmen dürfen nicht stillschweigend aus bestehender Delete-Policy übernommen werden.

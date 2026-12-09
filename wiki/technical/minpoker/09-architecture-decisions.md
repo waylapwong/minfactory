@@ -73,7 +73,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Entscheidung:** Kryptografisch geeignete Zufallsquelle und deterministisch testbare Deck-/Handlogik im Backend.
 
-**Begründung:** Math.random im Ist reicht nicht als Ziel für faire, schwer vorhersagbare Karten.
+**Begründung:** Faire, schwer vorhersagbare Karten benötigen eine geeignete Zufallsquelle.
 
 **Konsequenzen:** Keine zusätzliche Pokerbibliothek ohne Vergleich und Tests.
 

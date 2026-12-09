@@ -9,7 +9,7 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/04-s
 
 ## 4.1 Architekturgrundlage
 
-Die Erweiterung erfolgt entlang der bestehenden Modell- und Repository-Grenzen, nicht durch eine zweite Architektur. Der historische Befund steht im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md).
+Die Erweiterung erfolgt entlang der bestehenden Modell- und Repository-Grenzen, nicht durch eine zweite Architektur.
 
 ## 4.2 Zielstrategie
 

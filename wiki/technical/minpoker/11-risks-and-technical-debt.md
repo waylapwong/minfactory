@@ -9,17 +9,17 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/11-r
 
 ## 11.1 Architekturrisiken
 
-Die historischen Ist-Befunde und Quellen stehen im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md). Die folgenden Ziele und Risiken sind aus diesem Referenzstand übernommen; Prioritäten sind technische Einschätzungen.
+Die folgenden Risiken und Zielvorgaben sind nach technischer Priorität eingeordnet.
 
 | ID | Ziel / Risiko | Priorität |
 | --- | --- | --- |
 | MINPOKER-R-001 | Name 1–64, öffentlich, feste Konfiguration; Altbestand migrieren | Hoch |
-| MINPOKER-R-002 | Gastzugang und öffentliche Summary fehlen; Principal/Policy trennen | Hoch |
+| MINPOKER-R-002 | Gastzugang und öffentliche Summary durch getrennte Principal-/Policy-Verantwortlichkeiten absichern | Hoch |
 | MINPOKER-R-003 | Nur berechtigter Ersteller, erlaubte Status, atomare Löschung inkl. Live-Zustand | Hoch |
 | MINPOKER-R-004 | Keine Sitzwechsel/späte aktive Teilnahme; eindeutige Namen und Avatarvalidierung | Hoch |
 | MINPOKER-R-005 | Startvoraussetzung, 1.000 Chips, Dealer-Ziehung, Blindplan | Hoch |
 | MINPOKER-R-006 | Finished/Aborted, vollständige Domain-Regeln, Summary | Hoch |
-| MINPOKER-R-007 | Neustart verliert Partie; dauerhafte Turnierstände an Handgrenzen | Kritisch |
+| MINPOKER-R-007 | Verlust von Partiedaten bei Neustart durch dauerhafte Turnierstände an Handgrenzen begrenzen | Kritisch |
 | MINPOKER-R-008 | Sitzreservierung, Reconnect, Sit-out; ausdrückliche Aufgabe gesondert | Hoch |
 | MINPOKER-R-009 | Exklusive Session/Teilnahme, sichere Join-Reihenfolge, alte Verbindung entziehen | Hoch |
 | MINPOKER-R-010 | Keine Kartendaten in Logs; pseudonyme IDs und explizite Projektionen | Kritisch |
@@ -43,4 +43,4 @@ Die historischen Ist-Befunde und Quellen stehen im [Soll-Ist-Abgleich](historica
 | MINPOKER-O-008 | Exklusive Teilnahme bei Kontowechsel oder verlorener Gastidentität                           | Sicherstellen, dass getrennte Principals nicht unberechtigt Sitz übernehmen. Bedeutung der Beschränkung über verschiedene anonyme Geräte hinweg ist technisch nicht beweisbar.                                                       |
 | MINPOKER-O-009 | Skalierung und Qualitätsschwellen                                                            | Lasttests/Beobachtung vor Festlegung von Kapazität, Latenz, Betriebs-SLAs.                                                                                                                                   |
 
-Diese offenen Punkte werden nicht als implementierte oder bereits fachlich beschlossene Lösungen dargestellt. Die Zielarchitektur bleibt Grundlage für Review und nachfolgende Umsetzung; keine bestehende Issue-/Milestone-Planung wurde in #312 verändert.
+Diese offenen Architekturentscheidungen benötigen eine gesonderte Abstimmung.

@@ -37,4 +37,4 @@ Es gelten die [plattformweiten Qualitätsprioritäten](../minfactory/01-introduc
 
 ## 1.4 Dokumentationsstatus
 
-Die Zielarchitektur ist ein Entwurf für das Review. Historische Ist-Befunde mit Referenzstand stehen im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md).
+Die Zielarchitektur ist ein Entwurf für das Review.

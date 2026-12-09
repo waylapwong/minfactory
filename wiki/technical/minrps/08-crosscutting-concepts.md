@@ -73,4 +73,4 @@ Es gilt die gemeinsame [Teststrategie](../minfactory/10-quality-requirements.md)
 
 Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requirements.md).
 
-Migrationen entsprechend AGENTS.md manuell verifizieren, keine Migrations-Spec-Dateien. Die manuellen Prüfszenarien ergänzen die [fachliche Verifikation](../../business/minrps/04-verification.md); sie sind Zielprüfungen, keine bereits ausgeführten Tests.
+Migrationen entsprechend AGENTS.md manuell verifizieren, keine Migrations-Spec-Dateien. Die manuellen Prüfszenarien ergänzen die [fachliche Verifikation](../../business/minrps/04-verification.md).
