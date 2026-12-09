@@ -22,23 +22,7 @@ Firebase Authentication verwaltet Anmeldedaten, Sitzungen, E-Mail-Bestätigung u
 
 Die Registrierung ist anhand der Firebase UID wiederaufnehmbar und idempotent. Erfolg erst melden, wenn Firebase und interner Account angelegt sind. Firebase-E-Mail-Funktionen nutzen, soweit sie die fachlichen Anforderungen erfüllen; Abweichungen separat lösen. Die [Plattform-SRS](../../business/minfactory/03-specific-requirements.md) definiert insbesondere Bestätigungsfristen, Passwortanforderungen, Profil und Sitzungssemantik. Accountzustand und erforderliche Tokenwiderrufe serverseitig wirksam prüfen; gelöschte oder gesperrte Accounts dürfen keine geschützten Aktionen ausführen.
 
-```mermaid
-sequenceDiagram
-    actor U as Nutzer
-    participant F as Frontend
-    participant A as Firebase
-    participant B as Backend
-    participant D as MariaDB
-    U->>F: Registrieren
-    F->>A: Identität anlegen
-    A-->>F: ID-Token
-    F->>B: Account anlegen (Bearer)
-    B->>A: Token prüfen
-    B->>D: Account anhand UID idempotent anlegen
-    D-->>B: Account
-    B-->>F: Bestätigtes Ergebnis
-    F->>A: Bestätigung gemäß SRS
-```
+Laufzeitablauf: [Kapitel 6.6](06-runtime-view.md#66-registrierung).
 
 ## 8.2 Authorization und minApp-Zugriff
 
@@ -50,26 +34,7 @@ Eine zentrale serverseitig maßgebliche minApp-Registrierung definiert Lebenszyk
 
 Vor Löschung ausdrückliche Sicherheitsabfrage und Prüfung des aktuellen Passworts gemäß SRS. Account zuerst für weitere Nutzung sperren. Löschfortschritt dauerhaft nachvollziehbar und wiederaufnehmbar halten; alle betroffenen minApps und Firebase einbeziehen. Eigene Ressourcen und Freigaben vollständig löschen, Beiträge zu fremden Ressourcen gemäß jeweiliger SRS löschen oder anonymisieren. Sitzungen und accountbezogene Links unwirksam machen. Keine gemeinsame ACID-Transaktion über Firebase und MariaDB voraussetzen. Bei Teilausfall Account gesperrt lassen, tatsächlichen Zustand anzeigen und ausstehende Löschschritte zuverlässig abschließen. Erfolg erst nach fachlich vollständiger Löschung melden. Wiederanmeldung mit gleicher E-Mail begründet einen neuen unabhängigen Account. Sicherungskopien und Protokolle unterliegen den noch fachlich festzulegenden Aufbewahrungsregeln; bereits wirksame Löschungen bei Restore berücksichtigen (MINFACTORY-REQ-054 bis -062).
 
-```mermaid
-sequenceDiagram
-    actor U as Nutzer
-    participant P as Plattformservice
-    participant D as Persistenter Löschzustand
-    participant M as minApp-Services
-    participant F as Firebase
-    U->>P: Löschung bestätigen und authentisieren
-    P->>D: Account sperren und Löschvorgang erfassen
-    P->>M: Ressourcen löschen / Beiträge anonymisieren
-    P->>F: Identität und Sitzungen unwirksam machen
-    alt Alle Schritte erfolgreich
-        P->>D: Fachlich abschließen
-        P-->>U: Vollständiger Erfolg
-    else Teilausfall
-        P->>D: Ausstehende Schritte festhalten
-        P-->>U: Unvollständige Löschung
-        Note over P,D: Wiederaufnahme zuverlässig ermöglichen
-    end
-```
+Laufzeitablauf: [Kapitel 6.7](06-runtime-view.md#67-accountlöschung).
 
 Die Reihenfolge abhängiger Löschschritte muss die fachlichen Anforderungen erfüllen; das Diagramm zeigt die Verantwortlichkeiten, keine zusätzliche verbindliche Implementierung eines allgemeinen Saga-Frameworks.
 
@@ -103,17 +68,7 @@ Application Services behandeln fachliche und anwendungsbezogene Fehler. Zentrale
 
 Frontend ordnet Fehlercodes zentral oder fachbezogen deutschen UI-Texten zu; unbekannte Fehler mit sicherem generischem Hinweis. Unklarer Ausgang einer Mutation ist weder bestätigter Erfolg noch bestätigte Ablehnung. Konkurrierende Aktionen bis zur ausdrücklich ausgelösten geeigneten Zustandsklärung sperren; keine automatische Wiederholung oder Zusammenführung. Fehler beim Laden erforderlicher oder optionaler Seitendaten führen zum Fehlerzustand der betroffenen Seite; unabhängige Navigation und Funktionen erhalten. Leere Daten sind reguläre Leerzustände. Formulareingaben bei Fehlern soweit fachlich sinnvoll erhalten. Fachliche Fehler und Wiederherstellung werden in der minApp-SRS konkretisiert (MINFACTORY-REQ-074 bis -081).
 
-```mermaid
-flowchart TD
-    A[Mutation ausgelöst] --> B{Ergebnis bekannt?}
-    B -->|Ja, Erfolg| C[Bestätigten Zustand übernehmen]
-    B -->|Ja, Ablehnung| D[Fehler anzeigen]
-    B -->|Nein| E[Ausgang unbekannt, konkurrierende Aktionen sperren]
-    E --> F[Nutzer löst Zustandsklärung aus]
-    F --> G{Klärung erfolgreich?}
-    G -->|Ja| H[Aktuellen Zustand übernehmen]
-    G -->|Nein| E
-```
+Laufzeitablauf: [Kapitel 6.10](06-runtime-view.md#610-unbekannter-aktionsausgang).
 
 ## 8.7 Persistenz, Transaktionen und Versionen
 
@@ -159,13 +114,4 @@ Die vollständige Git-Commit-SHA ist die technische Kompatibilitätsversion. CI 
 
 Bei Inkompatibilität betroffene Serveraktionen sperren, verständlichen Hinweis und ausdrückliches Neuladen anbieten; keine automatische Seitenaktualisierung. Bleibt nach Neuladen ein Unterschied bestehen, weiterhin sperren und vorübergehende Nichtverfügbarkeit anzeigen; kein automatischer Retry oder Umgehen der Prüfung. Auflösung durch korrigierendes Deployment. Fachliche minApp-Versionen sind eigenständig und unabhängig von technischer Git-SHA und gemeinsamem Deployment.
 
-```mermaid
-flowchart TD
-    A[Plattformstart / relevanter Serverzugriff] --> B{Commit SHA identisch?}
-    B -->|Ja| C[Regulärer Betrieb]
-    B -->|Nein| D[Betroffene Serveraktionen sperren]
-    D --> E[Hinweis und manuelles Neuladen]
-    E --> F{Nach Neuladen kompatibel?}
-    F -->|Ja| C
-    F -->|Nein| G[Vorübergehend nicht verfügbar; Fix Forward]
-```
+Laufzeitablauf: [Kapitel 6.11](06-runtime-view.md#611-inkompatible-deployment-versionen).
