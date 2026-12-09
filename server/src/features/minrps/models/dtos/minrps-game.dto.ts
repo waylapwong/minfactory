@@ -5,7 +5,7 @@ export class MinRpsGameDto {
   public createdAt!: Date;
   @ApiProperty({ example: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX', format: 'uuid' })
   public id!: string;
-  @ApiProperty({ example: 'Lorem ipsum', maxLength: 16, minLength: 2 })
+  @ApiProperty({ example: 'Lorem ipsum', maxLength: 64, minLength: 2 })
   public name!: string;
   @ApiProperty({ example: 1, minimum: 0 })
   public observerCount!: number;

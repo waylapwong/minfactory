@@ -25,6 +25,6 @@
     (input)="valueChanged.emit($event)"
   />
   @if (showCharacterCount()) {
-    <p class="mt-1 text-right text-xs text-gray-600">{{ getCharacterCount() }} / {{ maxLength() }} Zeichen</p>
+    <p class="mt-1 text-right text-xs text-gray-600">{{ getCharacterCount() }} / {{ getMaxLengthLabel() }} Zeichen</p>
   }
 </div>

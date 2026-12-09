@@ -7,7 +7,7 @@ export const MINRPS_GAME_SERVICE_MOCK = {
   setupNewGame: vi.fn().mockName('setupNewGame'),
   startGame: vi.fn().mockName('startGame').mockResolvedValue(undefined),
   gameExistByID: vi.fn().mockName('gameExistByID').mockResolvedValue(true),
-  createGame: vi.fn().mockName('createGame').mockResolvedValue(undefined),
+  createGame: vi.fn().mockName('createGame').mockResolvedValue(true),
   deleteGame: vi.fn().mockName('deleteGame').mockResolvedValue(undefined),
   refreshGames: vi.fn().mockName('refreshGames'),
   games: gamesSignal.asReadonly(),

@@ -3,10 +3,10 @@ import { Transform } from 'class-transformer';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 
 export class MinRpsCreateGameDto {
-  @ApiProperty({ example: 'Lorem ipsum', required: true })
+  @ApiProperty({ example: 'Lorem ipsum', maxLength: 64, minLength: 2, required: true })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @MaxLength(16)
   @MinLength(2)
-  @Transform(({ value }) => value.trim())
+  @MaxLength(64)
   public name!: string;
 }

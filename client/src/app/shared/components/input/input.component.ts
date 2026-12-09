@@ -14,7 +14,7 @@ export class InputComponent {
   public isInvalid: InputSignal<boolean> = input(false);
   public label: InputSignal<string> = input('');
   public max: InputSignal<number | null> = input<number | null>(null);
-  public maxLength: InputSignal<number> = input(100);
+  public maxLength: InputSignal<number | null> = input<number | null>(100);
   public min: InputSignal<number | null> = input<number | null>(null);
   public minLength: InputSignal<number> = input(0);
   public placeholder: InputSignal<string> = input('');
@@ -25,6 +25,10 @@ export class InputComponent {
   public getCharacterCount(): number {
     const value = this.formControlInput().value;
     return typeof value === 'string' ? [...value].length : 0;
+  }
+
+  public getMaxLengthLabel(): string {
+    return this.maxLength()?.toString() ?? '∞';
   }
 
   public isFormControlInvalid(): boolean {

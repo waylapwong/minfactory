@@ -56,10 +56,32 @@ describe('MinRpsGameService', () => {
       };
       MINRPS_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
 
-      await service.createGame('Test Game');
+      await expect(service.createGame('Test Game')).resolves.toBe(true);
 
       expect(MINRPS_GAME_REPOSITORY_MOCK.create).toHaveBeenCalledWith('Test Game');
       expect(service.games().length).toBe(1);
+    });
+
+    it('should return false for the name conflict response without changing cached games', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockRejectedValue(
+        new HttpErrorResponse({
+          status: HttpStatusCode.Conflict,
+          error: { errorCode: 'MINRPS_NAME_CONFLICT' },
+        }),
+      );
+
+      await expect(service.createGame('Test Game')).resolves.toBe(false);
+      expect(service.games()).toEqual([]);
+    });
+
+    it('should rethrow conflicts with another error code', async () => {
+      const error = new HttpErrorResponse({
+        status: HttpStatusCode.Conflict,
+        error: { errorCode: 'OTHER_CONFLICT' },
+      });
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockRejectedValue(error);
+
+      await expect(service.createGame('Test Game')).rejects.toBe(error);
     });
 
     it('should sort games by creation date descending when adding multiple games', async () => {

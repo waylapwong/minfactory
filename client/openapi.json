@@ -48,7 +48,7 @@
             "required": true,
             "in": "query",
             "description": "public = alle öffentlichen Spiele. private = alle selbst erstellten Spiele.",
-            "schema": { "$ref": "#/components/schemas/MinPokerGameVisibility" }
+            "schema": { "example": "public", "allOf": [{ "$ref": "#/components/schemas/MinPokerGameVisibility" }] }
           }
         ],
         "responses": {
@@ -279,6 +279,10 @@
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsGameDto" } } }
           },
           "400": { "description": "Bad Request" },
+          "409": {
+            "description": "Game name is already in use",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsErrorDto" } } }
+          },
           "500": { "description": "Internal Server Error" }
         },
         "summary": "",
@@ -884,7 +888,7 @@
         "properties": {
           "createdAt": { "format": "date-time", "type": "string", "example": "2000-01-01T00:00:00.000Z" },
           "id": { "type": "string", "example": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX", "format": "uuid" },
-          "name": { "type": "string", "example": "Lorem ipsum", "maxLength": 16, "minLength": 2 },
+          "name": { "type": "string", "example": "Lorem ipsum", "maxLength": 64, "minLength": 2 },
           "observerCount": { "type": "number", "example": 1, "minimum": 0 },
           "playerCount": { "type": "number", "example": 1, "minimum": 0 }
         },
@@ -892,7 +896,7 @@
       },
       "MinRpsCreateGameDto": {
         "type": "object",
-        "properties": { "name": { "type": "string", "example": "Lorem ipsum" } },
+        "properties": { "name": { "type": "string", "example": "Lorem ipsum", "maxLength": 64, "minLength": 2 } },
         "required": ["name"]
       },
       "MinRpsMove": { "type": "string", "enum": ["none", "rock", "paper", "scissors"] },

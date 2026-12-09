@@ -1,3 +1,4 @@
+import { plainToInstance } from 'class-transformer';
 import { MinRpsGame } from '../models/domains/minrps-game.js';
 import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
 import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
@@ -14,6 +15,14 @@ describe('MinRpsDtoMapper', () => {
 
       expect(domain).toBeInstanceOf(MinRpsGame);
       expect(domain.name).toBe('Test Game');
+    });
+
+    it('should map a backend-trimmed create name', () => {
+      const dto = plainToInstance(MinRpsCreateGameDto, { name: '  Ada  Lovelace  ' });
+
+      const domain: MinRpsGame = MinRpsDtoMapper.createDtoToDomain(dto);
+
+      expect(domain.name).toBe('Ada  Lovelace');
     });
 
     it('should create new domain with empty name', () => {

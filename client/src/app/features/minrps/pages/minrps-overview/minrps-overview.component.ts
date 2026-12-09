@@ -33,7 +33,8 @@ export class MinRpsOverviewComponent implements OnInit {
   public games: Signal<MinRpsOverviewViewModel[]> = inject(MinRpsGameService).games;
   public isDeleteDialogOpen: WritableSignal<boolean> = signal(false);
   public isNewGameDialogOpen: WritableSignal<boolean> = signal(false);
-  public newGameFormGroup: FormGroup = this.createFormGroup();
+  public isNameConflict: WritableSignal<boolean> = signal(false);
+  public newGameFormGroup: FormGroup<{ name: FormControl<string> }> = this.createFormGroup();
 
   private gameIdToDelete: string | null = null;
 
@@ -42,8 +43,8 @@ export class MinRpsOverviewComponent implements OnInit {
     private readonly gameService: MinRpsGameService,
   ) {}
 
-  public get newGameName(): FormControl {
-    return this.newGameFormGroup.get('name') as FormControl;
+  public get newGameName(): FormControl<string> {
+    return this.newGameFormGroup.controls.name;
   }
 
   public ngOnInit(): void {
@@ -64,9 +65,15 @@ export class MinRpsOverviewComponent implements OnInit {
   }
 
   public async createGame(): Promise<void> {
+    this.newGameName.setValue(this.newGameName.value.trim());
     if (this.newGameFormGroup.valid) {
-      await this.gameService.createGame(this.newGameName.value);
-      this.isNewGameDialogOpen.set(false);
+      this.isNameConflict.set(false);
+      const created: boolean = await this.gameService.createGame(this.newGameName.value);
+      if (created) {
+        this.isNewGameDialogOpen.set(false);
+      } else {
+        this.isNameConflict.set(true);
+      }
     }
   }
 
@@ -82,12 +89,20 @@ export class MinRpsOverviewComponent implements OnInit {
 
   public openNewGameDialog(): void {
     this.newGameFormGroup = this.createFormGroup();
+    this.isNameConflict.set(false);
     this.isNewGameDialogOpen.set(true);
   }
 
-  private createFormGroup(): FormGroup {
+  public clearNameConflict(): void {
+    this.isNameConflict.set(false);
+  }
+
+  private createFormGroup(): FormGroup<{ name: FormControl<string> }> {
     return new FormGroup({
-      name: new FormControl('', [Validators.maxLength(16), Validators.minLength(2), Validators.required]),
+      name: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(2), Validators.maxLength(64)],
+      }),
     });
   }
 }

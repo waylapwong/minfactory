@@ -49,7 +49,7 @@ export class MinRpsGameRepository {
     }
   }
 
-  public async save(entity: MinRpsGameEntity, requestId: string): Promise<MinRpsGameEntity | null> {
+  public async save(entity: MinRpsGameEntity, requestId: string): Promise<MinRpsGameEntity> {
     this.logger.debug(`START save(entity: ${JSON.stringify(entity)})`, requestId);
     try {
       const savedEntity: MinRpsGameEntity = await this.repository.save(entity);
@@ -58,7 +58,7 @@ export class MinRpsGameRepository {
     } catch (error: unknown) {
       const errorMessage: string = error instanceof Error ? error.message : String(error);
       this.logger.error(`FAILED save(entity: ${entity.id}): ${errorMessage}`, requestId);
-      return null;
+      throw error;
     }
   }
 }

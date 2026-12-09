@@ -144,6 +144,6 @@ erDiagram
     }
 ```
 
-name: VARCHAR(64) mit utf8mb4 und Unique-Constraint auf der Namensspalte. Neuerstellung 2–64 UTF-16-Codeeinheiten nach Trim; gemeinsame Namensregeln gemäß Plattform-arc42 und MINFACTORY-REQ-092. Ursprüngliche Schreibweise speichern. Geeignete Kollation muss Vergleichssemantik gewährleisten; Bestandsnamen unverändert. Migrationsvoraussetzungen und Konflikte siehe Kapitel 8 und 11.
+name: VARCHAR(64) mit Unique-Constraint. Zeichensatz und Vergleichsverhalten folgen den Datenbank- und Tabellenvorgaben; es gibt keine spaltenspezifischen Overrides. Neue Namen werden im Frontend und Backend mit `trim()` an den Rändern bereinigt und danach mit Standard-Längenvalidierung auf 2–64 Zeichen geprüft. Unterstützte Zeichen und innere Leerzeichen bleiben erhalten. Suche bleibt gemäß MINRPS-REQ-048 case-insensitive. Bestehende Namen bleiben unverändert; Migrationsvoraussetzungen siehe Kapitel 8 und 11.
 
 Frontend verwendet drei getrennte Multiplayer-Zustandsdimensionen: Verbindung (IDLE, CONNECTING, JOINING, JOINED, JOIN_ERROR, NOT_FOUND), fachlicher Snapshot (WAITING, PLAYING, RESULT) und Aktion (READY, PENDING, SYNC_REQUIRED, SYNCING). Keine optimistischen Mutationen. Unbestätigte Geste im jeweiligen Spielservice; Reset bei Runde, Begegnung, Rollenwechsel oder Verlassen, bei Fehler gültige Auswahl erhalten. ViewModels über computed ableiten; keine redundant gespeicherten Zustände. Root-Service-Reset invalidiert lokale Verbindungs-, Begegnungs-, Runden- und Versuchskontexte. Gemeinsame Signal-/RxJS-Konventionen siehe Plattform-arc42.

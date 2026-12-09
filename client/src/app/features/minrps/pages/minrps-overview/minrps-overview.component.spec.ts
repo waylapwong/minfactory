@@ -59,7 +59,7 @@ describe('MinRpsOverviewComponent', () => {
 
   describe('createGame()', () => {
     it('should create game and close dialog when form is valid', async () => {
-      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(undefined);
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(true);
       component.newGameFormGroup.patchValue({ name: 'Test Game' });
       component.isNewGameDialogOpen.set(true);
 
@@ -67,6 +67,36 @@ describe('MinRpsOverviewComponent', () => {
 
       expect(MINRPS_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Test Game');
       expect(component.isNewGameDialogOpen()).toBe(false);
+    });
+
+    it('should keep the dialog open and show a name conflict when the server rejects the name', async () => {
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(false);
+      component.newGameFormGroup.patchValue({ name: 'Existing Game' });
+      component.isNewGameDialogOpen.set(true);
+
+      await component.createGame();
+
+      expect(component.isNewGameDialogOpen()).toBe(true);
+      expect(component.isNameConflict()).toBe(true);
+    });
+
+    it('should trim leading and trailing whitespace when creating the game', async () => {
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(true);
+      component.newGameFormGroup.patchValue({ name: '  Test Game  ' });
+
+      await component.createGame();
+
+      expect(component.newGameName.value).toBe('Test Game');
+      expect(MINRPS_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Test Game');
+    });
+
+    it('should reject a name that is too short after trimming', async () => {
+      component.newGameFormGroup.patchValue({ name: '  ' });
+
+      await component.createGame();
+
+      expect(component.newGameName.value).toBe('');
+      expect(MINRPS_GAME_SERVICE_MOCK.createGame).not.toHaveBeenCalled();
     });
 
     it('should not create game when form is invalid', async () => {
@@ -87,8 +117,8 @@ describe('MinRpsOverviewComponent', () => {
       expect(MINRPS_GAME_SERVICE_MOCK.createGame).not.toHaveBeenCalled();
     });
 
-    it('should not create game when name is too long', async () => {
-      component.newGameFormGroup.patchValue({ name: 'A'.repeat(17) });
+    it('should not create game when name exceeds maximum length', async () => {
+      component.newGameFormGroup.patchValue({ name: 'A'.repeat(65) });
 
       await component.createGame();
 
@@ -171,10 +201,18 @@ describe('MinRpsOverviewComponent', () => {
       expect(control.hasError('minlength')).toBe(true);
     });
 
-    it('should enforce maximum length of 16', () => {
+    it('should enforce maximum length of 64', () => {
       const control = component.newGameName;
-      control.setValue('A'.repeat(17));
+      control.setValue('A'.repeat(64));
+      expect(control.hasError('maxlength')).toBe(false);
+      control.setValue('A'.repeat(65));
       expect(control.hasError('maxlength')).toBe(true);
+    });
+
+    it('should allow characters without additional name restrictions', () => {
+      const control = component.newGameName;
+      control.setValue('  \t');
+      expect(control.valid).toBe(true);
     });
 
     it('should be valid with proper length', () => {

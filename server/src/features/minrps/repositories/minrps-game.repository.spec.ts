@@ -39,14 +39,15 @@ describe('MinRpsGameRepository', () => {
       expect(MINRPS_GAME_TYPEORM_REPOSITORY_MOCK.save).toHaveBeenCalledWith(entity);
     });
 
-    it('should return null when save fails', async () => {
+    it('should rethrow when save fails', async () => {
       const entity = new MinRpsGameEntity();
       entity.id = 'test-id';
       entity.name = 'Test Game';
 
-      MINRPS_GAME_TYPEORM_REPOSITORY_MOCK.save.mockRejectedValue(new Error('db error'));
+      const error = new Error('db error');
+      MINRPS_GAME_TYPEORM_REPOSITORY_MOCK.save.mockRejectedValue(error);
 
-      await expect(repository.save(entity, 'test-request-id')).resolves.toBeNull();
+      await expect(repository.save(entity, 'test-request-id')).rejects.toBe(error);
       expect(MINRPS_GAME_TYPEORM_REPOSITORY_MOCK.save).toHaveBeenCalledWith(entity);
     });
   });

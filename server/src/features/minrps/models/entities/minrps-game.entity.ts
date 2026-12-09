@@ -1,8 +1,9 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity({ name: 'minrps_games' })
+@Index('uq_minrps_games_name', ['name'], { unique: true })
 export class MinRpsGameEntity {
-  @Column({ length: 16 })
+  @Column({ type: 'varchar', length: 64 })
   public name: string;
   @CreateDateColumn()
   public createdAt: Date;
