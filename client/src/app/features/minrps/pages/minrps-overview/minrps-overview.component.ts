@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, Signal, WritableSignal, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal, WritableSignal, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField, form } from '@angular/forms/signals';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
@@ -9,6 +10,7 @@ import { H1Component } from '../../../../shared/components/h1/h1.component';
 import { H2Component } from '../../../../shared/components/h2/h2.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { Color } from '../../../../shared/enums/color.enum';
+import { MinRpsOverviewFilter } from '../../models/enums/minrps-overview-filter.enum';
 import { MinRpsOverviewViewModel } from '../../models/viewmodels/minrps-overview.viewmodel';
 import { MinRpsGameService } from '../../services/minrps-game.service';
 
@@ -23,32 +25,55 @@ import { MinRpsGameService } from '../../services/minrps-game.service';
     ButtonComponent,
     DialogComponent,
     InputComponent,
+    FormField,
     ReactiveFormsModule,
     DatePipe,
   ],
 })
-export class MinRpsOverviewComponent implements OnInit {
+export class MinRpsOverviewComponent implements OnInit, OnDestroy {
   public readonly Color = Color;
+  public readonly MinRpsOverviewFilter = MinRpsOverviewFilter;
 
-  public games: Signal<MinRpsOverviewViewModel[]> = inject(MinRpsGameService).games;
+  private readonly gameService: MinRpsGameService = inject(MinRpsGameService);
+
+  public readonly games: Signal<MinRpsOverviewViewModel[]> = this.gameService.filteredGames;
+  public readonly allGames: Signal<MinRpsOverviewViewModel[]> = this.gameService.games;
+  public readonly isLoading: Signal<boolean> = this.gameService.isLoading;
+  public readonly hasLoadError: Signal<boolean> = this.gameService.hasLoadError;
+  public readonly isRestOperationInProgress: Signal<boolean> = this.gameService.isRestOperationInProgress;
+  public readonly canMutate: Signal<boolean> = this.gameService.canMutate;
+  public readonly mutationError: Signal<string | null> = this.gameService.mutationError;
+  public readonly searchFilterModel = signal({
+    searchTerm: this.gameService.searchTerm(),
+    filter: this.gameService.filter(),
+  });
+  public readonly searchFilterForm = form(this.searchFilterModel);
   public isDeleteDialogOpen: WritableSignal<boolean> = signal(false);
   public isNewGameDialogOpen: WritableSignal<boolean> = signal(false);
   public isNameConflict: WritableSignal<boolean> = signal(false);
   public newGameFormGroup: FormGroup<{ name: FormControl<string> }> = this.createFormGroup();
 
   private gameIdToDelete: string | null = null;
+  private keepNewGameName: boolean = false;
 
-  constructor(
-    public readonly routingService: RoutingService,
-    private readonly gameService: MinRpsGameService,
-  ) {}
+  constructor(public readonly routingService: RoutingService) {
+    effect(() => {
+      const { searchTerm, filter } = this.searchFilterModel();
+      this.gameService.setSearchTerm(searchTerm);
+      this.gameService.setFilter(filter);
+    });
+  }
 
   public get newGameName(): FormControl<string> {
     return this.newGameFormGroup.controls.name;
   }
 
   public ngOnInit(): void {
-    this.gameService.refreshGames();
+    void this.gameService.refreshGames();
+  }
+
+  public ngOnDestroy(): void {
+    this.gameService.invalidatePendingOverviewRequests();
   }
 
   public cancelDeleteGame(): void {
@@ -57,24 +82,43 @@ export class MinRpsOverviewComponent implements OnInit {
   }
 
   public async confirmDeleteGame(): Promise<void> {
-    if (this.gameIdToDelete) {
-      await this.gameService.deleteGame(this.gameIdToDelete);
+    try {
+      if (this.gameIdToDelete) {
+        await this.gameService.deleteGame(this.gameIdToDelete);
+      }
+    } catch (error: unknown) {
+      if (this.gameService.mutationError() === null) {
+        throw error;
+      }
+    } finally {
+      this.isDeleteDialogOpen.set(false);
+      this.gameIdToDelete = null;
     }
-    this.isDeleteDialogOpen.set(false);
-    this.gameIdToDelete = null;
   }
 
   public async createGame(): Promise<void> {
     this.newGameName.setValue(this.newGameName.value.trim());
     if (this.newGameFormGroup.valid) {
       this.isNameConflict.set(false);
-      const created: boolean = await this.gameService.createGame(this.newGameName.value);
-      if (created) {
-        this.isNewGameDialogOpen.set(false);
-      } else {
-        this.isNameConflict.set(true);
+      try {
+        const created: boolean = await this.gameService.createGame(this.newGameName.value);
+        if (created) {
+          this.keepNewGameName = false;
+          this.isNewGameDialogOpen.set(false);
+        } else {
+          this.isNameConflict.set(true);
+        }
+      } catch (error: unknown) {
+        if (this.gameService.mutationError() === null) {
+          throw error;
+        }
+        this.keepNewGameName = true;
       }
     }
+  }
+
+  public async refreshGames(): Promise<void> {
+    await this.gameService.refreshGames();
   }
 
   public navigateToMultiplayerPage(id: string): void {
@@ -82,15 +126,30 @@ export class MinRpsOverviewComponent implements OnInit {
   }
 
   public openDeleteDialog(id: string, event: MouseEvent): void {
+    if (!this.canMutate()) {
+      return;
+    }
     event.stopPropagation();
     this.gameIdToDelete = id;
     this.isDeleteDialogOpen.set(true);
   }
 
   public openNewGameDialog(): void {
-    this.newGameFormGroup = this.createFormGroup();
+    if (!this.canMutate()) {
+      return;
+    }
+    if (!this.keepNewGameName) {
+      this.newGameFormGroup = this.createFormGroup();
+    }
     this.isNameConflict.set(false);
     this.isNewGameDialogOpen.set(true);
+  }
+
+  public clearSearchAndFilter(): void {
+    this.searchFilterModel.set({
+      searchTerm: '',
+      filter: MinRpsOverviewFilter.All,
+    });
   }
 
   public clearNameConflict(): void {
