@@ -27,7 +27,7 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/03-s
 | PUT     | `/minadvent/calendars/:id/doors/:day/status`   | Ersteller         | Ressourcenorientierte Zustandsänderung `OPENED → FILLED` (ohne `/close`)          |
 | PUT     | `/minadvent/calendars/:id/sharing`             | Ersteller         | Veröffentlichung oder Widerruf; globales CAS                                      |
 | PUT     | `/minadvent/calendars/:id/sharing/token`       | Ersteller         | Tokenrotation, wenn veröffentlicht                                                |
-| DELETE  | `/minadvent/calendars/:id`                     | Ersteller         | Endgültig löschen nach UI-Sicherheitsbestätigung, erwartete Version               |
+| DELETE  | `/minadvent/calendars/:id`                     | Ersteller         | Endgültig löschen mit erwarteter Version gemäß MINADVENT-REQ-022               |
 | GET     | `/minadvent/shared/:token`                     | Anonym + Token    | Metadaten, Status, Version und Türstatus, kein Türchentext                    |
 | GET     | `/minadvent/shared/:token/doors/:day`          | Anonym + Token    | Türchentext ausschließlich falls aktuell OPENED, keine Mutation               |
 | PUT     | `/minadvent/shared/:token/doors/:day`          | Anonym + Token    | Erste Öffnung, `expectedVersion`, bei Erfolg `firstOpened`                        |

@@ -151,7 +151,7 @@
 
 - **MINSPLIT-REQ-031:** Ersteller besitzt mindestens die Plattformrolle User und legt eine Gruppe mit Namen und optionaler Beschreibung an; er gehört selbst zur Gruppe und gibt mindestens eine weitere eindeutige Person an.
 - **MINSPLIT-REQ-032:** Er sieht seine Gruppen nach `AKTIV`, `IN ABRECHNUNG`, `GESCHLOSSEN` gruppiert. Die Gruppe besitzt einen geheimen gemeinsamen Link, der kopiert/geteilt und bei Bedarf erneuert werden kann.
-- **MINSPLIT-REQ-033:** Der Linkinhaber öffnet die Gruppe ohne Account, wählt ganz oben in der Übersicht eine aktive Person als handelnden Namen; die Auswahl bleibt auf demselben Gerät gespeichert und kann gewechselt werden.
+- **MINSPLIT-REQ-033:** Der Linkinhaber öffnet die Gruppe ohne Account, wählt in der Übersicht eine aktive Person als handelnden Namen; die Auswahl bleibt auf demselben Gerät gespeichert und kann gewechselt werden.
 
 ### 3.4.2 Während AKTIV
 
@@ -198,4 +198,4 @@
 | Gruppe mit offenen Zahlungen schließen                                                             | Zusätzliche ausdrückliche Warnung; nach Schließen keine weitere Buchung                                 |
 | Fehlgeschlagene Aktion/Netzwerkfehler                                                              | Verständliche Fehlermeldung, keine unbelegte Erfolgsmeldung; aktueller Stand kann erneut geladen werden |
 
-- **MINSPLIT-REQ-048:** Für die Oberfläche gilt [MINFACTORY-REQ-083](../minfactory/03-specific-requirements.md#312-qualitätsanforderungen); sie ist minimalistisch gestaltet. Diese Seite legt ausschließlich das fachliche Verhalten fest, keine technische API-, Datenbank- oder Implementierungsarchitektur.
+- **MINSPLIT-REQ-048:** Für die Oberfläche gilt [MINFACTORY-REQ-083](../minfactory/03-specific-requirements.md#312-qualitätsanforderungen).
