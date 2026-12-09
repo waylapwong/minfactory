@@ -8,71 +8,42 @@
   - [8.1.3 Abwehrmaßnahmen und Eingaben](#813-abwehrmaßnahmen-und-eingaben)
   - [8.1.4 Accountlöschung](#814-accountlöschung)
   - [8.1.5 Sicherheits-Unit-Tests](#815-sicherheits-unit-tests)
-- [8.2 Teststrategie und Architektur-Review](#82-teststrategie-und-architektur-review)
-  - [8.2.1 Testwerkzeuge und Umfang](#821-testwerkzeuge-und-umfang)
-  - [8.2.2 Fachliche und technische Szenarien](#822-fachliche-und-technische-szenarien)
-  - [8.2.3 Review der Architektur](#823-review-der-architektur)
-  - [8.2.4 Konkret vor Umsetzung zu entscheiden](#824-konkret-vor-umsetzung-zu-entscheiden)
+- [8.2 Produktspezifische Qualitätssicherung](#82-produktspezifische-qualitätssicherung)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/08-crosscutting-concepts.md).
 
 ## 8.1 Sicherheit und Datenschutz
 
-> **Soll-Konzept v1.0.0** · [Übersicht](README.md)
-
 ### 8.1.1 Authentifizierte Ersteller
 
-Vorhandene Firebase Authentication und minFactory-Benutzerintegration nutzen. Ersteller-Routen registrieren die Guards in dieser Reihenfolge: `FirebaseGuard`, `MinFactoryUserGuard`, `AuthorizationGuard`. `FirebaseGuard` validiert den Bearer-Token und setzt `request.identity`; `MinFactoryUserGuard` löst daraus den minFactory-Domänenbenutzer auf, den `@User()` bereitstellt; `AuthorizationGuard` wertet die mit `@Can()` deklarierte Policy aus. Ressourcenabhängige Eigentümerprüfung erfolgt in Service/Policy mit der vorhandenen `AuthorizationService`-/`@Can()`-Architektur: nur eigene Kalender verwalten; fremde private und unbekannte Kalender liefern denselben neutralen **404** ohne Existenz- oder Inhaltsfreigabe. **403** gilt bei berechtigt bekanntem Kalender und fehlender Aktionsberechtigung gemäß MINFACTORY-ADR-013. Eigenschaftsprüfung ist bei Listen ebenso wichtig wie bei einzelnen Mutationen. Nicht dem vom Client gelieferten Owner vertrauen.
+Erstelleraktionen folgen MINFACTORY-ADR-008 und MINFACTORY-ADR-009. Nur eigene Kalender sind verwaltbar; fremde private und unbekannte Kalender liefern denselben neutralen 404 gemäß MINFACTORY-ADR-013. Eigentümerfilter gelten auch für Listen.
 
 Der letzte Türchen-Öffnungszeitpunkt ist ein owner-only Verhaltensdatum und wird ausschließlich über die authentifizierte Kalenderverwaltung bereitgestellt. Shared-Responses enthalten ihn nicht. Gespeichert wird nur der letzte Zeitpunkt; beim Schließen des Türchens wird er gelöscht, und die Kaskadenlöschung des Kalenders entfernt ihn ebenfalls. Bestands-Türchen ohne Zeitpunkt bleiben NULL, ohne einen Wert aus anderen Daten abzuleiten.
 
 ### 8.1.2 Öffentliche Empfängerlinks
 
-Ein Kalender besitzt vor **ausdrücklicher Veröffentlichung keinen** Shared Token. Bei Veröffentlichung wird ein Freigabetoken gemäß MINFACTORY-ADR-017 ([Plattformentscheidungen](../minfactory/09-architecture-decisions.md)) erzeugt; pro Kalender höchstens ein aktiver Token. Fachlich bewusst gewählte Klartextspeicherung in der Datenbank erhöht den Schutzbedarf: Token nie in Logs, Tracing-Daten, Telemetrie oder Client-Fehlermeldungen schreiben; DB-Zugriff begrenzen, Backups schützen. Keine Tokenhistorie nötig.
+Freigabetoken folgen MINFACTORY-ADR-017 und dem Kalenderlebenszyklus (MINADVENT-ADR-010). Pro Kalender höchstens ein aktiver Token; keine Tokenhistorie.
 
-Token steht im Browser-URL-Pfad und ist ein **Bearer Secret**: jeder Besitzer darf den persönlich adressierten Kalender sehen und verfügbare Türen öffnen. Empfängername ist kein Identitätsnachweis. Freigabe-Token nicht in Indexen, Sitemaps, Referer oder Analytics übertragen; `Referrer-Policy: no-referrer`, restriktive Cache-Header (`Cache-Control: no-store`) für geteilte Antworten, CSP und bestehendes Helmet beachten. Keine localStorage-Persistenz des Tokens. Externe Links mit `rel="noopener noreferrer"` öffnen. HTTPS voraussetzen.
+Der Token im URL-Pfad berechtigt seinen Inhaber zur Empfängeransicht und zulässigen Türchenaktionen. Der Empfängername ist kein Identitätsnachweis. Schutz von Freigabelinks, Cache, Referrer und Telemetrie gemäß [Plattformkonzepten](../minfactory/08-crosscutting-concepts.md); keine zusätzliche Tokenpersistenz im Browser.
 
 Widerruf muss den Token **sofort atomar** invalidieren. In `ARCHIVED` bleiben Token und Link gültig; Widerruf, Wiederveröffentlichung und Rotation sind bis zum Wiederherstellen gesperrt. Archivieren und Wiederherstellen ändern den Token nicht. Widerruf oder Löschung liefern auf dem alten Link einheitlich **404** mit neutralem Text „Dieser Adventskalender ist nicht verfügbar.“ Keine Unterscheidung unbekannt/widerrufen/gelöscht, keine Existenzlecks. Empfängerzugriff niemals durch globalen Firebase-Guard blockieren.
 
 ### 8.1.3 Abwehrmaßnahmen und Eingaben
 
-- Gemeinsamen Rate-Limiting-Mechanismus gemäß den [plattformweiten Querschnittskonzepten](../minfactory/08-crosscutting-concepts.md) für Shared GET/PUT nutzen; strengere minApp-spezifische Limits bei Bedarf, ungültige Token gleich behandeln.
+- Gemeinsamen Rate-Limiting-Mechanismus für Shared GET/PUT nutzen; strengere Limits bei Bedarf.
 - Jedes Türchen speichert einen einfachen Text von höchstens 512 Zeichen, keine HTML-Inhalte. Inhalte bei der Darstellung als Text behandeln; Angulars Standard-Sanitization nicht durch generelles Bypass-Trust aushebeln.
 - Textlänge serverseitig durchsetzen. Bestehende formatierte Texte während der Migration in Klartext mit Zeilenumbrüchen umwandeln, nicht als HTML interpretieren.
-- Angemeldete Ersteller-CORS und anonyme Shared-Routen ohne unbeabsichtigte Cross-Origin-Ausweitung prüfen; Content- und Auth-Guards getrennt anwenden.
+- Ersteller- und Empfängerzugriff getrennt autorisieren; gemeinsame Origin- und Validierungsregeln gelten.
 - Für PUTs, Linkänderungen und Statuswechsel globale Version und Kalenderstatus in **derselben DB-Transaktion** unter geeigneter Sperre prüfen. Archivierung und Erstöffnung dürfen nicht gleichzeitig beide mit veralteten Voraussetzungen durchgehen.
 
 ### 8.1.4 Accountlöschung
 
-Vorhandenen Firebase/MariaDB-Konto-Löschpfad prüfen und um die **vollständige** Entfernung sämtlicher Kalender, Türen, Veröffentlichungstokens und Fortschrittszustände ergänzen. FK-Kaskaden gelten für MariaDB, aber Accountlöschung über Firebase und MariaDB ist nicht eine einzige verteilte ACID-Transaktion: Teilausfälle explizit im bestehenden Löschablauf behandeln (z. B. idempotente Wiederaufnahme gemäß vorhandenem Pattern), keine zusätzliche persistente Job-Tabelle erfinden. Alte Freigabelinks müssen nach erfolgreicher Entfernung sofort nicht mehr verfügbar sein. Keine Wiederherstellung oder Aufbewahrung von geöffneten Türchen nach Accountlöschung.
+Der gemeinsame Accountlöschprozess gemäß MINFACTORY-ADR-010 entfernt sämtliche eigenen Kalender, Türchen, Freigabetokens und Fortschrittszustände vollständig. Alte Links bleiben ungültig; geöffnete Türchen werden nicht wiederhergestellt.
 
 ### 8.1.5 Sicherheits-Unit-Tests
 
-Isolierte Unit-Tests mit Mocks gemäß [Plattform-Teststrategie](../minfactory/08-crosscutting-concepts.md): fremder Kalenderzugriff und Owner-Filterung, ungültige Tokens ohne Existenzinformationen, Tokenrotation/Widerruf, validierte Inhalte, fehlende Token-/Inhaltsdaten in Logs oder Fehlerantworten sowie idempotente Accountlöschung bei simuliertem Teilausfall. Rate Limits, Referrer-/Cache-Header und CORS bleiben verbindliche Implementierungsanforderungen. Relevante systemübergreifende Eigenschaften werden gezielt manuell geprüft.
+Kalenderspezifische Sicherheitsprüfungen: Eigentümerfilter, neutrale Fehler, Tokenrotation/Widerruf, Klartextdarstellung, Schutz von Inhalten und Tokens sowie vollständige Löschung bei simuliertem Teilausfall. Die gemeinsame Teststrategie gilt; siehe [Kapitel 10](10-quality-requirements.md).
 
----
+## 8.2 Produktspezifische Qualitätssicherung
 
-## 8.2 Teststrategie und Architektur-Review
-
-> **Geplanter Soll-Zustand v1.0.0** · [Übersicht](README.md)
-
-### 8.2.1 Testwerkzeuge und Umfang
-
-Es gilt die [Plattform-Teststrategie](../minfactory/10-quality-requirements.md): Vitest-Unit-Tests und gezielte manuelle Systemprüfungen. Datenbankzugriffe, Guards, Zeitquellen und externe Dienste werden in Unit-Tests über wiederverwendbare Feature-Mocks ersetzt. Bestehende Mock-Verzeichnisse verwenden, keine Inline-Mocks. Die Produktivregeln bleiben serverseitig maßgeblich.
-
-### 8.2.2 Fachliche und technische Szenarien
-
-Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requirements.md).
-
-### 8.2.3 Review der Architektur
-
-- Repository-Konventionen: Angular Standalone/Signals, TailwindCSS, NestJS-Module, DTO/Domain/Entity-Mapper, TypeORM-Repositories, Firebase/minFactory-Guards, Swagger-Generierung.
-- Fachliche Vollständigkeit: Jahreswahl, 24 Türen, ein Textfeld mit maximal 512 Zeichen, Türchen-Datumsregeln, manuelle Statuswechsel, Bearbeitbarkeit, löschen, keine Sondervorschau; Regeln als isolierte Service-Unit-Tests mit festen Eingaben und Mocks abbilden.
-- Sicherheit: Token-Entropie, Widerruf/Rotation, Caching/Referrer/Logs, Klartextdarstellung, Fremdeigentum und Kontolöschung durch gezielte Unit-Tests der jeweiligen Fachlogik abdecken.
-- Transaktionen: Versions-, Status- und ARCHIVED-Sperren über Unit-Tests mit gemocktem TypeORM-Manager prüfen; relevante Datenbank- und Konkurrenzszenarien zusätzlich gezielt manuell prüfen.
-- Fehlervertrag: 409 für Versionen/fachliche Regeln, 403 für fehlende Aktionsberechtigung bei berechtigt bekannter Ressource, 400 für Formfehler, neutraler 404 für geschützte Existenz, nicht verfügbare Kalender oder ungültige Shared Tokens, getrennte maschinenlesbare Codes.
-- Keine vorgeschriebene unnötige Klassenstruktur und keine neuen Frameworks.
-
-### 8.2.4 Konkret vor Umsetzung zu entscheiden
-
-Die vertragliche HTTP-Semantik ist verbindlich; kleinere umsetzungsabhängige Details bleiben im späteren Implementierungsticket zu bestätigen: tatsächliche Ersteller-Routen/-DTO-Bezeichner, physische Block-Payload-Abbildung, genaue Rate-Limits, konkrete Account-Löschwiederaufnahme. Sie dürfen die beschriebenen Fachregeln nicht ändern. Dokumentations-PR implementiert keine Funktionalität.
+Die gemeinsame [Teststrategie](../minfactory/10-quality-requirements.md) gilt. Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requirements.md).
