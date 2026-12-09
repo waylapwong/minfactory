@@ -55,6 +55,6 @@ Anforderungen: MINADVENT-REQ-003–MINADVENT-REQ-008, MINADVENT-REQ-009–MINADV
 
 Anforderungen: MINADVENT-REQ-031–MINADVENT-REQ-034, MINADVENT-REQ-051–MINADVENT-REQ-053.
 
-**Beispiel:** Empfänger hat Version 15 geladen; Ersteller ändert zwischenzeitlich ein anderes Türchen auf Version 16. Der Empfänger versucht einen Öffnungsversuch mit Version 15: **Versionskonflikt** ohne Öffnung, auch wenn Versionänderung eine andere Tür betraf.
+**Beispiel:** Empfänger hat Version 15 geladen; Ersteller ändert zwischenzeitlich ein anderes Türchen auf Version 16. Der Empfänger versucht einen Öffnungsversuch mit Version 15: Versionskonflikt ohne Öffnung, auch wenn Versionänderung eine andere Tür betraf.
 
-**Verlorene erfolgreiche Antwort:** Wird eine Erstöffnung  gespeichert, aber die Antwort geht verloren, kann die geladene Version veraltet sein. Ein erneuter Öffnungsversuch auf Grundlage der alten Version führt weiterhin zu einem Versionskonflikt, auch wenn die Tür bereits geöffnet und der Kalender inzwischen `ARCHIVED` ist. Nach bestätigter Übersicht-Aktualisierung wird die bereits geöffnete Tür lesend angezeigt. Nur die ursprünglich serverseitig erfolgreiche Öffnung erhöht die Version.
+**Verlorene erfolgreiche Antwort:** Wird eine Erstöffnung gespeichert, aber die Antwort geht verloren, kann die geladene Version veraltet sein. Ein erneuter Öffnungsversuch auf Grundlage der alten Version führt weiterhin zu einem Versionskonflikt, auch wenn die Tür bereits geöffnet und der Kalender inzwischen `ARCHIVED` ist. Nach bestätigter Übersicht-Aktualisierung wird die bereits geöffnete Tür lesend angezeigt. Nur die ursprünglich serverseitig erfolgreiche Öffnung erhöht die Version.

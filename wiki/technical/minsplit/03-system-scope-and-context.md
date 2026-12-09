@@ -125,6 +125,6 @@ Namen: `trim`, 1–20 Zeichen, case-insensitiv eindeutig einschließlich entfern
 | 409  | PAYMENT_STATE_CONFLICT      | Zahlung schon im Zielstatus oder nicht vorgeschlagen                 |
 | 429  | RATE_LIMITED                | Zu viele öffentliche Requests, `Retry-After`                         |
 
-Das Fehlerobjekt folgt dem minFactory-Fehlervertrag mit stabilem `code` und ggf. `requestId`; niemals Token, Gruppendaten oder Teilnehmernamen in neutralen Fehlermeldungen. Bei einem Versionskonflikt weder automatische Wiederholung noch Merge. Antworttypen und Swagger-Dekoratoren ermöglichen die Generierung des Angular-Clients aus `client/openapi.json`, ohne dessen generierte Dateien manuell zu ändern.
+Der gemeinsame Fehlervertrag gemäß MINFACTORY-ADR-013 und der [OpenAPI-Vertrag](../minfactory/08-crosscutting-concepts.md#84-rest-und-openapi) gelten. minSplit-Fehlerantworten dürfen keine Gruppendaten, Teilnehmernamen oder Freigabetokens offenlegen.
 
 ---

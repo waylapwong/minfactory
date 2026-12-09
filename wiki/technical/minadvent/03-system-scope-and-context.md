@@ -162,13 +162,7 @@ Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zul�
 
 ### 3.1.3 Fehlervertrag und Priorität
 
-```json
-{
-  "statusCode": 409,
-  "code": "VERSION_CONFLICT",
-  "message": "Der Kalender wurde zwischenzeitlich geändert."
-}
-```
+Es gilt der gemeinsame Fehlervertrag gemäß MINFACTORY-ADR-013 und [Plattform-REST-Vertrag](../minfactory/08-crosscutting-concepts.md#84-rest-und-openapi). Die folgenden Zuordnungen konkretisieren die Kalenderdomäne.
 
 | HTTP | Fachcode (Beispiel)           | Fall                                                                               |
 | ---- | ----------------------------- | ---------------------------------------------------------------------------------- |
@@ -182,12 +176,12 @@ Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zul�
 | 400  | `INVALID_REQUEST`             | Struktureller Fehler, Tag außerhalb 1–24                                           |
 | 404 | Neutraler Nichtverfügbarkeitscode (Shared Link: `SHARED_CALENDAR_UNAVAILABLE`) | Unbekannter, gelöschter oder nicht zugänglicher privater Kalender bzw. ungültiger, widerrufener oder ersetzter Token; keine Offenlegung geschützter Existenz |
 
-Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen über die Ressource preisgegeben werden. Bei vorhandenem Zugriff prüft jeder PUT die erwartete Version vor sonstigen fachlichen Konflikten. `GET` ohne OPENED liefert keinen Türchentext (fachlicher 409, z. B. `DOOR_NOT_OPENED`). 403 ist ausdrücklich fehlender Aktionsberechtigung bei berechtigt bekannter Ressource vorbehalten, nicht fachlichen Sperren. Geschützte Existenz wird durch denselben neutralen 404 wie bei unbekanntem Kalender verborgen (MINFACTORY-ADR-013). Serverseitige Fehlerantworten dürfen keine Tokens, privaten Inhalte oder Existenzinformationen bei ungültigen Freigabelinks verraten.
+Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen über die Ressource preisgegeben werden. Bei vorhandenem Zugriff prüft jeder PUT die erwartete Version vor sonstigen fachlichen Konflikten. `GET` ohne OPENED liefert keinen Türchentext (fachlicher 409, z. B. `DOOR_NOT_OPENED`). Die Zuordnung von Berechtigungs- und Existenzfehlern folgt MINFACTORY-ADR-013. Fachliche Sperren verwenden `409`, nicht `422`. Inhalts- und Feldvalidierung verwenden `409`; strukturell ungültige Requests verwenden `400`. Serverseitige Fehlerantworten dürfen keine Tokens, privaten Inhalte oder Existenzinformationen bei ungültigen Freigabelinks verraten.
 
 ### 3.1.4 Konflikt und atomare Mutationen
 
-Bei `409 VERSION_CONFLICT`: Empfänger informiert; Übersicht erst nach ausdrücklicher Zustimmung nachladen. Wenn die angeklickte Tür inzwischen OPENED ist, deren Inhalt per GET ohne Animation abrufen; ist sie weiter FILLED, erst nach erneutem Klick PUT. Keine automatischen PUT-Retries. Bei Erstellerkonflikten Eingaben bis zur bestätigten Aktualisierung lokal bewahren. Jede Mutation prüft Version, Status und Türzustand innerhalb derselben synchronisierten DB-Transaktion; jede erfolgreiche Statusänderung und erste Öffnung erhöht die globale Version genau einmal. Ein Linkwiderruf darf gleichzeitig laufende PUTs nicht auf halb-gültigem Link fortsetzen.
+Bei `409 VERSION_CONFLICT`: Empfänger informiert; Übersicht erst nach ausdrücklicher Zustimmung nachladen. Wenn die angeklickte Tür inzwischen OPENED ist, deren Inhalt per GET abrufen; ist sie weiter FILLED, erst nach erneut ausdrücklich ausgelöster Öffnung PUT. Wiederholungen folgen MINFACTORY-ADR-013. Bei Erstellerkonflikten Eingaben bis zur bestätigten Aktualisierung lokal bewahren. Jede Mutation prüft Version, Status und Türzustand innerhalb derselben synchronisierten DB-Transaktion; jede erfolgreiche Statusänderung und erste Öffnung erhöht die globale Version genau einmal. Ein Linkwiderruf darf gleichzeitig laufende PUTs nicht auf halb-gültigem Link fortsetzen.
 
-Konkrete DTO-Klassennamen sind an etablierte Repository-Konventionen anzupassen; für OpenAPI werden die vorgesehenen Felder und Fehlermodelle vollständig annotiert.
+DTO-Bezeichner gemäß MINADVENT-O-001; OpenAPI gemäß [Plattformvertrag](../minfactory/08-crosscutting-concepts.md#84-rest-und-openapi).
 
 ---

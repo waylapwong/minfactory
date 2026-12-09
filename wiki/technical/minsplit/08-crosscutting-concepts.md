@@ -23,7 +23,7 @@ Erstellerzugriffe folgen MINFACTORY-ADR-008 und MINFACTORY-ADR-009. Für jede Er
 
 Beim Erstellen der Gruppe einen Freigabetoken gemäß MINFACTORY-ADR-017 erzeugen; genau einen gültigen Token pro Gruppe. Nur der authentifizierte Ersteller darf den aktuellen Token erneut abrufen oder kopieren; öffentliche Responses enthalten ihn nicht.
 
-Bei Rotation den bisher gespeicherten **Klartext-Token in `minsplit_groups.share_token` atomar durch einen neuen UUID-v4-Freigabetoken ersetzen**, globale Version einmal erhöhen; nach Commit ist ausschließlich der neue Token gültig. Es existiert für v1.0.0 kein zusätzliches Token-Hash- oder Digest-Feld. Gleichzeitige Linkzugriffe/Rotationen werden im Gruppen-Transaktionskontext erneut geprüft. Öffentliche Antworten für ungültigen/rotierten/gelöschten Token: derselbe neutrale **404 GROUP_UNAVAILABLE**, ohne Gruppenexistenz zu verraten.
+Bei Rotation wird der Freigabetoken gemäß MINFACTORY-ADR-017 in `minsplit_groups.share_token` atomar ersetzt und die Gruppenversion einmal erhöht. Nach Commit ist ausschließlich der neue Token gültig. Für v1.0.0 ist kein zusätzliches Token-Hash- oder Digest-Feld vorgesehen. Gleichzeitige Linkzugriffe und Rotationen werden im Gruppen-Transaktionskontext erneut geprüft. Ungültige, rotierte oder gelöschte Freigaben liefern den neutralen minSplit-Fehler `404 GROUP_UNAVAILABLE` gemäß MINFACTORY-ADR-013.
 
 Schutz des geheimen URL-Pfads gemäß [Plattformkonzepten](../minfactory/08-crosscutting-concepts.md). Nur die handelnde Teilnehmer-ID darf lokal gespeichert werden, nicht zusätzlich der Freigabetoken.
 

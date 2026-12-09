@@ -47,7 +47,7 @@ Die Schnittstellenverträge sind in [Kapitel 3](03-system-scope-and-context.md#3
 
 Gruppensnapshot der Schlussabrechnung: `total_cents`, `eligible_total_cents`, `remainder_cents`, `share_cents` in `minsplit_groups` nach Statusübergang unveränderlich speichern; die Restverteilung je Zahler in einer klar definierten `remainder_by_payer`-JSON-Struktur oder einer schlanken Kindtabelle persistieren, um die einmalige Berechnung unverändert wiedergeben zu können. Nur technische Snapshots, keine getrennt fortzuschreibenden aktuellen Salden. Für eine 0-Cent-Gruppe sind alle Summen null.
 
-Normalisierung: `name.trim()` und anschließendes Unicode-casefolding bzw. eine äquivalente konsistente Groß-/Kleinschreibungs-Normalisierung in Service und DB-Unique-Index; die Anzeige nutzt den Originalnamen. Bei DB-Collation-unabhängigem Schlüssel muss dieselbe Normalisierung überall gelten. Namen bleiben nach Entfernung reserviert; Umbenennung auf einen Namen, den eine andere aktive oder entfernte Person besitzt, wird abgewiesen. Historische Actor- und Payer-FKs verweisen weiterhin auf ehemals aktive Personen; sie erscheinen trotzdem nicht im Live-Gruppendiagramm oder Zahlungsplan.
+Normalisierung: `name.trim()` und anschließendes Unicode-casefolding bzw. eine äquivalente konsistente Groß-/Kleinschreibungs-Normalisierung in Service und DB-Unique-Index; die Anzeige nutzt den Originalnamen. Bei DB-Collation-unabhängigem Schlüssel muss dieselbe Normalisierung überall gelten. Namen bleiben nach Entfernung reserviert; Umbenennung auf einen Namen, den eine andere aktive oder entfernte Person besitzt, wird abgewiesen. Historische Actor- und Payer-FKs verweisen weiterhin auf ehemals aktive Personen; sie erscheinen trotzdem nicht im aktiven Gruppenübersicht oder Zahlungsplan.
 
 Gruppeninterne Reihenfolge: Der Ersteller erhält `join_sequence=1`, neue Teilnehmer monoton höhere Werte; Entfernung und Rename verändern sie nicht. Eine ebenfalls monotone `booking_sequence` legt bei gleichem Timestamp deterministisch den Rest-Cent-Träger fest; Stornos erhalten keine neue Buchungsnummer, Ersatzbuchungen dagegen immer. `event_sequence` ordnet auch viele Ereignisse derselben Transaktion zuverlässig. Alle Countervergabe unter Gruppenzeilensperre; keine Wiederverwendung.
 
@@ -71,21 +71,21 @@ Die Freigabetoken-Spalte erlaubt dem berechtigten Ersteller das erneute Kopieren
 
 ### 5.3.1 Architektur
 
-Das minSplit-Feature folgt der [Plattform-Bausteinsicht](../minfactory/05-building-block-view.md) und den [Frontend-Konzepten](../minfactory/08-crosscutting-concepts.md). Feature-Services halten Gruppen- und Zahlungsstände; Ersteller-, Ausgaben- und Umbuchungsdialoge verwenden Signal Forms. Ersteller-Routen sind geschützt, öffentliche `/shared/:token`-Route nicht.
+Das minSplit-Feature folgt der [Plattform-Bausteinsicht](../minfactory/05-building-block-view.md) und den [Frontend-Konzepten](../minfactory/08-crosscutting-concepts.md). Feature-Services halten Gruppen- und Zahlungsstände; Ersteller-, Ausgaben- und Umbuchungsformulare verwenden Signal Forms. Ersteller-Routen sind geschützt, öffentliche `/shared/:token`-Route nicht.
 
 ### 5.3.2 Ansichten
 
 | Ort                        | Inhalt                                                                                                                            |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Erstellergruppenübersicht  | Eigene Gruppen in ACTIVE, SETTLING, CLOSED gruppiert; 3-Punkte-Löschen nach Eingabe des exakten Gruppennamens                     |
-| Übersicht (Gruppentab) | Ganz oben lokal gemerkte aktive handelnde Person, wechselbar; gruppenphasenabhängige Diagramme und Aktionen                   |
+| Erstellergruppenübersicht  | Eigene Gruppen in ACTIVE, SETTLING, CLOSED gruppiert; Löschaktion mit Bestätigung des exakten Gruppennamens                     |
+| Gruppenübersicht | Lokal gemerkte aktive handelnde Person, wechselbar; phasenabhängige Datenprojektionen und Aktionen                   |
 | Chronik                | Einzelereignisse neueste zuerst, dynamisch aktuelle Namen, Rename mit Alt-/Neuname, Storno/Neuverbuchung getrennt                 |
 | Teilnehmer             | Aktive Personen; Ersteller kann in ACTIVE hinzufügen/umbenennen/entfernen, in SETTLING umbenennen, in CLOSED nur lesen            |
 | Einstellungen          | Nur beim authentifizierten Ersteller; Link kopieren/erneuern, irreversiblen Phasenwechsel mit Warnung auslösen, dauerhaft löschen |
 
-ACTIVE: Kreisdiagramm der tatsächlich gezahlten gültigen Ausgaben pro aktivem Zahler, gesamte gültige Ausgaben in der Mitte, darunter unverbindliche Salden je Person ohne konkreten Empfänger. Ausgaben-Modal mit Titel, beliebigem aktivem Zahler und Betrag; Storno über zugehörige Aktion. Keine Ausgleichszahlungen.
+ACTIVE: Die Gruppenprojektion enthält gültige Ausgaben je aktivem Zahler, Gesamtausgaben und vorläufige Salden. Ausgaben- und Stornoaktionen verwenden die Gruppenschnittstelle; Ausgleichszahlungen sind nicht verfügbar.
 
-SETTLING: Statt Kreisdiagramm horizontale Saldenbalken ausschließlich aktiver Personen, linke Seite `<0` („schuldet“), rechte Seite `>0` („erhält“), Mittelpunkt 0. Ausgeklammerte Rest-Cent gehören nicht in Saldenbalken; separat Hinweis je betroffenem Zahler und Betrag. Verrechenbare Gesamtausgaben als Geldbetrag separat anzeigen. Unterhalb unveränderlicher Zahlungsplan mit allen vorgeschlagenen Positionen, sichtbarem Status OFFEN/BEZAHLT, Anzahl und Fortschritt `confirmed/total` sowie „Ausgleichszahlung erfassen“ mit Auswahl genau einer offenen Zeile. Bestätigte Zahlungen stornierbar; nach jeder erfolgreichen Aktion neu dargestellte Salden. Keine neuen Ausgaben oder Teilnehmerwechsel.
+SETTLING: Die Gruppenprojektion enthält aktuelle Salden aktiver Personen, verrechenbare Gesamtausgaben, Rest-Cent je betroffenem Zahler und den fixierten Zahlungsplan mit Zahlungsstatus und Fortschritt `confirmed/total`. Bestätigung und Stornierung aktualisieren die Projektion aus dem autoritativen Gruppenstand.
 
 CLOSED: Letzter Stand von Salden, Plan, Zahlungsstatus, Chronik und Teilnehmern schreibgeschützt. Offene Zahlungszeilen bleiben offen. Der Ersteller darf über administrative Einstellungen Link rotieren oder Gruppe löschen; kein fachlicher Statuswechsel mehr.
 
@@ -93,11 +93,11 @@ CLOSED: Letzter Stand von Salden, Plan, Zahlungsstatus, Chronik und Teilnehmern 
 
 Die Personenauswahl speichert Teilnehmer-ID pro Gruppe und Browser/Endgerät lokal, nicht einen Anzeigenamen; ein beim erneuten Laden inaktiver Teilnehmer wird verworfen und die Person neu ausgewählt. Jeder mutierende Request nimmt den `expectedVersion` des zuletzt erfolgreich geladenen/gespeicherten Gruppenstands. Bei Erfolg Serverantwort mit neuer Version/Salden übernehmen, niemals lokal die Version schätzen.
 
-Bei 409 aktuelle Daten nicht automatisch über ungespeicherte Formulare legen. Lokale Entwürfe behalten, verständlichen Dialog mit Aktion „Neu laden“ anzeigen; vor Verwerfen explizit bestätigen. Bei Netzwerkfehlern nicht blind erneut senden: Ausgang ist möglicherweise auf Server angekommen; aktuellen Stand manuell prüfen. Keine automatischen Retries oder WebSockets; andere Änderungen erscheinen beim Neuladen.
+Bei 409 aktuelle Daten nicht automatisch über ungespeicherte Formulare legen. Lokale Entwürfe behalten, ausdrückliche Aktualisierung ermöglichen; vor Verwerfen explizit bestätigen. Bei Netzwerkfehlern nicht blind erneut senden: Ausgang ist möglicherweise auf Server angekommen; aktuellen Stand manuell prüfen. Keine automatischen Retries oder WebSockets; andere Änderungen erscheinen beim Neuladen.
 
 ### 5.3.4 Validierung/Barrierefreiheit
 
-Signal Forms mit Trim, Eindeutigkeit aktiver und entfernter Namensreserve (letztlich serverseitig maßgeblich), 20 Zeichen und Betrag in Euro mit maximal zwei Nachkommastellen. Client konvertiert Dezimalstring ohne Float-Rundung in Integer-Cent. Gemeinsame UI- und Barrierefreiheitsvorgaben gemäß [minDesign](../../design/README.md) und Plattform-SRS. Diagramme stellen Salden und Zahlungsstatus zusätzlich textuell bereit; die fachliche Darstellung folgt der [minSplit-SRS](../../business/minsplit/03-specific-requirements.md). Öffentliche Ansicht darf keinen globalen Auth-Guard voraussetzen.
+Signal Forms mit Trim, Eindeutigkeit aktiver und entfernter Namensreserve (letztlich serverseitig maßgeblich), 20 Zeichen und Betrag in Euro mit maximal zwei Nachkommastellen. Client konvertiert Dezimalstring ohne Float-Rundung in Integer-Cent. Die fachlich erforderlichen Daten und Aktionen ergeben sich aus der [minSplit-SRS](../../business/minsplit/03-specific-requirements.md). Öffentliche Ansicht darf keinen globalen Auth-Guard voraussetzen.
 
 ## 5.4 Fachliche Bausteine im Überblick
 

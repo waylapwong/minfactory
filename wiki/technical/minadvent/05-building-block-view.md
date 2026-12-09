@@ -59,7 +59,7 @@ Die nullable Widmungsspalte wird additiv migriert; bestehende Kalender erhalten 
 
 Zeitstempel `created_at` / `updated_at` UTC, keine einzelnen `openedAt`-Felder. Kalenderjahr ist ein fachliches Integerfeld und kein Datum, das beim Jahreswechsel geändert wird. Die lokale Berlin-Zeit wird zur Entscheidungszeit berechnet.
 
-`opened_at` speichert ausschließlich den Zeitpunkt der letzten erfolgreichen Erstöffnung (UTC). Wiederholtes Ansehen ändert ihn nicht; `OPENED → FILLED` setzt ihn atomar auf NULL. Die Reaktion ist pro Türchen nullable; `OPENED → FILLED` setzt sie ebenfalls atomar auf NULL. Die additive Migration lässt Bestandswerte NULL. Owner- und Shared-DTOs geben die Reaktion aus; die Admin-Ansicht zeigt sie am Türchen. Der Öffnungszeitpunkt bleibt owner-only, wird minutengenau in `Europe/Berlin` dargestellt und kennzeichnet geöffnete Bestands-Türchen ohne Wert als „Öffnungszeitpunkt unbekannt“. Reaktionen und Öffnungszeitpunkte haben keine Historie.
+`opened_at` speichert ausschließlich den Zeitpunkt der letzten erfolgreichen Erstöffnung (UTC). Wiederholtes Ansehen ändert ihn nicht; `OPENED → FILLED` setzt ihn atomar auf NULL. Die Reaktion ist pro Türchen nullable; `OPENED → FILLED` setzt sie ebenfalls atomar auf NULL. Die additive Migration lässt Bestandswerte NULL. Owner- und Shared-DTOs geben die Reaktion aus; die Erstelleransicht ordnet sie dem Türchen zu. Der Öffnungszeitpunkt bleibt owner-only, wird gemäß MINADVENT-REQ-011 aufbereitet. Reaktionen und Öffnungszeitpunkte haben keine Historie.
 
 ### 5.2.3 TypeORM-/MariaDB-Migration
 
@@ -86,7 +86,7 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 - Verwaltung: aktive Kalender nach Jahr gruppiert, aktuelles Jahr zuerst und danach absteigend; archivierte Kalender erscheinen darunter separat nach Erstellungsdatum absteigend. Jeder Kalender zeigt Titel, Jahr und Status (`DRAFT`, `PUBLISHED`, `ARCHIVED`).
 - Create-Form: Titel/Empfängername (je max. 50 Zeichen) und Pflichtfeld Kalenderjahr, initial aktuelles Jahr, Vergangenheit/Zukunft erlaubt.
-- Editor: 24er-Raster mit `EMPTY`, `FILLED`, `OPENED`, „X von 24 Türchen befüllt“ und geöffneter Gesamtzahl. Jahr nur lesbar, Titel und Empfängername getrennt speicherbar; pro Türchen ein mehrzeiliges Textfeld mit maximal 512 Zeichen. Leere und Whitespace-only Inhalte gelten als `EMPTY`. Ein migrierter überlanger Text bleibt vollständig sichtbar und muss vor dem nächsten Speichern manuell gekürzt werden.
+- Editor: Türchenübersicht mit `EMPTY`, `FILLED`, `OPENED`, „X von 24 Türchen befüllt“ und geöffneter Gesamtzahl. Jahr nur lesbar, Titel und Empfängername getrennt speicherbar; pro Türchen ein mehrzeiliges Textfeld mit maximal 512 Zeichen. Leere und Whitespace-only Inhalte gelten als `EMPTY`. Ein migrierter überlanger Text bleibt vollständig sichtbar und muss vor dem nächsten Speichern manuell gekürzt werden.
 - Speichern: ein einzelner `PUT` speichert den Türchentext. Entwurfsdirty-State, Verlassenwarnung und Bestätigung vor Verwerfen.
 - Archiviert: `ARCHIVED` sperrt Inhalte, Stammdaten und Freigabeänderungen. Wiederherstellen führt mit unverändertem Token zurück nach `PUBLISHED`; Löschen bleibt aktiv.
 - Freigabe: ausdrückliche Veröffentlichung (auch leere Kalender), Kopieren und natives Teilen des Links, Widerruf, Rotation und Wiederveröffentlichung. Archivieren/Wiederherstellen erhält den aktiven Link. In `ARCHIVED` bleiben Freigabeänderungen gesperrt.
@@ -94,10 +94,10 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 ### 5.3.3 Empfänger-Ansicht
 
-- Anonymous Freigabelink, keine Anmeldung. Vor 1.12. des ausgewählten Jahres bei `PUBLISHED` nur Titel und Countdown; bei `ARCHIVED` stets das Raster mit lesbaren `OPENED`-Türchen.
+- Anonymous Freigabelink, keine Anmeldung. Vor 1.12. des ausgewählten Jahres bei `PUBLISHED` nur Titel und Countdown; bei `ARCHIVED` stets die Türchenübersicht mit lesbaren `OPENED`-Türchen.
 - Kalenderüberblick enthält Status und Version, keine Inhalte. Die UI leitet die fachlichen Türchenzustände für die Darstellung gemäß [MINADVENT-REQ-004 und MINADVENT-REQ-048](../../business/minadvent/03-specific-requirements.md) ab; die Gestaltung folgt [minDesign](../../design/README.md). `EMPTY` und `FILLED` sind vor dem Öffnen visuell sowie über zugängliche Beschriftungen nicht unterscheidbar. Zeitlich freigegebene leere Türchen zeigen beim Öffnen eine neutrale Rückmeldung.
 - Während des 1.–24. Dezembers im Kalenderjahr wird bei `PUBLISHED` das heutige Türchen gemäß MINADVENT-REQ-049 hervorgehoben und das aktuelle Datum unter dem Titel angezeigt; die Statusfläche bleibt dabei erhalten und weder Status noch Öffnungslogik ändern sich. Türchen außerhalb ihres Freigabetags und bei `ARCHIVED` sind gesperrt und optisch zurückgenommen.
-- Nach erfolgreichem Erstöffnungs-`PUT` steuert `firstOpened: true` die erstmalige Öffnungsanimation gemäß SRS; erneutes Ansehen erfolgt mit GET ohne Animation. Der Inhaltsdialog erhält Klartext und den aktuellen Reaktionszustand. Setzen, Ändern und Entfernen sind in `PUBLISHED` möglich, in `ARCHIVED` bleibt die Reaktion nur lesbar. Gestaltung und Interaktion gemäß [minAdvent-SRS](../../business/minadvent/03-specific-requirements.md) und minDesign.
+- Der Erstöffnungs-`PUT` liefert `firstOpened: true`; erneutes Ansehen erfolgt mit GET. Die Inhaltsansicht erhält Klartext und den aktuellen Reaktionszustand. Setzen, Ändern und Entfernen sind in `PUBLISHED` möglich, in `ARCHIVED` bleibt die Reaktion nur lesbar. Die fachlichen Berechtigungen ergeben sich aus der [minAdvent-SRS](../../business/minadvent/03-specific-requirements.md).
 - Bei `409 VERSION_CONFLICT` zeigt UI Hinweis und lädt erst nach ausdrücklicher Bestätigung den Überblick neu. Tür inzwischen OPENED → GET; weiter FILLED → erneuter Klick erforderlich; kein stiller PUT-Retry. Trifft GET zwischenzeitlich auf wieder geschlossenes Türchen, keine alten Inhalte zeigen, Übersicht nach bestätigter Aktualisierung neu laden.
 - Nach verlorener Öffnungsantwort oder Netzwerkausfall Zustand zunächst durch Übersicht feststellen; keine blinden Wiederholungen. `409`-Fehlercodes differenzieren fachliche Meldungen. Ungültige Links zeigen nur neutrale Nichtverfügbarkeit.
 
@@ -105,7 +105,7 @@ Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent
 
 Signals für kalenderlokalen Snapshot (`version`, `status`, `published`, Türenstatus) und Lade-/Fehlerzustände; Signal Forms für Entwürfe und Validierung. REST-Zugriffe und Zustandsführung folgen den [Plattformkonzepten](../minfactory/08-crosscutting-concepts.md). Nach jeder bestätigten Mutation lokale globale Version aus Response übernehmen, nicht clientseitig schätzen; weder NgRx noch automatisches Polling oder automatische Netzwerk-Retries.
 
-Bei Ersteller-409 lokale Entwürfe und Fokus erhalten, Dialog zur explizit bestätigten Aktualisierung/Verwerfung; nach Reload gegebenenfalls den Schreibschutz für `ARCHIVED` darstellen. Normale Aktionen haben Loading, Success, Error und Empty States. Im Layout berücksichtigen, dass ein veröffentlichter Kalender parallel vom Empfänger geändert werden kann.
+Bei Ersteller-409 lokale Entwürfe erhalten und Aktualisierung oder Verwerfung erst nach Bestätigung ausführen; nach Reload gegebenenfalls den Schreibschutz für `ARCHIVED` darstellen. Normale Aktionen haben Loading, Success, Error und Empty States.
 
 ### 5.3.5 Client-Generierung
 
@@ -130,7 +130,7 @@ flowchart TD
 | Baustein | Verantwortung |
 | --- | --- |
 | Ersteller-Ansichten | Kalenderliste, Anlage, Editor und Freigabeverwaltung |
-| Empfänger-Ansicht | Linkgebundene Übersicht, Türchenöffnung, Inhaltsdialog und Reaktionen |
+| Empfänger-Ansicht | Linkgebundene Übersicht, Türchenöffnung, Inhaltsabruf und Reaktionen |
 | Feature-Services | Kalender-Snapshot, Version, Lade- und Fehlerzustände, Koordination bestätigter Aktionen |
 | REST-Datenzugriff | Kapselung der Ersteller- und Empfänger-Schnittstellen |
 
