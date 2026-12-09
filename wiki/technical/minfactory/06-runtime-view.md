@@ -213,7 +213,7 @@ sequenceDiagram
     S->>R: Atomare Versionsprüfung
     R-->>S: Konflikt, keine Änderung
     S-->>B: Konfliktfehler
-    Note over B: Hinweis; Eingaben soweit sinnvoll erhalten
+    Note over B: Hinweis anzeigen und Eingaben soweit sinnvoll erhalten
     B->>S: Aktuellen Stand ausdrücklich laden
     S->>R: Aktuellen Zustand lesen
     R-->>S: Version=2
