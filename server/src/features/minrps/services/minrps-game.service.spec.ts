@@ -11,7 +11,9 @@ import { MinRpsGameService } from './minrps-game.service.js';
 import { MinRpsGameNotFoundException } from '../errors/exceptions/minrps-game-not-found.exceptions.js';
 import { MinRpsGameSaveFailedException } from '../errors/exceptions/minrps-game-save-failed.exceptions.js';
 import { MinRpsNameConflictException } from '../errors/exceptions/minrps-name-conflict.exceptions.js';
+import { MinRpsGameNotEmptyException } from '../errors/exceptions/minrps-game-not-empty.exception.js';
 import { QueryFailedError } from 'typeorm';
+import { MinRpsGameOperationLock } from '../systems/minrps-game-operation-lock.js';
 
 describe('MinRpsGameService', () => {
   let service: MinRpsGameService;
@@ -20,6 +22,7 @@ describe('MinRpsGameService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MinRpsGameService,
+        MinRpsGameOperationLock,
         {
           provide: MinRpsGameRepository,
           useValue: MINRPS_GAME_REPOSITORY_MOCK,
@@ -111,18 +114,53 @@ describe('MinRpsGameService', () => {
 
   describe('deleteGame', () => {
     it('should delete a game by id', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(new MinRpsGameEntity());
       MINRPS_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(true);
+      MINRPS_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(null);
 
       await service.deleteGame('test-id', 'test-request-id');
 
+      expect(MINRPS_GAME_REPOSITORY_MOCK.findOne).toHaveBeenCalledWith('test-id', 'test-request-id');
       expect(MINRPS_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('test-id', 'test-request-id');
+      expect(MINRPS_MATCH_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('test-id');
     });
 
     it('should throw when game does not exist', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(null);
       MINRPS_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(false);
 
       await expect(service.deleteGame('missing-id', 'test-request-id')).rejects.toThrow(MinRpsGameNotFoundException);
-      expect(MINRPS_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('missing-id', 'test-request-id');
+      expect(MINRPS_GAME_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
+    });
+
+    it('should report not found when the game disappears before the database delete completes', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(new MinRpsGameEntity());
+      MINRPS_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(false);
+      MINRPS_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(null);
+
+      await expect(service.deleteGame('test-id', 'test-request-id')).rejects.toThrow(MinRpsGameNotFoundException);
+      expect(MINRPS_MATCH_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
+    });
+
+    it('should reject deletion when a player or observer is still present', async () => {
+      const match = new MinRpsGame();
+      match.addObserver('observer-1');
+      MINRPS_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(new MinRpsGameEntity());
+      MINRPS_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+
+      const error: unknown = await service.deleteGame('test-id', 'test-request-id').catch((reason: unknown) => reason);
+
+      expect(error).toBeInstanceOf(MinRpsGameNotEmptyException);
+      if (error instanceof MinRpsGameNotEmptyException) {
+        expect(error.getStatus()).toBe(409);
+        expect(error.getResponse()).toMatchObject({
+          errorCode: 'MINRPS.GAME.NOT_EMPTY',
+          requestId: 'test-request-id',
+          statusCode: 409,
+        });
+      }
+      expect(MINRPS_GAME_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
+      expect(MINRPS_MATCH_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
     });
   });
 

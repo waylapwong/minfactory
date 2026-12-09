@@ -4,6 +4,7 @@ import { ROUTING_SERVICE_MOCK } from '../../../../core/routing/mocks/routing.ser
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { Color } from '../../../../shared/enums/color.enum';
 import { MinRpsOverviewFilter } from '../../models/enums/minrps-overview-filter.enum';
+import { MinRpsOverviewViewModel } from '../../models/viewmodels/minrps-overview.viewmodel';
 import { MINRPS_GAME_SERVICE_MOCK } from '../../mocks/minrps-game.service.mock';
 import { MinRpsGameService } from '../../services/minrps-game.service';
 import { MinRpsOverviewComponent } from './minrps-overview.component';
@@ -177,6 +178,37 @@ describe('MinRpsOverviewComponent', () => {
 
       expect(stopPropagationSpy).toHaveBeenCalled();
       expect(component.isDeleteDialogOpen()).toBe(true);
+    });
+
+    describe('delete action visibility', () => {
+      it('shows the delete action only for games that were last loaded as empty', () => {
+        MINRPS_GAME_SERVICE_MOCK.setGames([
+          Object.assign(new MinRpsOverviewViewModel(), {
+            id: 'empty-game',
+            name: 'Empty game',
+            playerCount: 0,
+            observerCount: 0,
+            createdAt: new Date(),
+          }),
+          Object.assign(new MinRpsOverviewViewModel(), {
+            id: 'occupied-game',
+            name: 'Occupied game',
+            playerCount: 1,
+            observerCount: 0,
+            createdAt: new Date(),
+          }),
+          Object.assign(new MinRpsOverviewViewModel(), {
+            id: 'observed-game',
+            name: 'Observed game',
+            playerCount: 0,
+            observerCount: 1,
+            createdAt: new Date(),
+          }),
+        ]);
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelectorAll('img[alt="Spiel löschen"]')).toHaveLength(1);
+      });
     });
   });
 

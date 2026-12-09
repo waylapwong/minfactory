@@ -7,6 +7,7 @@ import { MinRpsMatchConnectedPayload } from '../models/payloads/minrps-match-con
 import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
+import { MinRpsMatchSyncPayload } from '../models/payloads/minrps-match-sync.payload';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
 import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
 import { SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../../core/socket/mocks/socket-authentication.service.mock';
@@ -163,6 +164,40 @@ describe('MinRpsMultiplayerService', () => {
       const emitArgs = vi.mocked(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinRpsMatchCommand.Seat);
       expect(emitArgs[1]).toBeInstanceOf(MinRpsMatchSeatPayload);
+    });
+  });
+
+  describe('syncGame()', () => {
+    it('requests a snapshot and replaces the cached game from the acknowledgement', async () => {
+      const snapshot: MinRpsMatchUpdatedPayload = {
+        matchId: 'match-1',
+        observers: [],
+        player1HasSelectedMove: false,
+        player1Id: '',
+        player1Move: MinRpsMove.None,
+        player1Name: '',
+        player2HasSelectedMove: false,
+        player2Id: '',
+        player2Move: MinRpsMove.None,
+        player2Name: '',
+        resultHistory: [MinRpsResult.Player1],
+        result: MinRpsResult.Player1,
+      };
+      service.setGameId('match-1');
+      MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValueOnce({
+        status: 'success',
+        correlationId: 'test-id',
+        data: snapshot,
+      });
+
+      await service.syncGame();
+
+      expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledWith(
+        MinRpsMatchCommand.Sync,
+        expect.any(MinRpsMatchSyncPayload),
+      );
+      expect(service.game().gameId).toBe('match-1');
+      expect(service.game().resultHistory).toEqual([MinRpsResult.Player1]);
     });
   });
 

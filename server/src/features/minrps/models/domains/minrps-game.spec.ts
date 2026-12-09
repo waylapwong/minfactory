@@ -64,6 +64,22 @@ describe('MinRpsGame', () => {
       expect(game.isObserver('observer-1')).toBe(true);
     });
 
+    describe('isEmpty', () => {
+      it('returns true only when there are no observers or seated players', () => {
+        expect(game.isEmpty()).toBe(true);
+
+        game.addObserver('observer-1');
+        expect(game.isEmpty()).toBe(false);
+        game.removeObserver('observer-1');
+
+        game.player1.id = 'player-1';
+        expect(game.isEmpty()).toBe(false);
+        game.player1.id = '';
+        game.player2.id = 'player-2';
+        expect(game.isEmpty()).toBe(false);
+      });
+    });
+
     it('should return false if observer does not exist', () => {
       expect(game.isObserver('non-existent')).toBe(false);
     });
