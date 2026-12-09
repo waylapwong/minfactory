@@ -13,7 +13,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-Die ADRs aus #312 bleiben Entwurfsentscheidungen, soweit sie nicht im Plattformabgleich ausdrücklich abgestimmt wurden. Persistenzgrenze, Versionierung, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung und Release-Kompatibilität sind im Rahmen von #359 abgestimmt; die Umsetzung ist nicht Gegenstand dieser Dokumentation.
+Die produktspezifischen ADRs sind Entwurfsentscheidungen, soweit sie nicht ausdrücklich abgestimmt sind. Persistenzgrenze, Versionierung, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung und Release-Kompatibilität sind abgestimmt. Offene Entscheidungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).
 
 Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfactory/09-architecture-decisions.md); ersatzlos entfallene redundante ADR-Kennungen werden nicht erneut vergeben.
 

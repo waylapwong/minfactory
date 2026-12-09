@@ -87,7 +87,7 @@ flowchart TD
 | Projektionsservice        | Einziger ausgehender Multiplayer-Zustandsmapper mit empfängerabhängiger Sichtbarkeit                                                            |
 | Gateway                   | DTO-/Command-Validierung anbinden, Socket-Kontext und Rooms verwalten, Service aufrufen, ACK und Events versenden; keine Spielregeln oder Timer |
 
-Native Socket.IO-Rooms sind die Transportmitgliedschaft. Typisiertes socket.data enthält playerId und matchId (anfangs null); die Rolle liegt ausschließlich in der Match-Domain. Ein optionaler schlanker Room-Adapter darf native Operationen kapseln, aber keinen zweiten Mitgliederbestand führen. Die bisherigen Player-ID- und Room-Maps entfallen für minRPS. Dies entspricht MINFACTORY-ADR-011 und den plattformweiten Socket.IO-Konventionen.
+Native Socket.IO-Rooms sind die Transportmitgliedschaft. Typisiertes socket.data enthält playerId und matchId (anfangs null); die Rolle liegt ausschließlich in der Match-Domain. Ein optionaler schlanker Room-Adapter darf native Operationen kapseln, aber keinen zweiten Mitgliederbestand führen. Separate Player-ID- und Room-Maps sind für minRPS nicht vorgesehen. Dies entspricht MINFACTORY-ADR-011 und den plattformweiten Socket.IO-Konventionen.
 
 ## 5.3 Logisches Datenmodell
 
@@ -134,7 +134,7 @@ classDiagram
     ConnectionContext "1" --> "0..1" Participant
 ```
 
-Das Diagramm beschreibt logische Verantwortlichkeiten, nicht zwingend einzelne Klassen. Metadaten und Match sind getrennte Aggregate bzw. Modelle. Nur Metadaten werden als Entity gespeichert. Der Match-Zustand entsteht beim ersten erfolgreichen Beitritt und wird nach dem letzten Teilnehmer inklusive Timer entfernt. Spieler sind nicht zugleich Zuschauer; die Zuschaueranzahl ist aus der Rollenverteilung ableitbar. Eine Begegnung existiert genau bei zwei belegten Plätzen, hat eine neue UUID und beginnt mit Rundennummer 1. Die Nummer wächst innerhalb der Begegnung. Historie enthält höchstens zehn neutrale Resultate. WAITING besitzt keine aktive Begegnung. Persistente IDs werden serverseitig neu erzeugt und niemals absichtlich wiederverwendet. Die Spielversion gilt für Metadaten und flüchtigen Zustand gemeinsam; auch leere Spiele besitzen eine Version. Die Version ist eine monoton steigende Ganzzahl und darf auch nach Neustart oder Neuerzeugung eines Matches nicht erneut gültig werden. Unter der Spiel-ID-Sperre wird sie bei jeder erfolgreichen Mutation genau einmal erhöht. Das konkrete Vergabeverfahren bleibt offen.
+Das Diagramm beschreibt logische Verantwortlichkeiten, nicht zwingend einzelne Klassen. Metadaten und Match sind getrennte Aggregate bzw. Modelle. Nur Metadaten werden als Entity gespeichert. Der Match-Zustand entsteht beim ersten erfolgreichen Beitritt und wird nach dem letzten Teilnehmer inklusive Timer entfernt. Spieler sind nicht zugleich Zuschauer; die Zuschaueranzahl ist aus der Rollenverteilung ableitbar. Eine Begegnung existiert genau bei zwei belegten Plätzen, hat eine neue UUID und beginnt mit Rundennummer 1. Die Nummer wächst innerhalb der Begegnung. Historie enthält höchstens zehn neutrale Resultate. WAITING besitzt keine aktive Begegnung. Persistente IDs werden serverseitig neu erzeugt und niemals absichtlich wiederverwendet. Die Spielversion gilt für Metadaten und flüchtigen Zustand gemeinsam; auch leere Spiele besitzen eine Version. Die Version ist eine monoton steigende Ganzzahl und darf auch nach Neustart oder Neuerzeugung eines Matches nicht erneut gültig werden. Unter der Spiel-ID-Sperre wird sie bei jeder erfolgreichen Mutation genau einmal erhöht. Zum Vergabeverfahren siehe MINRPS-O-001.
 
 ```mermaid
 erDiagram
@@ -145,4 +145,4 @@ erDiagram
     }
 ```
 
-name: 2–64 Zeichen nach Trim, Unicode-fähig, Originalschreibweise bleibt erhalten. Der Unique-Index verwendet eine case-insensitive, akzentsensitive Kollation mit kanonischer Unicode-Äquivalenz. Keine zusätzliche normalisierte Spalte. Die konkrete Kollation und Zeichenlängenprüfung sind mit der tatsächlichen MariaDB-Version und Frontend-Suche abzugleichen. Die Migration ist in Kapitel 8 beschrieben.
+name: 2–64 Zeichen nach Trim, Unicode-fähig, Originalschreibweise bleibt erhalten. Der Unique-Index verwendet eine case-insensitive, akzentsensitive Kollation mit kanonischer Unicode-Äquivalenz. Keine zusätzliche normalisierte Spalte. Die konkrete Kollation und Zeichenlängenprüfung sind noch festzulegen; siehe MINRPS-O-002. Die Migration ist in Kapitel 8 beschrieben.

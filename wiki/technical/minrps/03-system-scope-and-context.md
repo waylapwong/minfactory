@@ -27,7 +27,7 @@ minRPS ist ein isoliertes Feature der Plattform, kein eigener Deployment-Service
 
 ## 3.2 REST-Vertrag (Ziel)
 
-Die bestehenden Operationen und Pfade bleiben erhalten. Änderungen an DTOs und dokumentierten Fehlern werden über Swagger/OpenAPI und die bestehende Generierung übernommen.
+Die aufgeführten Operationen und Pfade bilden den REST-Vertrag. DTOs und Fehlerantworten werden über den [plattformweiten OpenAPI-Vertrag](../minfactory/08-crosscutting-concepts.md) beschrieben.
 
 | Methode und Pfad         | Eingabe     | Erfolg                         | Fachliche Ablehnung              |
 | ------------------------ | ----------- | ------------------------------ | -------------------------------- |
@@ -40,11 +40,11 @@ Die bestehenden Operationen und Pfade bleiben erhalten. Änderungen an DTOs und 
 
 Spielübersichtseinträge enthalten ID, Name, Erstellungszeitpunkt, Anzahl belegter Spielerplätze (0–2), Zuschaueranzahl und Spielversion. Keine Teilnehmeridentitäten oder Gesten. Bei eindeutig abgelehnter Löschung wegen Belegung darf die Fehlerantwort den aktuellen zulässigen Eintrag enthalten; bei Versionskonflikt wird der Eintrag erst auf ausdrückliche Nutzeraktion neu geladen. Bei 404 wird er entfernt. Ein Ladefehler führt zum seitenweiten Fehlerzustand. Unbekannte Ausgänge von Schreiboperationen folgen Kapitel 6.
 
-REST verwendet die bestehenden Request-ID-, DTO- und Fehlerkonventionen. Der Health-Endpunkt ist eine geplante gemeinsame, öffentliche, zustandslose Erreichbarkeitsprüfung ohne Datenbankzugriff und ohne Spielzug.
+REST verwendet die plattformweiten Request-ID-, DTO- und Fehlerkonventionen. Der [gemeinsame Health-Endpunkt](../minfactory/07-deployment-view.md#74-betrieb-und-wiederherstellung) dient der öffentlichen, zustandslosen Erreichbarkeitsprüfung ohne Datenbankzugriff und ohne Spielzug.
 
 ## 3.3 Socket.IO-Vertrag (Ziel)
 
-Namespace /minrps. Eine Verbindung besitzt genau eine serverseitig erzeugte Teilnehmer-ID und höchstens eine aktive Spielzuordnung. Kein Command vertraut einer vom Client übermittelten Teilnehmer-ID. Die folgenden Bezeichnungen sind logische Vertragsnamen; bestehende Event-Namenskonventionen werden fortgeführt (neue Namen sind hier als Zielvorschläge beschrieben).
+Namespace /minrps. Eine Verbindung besitzt genau eine serverseitig erzeugte Teilnehmer-ID und höchstens eine aktive Spielzuordnung. Kein Command vertraut einer vom Client übermittelten Teilnehmer-ID. Die folgenden Bezeichnungen sind logische Vertragsnamen; konkrete Event-Namen folgen den Plattformkonventionen und sind noch nicht abschließend festgelegt (MINRPS-O-003).
 
 | Command              | Payload                        | Wirkung bei Erfolg                                      |
 | -------------------- | ------------------------------ | ------------------------------------------------------- |
@@ -82,4 +82,4 @@ flowchart LR
 
 Keine Zuschauerliste, keine vollständigen internen Domain-Objekte, keine verborgenen gegnerischen Gesten, keine Ergebnis-Restzeit. Perspektivische Darstellung ist Aufgabe des Frontends. Jeder Snapshot ersetzt den vorherigen gültigen Zustand vollständig. Fehler-ACKs und Sync unterliegen denselben Geheimhaltungsregeln.
 
-Die Spielversion ist gemäß MINFACTORY-ADR-015 eine serverseitig vergebene, monoton steigende Ganzzahl (`version`). Auch bei Entfernen und Neuerzeugen des flüchtigen Matches oder einem Neustart darf eine alte Version nicht erneut gültig werden. Das konkrete Vergabeverfahren bleibt offen. Sie ist für REST-Übersicht und Socket-Snapshot desselben Spiels identisch. Jede erfolgreiche Änderung von Belegung, Teilnahme, Bestätigung, Begegnung oder Runde erhöht die Version genau einmal; lesende Anfragen und abgelehnte Aktionen verändern sie nicht. Die erwartete Version von DELETE, Seat, Release und Play wird unter derselben Spiel-ID-Sperre wie die fachliche Mutation geprüft; veraltete Versionen werden ohne Mutation abgelehnt. Join ist eine eigenständige Aufnahme ohne vorausgesetzten Snapshot und prüft Existenz und Teilnahme atomar. Disconnect und Timer sind serverseitige Ereignisse mit eigener Kontextprüfung. Ein Versionskonflikt erfordert Hinweis und ausdrückliches Neuladen; die ursprüngliche Mutation wird nicht automatisch wiederholt. Begegnungs-ID und Rundennummer bleiben zusätzlich zur Versionsprüfung erforderlich.
+Die Spielversion ist gemäß MINFACTORY-ADR-015 eine serverseitig vergebene, monoton steigende Ganzzahl (`version`). Auch bei Entfernen und Neuerzeugen des flüchtigen Matches oder einem Neustart darf eine alte Version nicht erneut gültig werden. Zum Vergabeverfahren siehe MINRPS-O-001. Sie ist für REST-Übersicht und Socket-Snapshot desselben Spiels identisch. Jede erfolgreiche Änderung von Belegung, Teilnahme, Bestätigung, Begegnung oder Runde erhöht die Version genau einmal; lesende Anfragen und abgelehnte Aktionen verändern sie nicht. Die erwartete Version von DELETE, Seat, Release und Play wird unter derselben Spiel-ID-Sperre wie die fachliche Mutation geprüft; veraltete Versionen werden ohne Mutation abgelehnt. Join ist eine eigenständige Aufnahme ohne vorausgesetzten Snapshot und prüft Existenz und Teilnahme atomar. Disconnect und Timer sind serverseitige Ereignisse mit eigener Kontextprüfung. Ein Versionskonflikt erfordert Hinweis und ausdrückliches Neuladen; die ursprüngliche Mutation wird nicht automatisch wiederholt. Begegnungs-ID und Rundennummer bleiben zusätzlich zur Versionsprüfung erforderlich.

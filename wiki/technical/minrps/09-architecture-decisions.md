@@ -19,7 +19,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für die Zielarchitektur; Implementierungsabweichungen stehen in Kapitel 11. Die Architekturabstimmung ist in [Issue #329](https://github.com/waylapwong/minfactory/issues/329) dokumentiert. Begründungen sind aus den dokumentierten fachlichen Anforderungen und Architekturverträgen abgeleitet.
+Die abgestimmten Entscheidungen gelten für die Zielarchitektur. Offene Festlegungen stehen in [Kapitel 11](11-risks-and-technical-debt.md). Begründungen ergeben sich aus der [minRPS-SRS](../../business/minrps/README.md) und den Architekturverträgen der Plattform.
 
 Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfactory/09-architecture-decisions.md); ersatzlos entfallene redundante ADR-Kennungen werden nicht erneut vergeben.
 
@@ -162,4 +162,3 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 **Begründung:** Die gemeinsamen Schutzmechanismen gelten auch für minRPS; Gesten sind während einer Runde vertraulich.
 
 **Konsequenzen:** Gemeinsame Schutzlücken dokumentieren; keine Gesten oder kompletten Payloads loggen
-

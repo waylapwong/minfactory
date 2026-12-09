@@ -4,4 +4,4 @@ Es gilt die [Verteilungssicht der Plattform](../minfactory/07-deployment-view.md
 
 Innerhalb der gemeinsamen Backend-Instanz hält minRPS flüchtige Matches, Socket-Kontexte, Rooms, lokale Sperren und Runden-Timer. Nur die Spielmetadaten liegen dauerhaft in MariaDB. Mehrere gleichzeitig aktive Backend-Prozesse würden die lokalen Zustände voneinander trennen; keine Redis-/Adapter- oder Load-Balancing-Lösung für verteilte Matches vorgesehen.
 
-Neustart bzw. Deployment beendet laufende Verbindungen und Begegnungen; die persistenten Spielmetadaten bleiben erhalten. Nach erfolgreicher Bereitstellung können Nutzer manuell neu beitreten. Keine Wiederherstellung von Plätzen oder Historie. Die tatsächliche Produktionskonfiguration ist separat zu verifizieren.
+Neustart bzw. Deployment beendet laufende Verbindungen und Begegnungen; die persistenten Spielmetadaten bleiben erhalten. Nach erfolgreicher Bereitstellung können Nutzer manuell neu beitreten. Keine Wiederherstellung von Plätzen oder Historie.

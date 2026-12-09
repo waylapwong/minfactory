@@ -14,7 +14,7 @@
 
 Für Authentication und Authorization gelten die [Plattformkonzepte](../minfactory/08-crosscutting-concepts.md).
 
-- Registrierter Principal wird aus verifiziertem Token und minFactory-Benutzer abgeleitet. Gäste erhalten einen serverseitig ausgestellten, kryptografisch zufälligen, langlebigen und widerrufbaren Identitätsnachweis, getrennt von Account und öffentlicher Teilnehmer-ID. Vorschlag: featurebezogenes opakes Token, nur Hash serverseitig speichern; sichere Browser-Persistenz und Übertragung über TLS. Konkrete Cookie-/Origin-Konfiguration ist vor Implementierung zu prüfen (Kapitel 11). Kein Vertrauen in übermittelte Player-ID oder Namen.
+- Registrierter Principal wird aus verifiziertem Token und minFactory-Benutzer abgeleitet. Gäste erhalten einen serverseitig ausgestellten, kryptografisch zufälligen, langlebigen und widerrufbaren Identitätsnachweis, getrennt von Account und öffentlicher Teilnehmer-ID. Vorschlag: featurebezogenes opakes Token, nur Hash serverseitig speichern; sichere Browser-Persistenz und Übertragung über TLS. Die konkrete Cookie-/Origin-Konfiguration ist noch offen; siehe [Kapitel 11](11-risks-and-technical-debt.md). Kein Vertrauen in übermittelte Player-ID oder Namen.
 - Autorisierung jedes Commands anhand Principal, aktueller Verbindungsgeneration, Partie, Rolle, Phase und fachlicher Berechtigung. Der öffentliche Link ist keine Authentifizierung. Nur Ersteller verwaltet laut SRS; Plattformadmin-Ausnahmen dürfen nicht stillschweigend aus bestehender Delete-Policy übernommen werden.
 - Gast- und Account-ID sind getrennte Namensräume. Exklusive Teilnahme wird über persistente eindeutige Principal-Zuordnung zu höchstens einer Live-Partie abgesichert; eine reine Verwaltungsanfrage belegt sie nicht. Bei Ausscheiden als Zuschauer bleibt die Teilnahme bis Verlassen bestehen. Gesperrte/terminale Teilnehmer können keine spielverändernden Aktionen ausführen.
 - Bei neuem Socket wird eine neue Session-Generation aktiviert, alte Session entzogen und private Zustellung auf aktuelle Verbindung beschränkt. Ein alter Socket darf weder Commands ausführen noch einen neuen Socket durch Disconnect-Ereignis entwerten.
@@ -22,9 +22,9 @@ Für Authentication und Authorization gelten die [Plattformkonzepte](../minfacto
 
 ## 8.2 Kommunikation und Fehler
 
-REST nutzt bestehende Controller, DTO-Validierung, Request-ID, Swagger-Operation-IDs und generierten Client. Vorgesehene Operationen: öffentliche Liste, eigene Liste, Create, Delete, read-only Summary. Status-/Zählwerte stammen aus dauerhafter autoritativer Quelle. REST-Delete und Socket-Kommandos verwenden dieselbe Konsistenzgrenze.
+REST folgt den Plattformkonventionen für Controller, DTO-Validierung, Request-ID, Swagger-Operation-IDs und Client-Generierung. Vorgesehene Operationen: öffentliche Liste, eigene Liste, Create, Delete, read-only Summary. Status-/Zählwerte stammen aus dauerhafter autoritativer Quelle. REST-Delete und Socket-Kommandos verwenden dieselbe Konsistenzgrenze.
 
-Socket.IO behält die vorhandene Command-/Event-Trennung. Konzeptioneller Command-Umschlag:
+Socket.IO verwendet die plattformweite Command-/Event-Trennung. Konzeptioneller Command-Umschlag:
 
 | Feld             | Zweck                                                   |
 | ---------------- | ------------------------------------------------------- |
@@ -82,7 +82,7 @@ Signals halten autoritative Projektionen und lokale UI-Eingaben getrennt. ViewMo
 
 ## 8.7 Teststrategie
 
-| Ebene                     | Geplante Prüfungen / bestehende Konvention                                                                                                                                                                                |
+| Ebene                     | Prüfungen im Architekturentwurf                                                                                                                                                                                |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Domain                    | Vitest-Unit-Tests für Root, Hand, Karten/Ranking, No-Limit-Regeln, Potberechnung, Platzierungen; feste Deckreihenfolge und kontrollierte Zeit, Grenzwerte der SRS                                                           |
 | Application               | Vitest mit vorhandenen Mock-Providern für Repositories, Policies, Uhr/Scheduler und Room-System; Commit/Rejection, Version, Deduplizierung, Handgrenzen, Projektion                                                  |
@@ -90,6 +90,6 @@ Signals halten autoritative Projektionen und lokale UI-Eingaben getrennt. ViewMo
 | Frontend                  | Vitest mit Angular TestBed, vorhandene zentrale Mocks; Subscription-Lifecycle, stale Snapshot, Reconnect, erlaubte Aktionen, Eingabeeinheit, responsive Views                                                                  |
 | Persistenz und Konkurrenz | Technische Prüfszenarien an realer DB für Locks/Unique Constraints, Crash zwischen Commit/Emit, Migration/Roundtrip; gezielte manuelle Systemprüfungen gemäß [Plattform-Teststrategie](../minfactory/10-quality-requirements.md) |
 
-Fachliche Fälle MINPOKER-V-001–MINPOKER-V-008, MINPOKER-V-028, MINPOKER-V-052 decken Identität/Zugang ab; MINPOKER-V-009–MINPOKER-V-024, MINPOKER-V-039, MINPOKER-V-047–MINPOKER-V-048, MINPOKER-V-053–MINPOKER-V-054 Pokerregeln; MINPOKER-V-025–MINPOKER-V-037, MINPOKER-V-040–MINPOKER-V-041, MINPOKER-V-049–MINPOKER-V-051, MINPOKER-V-056 Lebenszyklus/Timer; MINPOKER-V-042–MINPOKER-V-046, MINPOKER-V-055 Integrität und Neustart. Alle Fälle werden bei Implementierung auf zuständige Tests/Prüfungen abgebildet. Tests kontrollieren fachliche Ergebnisse statt bloßer Existenz, verwenden keine probabilistischen Shuffle-Assertions und setzen Mock-Zustände zurück.
+Fachliche Fälle MINPOKER-V-001–MINPOKER-V-008, MINPOKER-V-028, MINPOKER-V-052 decken Identität/Zugang ab; MINPOKER-V-009–MINPOKER-V-024, MINPOKER-V-039, MINPOKER-V-047–MINPOKER-V-048, MINPOKER-V-053–MINPOKER-V-054 Pokerregeln; MINPOKER-V-025–MINPOKER-V-037, MINPOKER-V-040–MINPOKER-V-041, MINPOKER-V-049–MINPOKER-V-051, MINPOKER-V-056 Lebenszyklus/Timer; MINPOKER-V-042–MINPOKER-V-046, MINPOKER-V-055 Integrität und Neustart. Die fachlichen Fälle sind den zuständigen Tests und manuellen Prüfungen zuzuordnen. Tests kontrollieren fachliche Ergebnisse statt bloßer Existenz, verwenden keine probabilistischen Shuffle-Assertions und setzen Mock-Zustände zurück.
 
-Bei Implementierung gelten die bestehenden Skripte und Prüfungen aus AGENTS.md. Softwaretests, Build und Laufzeitmessungen sind separat vom Architekturentwurf zu verifizieren.
+Für Tests und Prüfungen gilt die [Plattform-Teststrategie](../minfactory/08-crosscutting-concepts.md).

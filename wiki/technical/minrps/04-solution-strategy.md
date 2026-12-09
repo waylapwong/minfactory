@@ -2,7 +2,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/04-solution-strategy.md).
 
-minRPS bleibt innerhalb der bestehenden Clean Architecture und Feature-Isolation. Services koordinieren Anwendungsfälle; frameworkunabhängige Domain Objects kapseln Spielregeln und Zustandsübergänge; Controller und Gateways sind Transportadapter.
+minRPS folgt der Drei-Schichten-Architektur und Feature-Isolation der Plattform. Services koordinieren Anwendungsfälle; frameworkunabhängige Domain Objects kapseln Spielregeln und Zustandsübergänge; Controller und Gateways sind Transportadapter.
 
 ```mermaid
 flowchart TD
@@ -29,7 +29,7 @@ flowchart TD
 | Empfängerprojektion                | Geheimhaltung an einer zentralen Transportgrenze unabhängig vom auslösenden Ereignis                            |
 | Synchronisierte Mutation           | Kritische asynchrone Abläufe pro Spiel serialisieren; erwartete Spielversion und synchrone Domain-Mutationen atomar prüfen bzw. ausführen              |
 | Explizite Zustände und Identitäten | Alte Commands, Timer und Antworten können sicher verworfen werden                                               |
-| Einfacher Client-State             | Bestehende Root-Services, Signals und computed ViewModels statt zusätzlichem Store                              |
+| Einfacher Client-State             | Root-Services, Signals und computed ViewModels statt zusätzlichem Store                              |
 | Kontrollierte Fehlerbehandlung     | ACK, ausdrücklich ausgelöster Klärungs-Sync und manuelle Wiederholung statt impliziter Retries                                          |
 
 Die ausführlichen Verträge und Konsequenzen stehen in [Kapitel 3](03-system-scope-and-context.md), [Kapitel 5](05-building-block-view.md), [Kapitel 6](06-runtime-view.md) und [Kapitel 9](09-architecture-decisions.md).

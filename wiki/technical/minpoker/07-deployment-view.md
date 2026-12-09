@@ -12,4 +12,4 @@ Es gilt der gemeinsame Single-Instance-Betrieb. Der bestätigte Turnierstand ble
 
 Mehrere aktive Backend-Instanzen sind erst nach geklärter Socket.IO-Raumzustellung, exklusiver Session- und Timer-Verantwortung sowie gemeinsamem DB-Commit-Protokoll zulässig. Eine DB-Sperre allein ersetzt kein verteiltes Socket-Routing. Bei Deployment-Überlappung muss eine eindeutige Prozess-/Scheduler-Zuständigkeit gewährleistet oder minPoker bis zur Übergabe gesperrt werden. Siehe MINPOKER-ADR-005 und Risiken.
 
-Die tatsächliche Produktionskonfiguration ist separat zu verifizieren. Die Persistenz an Handgrenzen ist keine Ausnahme von MINFACTORY-ADR-016, da ausschließlich dauerhaft gespeicherte Daten geladen werden.
+Die Persistenz an Handgrenzen ist keine Ausnahme von MINFACTORY-ADR-016, da ausschließlich dauerhaft gespeicherte Daten geladen werden.
