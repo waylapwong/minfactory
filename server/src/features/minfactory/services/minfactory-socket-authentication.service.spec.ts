@@ -50,6 +50,20 @@ describe('MinFactorySocketAuthenticationService', () => {
     expect(socket.data.minFactoryAuthentication).toEqual({ idToken: 'refreshed-token' });
   });
 
+  it('should block an authentication update that changes the expected user identity', async () => {
+    const user = Object.assign(new MinFactoryUser(), { id: 'user-b', role: UserRole.User });
+    SOCKET_MOCK.data.playerId = 'user-a';
+    AUTHENTICATION_SERVICE_MOCK.verifyIdToken.mockResolvedValue({ uid: 'firebase-uid-b', email: 'b@example.com' });
+    MINFACTORY_USER_SERVICE_MOCK.findByFirebaseUid.mockResolvedValue(user);
+
+    await expect(service.updateContext(socket, 'user-b-token', UserRole.User, 'user-a')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+
+    expect(socket.data.playerId).toBe('user-a');
+    expect(socket.data.minFactoryAuthentication).toEqual({ blocked: true, idToken: null });
+  });
+
   it('should wait for a pending authentication update before authorizing a command', async () => {
     const user = Object.assign(new MinFactoryUser(), { id: 'user-id', role: UserRole.User });
     let resolveTokenValidation: ((value: { uid: string; email: string }) => void) | undefined;

@@ -8,7 +8,7 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { Server, Socket } from 'socket.io';
+import { Namespace as SocketIONamespace, Socket } from 'socket.io';
 import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { SkipSocketAuthentication } from '../../../core/socket/decorators/skip-socket-authentication.decorator.js';
@@ -49,7 +49,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
   private readonly logger: LoggerService = new LoggerService(MinPokerGateway.name);
 
   @WebSocketServer()
-  public server!: Server;
+  public server!: SocketIONamespace;
 
   constructor(
     private readonly socketAuthenticationService: MinFactorySocketAuthenticationService,
@@ -64,7 +64,13 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     @MessageBody() command: SocketAuthenticationUpdateCommand,
   ): Promise<SocketAck> {
     this.assertValidAuthenticationUpdate(command);
-    await this.socketAuthenticationService.updateContext(clientSocket, command.idToken, UserRole.User);
+    const playerId: string | null = this.playerIdRepository.findOne(clientSocket.id);
+    if (!playerId) {
+      clientSocket.disconnect(true);
+      throw new ForbiddenException('Socket is not bound to a player');
+    }
+
+    await this.socketAuthenticationService.updateContext(clientSocket, command.idToken, UserRole.User, playerId);
     return { success: true };
   }
 
@@ -201,7 +207,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
   ): Promise<void> {
     const socketId: string | null = this.playerIdRepository.findByPlayerId(playerId);
     if (socketId) {
-      const clientSocket: Socket | undefined = this.server.of(Namespace.MinPoker).sockets.get(socketId);
+      const clientSocket: Socket | undefined = this.server.sockets.get(socketId);
       if (!clientSocket || (await this.isSocketAuthorized(clientSocket))) {
         this.server.to(socketId).emit(MinPokerEvent.HandDealt, event);
       }
@@ -216,7 +222,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
   }
 
   private async validateAudience(roomName: string | null): Promise<void> {
-    const sockets: Iterable<Socket> = this.server.of(Namespace.MinPoker).sockets.values();
+    const sockets: Iterable<Socket> = this.server.sockets.values();
     for (const clientSocket of sockets) {
       if (roomName && !clientSocket.rooms.has(roomName)) {
         continue;

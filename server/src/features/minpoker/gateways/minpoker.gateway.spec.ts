@@ -1,7 +1,7 @@
 import type { Mocked } from 'vitest';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Server, Socket } from 'socket.io';
+import { Namespace as SocketIONamespace, Socket } from 'socket.io';
 import { MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-socket-authentication.service.mock.js';
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
 import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
@@ -29,7 +29,7 @@ describe('MinpokerGateway', () => {
   const connectedUser = Object.assign(new MinFactoryUser(), { id: 'user-1', role: UserRole.User });
   let gateway: MinPokerGateway;
   let mockSocket: Mocked<Socket>;
-  let mockServer: Mocked<Server>;
+  let mockServer: Mocked<SocketIONamespace>;
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -116,6 +116,7 @@ describe('MinpokerGateway', () => {
         idToken: 'refreshed-token',
       };
       mockSocket.data.playerId = 'user-1';
+      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('user-1');
 
       await expect(gateway.handleAuthenticationUpdate(mockSocket, command)).resolves.toEqual({ success: true });
 
@@ -123,8 +124,22 @@ describe('MinpokerGateway', () => {
         mockSocket,
         'refreshed-token',
         UserRole.User,
+        'user-1',
       );
       expect(mockSocket.data.playerId).toBe('user-1');
+    });
+
+    it('should disconnect when the socket has no existing player identity', async () => {
+      const command: SocketAuthenticationUpdateCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        idToken: 'refreshed-token',
+      };
+      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue(null);
+
+      await expect(gateway.handleAuthenticationUpdate(mockSocket, command)).rejects.toBeInstanceOf(ForbiddenException);
+
+      expect(mockSocket.disconnect).toHaveBeenCalledWith(true);
+      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.updateContext).not.toHaveBeenCalled();
     });
   });
 
@@ -232,13 +247,52 @@ describe('MinpokerGateway', () => {
         hands,
       });
       MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findByPlayerId.mockReturnValueOnce('socket-1').mockReturnValueOnce('socket-2');
+      const playerSocketOne = { disconnect: vi.fn(), emit: vi.fn(), id: 'socket-1', rooms: new Set(['socket-1']) };
+      const playerSocketTwo = { disconnect: vi.fn(), emit: vi.fn(), id: 'socket-2', rooms: new Set(['socket-2']) };
+      MINPOKER_SOCKET_COLLECTION.set('socket-1', playerSocketOne);
+      MINPOKER_SOCKET_COLLECTION.set('socket-2', playerSocketTwo);
 
       await gateway.handleSeatCommand(mockSocket, command);
 
       expect(mockServer.to).toHaveBeenCalledWith('socket-1');
       expect(mockServer.to).toHaveBeenCalledWith('socket-2');
+      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket).toHaveBeenCalledWith(
+        playerSocketOne,
+        UserRole.User,
+      );
+      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket).toHaveBeenCalledWith(
+        playerSocketTwo,
+        UserRole.User,
+      );
       expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.HandDealt, { hand: ['Ah', 'Ks'] });
       expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.HandDealt, { hand: ['2d', '9c'] });
+    });
+
+    it('should not send a private hand to a socket whose access was revoked', async () => {
+      const command: MinPokerSeatCommand = {
+        avatar: 'woman-1.svg',
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'user-1',
+        playerName: 'Alice',
+        seat: 0,
+      };
+      const privateSocket = { disconnect: vi.fn(), emit: vi.fn(), id: 'socket-1', rooms: new Set(['socket-1']) };
+      const hands: Map<string, { hand: string[] }> = new Map([['player-1', { hand: ['Ah', 'Ks'] }]]);
+      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({
+        updatedEvent: { matchId: 'match-1' },
+        hands,
+      });
+      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findByPlayerId.mockReturnValue('socket-1');
+      MINPOKER_SOCKET_COLLECTION.set('socket-1', privateSocket);
+      MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket
+        .mockResolvedValueOnce(connectedUser)
+        .mockRejectedValueOnce(new ForbiddenException());
+
+      await gateway.handleSeatCommand(mockSocket, command);
+
+      expect(privateSocket.disconnect).toHaveBeenCalledWith(true);
+      expect(MINPOKER_SERVER_TO_EMIT_MOCK).not.toHaveBeenCalledWith(MinPokerEvent.HandDealt, expect.anything());
     });
 
     it('should not send HandDealt events when no round starts', async () => {

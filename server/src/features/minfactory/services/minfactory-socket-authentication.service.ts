@@ -39,12 +39,16 @@ export class MinFactorySocketAuthenticationService {
     socket: Socket,
     idToken: string | null,
     requiredRole: UserRole,
+    expectedUserId?: string,
   ): Promise<MinFactoryUser | null> {
     const previousUpdate: Promise<MinFactoryUser | null> =
       this.pendingContextUpdates.get(socket) ?? Promise.resolve(null);
     const update: Promise<MinFactoryUser | null> = previousUpdate.then(async () => {
       const user: MinFactoryUser | null = await this.resolveUser(idToken);
       this.assertAccess(user, requiredRole);
+      if (expectedUserId !== undefined && user?.id !== expectedUserId) {
+        throw new ForbiddenException('Socket identity cannot be changed');
+      }
       socket.data.minFactoryAuthentication = { idToken } satisfies MinFactorySocketAuthenticationContext;
       return user;
     });
