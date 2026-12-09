@@ -57,11 +57,11 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Spielnamen müssen auch bei konkurrierender Erstellung eindeutig bleiben.
 
-**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen nach gemeinsamer fachlicher Unicode- und Vergleichssemantik validieren und Eindeutigkeit gegenüber sämtlichen Bestandsnamen atomar durchsetzen. Unique-Constraint auf VARCHAR(64) utf8mb4; geeignete Kollation und konfliktfreie Bestandsdaten sind Migrationsvoraussetzungen. Bei Konflikt Migration abbrechen und Entscheidung erneut abstimmen, siehe Kapitel 8/11.
+**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen nach den gemeinsamen Regeln für Eingabe und Anwendungsvergleiche validieren; persistente Eindeutigkeit gegenüber sämtlichen Bestandsnamen atomar durch einen Unique-Constraint auf VARCHAR(64) durchsetzen. Charset und Kollation werden nicht explizit angegeben; die Spalte verwendet den Tabellen-/Datenbankstandard. Die Migration prüft vorab, dass die Spalte diesem Standard folgt und Bestandsdaten darunter konfliktfrei sind. Bei Abweichung oder Konflikten ohne Datenänderung abbrechen, siehe Kapitel 8/11.
 
 **Begründung:** Die fachliche Namenseindeutigkeit muss auch bei konkurrierender Erstellung gelten.
 
-**Konsequenzen:** Eindeutigkeit atomar in DB; produktive Kollation und Daten sind ungeprüfte Voraussetzungen.
+**Konsequenzen:** Eindeutigkeit atomar gemäß dem Vergleichsstandard der Datenbank; dieser kann von den gemeinsamen Anwendungs-Vergleichsregeln abweichen. Datenbankstandard und Bestandsdaten sind vor der Migration zu prüfen.
 
 ## 9.5 MINRPS-ADR-005 – Kommunikation
 

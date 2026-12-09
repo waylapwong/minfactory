@@ -88,15 +88,15 @@
 
 ### 3.4.2 Erstellung und Spielname
 
-- **MINRPS-REQ-030:** Der Nutzer erstellt ein Spiel manuell mit einem Namen von 2 bis 64 UTF-16-Codeeinheiten gemäß MINFACTORY-REQ-092. Der Name muss gegenüber sämtlichen existierenden Spielen eindeutig sein.
-- **MINRPS-REQ-091:** Bestehende Spielnamen bleiben auch bei Abweichung von neuen Namensregeln unverändert. Die neuen Validierungsregeln gelten ausschließlich bei Neuerstellung; bestehende Namen werden beim Eindeutigkeitsvergleich berücksichtigt.
-- **MINRPS-REQ-032:** Bei gleichzeitig beantragten gleichnamigen Spielen darf höchstens eine Erstellung erfolgreich sein. Ungültige oder bereits vergebene Namen führen zu einem verständlichen Hinweis.
+- **MINRPS-REQ-030:** Der Nutzer erstellt ein Spiel manuell mit einem Namen von 2 bis 64 UTF-16-Codeeinheiten gemäß MINFACTORY-REQ-092. Der Name muss gegenüber sämtlichen existierenden Spielen gemäß dem Datenbank-/Tabellenstandard eindeutig sein. Die Gleichwertigkeit von Groß-/Kleinschreibung, Akzenten und Unicode-Normalformen bei der persistenten Eindeutigkeit ergibt sich aus diesem Standard, nicht aus den gemeinsamen Anwendungs-Vergleichsregeln.
+- **MINRPS-REQ-091:** Bestehende Spielnamen bleiben auch bei Abweichung von neuen Namensregeln unverändert. Die neuen Validierungsregeln gelten ausschließlich bei Neuerstellung; bestehende Namen werden bei der Eindeutigkeitsprüfung gemäß demselben Datenbank-/Tabellenstandard berücksichtigt.
+- **MINRPS-REQ-032:** Bei gleichzeitig beantragten Spielen, deren Namen nach dem Datenbank-/Tabellenstandard gleichwertig sind, darf höchstens eine Erstellung erfolgreich sein. Ungültige oder bereits vergebene Namen führen zu einem verständlichen Hinweis.
 - **MINRPS-REQ-034:** Bei fehlgeschlagener Erstellung bleibt der eingegebene Name erhalten. Nach erfolgreicher Erstellung betritt der Ersteller das Spiel automatisch als Zuschauer. Er erhält keinen reservierten Platz und keine Sonderrechte. Scheitert der anschließende Beitritt technisch, bleibt das erstellte Spiel bestehen und es gilt die Fehlerregel zum Spielbeitritt.
 - **MINRPS-REQ-035:** Der Spielname ist nach Erstellung unveränderlich.
 
 ### 3.4.3 Teilen und Identität
 
-- **MINRPS-REQ-036:** Jedes Spiel besitzt einen eigenen, nicht wiederverwendbaren Spiellink. Eine Teilen-Funktion ermöglicht dessen Kopieren und Weitergeben mit Rückmeldung über erfolgreiches Kopieren. Der Link führt direkt in das Spiel als Zuschauer und vermittelt keine zusätzlichen Berechtigungen. Nach Löschung bleibt der bisherige Link dauerhaft ungültig, auch bei erneuter Namensvergabe. Der Name ist erst wieder verfügbar, wenn kein bestehendes Spiel einen nach MINFACTORY-REQ-092 gleichwertigen Namen besitzt.
+- **MINRPS-REQ-036:** Jedes Spiel besitzt einen eigenen, nicht wiederverwendbaren Spiellink. Eine Teilen-Funktion ermöglicht dessen Kopieren und Weitergeben mit Rückmeldung über erfolgreiches Kopieren. Der Link führt direkt in das Spiel als Zuschauer und vermittelt keine zusätzlichen Berechtigungen. Nach Löschung bleibt der bisherige Link dauerhaft ungültig, auch bei erneuter Namensvergabe. Der Name ist erst wieder verfügbar, wenn kein bestehendes Spiel einen nach dem Datenbank-/Tabellenstandard gleichwertigen Namen besitzt.
 
 ### 3.4.4 Manuelle Löschung
 
@@ -120,7 +120,7 @@
 
 ### 3.5.2 Suche und Filter
 
-- **MINRPS-REQ-048:** Die Namenssuche unterstützt Teilübereinstimmungen gemäß MINFACTORY-REQ-092. Es kann höchstens einer der folgenden Filter aktiv sein:
+- **MINRPS-REQ-048:** Die Namenssuche unterstützt Teilübereinstimmungen gemäß MINFACTORY-REQ-092. Ihre Vergleichssemantik bestimmt nicht die persistente Eindeutigkeit gemäß MINRPS-REQ-030. Es kann höchstens einer der folgenden Filter aktiv sein:
 
 - **MINRPS-REQ-049:** Die Filterbedingungen müssen der folgenden Tabelle entsprechen.
 
