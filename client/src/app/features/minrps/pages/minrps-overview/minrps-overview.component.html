@@ -47,7 +47,23 @@
 
   <!-- NEW GAME DIALOG -->
   <min-dialog title="Neues Spiel" [isOpen]="isNewGameDialogOpen()" (closed)="isNewGameDialogOpen.set(false)">
-    <min-input label="Spielname" [formControlInput]="newGameName" id="game-name-input"></min-input>
+    <min-input
+      label="Spielname"
+      [formControlInput]="newGameName"
+      [maxLength]="null"
+      id="game-name-input"
+      (valueChanged)="clearNameConflict()"
+    ></min-input>
+    @if (newGameName.invalid && (newGameName.touched || newGameName.dirty)) {
+      <p class="mt-2 text-sm text-red-600" aria-live="assertive">
+        Der Name muss nach Randbereinigung 2–64 UTF-16-Codeeinheiten lang sein und gültige Unicode-Zeichen enthalten.
+      </p>
+    }
+    @if (isNameConflict()) {
+      <p class="mt-2 text-sm text-red-600" aria-live="assertive">
+        Ein Spiel mit diesem Namen existiert bereits. Bitte wähle einen anderen Namen.
+      </p>
+    }
     <div class="mt-4 flex flex-row justify-end">
       <min-button [color]="Color.Blue" [isDisabled]="newGameFormGroup.invalid" (clicked)="createGame()">
         Spiel erstellen

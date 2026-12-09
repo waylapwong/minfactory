@@ -10,6 +10,8 @@ import { MINRPS_MATCH_REPOSITORY_MOCK } from '../mocks/minrps-match.repository.m
 import { MinRpsGameService } from './minrps-game.service.js';
 import { MinRpsGameNotFoundException } from '../errors/exceptions/minrps-game-not-found.exceptions.js';
 import { MinRpsGameSaveFailedException } from '../errors/exceptions/minrps-game-save-failed.exceptions.js';
+import { MinRpsNameConflictException } from '../errors/exceptions/minrps-name-conflict.exceptions.js';
+import { QueryFailedError } from 'typeorm';
 
 describe('MinRpsGameService', () => {
   let service: MinRpsGameService;
@@ -67,13 +69,43 @@ describe('MinRpsGameService', () => {
       const createDto = new MinRpsCreateGameDto();
       createDto.name = 'Test Game';
 
-      MINRPS_GAME_REPOSITORY_MOCK.save.mockResolvedValue(null);
+      MINRPS_GAME_REPOSITORY_MOCK.save.mockRejectedValue(new Error('db error'));
 
       await expect(service.createGame(createDto, 'test-request-id')).rejects.toThrow(MinRpsGameSaveFailedException);
       expect(MINRPS_GAME_REPOSITORY_MOCK.save).toHaveBeenCalledWith(
         expect.objectContaining({ name: 'Test Game' }),
         'test-request-id',
       );
+    });
+
+    it('should translate a duplicate minRPS name constraint into a name conflict', async () => {
+      const createDto = new MinRpsCreateGameDto();
+      createDto.name = 'Test Game';
+
+      const duplicateError = new QueryFailedError('INSERT INTO minrps_games', [], {
+        code: 'ER_DUP_ENTRY',
+        errno: 1062,
+        sqlMessage: "Duplicate entry 'Test Game' for key 'uq_minrps_games_name'",
+      });
+      MINRPS_GAME_REPOSITORY_MOCK.save.mockRejectedValue(duplicateError);
+
+      await expect(service.createGame(createDto, 'test-request-id')).rejects.toBeInstanceOf(
+        MinRpsNameConflictException,
+      );
+    });
+
+    it('should not translate a duplicate primary key into a name conflict', async () => {
+      const createDto = new MinRpsCreateGameDto();
+      createDto.name = 'Test Game';
+
+      const duplicateError = new QueryFailedError('INSERT INTO minrps_games', [], {
+        code: 'ER_DUP_ENTRY',
+        errno: 1062,
+        sqlMessage: "Duplicate entry 'test-id' for key 'PRIMARY'",
+      });
+      MINRPS_GAME_REPOSITORY_MOCK.save.mockRejectedValue(duplicateError);
+
+      await expect(service.createGame(createDto, 'test-request-id')).rejects.toThrow(MinRpsGameSaveFailedException);
     });
   });
 

@@ -6,6 +6,7 @@ import { API_201 } from '../../../shared/decorators/api-201.decorator.js';
 import { API_204 } from '../../../shared/decorators/api-204.decorator.js';
 import { API_400 } from '../../../shared/decorators/api-400.decorator.js';
 import { API_404 } from '../../../shared/decorators/api-404.decorator.js';
+import { API_409 } from '../../../shared/decorators/api-409.decorator.js';
 import { API_500 } from '../../../shared/decorators/api-500.decorator.js';
 import { API_PARAM_ID } from '../../../shared/decorators/api-param-id.decorator.js';
 import { API_HEADER_REQUEST_ID } from '../../../shared/decorators/api-request-id.decorator.js';
@@ -78,6 +79,7 @@ export class MinRpsGameController {
   @API_HEADER_REQUEST_ID()
   @API_201({ type: MinRpsGameDto })
   @API_400()
+  @API_409({ description: 'Game name is already in use', type: MinRpsErrorDto })
   @API_500()
   public async create(
     @Body() dto: MinRpsCreateGameDto,

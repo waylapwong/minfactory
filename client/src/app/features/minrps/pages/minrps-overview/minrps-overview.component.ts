@@ -1,6 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, Signal, WritableSignal, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
@@ -11,6 +19,12 @@ import { InputComponent } from '../../../../shared/components/input/input.compon
 import { Color } from '../../../../shared/enums/color.enum';
 import { MinRpsOverviewViewModel } from '../../models/viewmodels/minrps-overview.viewmodel';
 import { MinRpsGameService } from '../../services/minrps-game.service';
+import { isValidName, trimName } from '../../../../shared/utils/name-utils';
+
+const minRpsNameValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const value: unknown = control.value;
+  return typeof value === 'string' && isValidName(value, 2, 64) ? null : { invalidName: true };
+};
 
 @Component({
   selector: 'min-minrps-overview',
@@ -33,7 +47,8 @@ export class MinRpsOverviewComponent implements OnInit {
   public games: Signal<MinRpsOverviewViewModel[]> = inject(MinRpsGameService).games;
   public isDeleteDialogOpen: WritableSignal<boolean> = signal(false);
   public isNewGameDialogOpen: WritableSignal<boolean> = signal(false);
-  public newGameFormGroup: FormGroup = this.createFormGroup();
+  public isNameConflict: WritableSignal<boolean> = signal(false);
+  public newGameFormGroup: FormGroup<{ name: FormControl<string> }> = this.createFormGroup();
 
   private gameIdToDelete: string | null = null;
 
@@ -42,8 +57,8 @@ export class MinRpsOverviewComponent implements OnInit {
     private readonly gameService: MinRpsGameService,
   ) {}
 
-  public get newGameName(): FormControl {
-    return this.newGameFormGroup.get('name') as FormControl;
+  public get newGameName(): FormControl<string> {
+    return this.newGameFormGroup.controls.name;
   }
 
   public ngOnInit(): void {
@@ -65,8 +80,13 @@ export class MinRpsOverviewComponent implements OnInit {
 
   public async createGame(): Promise<void> {
     if (this.newGameFormGroup.valid) {
-      await this.gameService.createGame(this.newGameName.value);
-      this.isNewGameDialogOpen.set(false);
+      this.isNameConflict.set(false);
+      const created: boolean = await this.gameService.createGame(trimName(this.newGameName.value));
+      if (created) {
+        this.isNewGameDialogOpen.set(false);
+      } else {
+        this.isNameConflict.set(true);
+      }
     }
   }
 
@@ -82,12 +102,17 @@ export class MinRpsOverviewComponent implements OnInit {
 
   public openNewGameDialog(): void {
     this.newGameFormGroup = this.createFormGroup();
+    this.isNameConflict.set(false);
     this.isNewGameDialogOpen.set(true);
   }
 
-  private createFormGroup(): FormGroup {
+  public clearNameConflict(): void {
+    this.isNameConflict.set(false);
+  }
+
+  private createFormGroup(): FormGroup<{ name: FormControl<string> }> {
     return new FormGroup({
-      name: new FormControl('', [Validators.maxLength(16), Validators.minLength(2), Validators.required]),
+      name: new FormControl('', { nonNullable: true, validators: [Validators.required, minRpsNameValidator] }),
     });
   }
 }

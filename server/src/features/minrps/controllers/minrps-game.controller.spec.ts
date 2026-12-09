@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { validateSync } from 'class-validator';
 import { MINRPS_GAME_SERVICE_MOCK } from '../mocks/minrps-game.service.mock.js';
 import { MinRpsCreateGameDto } from '../models/dtos/minrps-create-game.dto.js';
 import { MinRpsGameDto } from '../models/dtos/minrps-game.dto.js';
@@ -31,6 +32,16 @@ describe('MinRpsGameController', () => {
   });
 
   describe('create()', () => {
+    it('should validate the create name with the shared Unicode rules', () => {
+      const createDto = new MinRpsCreateGameDto();
+      createDto.name = ` ${'😀'.repeat(32)} `;
+
+      expect(validateSync(createDto)).toEqual([]);
+
+      createDto.name = '\t😀';
+      expect(validateSync(createDto)).not.toEqual([]);
+    });
+
     it('should create a game', async () => {
       const createDto = new MinRpsCreateGameDto();
       createDto.name = 'Test Game';

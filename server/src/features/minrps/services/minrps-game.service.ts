@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { MinRpsGameSaveFailedException } from '../errors/exceptions/minrps-game-save-failed.exceptions.js';
 import { MinRpsGameNotFoundException } from '../errors/exceptions/minrps-game-not-found.exceptions.js';
+import { MinRpsNameConflictException } from '../errors/exceptions/minrps-name-conflict.exceptions.js';
 import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper.js';
 import { MinRpsDtoMapper } from '../mapper/minrps-dto.mapper.js';
 import { MinRpsEntityMapper } from '../mapper/minrps-entity.mapper.js';
@@ -29,8 +31,14 @@ export class MinRpsGameService {
     // Map to Entity
     const entity: MinRpsGameEntity = MinRpsDomainMapper.toEntity(domain);
     // Save to DB
-    const savedEntity: MinRpsGameEntity | null = await this.gameRepository.save(entity, requestId);
-    if (!savedEntity) {
+    let savedEntity: MinRpsGameEntity;
+    try {
+      savedEntity = await this.gameRepository.save(entity, requestId);
+    } catch (error: unknown) {
+      if (this.isNameUniqueConstraintViolation(error)) {
+        throw new MinRpsNameConflictException(requestId);
+      }
+
       throw new MinRpsGameSaveFailedException(entity.id, requestId);
     }
     // Map saved Entity to Domain
@@ -104,5 +112,26 @@ export class MinRpsGameService {
     domain.player2 = match.player2;
 
     return domain;
+  }
+
+  private isNameUniqueConstraintViolation(error: unknown): boolean {
+    if (!(error instanceof QueryFailedError)) {
+      return false;
+    }
+
+    const driverError: unknown = error.driverError;
+    if (typeof driverError !== 'object' || driverError === null) {
+      return false;
+    }
+
+    const isDuplicateEntry =
+      ('code' in driverError && driverError.code === 'ER_DUP_ENTRY') ||
+      ('errno' in driverError && driverError.errno === 1062);
+    const message =
+      ('sqlMessage' in driverError && typeof driverError.sqlMessage === 'string' && driverError.sqlMessage) ||
+      ('message' in driverError && typeof driverError.message === 'string' && driverError.message) ||
+      '';
+
+    return isDuplicateEntry && message.toLowerCase().includes('uq_minrps_games_name');
   }
 }

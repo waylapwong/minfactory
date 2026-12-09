@@ -21,12 +21,22 @@ export class MinRpsGameService {
 
   constructor(private readonly gameRepository: MinRpsGameRepository) {}
 
-  public async createGame(name: string): Promise<void> {
-    const dto: MinRpsGameDto = await this.gameRepository.create(name);
+  public async createGame(name: string): Promise<boolean> {
+    let dto: MinRpsGameDto;
+    try {
+      dto = await this.gameRepository.create(name);
+    } catch (error: unknown) {
+      if (this.isMinRpsNameConflict(error)) {
+        return false;
+      }
+      throw error;
+    }
+
     const domain: MinRpsGame = MinRpsDtoMapper.gameDtoToDomain(dto);
     this.cachedGames.update((games: MinRpsGame[]) =>
       [...games, domain].sort((a: MinRpsGame, b: MinRpsGame) => b.createdAt.getTime() - a.createdAt.getTime()),
     );
+    return true;
   }
 
   public async deleteGame(id: string): Promise<void> {
@@ -82,6 +92,17 @@ export class MinRpsGameService {
       error !== null &&
       'statusCode' in error &&
       typeof (error as MinRpsErrorDto).statusCode === 'number'
+    );
+  }
+
+  private isMinRpsNameConflict(error: unknown): boolean {
+    if (!(error instanceof HttpErrorResponse) || error.status !== HttpStatusCode.Conflict) {
+      return false;
+    }
+
+    const body: unknown = error.error;
+    return (
+      typeof body === 'object' && body !== null && 'errorCode' in body && body.errorCode === 'MINRPS_NAME_CONFLICT'
     );
   }
 }

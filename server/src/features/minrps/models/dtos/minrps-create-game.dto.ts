@@ -1,12 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsString, Validate } from 'class-validator';
+import { MinRpsNameValidator } from './minrps-name.validator.js';
 
 export class MinRpsCreateGameDto {
-  @ApiProperty({ example: 'Lorem ipsum', required: true })
+  @ApiProperty({ example: 'Lorem ipsum', maxLength: 64, minLength: 2, required: true })
   @IsString()
-  @MaxLength(16)
-  @MinLength(2)
-  @Transform(({ value }) => value.trim())
+  @Validate(MinRpsNameValidator)
   public name!: string;
 }
