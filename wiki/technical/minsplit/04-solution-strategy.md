@@ -12,7 +12,7 @@
 
 ## 4.1 Architektur, Zustandslogik und Konsistenz
 
-> Soll-Konzept v1.0.0 · [Übersicht](README.md) · [Fachlicher Lebenszyklus](../../business/minsplit/03-specific-requirements.md)
+> Technisches Soll-Konzept v1.0.0. [Übersicht](README.md). [Fachlicher Lebenszyklus](../../business/minsplit/03-specific-requirements.md)
 
 ### 4.1.1 Einordnung
 
@@ -20,27 +20,11 @@ Es gelten die [Lösungsstrategie](../minfactory/04-solution-strategy.md), [Baust
 
 ### 4.1.2 Gruppenphasen
 
-| Von      | Nach     | Voraussetzungen und Wirkung                                                                                                                                                                                                   |
-| -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ACTIVE   | SETTLING | Nur Ersteller mit aktueller Gruppenversion; Warnung und Bestätigung im UI. Berechnet `T,r,V,q`, fixiert Ausgleichsplan und Rest-Cent-Anteile einmalig. Weitere Ausgaben-/Bestandsänderungen verboten, Umbenennen erlaubt. |
-| SETTLING | CLOSED   | Nur Ersteller mit aktueller Version; Warnung, zusätzlich bei offenen Zahlungen. Plan und offener Zahlungsstatus werden eingefroren, auch wenn Zahlungen offen bleiben.                                                    |
-| CLOSED   | –        | Keine fachlichen Mutationen oder Rückkehr; Linkrotation und Löschung sind separate administrative Verwaltungsaktionen.                                                                                                        |
-
-In ACTIVE dürfen Linkinhaber Ausgaben erfassen/stornieren und Ersteller Teilnehmer pflegen; keine Abrechnungszahlungen. In SETTLING dürfen Linkinhaber genau vorgeschlagene Zahlungen bestätigen/stornieren, Ersteller zusätzlich umbenennen. Alle Zustände sind lesbar.
+Die Phasenübergänge und ihre Voraussetzungen stehen in der Laufzeitsicht: [Berechtigungen und Phasenübergänge](06-runtime-view.md#66-berechtigungen-und-phasenübergänge).
 
 ### 4.1.3 Globale Version und atomare Transaktionen
 
-`group.version` beginnt nach Create bei 1. Jeder erfolgreiche tatsächlich zustandsändernde Request verlangt `expectedVersion` und erhöht die Version exakt einmal. Dazu gehören Statuswechsel, Hinzufügen/Umbenennen/Entfernen, einzelne Ausgabenaktionen, Zahlungsbestätigung/-storno, Linkrotation und Löschung (bei Löschung keine fortbestehende Ressource/Version). Reine GETs und lokale Personenauswahl sind keine Mutationen. Fehlgeschlagene oder wegen fachlicher Konflikte abgelehnte Requests ändern nichts.
-
-Einzelner transaktionaler Ablauf für alle Gruppenmutationen:
-
-1. Anonymen Token bzw. authentifizierten Nutzer identifizieren; für Ersteller Owner-Berechtigung, für öffentliche Änderungen eine aktive handelnde Teilnehmer-ID prüfen.
-2. Innerhalb einer MariaDB/TypeORM-Transaktion die Gruppenzeile über `SELECT ... FOR UPDATE` sperren und Token/Eigentümerschaft erneut prüfen (besonders relevant bei Linkrotation).
-3. Zuerst `expectedVersion` mit gespeicherter Version vergleichen, dann Status-, Ressourcen- und Geschäftsregeln; bei Konflikt Transaktion abbrechen.
-4. Gesamte Änderung, zugehörige Einzel-Chronikereignisse und genau eine Versionsinkrementierung schreiben. Erst danach committen; erfolgreiche Response liefert neue Version.
-5. Parallele Anfragen treffen nach dem Sperren auf die inzwischen aktualisierte Version und werden mit `409 VERSION_CONFLICT` abgelehnt, nicht stillschweigend wiederholt. Gesperrte/gelöschte Tokens ergeben neutralen 404.
-
-Teilnehmerentfernung: Gruppe sperren; Mindestzahl und Ersatzvalidität prüfen; alle gültigen Ausgaben des Entfernten stabil sortiert laden; jedes Original stornieren und mit neuem `bookingSequence` für den Ersatz neu erfassen; jeweils gesonderte Chronik-Ereignisse erzeugen; Teilnehmer inaktiv setzen; Gruppen-Version nur einmal erhöhen. Bei irgendeinem Fehler vollständiger Rollback, niemals Teilübertragung. Die historischen Buchungen bleiben in der Chronik; die Verteilung wird über die nun aktiven Teilnehmer neu abgeleitet. Private Auslagen zwischen dem Entfernten und Ersatz werden nicht modelliert.
+Der gemeinsame Transaktionsablauf steht in den querschnittlichen Konzepten: [Transaktionen und Konsistenz](08-crosscutting-concepts.md#83-transaktionen-und-konsistenz).
 
 ### 4.1.4 Rechnerische Domäne
 
@@ -57,10 +41,10 @@ Final bei `ACTIVE → SETTLING`:
 
 ### 4.1.5 Chronik
 
-Jede erfolgreiche fachliche Änderung erzeugt ein oder mehrere append-only Ereignisse: Gruppe erstellt, Teilnehmer angelegt/umbenannt/entfernt, Ausgabe erfasst/storniert, die individuellen Umbuchungen, Statuswechsel, Zahlung bestätigt/storniert, Link erneuert. Für die Teilnehmerentfernung entstehen mehrere Ereignisse innerhalb derselben Transaktion mit gemeinsamer `operationId`, eindeutig geordnet durch `eventSequence`. Keine nachträglichen Änderungen historischer Ereignisse; Namensfelder werden beim Lesen über stabile Teilnehmer-IDs dynamisch aufgelöst. Beim Rename speichert das Ereignis selbst die alten und neuen Namen als historischen Sachverhalt. Alle Einträge neueste zuerst; Gruppenlöschung löscht auch Chronik. Änderungen der lokal gewählten Person und bloße Lesezugriffe werden nicht protokolliert.
+Die technische Ereignisführung steht in den querschnittlichen Konzepten: [Chronik](08-crosscutting-concepts.md#84-chronik).
 
 ### 4.1.6 Nebenläufigkeit und Betrieb
 
-Keine WebSockets, kein Background-Recompute. Eigene Aktionen aktualisieren Client-State aus Serverantwort oder Refresh; fremde erst bei Neuladen. Fehler und Netzwerkunterbrechungen dürfen weder als Erfolg gelten noch automatisch doppelt schreiben. Vor manuellem Reload mit ungespeicherten Formulardaten Bestätigung verlangen.
+Keine WebSockets, kein Neuberechnung im Hintergrund. Eigene Aktionen aktualisieren Client-Zustand aus Serverantwort oder Refresh; fremde erst bei Neuladen. Fehler und Netzwerkunterbrechungen dürfen weder als Erfolg gelten noch automatisch doppelt schreiben. Vor manuellem Reload mit ungespeicherten Formulardaten Bestätigung verlangen.
 
 Die architekturrelevanten Gruppenabläufe sind in der [Laufzeitsicht](06-runtime-view.md) visualisiert.

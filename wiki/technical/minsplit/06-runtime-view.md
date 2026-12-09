@@ -7,6 +7,7 @@
 - [6.3 Abrechnung beginnen und Zahlungsplan fixieren](#63-abrechnung-beginnen-und-zahlungsplan-fixieren)
 - [6.4 Zahlung bestätigen oder stornieren](#64-zahlung-bestätigen-oder-stornieren)
 - [6.5 Gruppe schließen](#65-gruppe-schließen)
+- [6.6 Berechtigungen und Phasenübergänge](#66-berechtigungen-und-phasenübergänge)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/06-runtime-view.md). Die folgenden Abläufe visualisieren die bereits in [Kapitel 4](04-solution-strategy.md) und [Kapitel 5](05-building-block-view.md) beschriebenen Gruppenregeln. Die Bausteinbezeichnungen sind logisch, keine verbindlichen Klassennamen.
 
@@ -101,3 +102,13 @@ Der fixierte Zahlungsplan bleibt unverändert. Die aktuellen Salden ergeben sich
 ## 6.5 Gruppe schließen
 
 Der Ersteller bestätigt nach Warnung den Übergang von SETTLING nach CLOSED, auch bei offenen Zahlungen. Die Mutation prüft die erwartete Version, friert den fachlichen Stand ein und schreibt Status, Chronik und Version atomar. Ein geschlossener Gruppenstand bleibt lesbar; administrative Linkrotation und Löschung bleiben gemäß den bestehenden Verträgen zulässig.
+
+## 6.6 Berechtigungen und Phasenübergänge
+
+| Von      | Nach     | Voraussetzungen und Wirkung                                                                                                                                                                                                   |
+| -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ACTIVE   | SETTLING | Nur Ersteller mit aktueller Gruppenversion; Warnung und Bestätigung im UI. Berechnet `T,r,V,q`, fixiert Ausgleichsplan und Rest-Cent-Anteile einmalig. Weitere Ausgaben-/Bestandsänderungen verboten, Umbenennen erlaubt. |
+| SETTLING | CLOSED   | Nur Ersteller mit aktueller Version; Warnung, zusätzlich bei offenen Zahlungen. Plan und offener Zahlungsstatus werden eingefroren, auch wenn Zahlungen offen bleiben.                                                    |
+| CLOSED   | –        | Keine fachlichen Mutationen oder Rückkehr; Linkrotation und Löschung sind separate administrative Verwaltungsaktionen.                                                                                                        |
+
+In ACTIVE dürfen Linkinhaber Ausgaben erfassen/stornieren und Ersteller Teilnehmer pflegen; keine Abrechnungszahlungen. In SETTLING dürfen Linkinhaber genau vorgeschlagene Zahlungen bestätigen/stornieren, Ersteller zusätzlich umbenennen. Alle Zustände sind lesbar.

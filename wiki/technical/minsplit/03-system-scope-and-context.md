@@ -33,7 +33,7 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/03-s
 | PUT     | `/minsplit/shared/:token/expenses/:expenseId/cancellation` | Link             | Einzelne Ausgabe in ACTIVE stornieren                                                                |
 | PUT     | `/minsplit/shared/:token/settlements/:paymentId/status`    | Link             | Vorgeschlagene Zahlung in SETTLING bestätigen bzw. stornieren                                        |
 
-Alle Mutationen außer initialem POST verlangen `expectedVersion` im Body. Bei DELETE ist ein JSON-Body mit `expectedVersion` und ggf. `replacementPayerId` vorgesehen. Da Clients/Proxies DELETE-Bodys nicht überall zuverlässig behandeln, darf die Implementierung dieselben Parameter alternativ auf einen expliziten Aktionsendpunkt mit POST legen; die Versionierung/Semantik bleiben identisch. Für alle Änderungen existiert ein gemeinsamer Fehlervertrag. Erfolg liefert die neue Gruppen-Version; Löschung liefert 204.
+Alle Mutationen außer initialem POST verlangen `expectedVersion` im Body. Bei DELETE ist ein JSON-Body mit `expectedVersion` und ggf. `replacementPayerId` vorgesehen. Da Clients/Proxies DELETE-Bodys nicht überall zuverlässig behandeln, darf die Implementierung dieselben Parameter alternativ auf einen expliziten Aktionsendpunkt mit POST legen; die Versionierung/Semantik bleiben identisch. Für alle Änderungen existiert ein gemeinsamer Fehlervertrag. Erfolg liefert die neue Gruppenversion; Löschung liefert 204.
 
 ### 3.1.2 DTO-Beispiele
 

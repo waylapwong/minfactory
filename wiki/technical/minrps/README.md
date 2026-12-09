@@ -6,7 +6,7 @@ Die [minFactory-Plattform-arc42](../minfactory/README.md) ist die verbindliche Ã
 
 Grundlagen: [minRPS-SRS](../../business/minrps/README.md), [minDesign](../../design/README.md), [Repository-Konventionen](../../../AGENTS.md).
 
-Der Soll-Ist-Abgleich mit Referenzstand, Risiken und Ticketzuordnung steht in [Kapitel 11](11-risks-and-technical-debt.md).
+Der historische Referenzstand und die Ticketzuordnung stehen im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md). Risiken und offene Verifikation stehen in [Kapitel 11](11-risks-and-technical-debt.md).
 
 ## Kapitel
 

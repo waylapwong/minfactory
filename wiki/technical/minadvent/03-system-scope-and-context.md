@@ -188,6 +188,6 @@ Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen 
 
 Bei `409 VERSION_CONFLICT`: Empfänger informiert; Übersicht erst nach ausdrücklicher Zustimmung nachladen. Wenn die angeklickte Tür inzwischen OPENED ist, deren Inhalt per GET ohne Animation abrufen; ist sie weiter FILLED, erst nach erneutem Klick PUT. Keine automatischen PUT-Retries. Bei Erstellerkonflikten Eingaben bis zur bestätigten Aktualisierung lokal bewahren. Jede Mutation prüft Version, Status und Türzustand innerhalb derselben synchronisierten DB-Transaktion; jede erfolgreiche Statusänderung und erste Öffnung erhöht die globale Version genau einmal. Ein Linkwiderruf darf gleichzeitig laufende PUTs nicht auf halb-gültigem Link fortsetzen.
 
-Konkrete DTO-Klassennamen sind an etablierte Repo-Konventionen anzupassen; für OpenAPI werden die vorgesehenen Felder und Fehlermodelle vollständig annotiert.
+Konkrete DTO-Klassennamen sind an etablierte Repository-Konventionen anzupassen; für OpenAPI werden die vorgesehenen Felder und Fehlermodelle vollständig annotiert.
 
 ---

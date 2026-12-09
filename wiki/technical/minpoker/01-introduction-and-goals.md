@@ -37,4 +37,4 @@ Es gelten die [plattformweiten Qualitätsprioritäten](../minfactory/01-introduc
 
 ## 1.4 Dokumentationsstatus
 
-Ist-Aussagen beziehen sich auf den in der [Übersicht](README.md) verlinkten Commit. Alle als Soll bezeichneten Abschnitte sind Entwurfsentscheidungen für das Review; bestehender Code wird im Rahmen dieses Tickets nicht verändert.
+Die Zielarchitektur ist ein Entwurf für das Review. Historische Ist-Befunde mit Referenzstand stehen im [Soll-Ist-Abgleich](historical-soll-ist-analysis.md).

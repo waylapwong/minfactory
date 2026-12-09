@@ -1,6 +1,6 @@
 # 12. Glossar
 
-Fachliche Begriffe und Handrangfolge stehen in der [SRS](../../business/minpoker/05-appendices.md). Ergänzende technische Begriffe zum [Plattformglossar](../minfactory/12-glossary.md):
+Produktspezifische technische Begriffe ergänzen das [minFactory-Glossar](../minfactory/12-glossary.md). Fachliche Begriffe stehen in der [minPoker-SRS](../../business/minpoker/05-appendices.md). Dort steht auch die Handrangfolge.
 
 | Begriff               | Bedeutung                                                                                                |
 | --------------------- | -------------------------------------------------------------------------------------------------------- |

@@ -1,6 +1,6 @@
 # 12. Glossar
 
-Ergänzung zum [minFactory-Glossar](../minfactory/12-glossary.md) und zur [fachlichen SRS](../../business/minrps/README.md).
+Produktspezifische technische Begriffe ergänzen das [minFactory-Glossar](../minfactory/12-glossary.md). Fachliche Begriffe stehen in der [minRPS-SRS](../../business/minrps/05-appendices.md).
 
 | Begriff                    | Bedeutung                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------- |

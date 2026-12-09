@@ -3,6 +3,7 @@
 ## Inhaltsverzeichnis
 
 - [6.1 Kritische Kalenderabläufe](#61-kritische-kalenderabläufe)
+- [6.2 Kalender- und Türchenzustände](#62-kalender--und-türchenzustände)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/06-runtime-view.md).
 
@@ -41,3 +42,26 @@ sequenceDiagram
 ```
 
 Das zweite Diagramm zeigt alternative Ausgänge, **keinen** Ablauf, in dem beide Requests denselben Versionsstand erfolgreich mutieren.
+
+## 6.2 Kalender- und Türchenzustände
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> PUBLISHED: Ersteller veröffentlicht
+    PUBLISHED --> DRAFT: Ersteller widerruft
+    PUBLISHED --> ARCHIVED: Ersteller archiviert
+    ARCHIVED --> PUBLISHED: Ersteller stellt wieder her
+```
+
+`DRAFT` hat keinen aktiven Token. `PUBLISHED` und `ARCHIVED` behalten jeweils einen aktiven Token; beim Wechsel `PUBLISHED ↔ ARCHIVED` bleiben Token, Inhalte und Türchenzustände unverändert. Im Zustand `ARCHIVED` sind alle Mutationen außer Wiederherstellen und Löschen gesperrt.
+
+| Türchen von | Türchen nach      | Akteur und Voraussetzung                                                                 |
+| ----------- | ----------------- | ---------------------------------------------------------------------------------------- |
+| EMPTY       | FILLED            | Ersteller speichert nicht-leeren Text, Kalender nicht `ARCHIVED`                         |
+| FILLED      | EMPTY oder FILLED | Ersteller ändert Text, Kalender nicht `ARCHIVED`                                         |
+| FILLED      | OPENED            | Empfänger, Status `PUBLISHED`, aktiver Link, freigegebener Dezembertag, aktuelle Version |
+| OPENED      | FILLED            | Ersteller, Status `PUBLISHED`, aktuelle Version                                          |
+| OPENED      | OPENED            | GET lesend; wiederholter PUT nur bei aktueller Version, ohne Mutation                    |
+
+Geöffnete Türchen können nicht direkt editiert werden. Nur der Empfängerzugriff setzt OPENED. `openedAt` speichert den letzten erfolgreichen Öffnungszeitpunkt in UTC; Schließen setzt ihn zurück. Er wird ausschließlich im Owner-DTO bereitgestellt und in der Admin-Ansicht als Europe/Berlin-Zeit angezeigt.

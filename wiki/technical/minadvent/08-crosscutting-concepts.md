@@ -9,6 +9,7 @@
   - [8.1.4 Accountlöschung](#814-accountlöschung)
   - [8.1.5 Sicherheits-Unit-Tests](#815-sicherheits-unit-tests)
 - [8.2 Produktspezifische Qualitätssicherung](#82-produktspezifische-qualitätssicherung)
+- [8.3 Transaktionen und Konsistenz](#83-transaktionen-und-konsistenz)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/08-crosscutting-concepts.md).
 
@@ -46,4 +47,10 @@ Kalenderspezifische Sicherheitsprüfungen: Eigentümerfilter, neutrale Fehler, T
 
 ## 8.2 Produktspezifische Qualitätssicherung
 
-Die gemeinsame [Teststrategie](../minfactory/10-quality-requirements.md) gilt. Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requirements.md).
+Die gemeinsame [Teststrategie](../minfactory/08-crosscutting-concepts.md#812-teststrategie-und-codequalität) gilt. Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requirements.md).
+
+## 8.3 Transaktionen und Konsistenz
+
+Alle mutierenden Requests werden gegen den einen Kalender-Aggregatzustand serialisiert (Kalenderzeile per `SELECT ... FOR UPDATE` in einer MariaDB/TypeORM-Transaktion). Nach Autorisierung und Tokenprüfung erfolgt die erwartete Versionskontrolle vor fachlichen Zustandsverletzungen. Veraltete Versionen liefern ohne Seiteneffekt `409 VERSION_CONFLICT`, auch bei einem PUT auf bereits `OPENED`. Danach wird der aktuelle Status geprüft: Änderungen an einem `ARCHIVED`-Kalender liefern `409 CALENDAR_ARCHIVED`; ungültige Statuswechsel liefern `409 INVALID_STATUS_TRANSITION`. Erlaubte Statuswechsel erhöhen die Version genau einmal. Löschen bleibt in jedem Zustand möglich.
+
+Eine Shared-GET-Abfrage akzeptiert `PUBLISHED` und `ARCHIVED`. Eine Türchen-Erstöffnung prüft die Version und lehnt `ARCHIVED` mit `409 CALENDAR_ARCHIVED` ab. `OPENED`-Inhalte bleiben über GET verfügbar. Widerruf setzt `activeToken` auf NULL und Status auf `DRAFT` atomar; dadurch kann ein parallel laufender PUT nicht mit einem teilweise gültigen Link fortfahren.
