@@ -13,7 +13,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht implementiert. Die fachliche SRS hat Vorrang.
+Die ADRs aus #312 bleiben Entwurfsentscheidungen, soweit sie nicht im Plattformabgleich ausdrücklich abgestimmt wurden. Persistenzgrenze, Versionierung, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung und Release-Kompatibilität sind im Rahmen von #359 abgestimmt; die Umsetzung ist nicht Gegenstand dieser Dokumentation.
 
 ## 9.1 MINPOKER-ADR-001 – Domänenmodell und Konsistenzgrenze
 
@@ -29,17 +29,17 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Kontext:** Persistente Spielzustände im minPoker-Zielentwurf.
 
-**Entscheidung:** Relationale DB mit versioniertem aktuellem Snapshot und konsistenten Metadaten über TypeORM; Transaktion/Sperre pro Mutation.
+**Entscheidung:** Persistenter Turnierstand vor der ersten Hand und atomar nach jeder vollständig abgeschlossenen Hand; nur laufende Hand flüchtig. Dauerhafte Verwaltungsdaten und terminale Ergebnisse bei Änderung speichern.
 
-**Begründung:** Nur In-Memory verliert Zustand; vollständiges Event Sourcing schafft unnötige Historie; vollständig normalisierte Handdaten sind möglich, aber für kleine Aggregate aufwendiger.
+**Begründung:** Abgeschlossene Hände bleiben erhalten, ohne jede einzelne Spielaktion oder private Karten zu persistieren. Die laufende Hand darf bei Neustart gemäß MINFACTORY-ADR-016 verloren gehen.
 
-**Konsequenzen:** Snapshot benötigt Schema-Migration und Validierung.
+**Konsequenzen:** Persistente Handgrenzen benötigen atomare Speicherung und Validierung; unterbrochene Hände werden verworfen.
 
 ## 9.3 MINPOKER-ADR-003 – Snapshots und Commands
 
 **Kontext:** Snapshots und Commands im minPoker-Zielentwurf.
 
-**Entscheidung:** Revisionierte Snapshots, typisierte Commands, Deduplizierungsreceipt, private und öffentliche Projektionen; keine optimistischen Pokeränderungen.
+**Entscheidung:** Versionierte Snapshots mit version und expectedVersion gemäß MINFACTORY-ADR-015, typisierte Commands, Deduplizierung, private und öffentliche Projektionen; keine optimistischen Pokeränderungen. Bei unvollständigem oder unklarem Zustand manuell ausgelösten Sync anbieten.
 
 **Begründung:** Deltas oder Event-Replay reduzieren Übertragung, erhöhen Recovery-Komplexität. Vollständige kleine Snapshots vereinfachen Sync.
 
@@ -59,11 +59,11 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Kontext:** Spielprozess und Recovery im minPoker-Zielentwurf.
 
-**Entscheidung:** Zunächst ein aktiver Spielprozess mit vorhandener DB; Timer als persistierbare Zustände plus flüchtiger Scheduler, Recovery pausiert.
+**Entscheidung:** Gemeinsamer Single-Instance-Betrieb; laufende Hand und Timer flüchtig. Nach Neustart letzten bestätigten Turnierstand laden, pausieren und beim Fortsetzen neue Hand beginnen.
 
 **Begründung:** Redis/Queue/mehrere Worker erst bei belegtem Skalierungsbedarf.
 
-**Konsequenzen:** Prozesswechsel und harte Abstürze verlangen Zeitcheckpoint-Konzept und eindeutige Ownership.
+**Konsequenzen:** Keine Rekonstruktion laufender Hände; neue Timer- und Handidentitäten. Randfälle zu Zeit und dauerhaften Verwaltungsänderungen sind gesondert abzustimmen.
 
 ## 9.6 MINPOKER-ADR-006 – Zufall und Handlogik
 
@@ -83,16 +83,16 @@ Status aller folgenden ADRs: **vorgeschlagen im Rahmen von #312**, noch nicht im
 
 **Begründung:** Alles über einen Transport umzubauen hätte keinen belegten Nutzen.
 
-**Konsequenzen:** REST-OpenAPI wird generiert; Socket-Payloads explizit validieren und versionieren.
+**Konsequenzen:** REST-OpenAPI wird generiert; Socket-Payloads explizit validieren und versionieren. MINFACTORY-ADR-020 gilt für beide Transporte.
 
 ## 9.8 MINPOKER-ADR-008 – Handhistorie und Summary
 
 **Kontext:** Handhistorie und Summary im minPoker-Zielentwurf.
 
-**Entscheidung:** Keine dauerhafte Handhistorie; nur aktueller Spielzustand, technische Receipts und terminale Summary.
+**Entscheidung:** Keine dauerhafte Handhistorie; nur bestätigter Turnierstand an Handgrenzen, erforderliche dauerhafte Verwaltungsdaten und terminale Summary. Laufende Hand und handbezogene Deduplizierung sind flüchtig.
 
 **Begründung:** Eventlog aller Karten/Aktionen erhöht Datenhaltung und Leckrisiko.
 
 **Konsequenzen:** Fehleranalyse über redigierte technische Logs, nicht private Karten.
 
-Noch nicht festgelegte Details und Risiken stehen in [Kapitel 11](11-risks-and-technical-debt.md). Die ADRs stellen technische Vorschläge dar, keine Änderung der Produktanforderungen.
+Noch nicht festgelegte Details und Risiken stehen in [Kapitel 11](11-risks-and-technical-debt.md). Die übrigen Entwurfsentscheidungen bleiben offen; die abgestimmte Persistenzgrenze ist auch in der SRS dokumentiert.

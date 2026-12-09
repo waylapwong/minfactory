@@ -27,10 +27,10 @@ sequenceDiagram
   C->>G: Join(gameId, commandId)
   G->>S: validierter Join
   S->>R: Transaktion: Partie + exklusive Teilnahme prüfen
-  R-->>S: Commit mit Revision
+  R-->>S: Commit mit Version
   S-->>G: öffentliche und berechtigte private Projektion
   G-->>C: Snapshot und Ergebnis
-  C->>G: Seat(commandId, expectedRevision, seat, name, avatar)
+  C->>G: Seat(commandId, expectedVersion, seat, name, avatar)
   G->>S: Sitzwahl
   S->>R: Sperren, validieren, speichern
   R-->>S: Commit oder Konflikt
@@ -45,7 +45,7 @@ Join prüft Existenz, Sperre, laufende Teilnahme und terminalen Zustand vor Room
 stateDiagram-v2
   [*] --> Waiting
   Waiting --> Active: Start
-  Active --> Paused: Pause / alle Sit-out / Recovery
+  Active --> Paused: Pause / alle Sit-out / Neustart
   Paused --> Active: Resume
   Active --> Finished: Gewinner
   Paused --> Finished: Ausscheiden führt zum Ende
@@ -56,7 +56,7 @@ stateDiagram-v2
   Waiting --> [*]: Delete
 ```
 
-Active umfasst Dealer-Ziehung, laufende Hand und Ergebnisphase; Paused erhält die unterbrochene Phase. Es gibt keinen Zwischenzustand für Abbruch. Die erste Hand startet erst nach Dealer-Ziehung; aktive Zeit und erster Blind-Timer beginnen gemeinsam. Start prüft mindestens zwei verbundene sitzende Teilnehmer, initialisiert die Stacks und erzeugt den Deckzustand serverseitig.
+Active umfasst Dealer-Ziehung, laufende Hand und Ergebnisphase; Paused erhält die unterbrochene Phase. Es gibt keinen Zwischenzustand für Abbruch. Die erste Hand startet erst nach Dealer-Ziehung; aktive Zeit und erster Blind-Timer beginnen gemeinsam. Start prüft mindestens zwei verbundene sitzende Teilnehmer, initialisiert die Stacks, speichert den Turnierstand vor der ersten Hand und erzeugt den flüchtigen Deckzustand serverseitig.
 
 ```mermaid
 stateDiagram-v2
@@ -86,16 +86,23 @@ sequenceDiagram
   participant A as Application Service
   participant D as Domain
   participant DB as Repository
-  C->>A: Action(commandId, revision, handId, turnId, totalBet)
-  A->>DB: Transaktion + Sperre
+  C->>A: Action(commandId, expectedVersion, handId, turnId, totalBet)
+  A->>A: Partie serialisieren und Version prüfen
   A->>D: Identität, Zug, Betrag, Regelprüfung
   D-->>A: Neuer Zustand oder Regelverletzung
-  A->>DB: Zustand, Revision, Command-Ergebnis atomar speichern
-  DB-->>A: Commit
-  A-->>C: Ack + sichere Projektionen
+  alt Gültige Aktion ohne Handabschluss
+    A->>A: Flüchtigen Handzustand atomar aktualisieren
+    A-->>C: ACK und sichere Projektionen
+  else Vollständiger Handabschluss
+    A->>DB: Turnierstand, Version und Handzähler atomar speichern
+    DB-->>A: Commit
+    A-->>C: ACK und bestätigtes Ergebnis
+  else Regelverletzung
+    A-->>C: Fehler ohne Mutation
+  end
 ```
 
-Timer-Aktionen durchlaufen denselben Mutationspfad mit eigener deterministischer Command-ID und erwarteter Timer-/Turn-Generation. Bei Konkurrenz gewinnt die zuerst akzeptierte gültige Aktion; alte Timer sind wirkungslos. Eine fehlgeschlagene Mutation ändert keinen fachlichen Zustand. Der Client wiederholt nach unklarem Ausgang höchstens denselben Command, nicht eine neue Aktion.
+Timer-Aktionen durchlaufen denselben Mutationspfad mit eigener deterministischer Command-ID und erwarteter Timer-/Turn-Generation. Bei Konkurrenz gewinnt die zuerst akzeptierte gültige Aktion; alte Timer sind wirkungslos. Eine fehlgeschlagene Mutation ändert keinen fachlichen Zustand. Der Client sperrt nach unklarem Ausgang konkurrierende Aktionen bis zur ausdrücklich ausgelösten lesenden Zustandsklärung. Keine automatische oder blinde Wiederholung.
 
 Bei Rundenabschluss legt die Domain die nächste Kartenstufe fest. Sind mehrere Spieler gewinnberechtigt und keine weiteren Einsätze möglich, erfolgt Runout; bleibt nur einer, erfolgt sofortiger Gewinn ohne zusätzliche Karten. Ungecallte Beträge werden zurückgegeben, Pots aus Beitragshöhen gebildet, pro Pot berechtigte Hände bewertet und Restchips nach SRS verteilt. Potverteilung, Platzierungen und Handzähler bilden einen Commit. Die Ergebnisphase hält fünf Sekunden; freiwillige Aufdeckung ist nur in dieser Phase zulässig und verändert die Dauer nicht. Danach nächste Hand oder terminale Summary. Blind-Level-Wechsel erfolgt ausschließlich vor Beginn der nächsten Hand.
 
@@ -115,15 +122,14 @@ sequenceDiagram
   participant A as Application Service
   participant DB as Repository
   Note over A,DB: Neustart: keine alten Socket-Sessions gültig
-  A->>DB: Nichtterminale Zustände prüfen / rehydrieren
-  A->>DB: Unterbrochene Turniere pausiert speichern
-  C->>A: Reconnect mit Principal + Partie-ID
-  A->>DB: Teilnahme, Sperre, aktuelle Revision prüfen
-  A-->>C: vollständiger berechtigter Snapshot
-  Note over C,A: Sit-out bleibt erhalten
+  A->>DB: Letzten dauerhaft bestätigten Turnierstand laden
+  A->>DB: Unterbrochenes Turnier pausiert speichern
+  Note over A: Laufende Hand verwerfen, keine Rekonstruktion
+  C->>A: Manuelle Wiederverbindung mit Principal und Partie-ID
+  A->>DB: Teilnahme, Sperre und Version prüfen
+  A-->>C: Vollständiger berechtigter Snapshot
   C->>A: Ersteller Resume
-  A->>DB: Restzeiten / neue Generation committen
-  A-->>C: aktueller Zustand
+  A-->>C: Neuer Handzustand mit neuer Hand-ID
 ```
 
-Disconnect ist keine Aufgabe. Die aktive Session wird nur bei passender Generation als getrennt markiert; ein verspäteter Disconnect eines ersetzten Sockets hat keine Auswirkung. Der Zug-Timeout greift wie in MINPOKER-REQ-051–MINPOKER-REQ-057. Wiederverbindung mit demselben Principal ersetzt alte Verbindung, synchronisiert öffentliche/private Daten und lässt ausgelösten Sit-out bestehen. Bei nicht zuverlässiger Rehydratisierung erfolgt gekennzeichneter Abbruch mit ausschließlich verlässlichen Daten. Details zur Zeitmessung und dem verbleibenden Crash-Zeitproblem: Kapitel 8 und 11.
+Disconnect ist keine Aufgabe. Die aktive Session wird nur bei passender Generation als getrennt markiert; ein verspäteter Disconnect eines ersetzten Sockets hat keine Auswirkung. Der Zug-Timeout greift wie in MINPOKER-REQ-051–MINPOKER-REQ-057. Manuelle Wiederverbindung mit demselben Principal ersetzt die alte Verbindung und erhält den gültigen Sit-out. Nach einem Backend-Neustart bleibt der bestätigte Turnierstand erhalten, die offene Hand wird verworfen und das Turnier pausiert. Fortsetzen beginnt eine neue Hand. Bei nicht zuverlässig lesbarem persistentem Turnierstand erfolgt ein gekennzeichneter Abbruch mit ausschließlich verlässlichen Daten. Details und offene Randfälle stehen in Kapitel 8 und 11.

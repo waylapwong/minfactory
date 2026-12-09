@@ -19,11 +19,11 @@ minPoker ist ein öffentliches Multiplayer-Single-Table-Turnier. Der vollständi
 | MINPOKER-REQ-017–MINPOKER-REQ-050 | Deterministische serverseitige Turnier-/Handregeln, Chip- und Kartenintegrität             |
 | MINPOKER-REQ-051–MINPOKER-REQ-063 | Autoritative Timer, Pause, Disconnect, Ausscheiden und Abbruch                             |
 | MINPOKER-REQ-064–MINPOKER-REQ-076 | Sichere öffentliche/private Projektionen, responsive Darstellung und persistentes Ergebnis |
-| MINPOKER-REQ-077–MINPOKER-REQ-083    | Dauerhafte Zustände, atomare Commands, Wiederherstellung und Vertraulichkeit               |
+| MINPOKER-REQ-077–MINPOKER-REQ-083    | Dauerhafter Turnierstand an Handgrenzen, flüchtige Hände, atomare Commands und Vertraulichkeit               |
 
 ## 1.2 Qualitätsziele
 
-Priorität: Korrektheit und Informationsschutz vor Komfort, Wiederherstellbarkeit vor flüchtigem Durchsatz, einfache Wartbarkeit vor spekulativer Skalierung. Die überprüfbaren Szenarien stehen in [Kapitel 10](10-quality-requirements.md).
+Es gelten die [plattformweiten Qualitätsprioritäten](../minfactory/01-introduction-and-goals.md). Poker-spezifische Chip- und Kartenintegrität sowie Geheimhaltung bleiben verbindliche Anforderungen. Die überprüfbaren Szenarien stehen in [Kapitel 10](10-quality-requirements.md).
 
 ## 1.3 Stakeholder
 
@@ -33,7 +33,7 @@ Priorität: Korrektheit und Informationsschutz vor Komfort, Wiederherstellbarkei
 | Zuschauer         | Aktueller öffentlicher Zustand ohne private Informationen                     |
 | Ersteller         | Verlässliche Verwaltung unabhängig von eigener Teilnahme                      |
 | Entwickler        | Nachvollziehbare Zuständigkeiten und testbare Regeln                          |
-| Betreiber         | Sicherer Betrieb, Migrationen und Wiederherstellung ohne stille Datenverluste |
+| Betreiber         | Sicherer Betrieb, Migrationen und Erhalt abgeschlossener Hände und transparenter Verlust laufender Hände |
 
 ## 1.4 Dokumentationsstatus
 
