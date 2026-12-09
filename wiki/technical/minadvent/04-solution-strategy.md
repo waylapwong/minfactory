@@ -12,7 +12,7 @@
 
 ## 4.1 Architektur und Zustandslogik
 
-> **Soll-Konzept v1.0.0** · [Übersicht](README.md) · [Fachlicher Lebenszyklus](../../business/minadvent/03-specific-requirements.md)
+> Soll-Konzept v1.0.0 · [Übersicht](README.md) · [Fachlicher Lebenszyklus](../../business/minadvent/03-specific-requirements.md)
 
 ### 4.1.1 Einordnung in minFactory
 
@@ -51,7 +51,7 @@ Das Kalenderjahr steuert weiterhin die Empfängeransicht und Türchen-Erstöffnu
 
 ### 4.1.4 Transaktions- und Konsistenzregeln
 
-Alle mutierenden Requests werden gegen den **einen** Kalender-Aggregatzustand serialisiert (Kalenderzeile per `SELECT ... FOR UPDATE` in einer MariaDB/TypeORM-Transaktion). Nach Autorisierung und Tokenprüfung erfolgt die erwartete Versionskontrolle **vor** fachlichen Zustandsverletzungen. Veraltete Versionen liefern ohne Seiteneffekt `409 VERSION_CONFLICT`, auch bei einem PUT auf bereits `OPENED`. Danach wird der aktuelle Status geprüft: Änderungen an einem `ARCHIVED`-Kalender liefern `409 CALENDAR_ARCHIVED`; ungültige Statuswechsel liefern `409 INVALID_STATUS_TRANSITION`. Erlaubte Statuswechsel erhöhen die Version genau einmal. Löschen bleibt in jedem Zustand möglich.
+Alle mutierenden Requests werden gegen den einen Kalender-Aggregatzustand serialisiert (Kalenderzeile per `SELECT ... FOR UPDATE` in einer MariaDB/TypeORM-Transaktion). Nach Autorisierung und Tokenprüfung erfolgt die erwartete Versionskontrolle vor fachlichen Zustandsverletzungen. Veraltete Versionen liefern ohne Seiteneffekt `409 VERSION_CONFLICT`, auch bei einem PUT auf bereits `OPENED`. Danach wird der aktuelle Status geprüft: Änderungen an einem `ARCHIVED`-Kalender liefern `409 CALENDAR_ARCHIVED`; ungültige Statuswechsel liefern `409 INVALID_STATUS_TRANSITION`. Erlaubte Statuswechsel erhöhen die Version genau einmal. Löschen bleibt in jedem Zustand möglich.
 
 Eine Shared-GET-Abfrage akzeptiert `PUBLISHED` und `ARCHIVED`. Eine Türchen-Erstöffnung prüft die Version und lehnt `ARCHIVED` mit `409 CALENDAR_ARCHIVED` ab. `OPENED`-Inhalte bleiben über GET verfügbar. Widerruf setzt `activeToken` auf NULL und Status auf `DRAFT` atomar; dadurch kann ein parallel laufender PUT nicht mit einem teilweise gültigen Link fortfahren.
 
@@ -61,4 +61,4 @@ Die Sequenzen stehen in [Kapitel 6](06-runtime-view.md).
 
 ### 4.1.6 Offene Umsetzungsdetails
 
-Die konkreten Transaktionshelfer, Pfadnamen für **authentifizierte Ersteller-Ressourcen**, interne Error-Klassen können an vorhandene Patterns angepasst werden; ihre Semantik aus Fachkonzept und [API](05-building-block-view.md) bleibt verbindlich. Keine neue Pflicht zu Socket.IO, Jobs oder NgRx.
+Die konkreten Transaktionshelfer, Pfadnamen für authentifizierte Ersteller-Ressourcen, interne Error-Klassen können an vorhandene Patterns angepasst werden; ihre Semantik aus Fachkonzept und [API](03-system-scope-and-context.md) bleibt verbindlich. Keine neue Pflicht zu Socket.IO, Jobs oder NgRx.

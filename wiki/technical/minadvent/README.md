@@ -1,8 +1,10 @@
 # minAdvent – Technische Architekturdokumentation (arc42)
 
+> Technische Zielarchitektur, unabhängig vom aktuellen Implementierungsstand. Die übernommenen Spezifikationen enthalten geplante Soll-Zustände.
+
 Die [minFactory-Plattform-arc42](../minfactory/README.md) ist die verbindliche übergreifende technische Grundlage. Diese minApp-arc42 ergänzt sie ausschließlich um domänenspezifische Architektur und begründete, abgestimmte Ausnahmen. Gemeinsame Architekturgrundlagen, Konventionen und Verträge werden referenziert statt wiederholt. Ausnahmen von verbindlichen Plattformverträgen müssen zusätzlich auf Plattformebene abgestimmt und dokumentiert werden.
 
-> Die übernommenen Spezifikationen enthalten ausdrücklich geplante Soll-Zustände. Diese sind nicht automatisch bereits implementiert.
+Grundlagen: [minAdvent-SRS](../../business/minadvent/README.md), [minDesign](../../design/README.md), [Repository-Konventionen](../../../AGENTS.md).
 
 ## Kapitel
 

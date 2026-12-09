@@ -1,6 +1,10 @@
 # minRPG – Technische Architekturdokumentation (arc42)
 
+> Produktspezifische technische Zielarchitektur noch nicht dokumentiert.
+
 Die [minFactory-Plattform-arc42](../minfactory/README.md) ist die verbindliche übergreifende technische Grundlage. Diese minApp-arc42 ergänzt sie ausschließlich um domänenspezifische Architektur und begründete, abgestimmte Ausnahmen. Gemeinsame Architekturgrundlagen, Konventionen und Verträge werden referenziert statt wiederholt. Ausnahmen von verbindlichen Plattformverträgen müssen zusätzlich auf Plattformebene abgestimmt und dokumentiert werden.
+
+Grundlagen: [minRPG-SRS](../../business/minrpg/README.md), [minDesign](../../design/README.md), [Repository-Konventionen](../../../AGENTS.md).
 
 ## Kapitel
 
