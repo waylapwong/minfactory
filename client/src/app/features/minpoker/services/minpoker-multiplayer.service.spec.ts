@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock';
-import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
+import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
+import { SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../../core/socket/mocks/socket-authentication.service.mock';
 import { MINPOKER_SOCKET_REPOSITORY_MOCK } from '../mocks/minpoker-socket.repository.mock';
 import { MinPokerMatchJoinCommand } from '../models/commands/minpoker-match-join.command';
 import { MinPokerMatchLeaveCommand } from '../models/commands/minpoker-match-leave.command';
@@ -24,14 +24,15 @@ describe('MinPokerMultiplayerService', () => {
     MINPOKER_SOCKET_REPOSITORY_MOCK.on.mockClear();
     MINPOKER_SOCKET_REPOSITORY_MOCK.off.mockClear();
     MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockClear();
-    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue('fake-token');
+    SOCKET_AUTHENTICATION_SERVICE_MOCK.connect.mockClear();
+    SOCKET_AUTHENTICATION_SERVICE_MOCK.disconnect.mockClear();
+    SOCKET_AUTHENTICATION_SERVICE_MOCK.connect.mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         { provide: MinPokerSocketRepository, useValue: MINPOKER_SOCKET_REPOSITORY_MOCK },
-        { provide: AuthenticationService, useValue: AUTHENTICATION_SERVICE_MOCK },
+        { provide: SocketAuthenticationService, useValue: SOCKET_AUTHENTICATION_SERVICE_MOCK },
       ],
     });
     service = TestBed.inject(MinPokerMultiplayerService);
@@ -42,17 +43,10 @@ describe('MinPokerMultiplayerService', () => {
   });
 
   describe('connect()', () => {
-    it('should call socketRepository connect', async () => {
+    it('should connect through the shared socket authentication service', async () => {
       await service.connect();
 
-      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.connect).toHaveBeenCalledTimes(1);
-    });
-
-    it('should throw when authentication token is not available', async () => {
-      AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue(null);
-
-      await expect(service.connect()).rejects.toThrowError('Authentication token is not available');
-      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.connect).not.toHaveBeenCalled();
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.connect).toHaveBeenCalledWith(MINPOKER_SOCKET_REPOSITORY_MOCK, true);
     });
 
     it('should subscribe to Connected, HandDealt and Updated events', async () => {
@@ -82,7 +76,7 @@ describe('MinPokerMultiplayerService', () => {
     it('should call socketRepository disconnect', () => {
       service.disconnect();
 
-      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.disconnect).toHaveBeenCalledTimes(1);
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.disconnect).toHaveBeenCalledWith(MINPOKER_SOCKET_REPOSITORY_MOCK);
     });
 
     it('should unsubscribe from events when connected', async () => {

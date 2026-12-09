@@ -8,6 +8,8 @@ import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.p
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
+import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
+import { SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../../core/socket/mocks/socket-authentication.service.mock';
 import { MinRpsSocketRepository } from '../repositories/minrps-socket.repository';
 import { MINRPS_SOCKET_REPOSITORY_MOCK } from '../mocks/minrps-socket.repository.mock';
 import { MinRpsMultiplayerService } from './minrps-multiplayer.service';
@@ -21,11 +23,15 @@ describe('MinRpsMultiplayerService', () => {
     MINRPS_SOCKET_REPOSITORY_MOCK.on.mockClear();
     MINRPS_SOCKET_REPOSITORY_MOCK.off.mockClear();
     MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
+    SOCKET_AUTHENTICATION_SERVICE_MOCK.connect.mockClear();
+    SOCKET_AUTHENTICATION_SERVICE_MOCK.disconnect.mockClear();
+    SOCKET_AUTHENTICATION_SERVICE_MOCK.connect.mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         { provide: MinRpsSocketRepository, useValue: MINRPS_SOCKET_REPOSITORY_MOCK },
+        { provide: SocketAuthenticationService, useValue: SOCKET_AUTHENTICATION_SERVICE_MOCK },
       ],
     });
     service = TestBed.inject(MinRpsMultiplayerService);
@@ -36,10 +42,10 @@ describe('MinRpsMultiplayerService', () => {
   });
 
   describe('connect()', () => {
-    it('should call socketRepository connect', () => {
+    it('should connect through the shared socket authentication service', () => {
       service.connect();
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.connect).toHaveBeenCalledTimes(1);
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.connect).toHaveBeenCalledWith(MINRPS_SOCKET_REPOSITORY_MOCK, false);
     });
 
     it('should subscribe to Connected and Updated events', () => {
@@ -57,20 +63,20 @@ describe('MinRpsMultiplayerService', () => {
       expect(MINRPS_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledTimes(2);
     });
 
-    it('should call connect multiple times if called multiple times', () => {
+    it('should delegate every connect request', () => {
       service.connect();
       service.connect();
       service.connect();
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.connect).toHaveBeenCalledTimes(3);
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.connect).toHaveBeenCalledTimes(3);
     });
   });
 
   describe('disconnect()', () => {
-    it('should call socketRepository disconnect', () => {
+    it('should disconnect through the shared socket authentication service', () => {
       service.disconnect();
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.disconnect).toHaveBeenCalledTimes(1);
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.disconnect).toHaveBeenCalledWith(MINRPS_SOCKET_REPOSITORY_MOCK);
     });
 
     it('should unsubscribe from events when connected', () => {
@@ -91,7 +97,7 @@ describe('MinRpsMultiplayerService', () => {
       service.disconnect();
       service.disconnect();
 
-      expect(MINRPS_SOCKET_REPOSITORY_MOCK.disconnect).toHaveBeenCalledTimes(2);
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.disconnect).toHaveBeenCalledTimes(2);
     });
 
     it('should only unsubscribe once for multiple disconnects after connect', () => {

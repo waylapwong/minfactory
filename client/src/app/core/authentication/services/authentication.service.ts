@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from '@angular/fire/auth';
+import { Observable, Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -12,9 +13,11 @@ import {
 export class AuthenticationService {
   private readonly authStateInitialized: Promise<void>;
   private readonly cachedCurrentUser: WritableSignal<FirebaseUser | null> = signal(null);
+  private readonly idTokenChangesSubject: Subject<FirebaseUser | null> = new Subject<FirebaseUser | null>();
 
   public currentUser: Signal<FirebaseUser | null> = computed(() => this.cachedCurrentUser());
   public isAuthenticated: Signal<boolean> = computed(() => this.currentUser() !== null);
+  public readonly idTokenChanges: Observable<FirebaseUser | null> = this.idTokenChangesSubject.asObservable();
 
   private resolveAuthStateInitialized?: () => void;
 
@@ -26,11 +29,19 @@ export class AuthenticationService {
       this.resolveAuthStateInitialized = resolve;
     });
 
-    const unsubscribe = this.firebaseAuth.onAuthStateChanged((user: FirebaseUser | null) => {
-      this.cachedCurrentUser.set(user);
-      this.resolveAuthStateInitialized?.();
-      this.resolveAuthStateInitialized = undefined;
-    });
+    const unsubscribe = this.firebaseAuth.onIdTokenChanged(
+      (user: FirebaseUser | null) => {
+        this.cachedCurrentUser.set(user);
+        this.resolveAuthStateInitialized?.();
+        this.resolveAuthStateInitialized = undefined;
+        this.idTokenChangesSubject.next(user);
+      },
+      (error: Error) => {
+        this.resolveAuthStateInitialized?.();
+        this.resolveAuthStateInitialized = undefined;
+        this.idTokenChangesSubject.error(error);
+      },
+    );
 
     this.destroyRef.onDestroy(unsubscribe);
   }

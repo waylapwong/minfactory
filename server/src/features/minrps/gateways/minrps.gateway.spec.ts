@@ -6,6 +6,9 @@ import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.pay
 import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload.js';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
+import { MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-socket-authentication.service.mock.js';
+import { MinFactorySocketAuthenticationService } from '../../minfactory/services/minfactory-socket-authentication.service.js';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
 import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service.js';
 import { MINRPS_MULTIPLAYER_SERVICE_MOCK } from '../mocks/minrps-multiplayer.service.mock.js';
 import {
@@ -31,6 +34,10 @@ describe('MinRpsGateway', () => {
           provide: MinRpsMultiplayerService,
           useValue: MINRPS_MULTIPLAYER_SERVICE_MOCK,
         },
+        {
+          provide: MinFactorySocketAuthenticationService,
+          useValue: MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK,
+        },
       ],
     }).compile();
 
@@ -51,16 +58,37 @@ describe('MinRpsGateway', () => {
   });
 
   describe('handleConnection', () => {
-    it('should send Connected event with playerId', () => {
+    it('should validate the guest-capable context before sending Connected', async () => {
       const playerId = 'test-player-id';
       MINRPS_MULTIPLAYER_SERVICE_MOCK.handleConnection.mockReturnValue({
         playerId,
       } as any);
 
-      gateway.handleConnection(mockSocket);
+      await gateway.handleConnection(mockSocket);
 
+      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket).toHaveBeenCalledWith(
+        mockSocket,
+        UserRole.Guest,
+      );
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.handleConnection).toHaveBeenCalledWith(mockSocket);
       expect(mockSocket.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('handleAuthenticationUpdate()', () => {
+    it('should update the context while allowing guest access', async () => {
+      const command = {
+        correlationId: TEST_CORRELATION_ID,
+        idToken: null,
+      };
+
+      await expect(gateway.handleAuthenticationUpdate(mockSocket, command)).resolves.toEqual({ success: true });
+
+      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.updateContext).toHaveBeenCalledWith(
+        mockSocket,
+        null,
+        UserRole.Guest,
+      );
     });
   });
 

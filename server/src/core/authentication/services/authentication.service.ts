@@ -27,8 +27,8 @@ export class AuthenticationService {
     await getAuth(this.firebaseApp).deleteUser(uid);
   }
 
-  public async verifyIdToken(firebaseIdToken: string): Promise<DecodedIdToken> {
-    return await getAuth(this.firebaseApp).verifyIdToken(firebaseIdToken);
+  public async verifyIdToken(firebaseIdToken: string, checkRevoked: boolean = false): Promise<DecodedIdToken> {
+    return await getAuth(this.firebaseApp).verifyIdToken(firebaseIdToken, checkRevoked);
   }
 
   private getRequiredEnvironmentVariable(name: string): string {

@@ -82,7 +82,7 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
     this.setGameId();
     this.seatFormGroup = this.createSeatFormGroup();
     this.checkGameExists(this.game().gameId);
-    this.multiplayerService.connect();
+    void this.multiplayerService.connect();
   }
 
   public ngOnDestroy(): void {

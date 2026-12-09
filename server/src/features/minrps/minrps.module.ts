@@ -12,9 +12,11 @@ import { MinRpsGameService } from './services/minrps-game.service.js';
 import { MinRpsMultiplayerService } from './services/minrps-multiplayer.service.js';
 import { MinRpsSingleplayerService } from './services/minrps-singleplayer.service.js';
 import { MinRpsRoomSystem } from './systems/minrps-room.system.js';
+import { MinFactoryModule } from '../minfactory/minfactory.module.js';
+import { SocketAuthenticationGuard } from '../../core/socket/guards/socket-authentication.guard.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([MinRpsGameEntity])],
+  imports: [TypeOrmModule.forFeature([MinRpsGameEntity]), MinFactoryModule],
   controllers: [MinRpsController, MinRpsGameController, MinRpsSingleplayerController],
   providers: [
     MinRpsGateway,
@@ -25,6 +27,7 @@ import { MinRpsRoomSystem } from './systems/minrps-room.system.js';
     MinRpsGameRepository,
     MinRpsMatchRepository,
     MinRpsPlayerIdRepository,
+    SocketAuthenticationGuard,
   ],
 })
 export class MinRpsModule {}

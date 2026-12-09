@@ -128,7 +128,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.logger.debug(`START ngOnInit()`);
     const id: string = this.activatedRoute.snapshot.paramMap.get('id') ?? '';
     this.multiplayerService.setGameId(id);
-    this.multiplayerService.connect();
+    void this.multiplayerService.connect();
     this.logger.debug(`END ngOnInit(...)`);
   }
 

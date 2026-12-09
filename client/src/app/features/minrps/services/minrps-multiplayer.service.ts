@@ -1,6 +1,7 @@
 import { Injectable, Signal, WritableSignal, computed, signal } from '@angular/core';
 import { MinRpsMove } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
+import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
 import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper';
 import { MinRpsPayloadMapper } from '../mapper/minrps-payload.mapper';
 import { MinRpsGame } from '../models/domains/minrps-game';
@@ -30,16 +31,19 @@ export class MinRpsMultiplayerService {
 
   private isSubscribed: boolean = false;
 
-  constructor(private readonly socketRepository: MinRpsSocketRepository) {}
+  constructor(
+    private readonly socketRepository: MinRpsSocketRepository,
+    private readonly socketAuthenticationService: SocketAuthenticationService,
+  ) {}
 
-  public connect(): void {
-    this.socketRepository.connect();
+  public async connect(): Promise<void> {
     this.subscribeToEvents();
+    await this.socketAuthenticationService.connect(this.socketRepository, false);
   }
 
   public disconnect(): void {
     this.unsubscribeFromEvents();
-    this.socketRepository.disconnect();
+    this.socketAuthenticationService.disconnect(this.socketRepository);
   }
 
   public leaveGame(): void {

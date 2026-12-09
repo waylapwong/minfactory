@@ -18,4 +18,8 @@ export class MinRpsSocketRepository extends Socket {
 
 const MINRPS_SOCKET_CONFIG: SocketIoConfig = {
   url: `${ENVIRONMENT.API_BASE_PATH}/minrps`,
+  options: {
+    autoConnect: false,
+    reconnection: false,
+  },
 };

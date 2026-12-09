@@ -1,26 +1,24 @@
 import * as firebaseAuth from '@angular/fire/auth';
 
-let onAuthStateChangedCallback: ((user: firebaseAuth.User | null) => void) | undefined;
+let onIdTokenChangedCallback: ((user: firebaseAuth.User | null) => void) | undefined;
+let onIdTokenChangedError: ((error: Error) => void) | undefined;
 
 export const FIREBASE_AUTH_MOCK = {
   currentUser: null as firebaseAuth.User | null,
-  onAuthStateChanged: vi
+  onIdTokenChanged: vi
     .fn()
-    .mockName('onAuthStateChanged')
-    .mockImplementation((nextOrObserver: unknown) => {
-      onAuthStateChangedCallback =
-        typeof nextOrObserver === 'function'
-          ? (nextOrObserver as (user: firebaseAuth.User | null) => void)
-          : (
-              nextOrObserver as {
-                next?: (user: firebaseAuth.User | null) => void;
-              }
-            ).next;
+    .mockName('onIdTokenChanged')
+    .mockImplementation((next: unknown, error?: (error: Error) => void) => {
+      onIdTokenChangedCallback = next as (user: firebaseAuth.User | null) => void;
+      onIdTokenChangedError = error;
 
       return () => undefined;
     }),
   signOut: vi.fn().mockName('signOut').mockResolvedValue(undefined),
-  emitAuthStateChanged: (user: firebaseAuth.User | null): void => {
-    onAuthStateChangedCallback?.(user);
+  emitIdTokenChanged: (user: firebaseAuth.User | null): void => {
+    onIdTokenChangedCallback?.(user);
+  },
+  emitIdTokenChangeError: (error: Error): void => {
+    onIdTokenChangedError?.(error);
   },
 };
