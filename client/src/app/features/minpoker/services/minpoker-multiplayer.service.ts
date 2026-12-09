@@ -1,6 +1,6 @@
 import { Injectable, Signal, WritableSignal, computed, signal } from '@angular/core';
-import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
 import { LoggerService } from '../../../core/logging/services/logger.service';
+import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
 import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper';
 import { MinPokerEventMapper } from '../mapper/minpoker-event.mapper';
 import { MinPokerMatchJoinCommand } from '../models/commands/minpoker-match-join.command';
@@ -35,19 +35,14 @@ export class MinPokerMultiplayerService {
 
   constructor(
     private readonly socketRepository: MinPokerSocketRepository,
-    private readonly authenticationService: AuthenticationService,
+    private readonly socketAuthenticationService: SocketAuthenticationService,
   ) {}
 
   public async connect(): Promise<void> {
     this.logger.debug(`START connect()`);
     try {
-      const token: string | null = await this.authenticationService.getIdToken();
-      if (!token) {
-        throw new Error('Authentication token is not available');
-      }
-      this.socketRepository.ioSocket.auth = { token };
-      this.socketRepository.connect();
       this.subscribeToEvents();
+      await this.socketAuthenticationService.connect(this.socketRepository, true);
     } finally {
       this.logger.debug(`END connect(...)`);
     }
@@ -56,7 +51,7 @@ export class MinPokerMultiplayerService {
   public disconnect(): void {
     this.logger.debug(`START disconnect()`);
     this.unsubscribeFromEvents();
-    this.socketRepository.disconnect();
+    this.socketAuthenticationService.disconnect(this.socketRepository);
     this.logger.debug(`END disconnect(...)`);
   }
 

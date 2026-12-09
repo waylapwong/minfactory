@@ -13,6 +13,7 @@ import { MinPokerTournamentService } from './services/minpoker-tournament.servic
 import { MinPokerRoomSystem } from './systems/minpoker-room.system.js';
 import { MinFactoryModule } from '../minfactory/minfactory.module.js';
 import { MinPokerGamePolicy } from './policies/minpoker-game.policy.js';
+import { SocketAuthenticationGuard } from '../../core/socket/guards/socket-authentication.guard.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([MinPokerGameEntity]), MinFactoryModule],
@@ -27,6 +28,7 @@ import { MinPokerGamePolicy } from './policies/minpoker-game.policy.js';
     MinPokerRoomSystem,
     MinPokerTournamentService,
     MinPokerGateway,
+    SocketAuthenticationGuard,
   ],
 })
 export class MinPokerModule {}

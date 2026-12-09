@@ -1,4 +1,4 @@
-import { UseFilters } from '@nestjs/common';
+import { BadRequestException, UseFilters, UseGuards } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -11,7 +11,13 @@ import {
 import { Server, Socket } from 'socket.io';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { SocketAckExceptionFilter } from '../../../core/socket/filters/socket-ack-exception.filter.js';
+import { SkipSocketAuthentication } from '../../../core/socket/decorators/skip-socket-authentication.decorator.js';
+import { SocketAuthenticationCommand } from '../../../core/socket/enums/socket-authentication-command.enum.js';
+import { SocketAuthenticationGuard } from '../../../core/socket/guards/socket-authentication.guard.js';
+import { SocketAuthenticationUpdateCommand } from '../../../core/socket/models/socket-authentication-update.command.js';
 import type { SocketAck } from '../../../core/socket/models/socket-ack.js';
+import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MinFactorySocketAuthenticationService } from '../../minfactory/services/minfactory-socket-authentication.service.js';
 import { Namespace } from '../../../shared/enums/namespace.enum.js';
 import { MinRpsMatchCommand } from '../models/enums/minrps-match-command.enum.js';
 import { MinRpsMatchEvent } from '../models/enums/minrps-match-event.enum.js';
@@ -29,13 +35,28 @@ import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service
   namespace: Namespace.MinRps,
 })
 @UseFilters(new SocketAckExceptionFilter())
+@UseGuards(SocketAuthenticationGuard)
 export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger: LoggerService = new LoggerService(MinRpsGateway.name);
 
   @WebSocketServer()
   public server!: Server;
 
-  constructor(private readonly multiplayerService: MinRpsMultiplayerService) {}
+  constructor(
+    private readonly multiplayerService: MinRpsMultiplayerService,
+    private readonly socketAuthenticationService: MinFactorySocketAuthenticationService,
+  ) {}
+
+  @SubscribeMessage(SocketAuthenticationCommand.Update)
+  @SkipSocketAuthentication()
+  public async handleAuthenticationUpdate(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() command: SocketAuthenticationUpdateCommand,
+  ): Promise<SocketAck> {
+    this.assertValidAuthenticationUpdate(command);
+    await this.socketAuthenticationService.updateContext(client, command.idToken, UserRole.Guest);
+    return { success: true };
+  }
 
   @SubscribeMessage(MinRpsMatchCommand.Join)
   public handleJoinCommand(
@@ -95,10 +116,28 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     return { success: true };
   }
 
-  public handleConnection(client: Socket): void {
+  public async handleConnection(client: Socket): Promise<void> {
     this.logger.debug('Incoming Command: Connect');
+    try {
+      await this.socketAuthenticationService.initializeSocket(client, UserRole.Guest);
+    } catch (error: unknown) {
+      this.logger.warn(
+        `MinRps connection authentication failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      client.disconnect(true);
+      return;
+    }
     const event: MinRpsMatchConnectedPayload = this.multiplayerService.handleConnection(client);
     this.sendClientEvent(client, MinRpsMatchEvent.Connected, event);
+  }
+
+  private assertValidAuthenticationUpdate(command: SocketAuthenticationUpdateCommand): void {
+    if (
+      !Object.prototype.hasOwnProperty.call(command, 'idToken') ||
+      (command.idToken !== null && (typeof command.idToken !== 'string' || command.idToken.length === 0))
+    ) {
+      throw new BadRequestException('idToken must be a non-empty string or null');
+    }
   }
 
   public handleDisconnect(client: Socket): void {

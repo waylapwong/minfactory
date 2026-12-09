@@ -4,7 +4,8 @@ const visibleCharacterPattern = /[^\p{Default_Ignorable_Code_Point}\p{White_Spac
 const scriptCharacterPattern = /[\p{L}\p{M}]/u;
 const emojiCharacterPattern = /\p{Extended_Pictographic}/u;
 const emojiModifierPattern = /[\uFE0F\p{Emoji_Modifier}]/u;
-const emojiTagSequencePattern = /\u{1F3F4}(?:\u{E0067}\u{E0062}(?:\u{E0065}\u{E006E}\u{E0067}|\u{E0073}\u{E0063}\u{E0074}|\u{E0077}\u{E006C}\u{E0073}))\u{E007F}/gu;
+const emojiTagSequencePattern =
+  /\u{1F3F4}(?:\u{E0067}\u{E0062}(?:\u{E0065}\u{E006E}\u{E0067}|\u{E0073}\u{E0063}\u{E0074}|\u{E0077}\u{E006C}\u{E0073}))\u{E007F}/gu;
 
 export function trimName(name: string): string {
   return name.trim();
@@ -23,9 +24,7 @@ export function isValidName(name: string, minLength: number, maxLength: number):
 
   const trimmedName: string = trimName(name);
   return (
-    trimmedName.length >= minLength &&
-    trimmedName.length <= maxLength &&
-    visibleCharacterPattern.test(trimmedName)
+    trimmedName.length >= minLength && trimmedName.length <= maxLength && visibleCharacterPattern.test(trimmedName)
   );
 }
 

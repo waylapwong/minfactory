@@ -11,4 +11,8 @@ export const MINPOKER_SOCKET_MOCK = {
       authorization: 'Bearer valid-token',
     },
   },
+  nsp: {
+    name: '/minpoker',
+  },
+  rooms: new Set<string>(),
 };

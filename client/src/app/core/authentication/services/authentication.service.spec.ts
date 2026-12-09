@@ -9,7 +9,7 @@ describe('AuthenticationService', () => {
 
   beforeEach(() => {
     FIREBASE_AUTH_MOCK.currentUser = null;
-    FIREBASE_AUTH_MOCK.onAuthStateChanged.mockClear();
+    FIREBASE_AUTH_MOCK.onIdTokenChanged.mockClear();
     FIREBASE_AUTH_MOCK.signOut.mockClear();
 
     TestBed.configureTestingModule({
@@ -31,14 +31,14 @@ describe('AuthenticationService', () => {
       getIdToken: vi.fn().mockName('getIdToken').mockResolvedValue('firebase-token'),
     } as unknown as FirebaseUser;
 
-    FIREBASE_AUTH_MOCK.emitAuthStateChanged(currentUser);
+    FIREBASE_AUTH_MOCK.emitIdTokenChanged(currentUser);
 
     expect(service.currentUser()).toBe(currentUser);
     expect(service.isAuthenticated()).toBe(true);
   });
 
   it('should return null when no current user exists', async () => {
-    FIREBASE_AUTH_MOCK.emitAuthStateChanged(null);
+    FIREBASE_AUTH_MOCK.emitIdTokenChanged(null);
 
     await expect(service.getIdToken()).resolves.toEqual(null);
   });
@@ -46,7 +46,7 @@ describe('AuthenticationService', () => {
   it('should return the firebase id token of the current user', async () => {
     const getIdToken = vi.fn().mockName('getIdToken').mockResolvedValue('firebase-token');
     FIREBASE_AUTH_MOCK.currentUser = { getIdToken } as unknown as FirebaseUser;
-    FIREBASE_AUTH_MOCK.emitAuthStateChanged(FIREBASE_AUTH_MOCK.currentUser);
+    FIREBASE_AUTH_MOCK.emitIdTokenChanged(FIREBASE_AUTH_MOCK.currentUser);
 
     await expect(service.getIdToken(true)).resolves.toEqual('firebase-token');
     expect(getIdToken).toHaveBeenCalledTimes(1);
@@ -59,5 +59,18 @@ describe('AuthenticationService', () => {
     expect(FIREBASE_AUTH_MOCK.signOut).toHaveBeenCalledTimes(1);
 
     expect(FIREBASE_AUTH_MOCK.signOut).toHaveBeenCalledWith();
+  });
+
+  it('should publish Firebase ID token state changes', () => {
+    const currentUser = {
+      getIdToken: vi.fn().mockName('getIdToken').mockResolvedValue('firebase-token'),
+    } as unknown as FirebaseUser;
+    const idTokenChanges: (FirebaseUser | null)[] = [];
+    service.idTokenChanges.subscribe((user) => idTokenChanges.push(user));
+
+    FIREBASE_AUTH_MOCK.emitIdTokenChanged(currentUser);
+    FIREBASE_AUTH_MOCK.emitIdTokenChanged(null);
+
+    expect(idTokenChanges).toEqual([currentUser, null]);
   });
 });

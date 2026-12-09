@@ -100,7 +100,7 @@ describe('AuthenticationService', () => {
 
       const result = await service.verifyIdToken('test-token');
 
-      expect(mockAuth.verifyIdToken).toHaveBeenCalledWith('test-token');
+      expect(mockAuth.verifyIdToken).toHaveBeenCalledWith('test-token', false);
       expect(result).toBe(decodedToken);
     });
   });
