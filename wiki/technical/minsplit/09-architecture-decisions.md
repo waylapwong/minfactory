@@ -15,7 +15,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-> **Technischer Zielzustand.** Verbindliche Fachbasis: [minSplit fachlich](../../business/minsplit/README.md) und die dort verlinkten Detailseiten. Dokumentationsauftrag: [#202](https://github.com/waylapwong/minfactory/issues/202). Der Produktumfang entspricht dem fachlich definierten Gesamtumfang, unabhängig von der späteren Aufteilung auf Entwicklungs-Milestones bis v0.5.0.
+Die fachliche Grundlage ist die [minSplit-SRS](../../business/minsplit/README.md). Die Zielarchitektur umfasst den dort definierten Gesamtumfang.
 
 Begründungen und Konsequenzen ergeben sich aus den dokumentierten fachlichen Anforderungen und Architekturverträgen.
 
@@ -115,9 +115,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 - [Architektur, Gruppenphasen und Transaktionen](04-solution-strategy.md)
 - [Datenbank, Integrität und Migrationen](05-building-block-view.md)
-- [REST-API und Fehlervertrag](05-building-block-view.md)
+- [REST-API und Fehlervertrag](03-system-scope-and-context.md)
 - [Angular-Frontend und Visualisierungen](05-building-block-view.md)
 - [Sicherheit, Freigabelinks und Datenschutz](08-crosscutting-concepts.md)
 - [Unit-Tests, Rechenbeispiele und Review](08-crosscutting-concepts.md)
-
-**Nicht Bestandteil von #202:** Featurecode, echte Migrationen, generierte Clients oder API-/Integrations-/E2E-Tests.

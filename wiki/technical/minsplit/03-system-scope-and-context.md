@@ -12,7 +12,7 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/03-s
 
 ## 3.1 REST-API und Fehlervertrag
 
-> Schnittstellenentwurf. [Übersicht](README.md). Pfade sind konsistente Implementierungsvorschläge und vor Umsetzung gegen die bestehende API-Namenskonvention zu prüfen.
+Die Schnittstellensemantik ist verbindlich; die konkreten Pfade sind Vorschläge gemäß MINSPLIT-O-001.
 
 ### 3.1.1 Endpunkte
 
@@ -108,7 +108,7 @@ Antwort mit neuer `shareUrl` und `version`. Token nicht in öffentlichen Gruppen
 
 Öffentliche schreibende Requests benötigen `actorParticipantId`, die nach Tokenprüfung zur selben Gruppe gehören und aktiv sein muss. Sie ist eine frei gewählte Selbstauskunft; `payerParticipantId` darf unabhängig davon jede aktive Person sein. Bei Erstelleroperationen kommt Actor aus der serverseitig zugeordneten Ersteller-Teilnehmer-ID, nie aus einem Client-Parameter.
 
-Namen: `trim`, 1–20 Zeichen, case-insensitiv eindeutig einschließlich entfernter Person. Ausgaben: Titel als erforderlicher nichtleerer Text; `amountCents` positive sichere Ganzzahl. Höchstwerte für Gruppennamen, Beschreibung und Ausgabentitel: in einem Implementierungsticket konsistent mit den bestehenden Formulargrenzen festlegen (keine abweichende fachliche Grenze behaupten). Unbekannte Felder ablehnen; IDs/Fremdschlüssel nie ungeprüft übernehmen.
+Namen: `trim`, 1–20 Zeichen, case-insensitiv eindeutig einschließlich entfernter Person. Ausgaben: Titel als erforderlicher nichtleerer Text; `amountCents` positive sichere Ganzzahl. Höchstwerte für Gruppennamen, Beschreibung und Ausgabentitel sind noch nicht festgelegt; siehe MINSPLIT-O-002. Unbekannte Felder ablehnen; IDs/Fremdschlüssel nie ungeprüft übernehmen.
 
 ### 3.1.4 Fehlervertrag
 
@@ -125,6 +125,6 @@ Namen: `trim`, 1–20 Zeichen, case-insensitiv eindeutig einschließlich entfern
 | 409  | PAYMENT_STATE_CONFLICT      | Zahlung schon im Zielstatus oder nicht vorgeschlagen                 |
 | 429  | RATE_LIMITED                | Zu viele öffentliche Requests, `Retry-After`                         |
 
-Fehlerobjekt folgt dem bestehenden minFactory-Fehlermodell mit stabilem `code` und ggf. `requestId`; niemals Token, Gruppendaten oder Teilnehmernamen in neutralen Fehlermeldungen. Bei einem Versionskonflikt weder automatische Wiederholung noch Merge. Antworttypen und Swagger-Dekoratoren ermöglichen die Generierung des Angular-Clients aus `client/openapi.json`, ohne dessen generierte Dateien manuell zu ändern.
+Das Fehlerobjekt folgt dem minFactory-Fehlervertrag mit stabilem `code` und ggf. `requestId`; niemals Token, Gruppendaten oder Teilnehmernamen in neutralen Fehlermeldungen. Bei einem Versionskonflikt weder automatische Wiederholung noch Merge. Antworttypen und Swagger-Dekoratoren ermöglichen die Generierung des Angular-Clients aus `client/openapi.json`, ohne dessen generierte Dateien manuell zu ändern.
 
 ---

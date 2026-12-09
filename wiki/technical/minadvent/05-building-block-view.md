@@ -4,7 +4,7 @@
 
 - [5.1 REST-API-Vertrag](#51-rest-api-vertrag)
 - [5.2 Datenmodell und Migrationen](#52-datenmodell-und-migrationen)
-  - [5.2.1 Relationales Modell (Vorschlag)](#521-relationales-modell-vorschlag)
+  - [5.2.1 Relationales Modell (Entwurf)](#521-relationales-modell-entwurf)
   - [5.2.2 Globale Version und Zeitfelder](#522-globale-version-und-zeitfelder)
   - [5.2.3 TypeORM-/MariaDB-Migration](#523-typeorm-mariadb-migration)
 - [5.3 Angular-Frontend](#53-angular-frontend)
@@ -36,7 +36,7 @@ Die Schnittstellenverträge sind in [Kapitel 3](03-system-scope-and-context.md#3
 
 > Soll-Konzept v1.0.0 · [Übersicht](README.md)
 
-### 5.2.1 Relationales Modell (Vorschlag)
+### 5.2.1 Relationales Modell (Entwurf)
 
 | Tabelle / Aggregat    | Wichtige Spalten                                                                                                                                                                                                                                                                                             | Integrität                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ Die Schnittstellenverträge sind in [Kapitel 3](03-system-scope-and-context.md#3
 
 Ein Türchen speichert seinen Text direkt; eine Türchen→Block-Beziehung, Inhaltstypen und Sortierpositionen existieren nicht mehr. `EMPTY` entspricht leerem beziehungsweise ausschließlich aus Whitespace bestehendem Text, `FILLED` nicht-leerem Text, `OPENED` behält den Text bei.
 
-Genau 24 Türen entstehen zusammen mit dem Kalender in einer Transaktion. Bei Fehler wird alles zurückgerollt. Delete-Cascade: Kalender → Türchen; Accountlöschung entfernt sämtliche kalenderbezogenen Daten. Owner-FK an bestehende minFactory-Nutzeridentität anpassen, keine separate Empfängertabelle nötig.
+Genau 24 Türen entstehen zusammen mit dem Kalender in einer Transaktion. Bei Fehler wird alles zurückgerollt. Delete-Cascade: Kalender → Türchen; Accountlöschung entfernt sämtliche kalenderbezogenen Daten. Der Owner-FK referenziert die minFactory-Accountidentität; eine separate Empfängertabelle ist nicht erforderlich.
 
 Der Shared Token ist bewusst im Klartext gespeichert (vereinbarter Soll-Zustand, sicherheitssensibel). Er existiert in `PUBLISHED` und `ARCHIVED`; bei Widerruf wird er NULL, bei Neupublikation/Rotation atomar ersetzt. Ein einzelnes Tokenfeld am Kalender genügt: UNIQUE für nicht-null Token, keine Tokenhistorie nötig.
 
@@ -80,7 +80,7 @@ Zeitstempel `created_at` / `updated_at` UTC, keine einzelnen `openedAt`-Felder. 
 
 Neues lazy geladenes Angular-Standalone-Feature unter `client/src/app/features/`, in `APP_ROUTES` registriert. Technologiestack und Dependency-Versionen richten sich nach den [Plattformrandbedingungen](../minfactory/02-architecture-constraints.md) und den Paketkonfigurationen. Gemeinsame UI-Vorgaben siehe [minDesign](../../design/README.md).
 
-Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent/calendars/new`, `/minadvent/calendars/:id`, `/minadvent/shared/:token` (anonym). Die Tokenroute darf nicht mit Auth-Guard gesperrt werden. Routebezeichner können an bestehende Angular-Konventionen angepasst werden.
+Beispielrouten: `/minadvent` (authentifizierte Erstellerverwaltung), `/minadvent/calendars/new`, `/minadvent/calendars/:id`, `/minadvent/shared/:token` (anonym). Die Tokenroute darf nicht mit Auth-Guard gesperrt werden. Die konkreten Routebezeichner folgen den Plattformkonventionen; siehe MINADVENT-O-001.
 
 ### 5.3.2 Ersteller-Ansichten
 

@@ -8,7 +8,8 @@
   - [4.1.3 Kalenderjahr und Datum](#413-kalenderjahr-und-datum)
   - [4.1.4 Transaktions- und Konsistenzregeln](#414-transaktions--und-konsistenzregeln)
   - [4.1.5 Laufzeitszenarien](#415-laufzeitszenarien)
-  - [4.1.6 Offene Umsetzungsdetails](#416-offene-umsetzungsdetails)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/04-solution-strategy.md).
 
 ## 4.1 Architektur und Zustandslogik
 
@@ -16,7 +17,7 @@
 
 ### 4.1.1 Einordnung in minFactory
 
-Es gelten die [Lösungsstrategie](../minfactory/04-solution-strategy.md), [Bausteinsicht](../minfactory/05-building-block-view.md) und [Randbedingungen](../minfactory/02-architecture-constraints.md) der Plattform. minAdvent ist ein eigenständiges Feature mit Kalender als fachlicher Konsistenzgrenze.
+Es gelten außerdem die [Bausteinsicht](../minfactory/05-building-block-view.md) und [Randbedingungen](../minfactory/02-architecture-constraints.md) der Plattform. minAdvent ist ein eigenständiges Feature mit Kalender als fachlicher Konsistenzgrenze.
 
 Erstellerzugriff folgt der [plattformweiten Authentication und Authorization](../minfactory/08-crosscutting-concepts.md); der öffentliche Empfängerlink darf keinen Login-Guard erfordern. minAdvent nutzt REST für Kalenderverwaltung und Empfängerzugriffe.
 
@@ -38,6 +39,4 @@ Die gemeinsame Kalender-Konsistenzgrenze wird in den querschnittlichen Konzepten
 
 Die Sequenzen stehen in [Kapitel 6](06-runtime-view.md).
 
-### 4.1.6 Offene Umsetzungsdetails
-
-Die konkreten Transaktionshelfer, Pfadnamen für authentifizierte Ersteller-Ressourcen, interne Fehlerklassen können an vorhandene Patterns angepasst werden; ihre Semantik aus Fachkonzept und [API](03-system-scope-and-context.md) bleibt verbindlich. Keine neue Pflicht zu Socket.IO, Jobs oder NgRx.
+Die Schnittstellensemantik ist gemäß [Kapitel 3](03-system-scope-and-context.md) verbindlich. Socket.IO, Jobs und NgRx sind nicht erforderlich. Offene Festlegungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).

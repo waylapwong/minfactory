@@ -4,7 +4,6 @@
 
 - [5.1 Begriffe](#51-begriffe)
 - [5.2 Bewusst akzeptierte fachliche Einschränkungen](#52-bewusst-akzeptierte-fachliche-einschränkungen)
-- [5.3 Entscheidungsgrundlage](#53-entscheidungsgrundlage)
 
 ## 5.1 Begriffe
 
@@ -29,9 +28,3 @@
 - Alle Multiplayer-Spiele sind öffentlich; eine private Begegnung ist nicht erzwingbar.
 - Browserseitige Sicherheitsabfragen sind von der Unterstützung des Browsers abhängig.
 - Fachlich unbegrenzte Spiel- und Zuschaueranzahlen bedeuten keine Zusage unbegrenzter technischer Kapazitäten.
-
-## 5.3 Entscheidungsgrundlage
-
-Die fachliche Ausarbeitung in Issue #328 umfasst die Entscheidungen F01 bis F84. Die zuletzt abgestimmte Fassung gilt. Insbesondere wurde die ursprünglich vorgesehene automatische Löschung (F15) widerrufen; die davon abhängige Löschfrist bei Serverneustart (F75) entfällt. Es gilt ausschließlich die manuelle Löschung vollständig leerer Spiele. Die Kapitel dieser SRS gruppieren die Entscheidungen thematisch statt nach der Reihenfolge der Abstimmung.
-
-Für technische Konkretisierung und übergreifende Vorgaben siehe [Kapitel 2](02-references.md), für fachliche Prüfszenarien [Kapitel 4](04-verification.md).

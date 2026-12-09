@@ -10,13 +10,15 @@
   - [4.1.5 Chronik](#415-chronik)
   - [4.1.6 Nebenläufigkeit und Betrieb](#416-nebenläufigkeit-und-betrieb)
 
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/04-solution-strategy.md).
+
 ## 4.1 Architektur, Zustandslogik und Konsistenz
 
 > Technisches Soll-Konzept v1.0.0. [Übersicht](README.md). [Fachlicher Lebenszyklus](../../business/minsplit/03-specific-requirements.md)
 
 ### 4.1.1 Einordnung
 
-Es gelten die [Lösungsstrategie](../minfactory/04-solution-strategy.md), [Bausteinsicht](../minfactory/05-building-block-view.md) und [Randbedingungen](../minfactory/02-architecture-constraints.md) der Plattform. minSplit ist ein eigenständiges Feature mit der Gruppe als fachlicher Konsistenzgrenze. Erstelleraktionen sind geschützt; öffentliche Linkzugriffe besitzen einen separaten Controller ohne Login-Guard. Cent-Berechnung und Gruppenregeln liegen im Backend.
+Es gelten außerdem die [Bausteinsicht](../minfactory/05-building-block-view.md) und [Randbedingungen](../minfactory/02-architecture-constraints.md) der Plattform. minSplit ist ein eigenständiges Feature mit der Gruppe als fachlicher Konsistenzgrenze. Erstelleraktionen sind geschützt; öffentliche Linkzugriffe besitzen einen separaten Controller ohne Login-Guard. Cent-Berechnung und Gruppenregeln liegen im Backend.
 
 ### 4.1.2 Gruppenphasen
 

@@ -17,7 +17,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-> **Technischer Zielzustand** · Verbindliche Fachanforderungen: [minAdvent fachlich](../../business/minadvent/README.md), [#175](https://github.com/waylapwong/minfactory/issues/175). Auftrag: [#176](https://github.com/waylapwong/minfactory/issues/176).
+Die fachliche Grundlage ist die [minAdvent-SRS](../../business/minadvent/README.md).
 
 Begründungen und Konsequenzen ergeben sich aus den dokumentierten fachlichen Anforderungen und Architekturverträgen.
 
@@ -101,7 +101,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Begründung:** Erstöffnung ist eine Zustandsänderung, erneutes Lesen nicht.
 
-**Konsequenzen:** GET verändert den Kalender nicht; der PUT-Vertrag steht in Kapitel 5.
+**Konsequenzen:** GET verändert den Kalender nicht; der PUT-Vertrag steht in [Kapitel 3](03-system-scope-and-context.md).
 
 ## 9.9 MINADVENT-ADR-012 – Versionskonflikte und Idempotenz
 
@@ -137,9 +137,9 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 - [Architektur und kritische Abläufe](04-solution-strategy.md)
 - [Datenmodell und Migrationen](05-building-block-view.md)
-- [REST-API und Fehlervertrag](05-building-block-view.md)
+- [REST-API und Fehlervertrag](03-system-scope-and-context.md)
 - [Angular-Frontend](05-building-block-view.md)
 - [Sicherheit und Datenschutz](08-crosscutting-concepts.md)
 - [Querschnittliche Konzepte](08-crosscutting-concepts.md)
 
-Die konkreten Bezeichner im technischen Entwurf sind Vorschläge, keine zwingend vorgegebenen Klassennamen.
+Konkrete technische Bezeichner sind nicht verbindlich; siehe MINADVENT-O-001.
