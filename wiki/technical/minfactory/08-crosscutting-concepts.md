@@ -46,6 +46,8 @@ Swagger/OpenAPI enthält stabile Operation IDs, Request-/Response-DTOs, relevant
 
 ## 8.5 Socket.IO-Vertrag und Kommunikationsgrenzen
 
+Native Socket.IO-Rooms und typisiertes `socket.data` bevorzugen. Eigene Room- und Player-ID-Repositories nur bei zusätzlichem fachlichem Bedarf; keine redundante Abbildung des Transportzustands. Fachliche Rollen und Berechtigungen bleiben im Anwendungsfall bzw. Domain-Modell.
+
 Featurebezogene Namespaces, explizite typisierte Commands, Events und Transport-Payloads auf beiden Seiten; Verträge durch Unit-Tests absichern. Native Acknowledgements (ACK) bestätigen Erfolg oder Fehler eindeutig; Zustandsupdates werden separat übertragen. Server prüft Identität, Ressourcenzugriff, DTO, Kompatibilität und fachliche Invarianten. Clientseitige Spieleridentitäten nicht ungeprüft vertrauen. Empfängerbezogene öffentliche/private Projektionen verhindern Offenlegung geheimer Zustände. Vollständige zulässige Snapshots bevorzugen; veraltete Zustände anhand Version/Sequenz verwerfen.
 
 Zentraler Standard-Timeout für REST und Socket-ACK: 10 Sekunden. Fachlich erforderliche Abweichungen ausdrücklich dokumentieren. Keine automatische Wiederholung fehlgeschlagener Lese- oder Schreiboperationen; automatische Socket-Wiederverbindung deaktivieren. Reguläre fachliche Synchronisation ist keine Fehlerwiederholung. Verbindungs- und Listener-Lifecycle gemäß [Kapitel 6](06-runtime-view.md).
@@ -60,8 +62,8 @@ Application Services behandeln fachliche und anwendungsbezogene Fehler. Zentrale
 | --- | --- |
 | 400 | Ungültige Eingaben |
 | 401 | Fehlende oder ungültige Authentifizierung |
-| 403 | Fehlende Berechtigung |
-| 404 | Nicht verfügbare Ressourcen |
+| 403 | Fehlende Aktionsberechtigung bei einer dem Anfragenden berechtigt bekannten Ressource |
+| 404 | Nicht verfügbare Ressourcen; neutrale Antwort auch bei fehlendem Zugriff, wenn bereits die Existenz geschützt ist |
 | 409 | Konflikt, insbesondere veraltete Ressourcenversion |
 | 429 | Rate Limit |
 | 5xx | Technischer Serverfehler |
@@ -74,7 +76,7 @@ Laufzeitablauf: [Kapitel 6.10](06-runtime-view.md#610-unbekannter-aktionsausgang
 
 UUIDs als Standard fachlicher Ressourcen-IDs; technische Schlüssel dürfen begründet abweichen. Tabellen mit Feature-Präfix und englischen snake_case-Namen. Domain/Application Layer sichern fachliche Regeln, MariaDB zusätzlich geeignete Constraints für Eindeutigkeit und referenzielle Integrität. Application Service bestimmt fachliche Transaktionsgrenze, Repositories führen Datenzugriffe innerhalb derselben Grenze aus. Zusammengehörige Mutationen atomar; gezielte Datenbanksperren und atomare Versionsprüfungen entsprechend Konfliktpotenzial.
 
-Konfliktanfällige Konsistenzgrenzen besitzen monoton steigende ganzzahlige Versionen. Erwartete Version explizit als `expectedVersion` im REST-/Socket-Vertrag übergeben. Erfolgreiche fachliche Mutationen erhöhen die Version genau einmal; veraltete Änderungen ohne Nebeneffekt ablehnen. Keine automatische Zusammenführung. Idempotenz gemäß fachlicher Operation und HTTP-Semantik; zusätzliche Command-IDs nur bei tatsächlichem Deduplizierungsbedarf. MinApp-spezifische Konsistenzgrenzen und Verfahren dokumentieren.
+Konfliktanfällige Konsistenzgrenzen besitzen monoton steigende ganzzahlige Versionen. Eine zuvor ausgegebene Ressourcenversion darf auch nach einem Prozessneustart oder dem Neuerzeugen flüchtiger Zustände nicht erneut gültig werden. Das konkrete Vergabeverfahren wird später technisch konkretisiert. Erwartete Version explizit als `expectedVersion` im REST-/Socket-Vertrag übergeben. Erfolgreiche fachliche Mutationen erhöhen die Version genau einmal; veraltete Änderungen ohne Nebeneffekt ablehnen. Keine automatische Zusammenführung. Idempotenz gemäß fachlicher Operation und HTTP-Semantik; zusätzliche Command-IDs nur bei tatsächlichem Deduplizierungsbedarf. MinApp-spezifische Konsistenzgrenzen und Verfahren dokumentieren.
 
 Physische Löschung bevorzugen; Soft Deletes und fachliche Stornierungen bei fachlichem Bedarf. Löschkaskaden nur für eindeutig abhängige Kindressourcen ohne eigenständigen Lebenszyklus; featureübergreifende Accountlöschung ausdrücklich orchestrieren. TypeORM-Migrationen versionieren, generiertes SQL prüfen, notwendige Datenmigrationen ausdrücklich modellieren. Kein Schema-Sync oder Startup-Migration. UTC für persistierte Zeitpunkte, ISO-8601 in Schnittstellen; fachliche Zeitzonen ausdrücklich berücksichtigen. Geldbeträge in ganzzahligen kleinsten Währungseinheiten; keine binären Fließkommazahlen für Geldberechnungen. Eigenständige In-Memory-Datenbestände in featurebezogenen Repositories mit synchronen Zugriffsmethoden; Orchestrierung bleibt in Services.
 

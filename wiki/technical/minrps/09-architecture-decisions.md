@@ -47,7 +47,7 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Nebenläufigkeit.
 
-**Entscheidung:** Geordnete Zustellung und Verarbeitung mit serverseitiger Spielversion gemäß Plattform-SRS; synchrone Domain-Mutationen und gezielte gemeinsame Sperre pro Spiel-ID für kritische asynchrone Abläufe
+**Entscheidung:** Geordnete Zustellung und Verarbeitung mit serverseitiger monoton steigender ganzzahliger Spielversion gemäß MINFACTORY-ADR-015, ohne erneute Gültigkeit alter Versionen nach Neustart oder Match-Neuerzeugung; synchrone Domain-Mutationen und gezielte gemeinsame Sperre pro Spiel-ID für kritische asynchrone Abläufe
 
 **Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
 
@@ -111,7 +111,7 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
 
-**Konsequenzen:** Einfacher Lifecycle und serverseitige Autorisierung; Retry beginnt als neuer Zuschauer; allgemeine bisherige Room-/ID-Repository-Empfehlung wird für minRPS gezielt abgelöst
+**Konsequenzen:** Einfacher Lifecycle und serverseitige Autorisierung; Retry beginnt als neuer Zuschauer; entspricht den gemeinsamen Socket.IO-Konventionen gemäß MINFACTORY-ADR-011
 
 ## 9.10 MINRPS-ADR-010 – Fehler- und Schnittstellenverträge
 

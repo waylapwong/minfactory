@@ -215,7 +215,7 @@ Senior Fullstack Developer.
 - Clientseitig übermittelte Spieleridentitäten nicht ungeprüft vertrauen.
 - Spieleridentitäten serverseitig gegen die authentifizierte Socket-Identität prüfen.
 - Multiplayer-Zustandsänderungen serverseitig validieren.
-- Bestehende Room- und Player-ID-Repositories beziehungsweise Systeme verwenden.
+- Native Socket.IO-Rooms und typisiertes `socket.data` für Transportmitgliedschaft und Verbindungskontext bevorzugen. Eigene Room- oder Player-ID-Repositories nur bei zusätzlichem fachlichem Bedarf einsetzen; keine redundante Transportzustandsverwaltung. Fachliche Rollen und Berechtigungen bleiben in der Domain beziehungsweise im Anwendungsfall.
 
 ## OpenAPI
 

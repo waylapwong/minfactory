@@ -151,7 +151,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 **Kontext:** Reguläre Zugriffe und Echtzeitfunktionen benötigen geeignete Verträge.
 
-**Entscheidung:** Ressourcenorientiertes REST mit generiertem OpenAPI-Client, Socket.IO bei fachlichem Echtzeitbedarf; typisierte Socket-Verträge.
+**Entscheidung:** Ressourcenorientiertes REST mit generiertem OpenAPI-Client, Socket.IO bei fachlichem Echtzeitbedarf; typisierte Socket-Verträge. Native Rooms und typisiertes `socket.data` bevorzugen; eigene Repositories nur bei zusätzlichem fachlichem Bedarf.
 
 **Begründung:** Ein Transport für alle Zwecke oder zusätzliche GraphQL-Infrastruktur bietet keinen belegten Mehrwert.
 
@@ -175,7 +175,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 **Kontext:** REST und Socket.IO müssen fachliche und technische Fehler konsistent vermitteln.
 
-**Entscheidung:** Stabile maschinenlesbare Codes; Services behandeln fachliche/anwendungsbezogene Fehler, zentrale Transportmechanismen übersetzen sämtliche Fehler. Standard-Timeout 10 Sekunden.
+**Entscheidung:** Stabile maschinenlesbare Codes; Services behandeln fachliche/anwendungsbezogene Fehler, zentrale Transportmechanismen übersetzen sämtliche Fehler. Standard-Timeout 10 Sekunden. HTTP 403 bei fehlender Aktionsberechtigung für eine berechtigt bekannte Ressource; neutraler HTTP 404, wenn bereits ihre Existenz geschützt ist.
 
 **Begründung:** Rohmeldungen oder individuell pro Transport implementierte Fachlogik gefährden Konsistenz und Geheimhaltung.
 
@@ -199,7 +199,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 **Kontext:** Konkurrierende Änderungen an fachlichen Ressourcen dürfen keine Daten überschreiben.
 
-**Entscheidung:** Atomare Konsistenzgrenzen, vom Service koordinierte Transaktionen, Versionsprüfung mit expectedVersion und genau einmaliger Erhöhung bei erfolgreicher fachlicher Mutation.
+**Entscheidung:** Atomare Konsistenzgrenzen, vom Service koordinierte Transaktionen, Versionsprüfung mit `expectedVersion` und genau einmaliger Erhöhung der monoton steigenden ganzzahligen `version` bei erfolgreicher fachlicher Mutation. Auch nach Prozessneustart oder Neuerzeugung flüchtiger Zustände darf keine alte Version erneut gültig werden. Das Vergabeverfahren bleibt offen.
 
 **Begründung:** Last-write-wins und globale Sperren sind für konfliktanfällige Ressourcen ungeeignet bzw. unnötig restriktiv.
 

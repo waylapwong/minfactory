@@ -87,7 +87,7 @@ flowchart TD
 | Projektionsservice        | Einziger ausgehender Multiplayer-Zustandsmapper mit empfängerabhängiger Sichtbarkeit                                                            |
 | Gateway                   | DTO-/Command-Validierung anbinden, Socket-Kontext und Rooms verwalten, Service aufrufen, ACK und Events versenden; keine Spielregeln oder Timer |
 
-Native Socket.IO-Rooms sind die Transportmitgliedschaft. Typisiertes socket.data enthält playerId und matchId (anfangs null); die Rolle liegt ausschließlich in der Match-Domain. Ein optionaler schlanker Room-Adapter darf native Operationen kapseln, aber keinen zweiten Mitgliederbestand führen. Die bisherigen Player-ID- und Room-Maps entfallen für minRPS. Dies ist eine bewusste produktspezifische Abweichung von der bisherigen allgemeinen Repository-Empfehlung; andere Features bleiben unverändert.
+Native Socket.IO-Rooms sind die Transportmitgliedschaft. Typisiertes socket.data enthält playerId und matchId (anfangs null); die Rolle liegt ausschließlich in der Match-Domain. Ein optionaler schlanker Room-Adapter darf native Operationen kapseln, aber keinen zweiten Mitgliederbestand führen. Die bisherigen Player-ID- und Room-Maps entfallen für minRPS. Dies entspricht MINFACTORY-ADR-011 und den plattformweiten Socket.IO-Konventionen.
 
 ## 5.3 Logisches Datenmodell
 
@@ -101,7 +101,7 @@ classDiagram
     class Match {
         UUID gameId
         Phase phase
-        string version
+        number version
     }
     class Participant {
         UUID playerId
@@ -134,7 +134,7 @@ classDiagram
     ConnectionContext "1" --> "0..1" Participant
 ```
 
-Das Diagramm beschreibt logische Verantwortlichkeiten, nicht zwingend einzelne Klassen. Metadaten und Match sind getrennte Aggregate bzw. Modelle. Nur Metadaten werden als Entity gespeichert. Der Match-Zustand entsteht beim ersten erfolgreichen Beitritt und wird nach dem letzten Teilnehmer inklusive Timer entfernt. Spieler sind nicht zugleich Zuschauer; die Zuschaueranzahl ist aus der Rollenverteilung ableitbar. Eine Begegnung existiert genau bei zwei belegten Plätzen, hat eine neue UUID und beginnt mit Rundennummer 1. Die Nummer wächst innerhalb der Begegnung. Historie enthält höchstens zehn neutrale Resultate. WAITING besitzt keine aktive Begegnung. Persistente IDs werden serverseitig neu erzeugt und niemals absichtlich wiederverwendet. Die Spielversion gilt für Metadaten und flüchtigen Zustand gemeinsam; auch leere Spiele besitzen eine Version. Der Versionswert muss einen Neustart oder das Neuerzeugen eines Matches ohne Wiederverwendung alter Werte abbilden. Die Version wird unter der Spiel-ID-Sperre mit jeder erfolgreichen Zustandsänderung erneuert.
+Das Diagramm beschreibt logische Verantwortlichkeiten, nicht zwingend einzelne Klassen. Metadaten und Match sind getrennte Aggregate bzw. Modelle. Nur Metadaten werden als Entity gespeichert. Der Match-Zustand entsteht beim ersten erfolgreichen Beitritt und wird nach dem letzten Teilnehmer inklusive Timer entfernt. Spieler sind nicht zugleich Zuschauer; die Zuschaueranzahl ist aus der Rollenverteilung ableitbar. Eine Begegnung existiert genau bei zwei belegten Plätzen, hat eine neue UUID und beginnt mit Rundennummer 1. Die Nummer wächst innerhalb der Begegnung. Historie enthält höchstens zehn neutrale Resultate. WAITING besitzt keine aktive Begegnung. Persistente IDs werden serverseitig neu erzeugt und niemals absichtlich wiederverwendet. Die Spielversion gilt für Metadaten und flüchtigen Zustand gemeinsam; auch leere Spiele besitzen eine Version. Die Version ist eine monoton steigende Ganzzahl und darf auch nach Neustart oder Neuerzeugung eines Matches nicht erneut gültig werden. Unter der Spiel-ID-Sperre wird sie bei jeder erfolgreichen Mutation genau einmal erhöht. Das konkrete Vergabeverfahren bleibt offen.
 
 ```mermaid
 erDiagram
