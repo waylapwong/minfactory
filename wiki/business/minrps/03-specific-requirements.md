@@ -89,7 +89,7 @@
 ### 3.4.2 Erstellung und Spielname
 
 - **MINRPS-REQ-030:** Der Nutzer erstellt ein Spiel manuell mit einem Namen von 2 bis 64 UTF-16-Codeeinheiten gemäß MINFACTORY-REQ-092. Der Name muss gegenüber sämtlichen existierenden Spielen eindeutig sein.
-- **MINRPS-REQ-031:** Bestehende Spielnamen bleiben auch bei Abweichung von neuen Namensregeln unverändert. Die neuen Validierungsregeln gelten ausschließlich bei Neuerstellung; bestehende Namen werden beim Eindeutigkeitsvergleich berücksichtigt.
+- **MINRPS-REQ-091:** Bestehende Spielnamen bleiben auch bei Abweichung von neuen Namensregeln unverändert. Die neuen Validierungsregeln gelten ausschließlich bei Neuerstellung; bestehende Namen werden beim Eindeutigkeitsvergleich berücksichtigt.
 - **MINRPS-REQ-032:** Bei gleichzeitig beantragten gleichnamigen Spielen darf höchstens eine Erstellung erfolgreich sein. Ungültige oder bereits vergebene Namen führen zu einem verständlichen Hinweis.
 - **MINRPS-REQ-034:** Bei fehlgeschlagener Erstellung bleibt der eingegebene Name erhalten. Nach erfolgreicher Erstellung betritt der Ersteller das Spiel automatisch als Zuschauer. Er erhält keinen reservierten Platz und keine Sonderrechte. Scheitert der anschließende Beitritt technisch, bleibt das erstellte Spiel bestehen und es gilt die Fehlerregel zum Spielbeitritt.
 - **MINRPS-REQ-035:** Der Spielname ist nach Erstellung unveränderlich.
