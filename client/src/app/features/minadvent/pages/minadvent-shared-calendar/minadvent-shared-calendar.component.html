@@ -228,7 +228,7 @@
                 [ariaLabel]="'Reaktion ' + reaction"
                 [ariaPressed]="content.reaction === reaction"
                 [disabled]="current.status !== 'PUBLISHED' || isSavingReaction()"
-                (clicked)="updateDoorReaction(reaction)"
+                (clicked)="updateDoorReaction(content.reaction === reaction ? null : reaction)"
               >
                 {{ reaction }}
               </min-card-button>
@@ -236,15 +236,6 @@
           </div>
           @if (current.status === 'ARCHIVED') {
             <p class="mt-2 text-sm text-gray-700">Der Kalender ist archiviert. Reaktionen sind nur lesbar.</p>
-          } @else if (content.reaction) {
-            <min-button
-              class="mt-2"
-              [color]="Color.Gray"
-              [isDisabled]="isSavingReaction()"
-              (clicked)="updateDoorReaction(null)"
-            >
-              Reaktion entfernen
-            </min-button>
           }
           @if (isSavingReaction()) {
             <output role="status" aria-live="polite" class="mt-2 block text-sm text-gray-700">
@@ -266,6 +257,7 @@
             }
           </min-alert>
         }
+        <min-button class="mt-4" [color]="Color.Blue" (clicked)="closeDoor()">Schließen</min-button>
       </min-dialog>
     }
 
