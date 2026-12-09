@@ -10,7 +10,11 @@
 
 ## 1.1 Zweck und Geltungsbereich
 
-minFactory ist eine gemeinsame Webplattform für eigenständige minApps (minTools und minGames). Diese arc42 definiert die abgestimmte technische Zielarchitektur und verbindliche gemeinsame Verträge. Die [Plattform-SRS](../../business/minfactory/README.md) bestimmt die fachlichen Anforderungen; [minDesign](../../design/README.md) bestimmt die verabschiedeten UI-Vorgaben. MinApp-arc42-Dokumentationen ergänzen diese Grundlagen um eigene Entscheidungen und abgestimmte Ausnahmen. Der Produktivcode beschreibt den Ist-Zustand, nicht den verbindlichen Soll-Zustand.
+minFactory ist eine gemeinsame Webplattform für eigenständige minApps (minTools und minGames).
+
+Diese arc42 ist die übergreifende technische Architekturdokumentation der minFactory-Plattform. Sie definiert die verbindlichen gemeinsamen Architekturgrundlagen, Konventionen und Verträge für alle minApps. Die jeweilige minApp-arc42 dokumentiert ausschließlich domänenspezifische Architektur, zusätzliche technische Anforderungen und begründete, abgestimmte Ausnahmen. Gemeinsame Vorgaben werden referenziert statt wiederholt. Ausnahmen von verbindlichen Plattformverträgen müssen zusätzlich auf Plattformebene abgestimmt und dokumentiert werden.
+
+Die [Plattform-SRS](../../business/minfactory/README.md) bestimmt die gemeinsamen fachlichen Anforderungen; die jeweilige minApp-SRS definiert die produktspezifischen Anforderungen. [minDesign](../../design/README.md) bestimmt die verabschiedeten UI-Vorgaben. Der Produktivcode beschreibt den Ist-Zustand, nicht den verbindlichen Soll-Zustand.
 
 ## 1.2 Architekturtreibende Anforderungen
 

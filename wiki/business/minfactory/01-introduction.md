@@ -9,7 +9,9 @@
 
 ## 1.1 Ziel und Geltungsbereich
 
-minFactory ist eine browserbasierte Plattform für eigenständige Mini-Anwendungen (minApps). Unter dem Leitgedanken „Minimales Design, maximale Wirkung“ bietet sie nützliche Werkzeuge und Spiele mit geringem Einstiegsaufwand. minGames sind Spiele, minTools Werkzeuge. Die Plattform stellt gemeinsame Navigation, Katalog, Accounts, Zugriffsregeln und Standards bereit; fachliche Besonderheiten stehen in den jeweiligen minApp-Spezifikationen.
+minFactory ist eine browserbasierte Plattform für eigenständige Mini-Anwendungen (minApps). Unter dem Leitgedanken „Minimales Design, maximale Wirkung“ bietet sie nützliche Werkzeuge und Spiele mit geringem Einstiegsaufwand. minGames sind Spiele, minTools Werkzeuge. Die Plattform stellt gemeinsame Navigation, Katalog, Accounts, Zugriffsregeln und Standards bereit.
+
+Diese SRS ist die übergreifende fachliche Spezifikation der minFactory-Plattform. Sie definiert die gemeinsamen fachlichen Anforderungen und verbindlichen Geschäftsregeln für alle minApps. Die jeweilige minApp-SRS ergänzt diese ausschließlich um ihre eigenen fachlichen Anforderungen und verweist auf gemeinsame Plattformanforderungen, statt sie erneut zu definieren. Plattformanforderungen gelten im jeweiligen fachlichen Geltungsbereich; ausdrücklich vorgesehene minApp-spezifische Konkretisierungen bleiben zulässig.
 
 Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie trifft keine Aussage über den vollständigen Lieferumfang einer einzelnen Version. Datenschutz und Informationssicherheit werden separat behandelt.
 
