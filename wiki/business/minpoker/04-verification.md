@@ -7,7 +7,7 @@
 
 ## 4.1 Fachliche Prüffälle
 
-Die folgenden fachlichen Prüffälle definieren erwartetes Verhalten des Zielprodukts. Sie sind keine Aussage über bereits ausgeführte Tests. Anforderungen: [Kapitel 3](03-specific-requirements.md).
+Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie sind keine Aussage über bereits ausgeführte oder bestandene Tests.
 
 | ID   | Bezug                             | Szenario                                                                                      | Erwartung                                                                                                                                |
 | ---- | --------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |

@@ -6,7 +6,7 @@
 
 ## 4.1 Fachliche Prüffälle
 
-Die folgenden Szenarien dienen der Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie stellen keine ausgeführten Tests dar.
+Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie sind keine Aussage über bereits ausgeführte oder bestandene Tests.
 
 | Anforderungen                                                                               | Bereich                     | Prüfszenario und erwartetes Ergebnis                                                                                                                                                                                            |
 | ------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

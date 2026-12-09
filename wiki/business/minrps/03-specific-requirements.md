@@ -26,7 +26,7 @@
 - [3.7 Ergebnishistorie](#37-ergebnishistorie)
 - [3.8 Übergreifende Anforderungen](#38-übergreifende-anforderungen)
 
-> Abgestimmter fachlicher Soll-Zustand. Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md). Fachliche Prüffälle: [Kapitel 4](04-verification.md).
+> Abgestimmter fachlicher Soll-Zustand. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Der Soll-Ist-Abgleich erfolgt separat. Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/03-specific-requirements.md).
 
 ## 3.1 Allgemeines und Navigation
 
