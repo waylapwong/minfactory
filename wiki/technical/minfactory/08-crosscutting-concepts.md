@@ -58,15 +58,15 @@ Frontend validiert für unmittelbares Nutzerfeedback; Backend prüft verbindlich
 
 Application Services behandeln fachliche und anwendungsbezogene Fehler. Zentrale Exception Filters und Socket-Fehlermechanismen übernehmen transportbezogene Übersetzung einschließlich Fehlern aus Guards und ValidationPipes. Gemeinsame Semantik und stabile maschinenlesbare Codes, transportspezifische REST- bzw. ACK-Hüllen. Keine technischen Details an reguläre Nutzer ausgeben.
 
-| HTTP | Semantik |
-| --- | --- |
-| 400 | Ungültige Eingaben |
-| 401 | Fehlende oder ungültige Authentifizierung |
-| 403 | Fehlende Aktionsberechtigung bei einer dem Anfragenden berechtigt bekannten Ressource |
-| 404 | Nicht verfügbare Ressourcen; neutrale Antwort auch bei fehlendem Zugriff, wenn bereits die Existenz geschützt ist |
-| 409 | Konflikt, insbesondere veraltete Ressourcenversion |
-| 429 | Rate Limit |
-| 5xx | Technischer Serverfehler |
+| HTTP | Semantik                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------- |
+| 400  | Ungültige Eingaben                                                                                                |
+| 401  | Fehlende oder ungültige Authentifizierung                                                                         |
+| 403  | Fehlende Aktionsberechtigung bei einer dem Anfragenden berechtigt bekannten Ressource                             |
+| 404  | Nicht verfügbare Ressourcen; neutrale Antwort auch bei fehlendem Zugriff, wenn bereits die Existenz geschützt ist |
+| 409  | Konflikt, insbesondere veraltete Ressourcenversion                                                                |
+| 429  | Rate Limit                                                                                                        |
+| 5xx  | Technischer Serverfehler                                                                                          |
 
 Frontend ordnet Fehlercodes zentral oder fachbezogen deutschen UI-Texten zu; unbekannte Fehler mit sicherem generischem Hinweis. Unklarer Ausgang einer Mutation ist weder bestätigter Erfolg noch bestätigte Ablehnung. Konkurrierende Aktionen bis zur ausdrücklich ausgelösten geeigneten Zustandsklärung sperren; keine automatische Wiederholung oder Zusammenführung. Fehler beim Laden erforderlicher oder optionaler Seitendaten führen zum Fehlerzustand der betroffenen Seite; unabhängige Navigation und Funktionen erhalten. Leere Daten sind reguläre Leerzustände. Formulareingaben bei Fehlern soweit fachlich sinnvoll erhalten. Fachliche Fehler und Wiederherstellung werden in der minApp-SRS konkretisiert (MINFACTORY-REQ-074 bis MINFACTORY-REQ-081).
 

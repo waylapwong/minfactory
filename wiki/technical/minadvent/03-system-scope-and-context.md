@@ -27,9 +27,9 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/03-s
 | PUT     | `/minadvent/calendars/:id/doors/:day/status`   | Ersteller         | Ressourcenorientierte Zustandsänderung `OPENED → FILLED` (ohne `/close`)          |
 | PUT     | `/minadvent/calendars/:id/sharing`             | Ersteller         | Veröffentlichung oder Widerruf; globales CAS                                      |
 | PUT     | `/minadvent/calendars/:id/sharing/token`       | Ersteller         | Tokenrotation, wenn veröffentlicht                                                |
-| DELETE  | `/minadvent/calendars/:id`                     | Ersteller         | Endgültig löschen mit erwarteter Version gemäß MINADVENT-REQ-022               |
-| GET     | `/minadvent/shared/:token`                     | Anonym + Token    | Metadaten, Status, Version und Türstatus, kein Türchentext                    |
-| GET     | `/minadvent/shared/:token/doors/:day`          | Anonym + Token    | Türchentext ausschließlich falls aktuell OPENED, keine Mutation               |
+| DELETE  | `/minadvent/calendars/:id`                     | Ersteller         | Endgültig löschen mit erwarteter Version gemäß MINADVENT-REQ-022                  |
+| GET     | `/minadvent/shared/:token`                     | Anonym + Token    | Metadaten, Status, Version und Türstatus, kein Türchentext                        |
+| GET     | `/minadvent/shared/:token/doors/:day`          | Anonym + Token    | Türchentext ausschließlich falls aktuell OPENED, keine Mutation                   |
 | PUT     | `/minadvent/shared/:token/doors/:day`          | Anonym + Token    | Erste Öffnung, `expectedVersion`, bei Erfolg `firstOpened`                        |
 | PUT     | `/minadvent/shared/:token/doors/:day/reaction` | Anonym + Token    | Reaktion setzen, ändern oder mit `null` entfernen; `expectedVersion`              |
 
@@ -164,17 +164,17 @@ Nur `❤️`, `😍`, `😂`, `🥹`, `😭` oder `null` zum Entfernen sind zul�
 
 Es gilt der gemeinsame Fehlervertrag gemäß MINFACTORY-ADR-013 und [Plattform-REST-Vertrag](../minfactory/08-crosscutting-concepts.md#84-rest-und-openapi). Die folgenden Zuordnungen konkretisieren die Kalenderdomäne.
 
-| HTTP | Fachcode (Beispiel)           | Fall                                                                               |
-| ---- | ----------------------------- | ---------------------------------------------------------------------------------- |
-| 409  | `VERSION_CONFLICT`            | Veraltete globale Version, auch bei OPENED und ARCHIVED; Vorrang bei jedem PUT |
-| 409  | `CALENDAR_ARCHIVED`           | Mutationen am archivierten Kalender, einschließlich neuer Türchenöffnungen         |
-| 409  | `INVALID_STATUS_TRANSITION`   | Unzulässiger manueller Kalenderstatuswechsel                                       |
-| 409  | `DOOR_EMPTY`                  | Öffnen einer leeren Tür                                                            |
-| 409  | `DOOR_NOT_YET_UNLOCKED`       | Öffnen vor dem ausgewählten Dezembertag                                            |
-| 409  | `INVALID_CONTENT`             | Türchentext überschreitet die fachliche Längengrenze                               |
-| 403 | `FORBIDDEN` | Fehlende Aktionsberechtigung bei berechtigt bekanntem Kalender |
-| 400  | `INVALID_REQUEST`             | Struktureller Fehler, Tag außerhalb 1–24                                           |
-| 404 | Neutraler Nichtverfügbarkeitscode (Shared Link: `SHARED_CALENDAR_UNAVAILABLE`) | Unbekannter, gelöschter oder nicht zugänglicher privater Kalender bzw. ungültiger, widerrufener oder ersetzter Token; keine Offenlegung geschützter Existenz |
+| HTTP | Fachcode (Beispiel)                                                            | Fall                                                                                                                                                         |
+| ---- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 409  | `VERSION_CONFLICT`                                                             | Veraltete globale Version, auch bei OPENED und ARCHIVED; Vorrang bei jedem PUT                                                                               |
+| 409  | `CALENDAR_ARCHIVED`                                                            | Mutationen am archivierten Kalender, einschließlich neuer Türchenöffnungen                                                                                   |
+| 409  | `INVALID_STATUS_TRANSITION`                                                    | Unzulässiger manueller Kalenderstatuswechsel                                                                                                                 |
+| 409  | `DOOR_EMPTY`                                                                   | Öffnen einer leeren Tür                                                                                                                                      |
+| 409  | `DOOR_NOT_YET_UNLOCKED`                                                        | Öffnen vor dem ausgewählten Dezembertag                                                                                                                      |
+| 409  | `INVALID_CONTENT`                                                              | Türchentext überschreitet die fachliche Längengrenze                                                                                                         |
+| 403  | `FORBIDDEN`                                                                    | Fehlende Aktionsberechtigung bei berechtigt bekanntem Kalender                                                                                               |
+| 400  | `INVALID_REQUEST`                                                              | Struktureller Fehler, Tag außerhalb 1–24                                                                                                                     |
+| 404  | Neutraler Nichtverfügbarkeitscode (Shared Link: `SHARED_CALENDAR_UNAVAILABLE`) | Unbekannter, gelöschter oder nicht zugänglicher privater Kalender bzw. ungültiger, widerrufener oder ersetzter Token; keine Offenlegung geschützter Existenz |
 
 Zugriffskontrolle und Tokenvalidität werden vorausgesetzt, bevor Informationen über die Ressource preisgegeben werden. Bei vorhandenem Zugriff prüft jeder PUT die erwartete Version vor sonstigen fachlichen Konflikten. `GET` ohne OPENED liefert keinen Türchentext (fachlicher 409, z. B. `DOOR_NOT_OPENED`). Die Zuordnung von Berechtigungs- und Existenzfehlern folgt MINFACTORY-ADR-013. Fachliche Sperren verwenden `409`, nicht `422`. Inhalts- und Feldvalidierung verwenden `409`; strukturell ungültige Requests verwenden `400`. Serverseitige Fehlerantworten dürfen keine Tokens, privaten Inhalte oder Existenzinformationen bei ungültigen Freigabelinks verraten.
 

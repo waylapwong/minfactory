@@ -30,7 +30,7 @@ Socket.IO verwendet die plattformweite Command-/Event-Trennung. Konzeptioneller 
 | ---------------- | ------------------------------------------------------- |
 | gameId           | Partieadressierung, serverseitig geprüft                |
 | commandId        | Eindeutige Wiederholungsidentität pro Principal/Partie  |
-| expectedVersion | Letzter bekannter autoritativer Stand                   |
+| expectedVersion  | Letzter bekannter autoritativer Stand                   |
 | handId / turnId  | Bindung von Pokeraktion an konkrete Hand und Zug        |
 | action + payload | Validierter typisierter Inhalt; Einsatz in ganzen Chips |
 
@@ -44,14 +44,14 @@ Die Git-Commit-basierte Kompatibilitätsprüfung gemäß MINFACTORY-ADR-020 gilt
 
 Der persistente Turnierstand wird vor der ersten Hand und nach jedem vollständigen Handabschluss atomar gespeichert. Die laufende Hand wird nicht persistiert. Dauerhafte Verwaltungsdaten, Identitätszuordnungen und terminale Ergebnisse werden bei ihrer Änderung gespeichert. Physische Tabellen- und Spaltennamen bleiben Entwurf.
 
-| Logischer Bestand | Lebensdauer und Inhalt |
-| --- | --- |
-| Game | Dauerhaft: UUID, Eigentümer, Name, Status, bestätigter Turnierstand und Version |
-| Participation | Dauerhafte exklusive Principal-Zuordnung, Teilnehmerreferenz |
-| GuestCredential | Dauerhaft: Hash/Principal, Widerruf bzw. Lebensdauer; keine Kartendaten |
-| Laufende Hand | Flüchtig: Hand-ID, Karten, Deck, Einsätze, Pots, Zugzustand und Handtimer |
-| CommandReceipt | Deduplizierung innerhalb der jeweiligen Konsistenzgrenze; keine dauerhafte Handhistorie |
-| Summary | Dauerhafter terminaler Turnierstand bzw. dessen Projektion |
+| Logischer Bestand | Lebensdauer und Inhalt                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| Game              | Dauerhaft: UUID, Eigentümer, Name, Status, bestätigter Turnierstand und Version         |
+| Participation     | Dauerhafte exklusive Principal-Zuordnung, Teilnehmerreferenz                            |
+| GuestCredential   | Dauerhaft: Hash/Principal, Widerruf bzw. Lebensdauer; keine Kartendaten                 |
+| Laufende Hand     | Flüchtig: Hand-ID, Karten, Deck, Einsätze, Pots, Zugzustand und Handtimer               |
+| CommandReceipt    | Deduplizierung innerhalb der jeweiligen Konsistenzgrenze; keine dauerhafte Handhistorie |
+| Summary           | Dauerhafter terminaler Turnierstand bzw. dessen Projektion                              |
 
 Mutationen pro Partie serialisieren; fachliche Regeln, erwartete Version und Deduplizierung vor Änderung prüfen. Handaktionen werden atomar im flüchtigen Zustand ausgeführt. Beim vollständigen Handabschluss werden aktualisierte Stacks, Platzierungen, Handzähler und bestätigte Turnierzeit gemeinsam mit der Version atomar gespeichert. Erst nach Commit gilt die Hand als dauerhaft abgeschlossen. Dauerhafte Verwaltungsänderungen werden transaktional ausgeführt. Bei Teilnahmeänderungen bleiben die gemeinsame Sperrreihenfolge und die eindeutige Principal-Zuordnung maßgeblich.
 
@@ -82,12 +82,12 @@ Signals halten autoritative Projektionen und lokale UI-Eingaben getrennt. ViewMo
 
 ## 8.7 Teststrategie
 
-| Ebene                     | Prüfungen im Architekturentwurf                                                                                                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domain                    | Vitest-Unit-Tests für Root, Hand, Karten/Ranking, No-Limit-Regeln, Potberechnung, Platzierungen; feste Deckreihenfolge und kontrollierte Zeit, Grenzwerte der SRS                                                           |
-| Application               | Vitest mit vorhandenen Mock-Providern für Repositories, Policies, Uhr/Scheduler und Room-System; Commit/Rejection, Version, Deduplizierung, Handgrenzen, Projektion                                                  |
-| Adapter/Mapper            | DTO-/Command-Validierung, öffentliche/private Payload-Felder, Entity-Roundtrip, keine Credentials/Karten in Logs                                                                                                          |
-| Frontend                  | Vitest mit Angular TestBed, vorhandene zentrale Mocks; Subscription-Lifecycle, stale Snapshot, Reconnect, erlaubte Aktionen, Eingabeeinheit, responsive Views                                                                  |
+| Ebene                     | Prüfungen im Architekturentwurf                                                                                                                                                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain                    | Vitest-Unit-Tests für Root, Hand, Karten/Ranking, No-Limit-Regeln, Potberechnung, Platzierungen; feste Deckreihenfolge und kontrollierte Zeit, Grenzwerte der SRS                                                                |
+| Application               | Vitest mit vorhandenen Mock-Providern für Repositories, Policies, Uhr/Scheduler und Room-System; Commit/Rejection, Version, Deduplizierung, Handgrenzen, Projektion                                                              |
+| Adapter/Mapper            | DTO-/Command-Validierung, öffentliche/private Payload-Felder, Entity-Roundtrip, keine Credentials/Karten in Logs                                                                                                                 |
+| Frontend                  | Vitest mit Angular TestBed, vorhandene zentrale Mocks; Subscription-Lifecycle, stale Snapshot, Reconnect, erlaubte Aktionen, Eingabeeinheit, responsive Views                                                                    |
 | Persistenz und Konkurrenz | Technische Prüfszenarien an realer DB für Locks/Unique Constraints, Crash zwischen Commit/Emit, Migration/Roundtrip; gezielte manuelle Systemprüfungen gemäß [Plattform-Teststrategie](../minfactory/10-quality-requirements.md) |
 
 Fachliche Fälle MINPOKER-V-001–MINPOKER-V-008, MINPOKER-V-028, MINPOKER-V-052 decken Identität/Zugang ab; MINPOKER-V-009–MINPOKER-V-024, MINPOKER-V-039, MINPOKER-V-047–MINPOKER-V-048, MINPOKER-V-053–MINPOKER-V-054 Pokerregeln; MINPOKER-V-025–MINPOKER-V-037, MINPOKER-V-040–MINPOKER-V-041, MINPOKER-V-049–MINPOKER-V-051, MINPOKER-V-056 Lebenszyklus/Timer; MINPOKER-V-042–MINPOKER-V-046, MINPOKER-V-055 Integrität und Neustart. Die fachlichen Fälle sind den zuständigen Tests und manuellen Prüfungen zuzuordnen. Tests kontrollieren fachliche Ergebnisse statt bloßer Existenz, verwenden keine probabilistischen Shuffle-Assertions und setzen Mock-Zustände zurück.

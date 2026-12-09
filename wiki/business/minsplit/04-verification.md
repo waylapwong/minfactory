@@ -10,8 +10,8 @@
 
 Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md).
 
-| ID | Anforderungen                     | Prüfung und erwartetes Ergebnis                                                                                                                                                      |
-| --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ID             | Anforderungen                     | Prüfung und erwartetes Ergebnis                                                                                                                                                      |
+| -------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | MINSPLIT-V-001 | MINSPLIT-REQ-001–MINSPLIT-REQ-003 | Gruppe als User/Admin erstellen; Guest ohne Verwaltungsrechte; mindestens zwei aktive Teilnehmer, geheimer Link und Erneuerung, lokale Personenauswahl und Versionskonflikte prüfen. |
 | MINSPLIT-V-002 | MINSPLIT-REQ-004–MINSPLIT-REQ-005 | Namen nach Trim, 20-Zeichen-Grenze, Groß-/Kleinschreibung, historische Namensreservierung und zulässige Teilnehmeraktionen je Phase prüfen.                                          |
 | MINSPLIT-V-003 | MINSPLIT-REQ-006–MINSPLIT-REQ-007 | Entfernen einer zahlenden Person mit Ersatz und bei Fehlschlag prüfen; Summen, Chronik und Mindestteilnehmerzahl bleiben konsistent.                                                 |
@@ -22,7 +22,7 @@ Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Ka
 | MINSPLIT-V-008 | MINSPLIT-REQ-017–MINSPLIT-REQ-019 | Nicht verrechenbare Cent aus jüngsten gültigen Ausgaben zuordnen, mehrere Zahler und vorläufige Salden prüfen.                                                                       |
 | MINSPLIT-V-009 | MINSPLIT-REQ-020–MINSPLIT-REQ-021 | Festen Zahlungsplan aus Ausgangssalden deterministisch in Beitrittsreihenfolge berechnen; keine Null- oder Teilzahlungen; gleiche Eingaben liefern gleichen Plan.                    |
 | MINSPLIT-V-010 | MINSPLIT-REQ-022–MINSPLIT-REQ-023 | Offene Zahlung vollständig bestätigen und stornieren; Doppelbuchung und widersprüchliche Änderungen ablehnen; Plan unverändert.                                                      |
-| MINSPLIT-V-011 | MINSPLIT-REQ-024–MINSPLIT-REQ-027 | Salden, Status und Fortschritt nach Bestätigung/Storno; keine Zahlungen erforderlich ohne 0/0-Rechnung darstellen.                                                           |
+| MINSPLIT-V-011 | MINSPLIT-REQ-024–MINSPLIT-REQ-027 | Salden, Status und Fortschritt nach Bestätigung/Storno; keine Zahlungen erforderlich ohne 0/0-Rechnung darstellen.                                                                   |
 | MINSPLIT-V-012 | MINSPLIT-REQ-028–MINSPLIT-REQ-029 | Tatsächliche und verrechenbare Gesamtausgaben trennen; ignorierte Beträge mit Zahlern anzeigen; Abrechnungssalden können null erreichen.                                             |
 | MINSPLIT-V-013 | MINSPLIT-REQ-030                  | Endgültig schließen mit und ohne offene Zahlungen; anschließend ausschließlich lesbare Abrechnung.                                                                                   |
 | MINSPLIT-V-014 | MINSPLIT-REQ-031–MINSPLIT-REQ-033 | Eröffnung, Gruppierung, Freigabe und Auswahl der handelnden Person prüfen.                                                                                                           |

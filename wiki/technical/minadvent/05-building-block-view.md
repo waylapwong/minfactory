@@ -24,12 +24,13 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-b
 Die Schnittstellenverträge sind in [Kapitel 3](03-system-scope-and-context.md#31-rest-api-vertrag) beschrieben.
 
 <a id="511-endpunkte"></a>
+
 - [Endpunkte](03-system-scope-and-context.md#311-endpunkte)
-<a id="512-dtos-und-beispiel-payloads"></a>
+  <a id="512-dtos-und-beispiel-payloads"></a>
 - [DTOs und Beispiel-Payloads](03-system-scope-and-context.md#312-dtos-und-beispiel-payloads)
-<a id="513-fehlervertrag-und-priorität"></a>
+  <a id="513-fehlervertrag-und-priorität"></a>
 - [Fehlervertrag und Priorität](03-system-scope-and-context.md#313-fehlervertrag-und-priorität)
-<a id="514-konflikt-und-atomare-mutationen"></a>
+  <a id="514-konflikt-und-atomare-mutationen"></a>
 - [Konflikt und atomare Mutationen](03-system-scope-and-context.md#314-konflikt-und-atomare-mutationen)
 
 ## 5.2 Datenmodell und Migrationen
@@ -127,12 +128,12 @@ flowchart TD
     A --> C["Generierter OpenAPI-Client"]
 ```
 
-| Baustein | Verantwortung |
-| --- | --- |
-| Ersteller-Ansichten | Kalenderliste, Anlage, Editor und Freigabeverwaltung |
-| Empfänger-Ansicht | Linkgebundene Übersicht, Türchenöffnung, Inhaltsabruf und Reaktionen |
-| Feature-Services | Kalender-Snapshot, Version, Lade- und Fehlerzustände, Koordination bestätigter Aktionen |
-| REST-Datenzugriff | Kapselung der Ersteller- und Empfänger-Schnittstellen |
+| Baustein            | Verantwortung                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| Ersteller-Ansichten | Kalenderliste, Anlage, Editor und Freigabeverwaltung                                    |
+| Empfänger-Ansicht   | Linkgebundene Übersicht, Türchenöffnung, Inhaltsabruf und Reaktionen                    |
+| Feature-Services    | Kalender-Snapshot, Version, Lade- und Fehlerzustände, Koordination bestätigter Aktionen |
+| REST-Datenzugriff   | Kapselung der Ersteller- und Empfänger-Schnittstellen                                   |
 
 ### 5.4.2 Backend
 
@@ -145,12 +146,12 @@ flowchart TD
     P --> DB[("Kalender- und Türchendaten")]
 ```
 
-| Baustein | Verantwortung |
-| --- | --- |
-| Ersteller-Schnittstelle | Authentifizierte Kalenderverwaltung und Freigabe |
-| Empfänger-Schnittstelle | Tokengebundene Lese- und Öffnungsaktionen sowie Reaktionen |
+| Baustein                 | Verantwortung                                                             |
+| ------------------------ | ------------------------------------------------------------------------- |
+| Ersteller-Schnittstelle  | Authentifizierte Kalenderverwaltung und Freigabe                          |
+| Empfänger-Schnittstelle  | Tokengebundene Lese- und Öffnungsaktionen sowie Reaktionen                |
 | Kalender-Anwendungsfälle | Eigentümer- und Tokenprüfung, Versionskontrolle, Transaktionskoordination |
-| Kalender-Aggregat | Kalenderstatus, Türchenzustände und fachliche Datumsregeln |
-| Persistenz-Repository | Laden und atomare Speicherung des Kalenderzustands |
+| Kalender-Aggregat        | Kalenderstatus, Türchenzustände und fachliche Datumsregeln                |
+| Persistenz-Repository    | Laden und atomare Speicherung des Kalenderzustands                        |
 
 Die konkreten Schnittstellen, Datenmodelle und Frontend-Vorgaben stehen in den vorangehenden Abschnitten; offene technische Festlegungen bleiben unverändert.

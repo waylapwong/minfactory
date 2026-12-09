@@ -19,7 +19,7 @@ minSplit richtet sich an Personen, die gemeinsame Ausgaben einer Gruppe erfassen
 
 ## 1.3 Rollen
 
-| Rolle                    | Zugang                                        | Berechtigungen                                                                                                                                                                          |
+| Rolle                    | Zugang                                        | Berechtigungen                                                                                                                                                                    |
 | ------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Ersteller                | minFactory-User oder Admin                    | Eigene Gruppen erstellen/verwalten, Teilnehmer pflegen, Links erneuern, Status wechseln und Gruppen löschen; ist stets aktiver Teilnehmer                                         |
 | Teilnehmer               | Gemeinsamer geheimer Gruppenlink ohne Account | Aktive Person in der Übersicht wählen; in `AKTIV` jede Ausgabe erfassen/stornieren; in `IN ABRECHNUNG` jede vorgeschlagene Zahlung bestätigen/stornieren; Chronik/Übersicht lesen |

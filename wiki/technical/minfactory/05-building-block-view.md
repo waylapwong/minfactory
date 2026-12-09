@@ -25,11 +25,11 @@ flowchart LR
     end
 ```
 
-| Baustein | Zweck und Verantwortung | Schnittstellen und Abhängigkeiten |
-| --- | --- | --- |
-| Frontend | Gemeinsame Webanwendung, Navigation, Darstellung und clientseitige Anwendungsfälle | Browser, REST/OpenAPI, Socket.IO, Firebase Authentication |
-| Backend | Autoritative fachliche Regeln, Zugriffsschutz, Anwendungsfälle und Datenzugriffe | REST und Socket.IO nach außen; TypeORM, Firebase und Observability nach außen bzw. zur Datenbank |
-| Anwendungsdatenbank | Dauerhafte fachliche Daten, Integritätsbedingungen und Transaktionen | Ausschließlich Backend-Zugriff über Persistenzschicht; explizite Migrationen |
+| Baustein            | Zweck und Verantwortung                                                            | Schnittstellen und Abhängigkeiten                                                                |
+| ------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Frontend            | Gemeinsame Webanwendung, Navigation, Darstellung und clientseitige Anwendungsfälle | Browser, REST/OpenAPI, Socket.IO, Firebase Authentication                                        |
+| Backend             | Autoritative fachliche Regeln, Zugriffsschutz, Anwendungsfälle und Datenzugriffe   | REST und Socket.IO nach außen; TypeORM, Firebase und Observability nach außen bzw. zur Datenbank |
+| Anwendungsdatenbank | Dauerhafte fachliche Daten, Integritätsbedingungen und Transaktionen               | Ausschließlich Backend-Zugriff über Persistenzschicht; explizite Migrationen                     |
 
 Externe Systeme bleiben außerhalb der Systemgrenze. Ihre Schnittstellen sind in [Kapitel 3](03-system-scope-and-context.md) beschrieben.
 
@@ -52,13 +52,13 @@ flowchart TB
 
 Die Plattformintegration bezeichnet die abgestimmten gemeinsamen Funktionen und Verträge, keinen zusätzlichen technischen Layer oder neuen Integrationsservice.
 
-| Baustein | Verantwortung | Wesentliche Schnittstellen / Abhängigkeiten |
-| --- | --- | --- |
-| App-Root und Routing | Anwendungsrahmen, globale Navigation, lazy Feature-Einstieg | Angular Router, Core-Guards, Feature-Routen |
-| Core | Authentication, Autorisierungshilfen, Kontext, Routing, API-Client, Tracing und technische Infrastruktur | Angular/Firebase, generierter API-Client, gemeinsame technische Dienste |
-| Shared | Wiederverwendbare fachlich neutrale UI-Bausteine, Typen und Hilfsmittel | Inputs/Outputs und native Angular-Mechanismen; keine minApp-Geschäftslogik |
-| minFactory Feature | Startseite, Katalog, Account- und Profilfunktionen | Gemeinsame Services, Repositories, Plattform-API |
-| minApp Features | Jeweils eigene fachliche Pages, Services, Domain Models und Datenzugriffe | Feature-Routen, gemeinsame Plattformfunktionen, Core/Shared und eigene Backend-Verträge |
+| Baustein             | Verantwortung                                                                                            | Wesentliche Schnittstellen / Abhängigkeiten                                             |
+| -------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| App-Root und Routing | Anwendungsrahmen, globale Navigation, lazy Feature-Einstieg                                              | Angular Router, Core-Guards, Feature-Routen                                             |
+| Core                 | Authentication, Autorisierungshilfen, Kontext, Routing, API-Client, Tracing und technische Infrastruktur | Angular/Firebase, generierter API-Client, gemeinsame technische Dienste                 |
+| Shared               | Wiederverwendbare fachlich neutrale UI-Bausteine, Typen und Hilfsmittel                                  | Inputs/Outputs und native Angular-Mechanismen; keine minApp-Geschäftslogik              |
+| minFactory Feature   | Startseite, Katalog, Account- und Profilfunktionen                                                       | Gemeinsame Services, Repositories, Plattform-API                                        |
+| minApp Features      | Jeweils eigene fachliche Pages, Services, Domain Models und Datenzugriffe                                | Feature-Routen, gemeinsame Plattformfunktionen, Core/Shared und eigene Backend-Verträge |
 
 ### 5.2.2 Backend
 
@@ -76,13 +76,13 @@ flowchart TB
     M --> E[(Featuretabellen)]
 ```
 
-| Baustein | Verantwortung | Wesentliche Schnittstellen / Abhängigkeiten |
-| --- | --- | --- |
-| AppModule und FeaturesModule | Bootstrap und Registrierung der gemeinsamen Infrastruktur und Featuremodule | Native NestJS-Modulmechanismen |
-| Core | Authentication, Authorization, Konfiguration, Datenbankanbindung, Logging und Tracing | Firebase Admin, TypeORM, zentrale Guards und technische Dienste |
-| Shared | Fachlich neutrale wiederverwendbare Bausteine, beispielsweise gemeinsame API-Decorators | Native NestJS-Mechanismen und gemeinsame Transportkonventionen |
-| minFactory Feature | Accountidentität, Profil, minApp-Registrierung und koordinierter Accountlebenszyklus | Eigene REST-Verträge, Plattformtabellen, gemeinsame technische Dienste und erforderliche Löschoperationen der Features |
-| minApp Features | Autoritative fachliche Anwendungsfälle und eigene Datenverantwortung | Feature-Controller/Gateways, Services, Repositories, gemeinsame Zugriffs- und Plattformverträge |
+| Baustein                     | Verantwortung                                                                           | Wesentliche Schnittstellen / Abhängigkeiten                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| AppModule und FeaturesModule | Bootstrap und Registrierung der gemeinsamen Infrastruktur und Featuremodule             | Native NestJS-Modulmechanismen                                                                                         |
+| Core                         | Authentication, Authorization, Konfiguration, Datenbankanbindung, Logging und Tracing   | Firebase Admin, TypeORM, zentrale Guards und technische Dienste                                                        |
+| Shared                       | Fachlich neutrale wiederverwendbare Bausteine, beispielsweise gemeinsame API-Decorators | Native NestJS-Mechanismen und gemeinsame Transportkonventionen                                                         |
+| minFactory Feature           | Accountidentität, Profil, minApp-Registrierung und koordinierter Accountlebenszyklus    | Eigene REST-Verträge, Plattformtabellen, gemeinsame technische Dienste und erforderliche Löschoperationen der Features |
+| minApp Features              | Autoritative fachliche Anwendungsfälle und eigene Datenverantwortung                    | Feature-Controller/Gateways, Services, Repositories, gemeinsame Zugriffs- und Plattformverträge                        |
 
 ### 5.2.3 Anwendungsdatenbank
 
@@ -110,12 +110,12 @@ Die Pfeile zeigen Aufrufrichtungen. Presentation greift nicht direkt auf Reposit
 
 ### 5.3.1 Verzeichnisstruktur
 
-| Bereich | Verantwortung |
-| --- | --- |
-| `core/` | Zentrale Infrastruktur und plattformweite technische Dienste |
-| `shared/` | Wiederverwendbare Bausteine ohne featurebezogene Geschäftslogik |
-| `features/minfactory/` | Fachliche Plattformfunktionen (Account, Profil, Katalog) |
-| `features/<minapp>/` | Eigenständige fachliche minApp |
+| Bereich                | Verantwortung                                                   |
+| ---------------------- | --------------------------------------------------------------- |
+| `core/`                | Zentrale Infrastruktur und plattformweite technische Dienste    |
+| `shared/`              | Wiederverwendbare Bausteine ohne featurebezogene Geschäftslogik |
+| `features/minfactory/` | Fachliche Plattformfunktionen (Account, Profil, Katalog)        |
+| `features/<minapp>/`   | Eigenständige fachliche minApp                                  |
 
 Die bestehende Verzeichnisstruktur nach Bausteintypen bleibt erhalten: Frontend `pages/`, `components/`, `services/`, `repositories/`, `models/`, `mapper/`; Backend `controllers/`, `gateways/`, `services/`, `repositories/`, `models/`, `mapper/`. `mocks/` enthält wiederverwendbare Test-Doubles; Unit-Tests liegen als benachbarte `*.spec.ts`-Dateien. Nur benötigte Verzeichnisse und Modelltypen anlegen.
 

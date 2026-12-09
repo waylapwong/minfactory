@@ -139,7 +139,6 @@
 
 - **MINADVENT-REQ-035:** Fehlerfälle müssen fachlich unterscheidbar behandelt werden: veralteter Kalenderstand, unzulässiger Kalenderstatus oder Statuswechsel, leeres oder noch nicht freigegebenes Türchen, nicht geöffnetes Türchen, ungültige Eingaben, fehlende Aktionsberechtigung und nicht verfügbarer Kalender. Ungültige Aktionen dürfen keine Änderung bewirken.
 
-
 - **MINADVENT-REQ-036:** Für Fehlermeldungen gelten [MINFACTORY-REQ-074](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) und [MINFACTORY-REQ-081](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Fehlende Aktionsberechtigung bei berechtigt bekanntem Kalender muss von dessen Nichtverfügbarkeit unterscheidbar sein. Bei geschützter Kalenderexistenz oder ungültigem Freigabelink darf die Rückmeldung weder Existenz noch Fortschritt offenlegen.
 
 - **MINADVENT-REQ-037:** Der Freigabelink darf höchstens 50 Zeichen lang sein.

@@ -25,12 +25,12 @@ flowchart LR
     O -->|Störungsmeldungen| D
 ```
 
-| Beteiligter | Eingaben an minFactory | Ausgaben von minFactory |
-| --- | --- | --- |
-| Endanwender | Navigation, Accountaktionen, fachliche Eingaben und Aktionen | App-Katalog, Profile, minApp-Ansichten, Ergebnisse und Fehlerhinweise |
-| Entwickler / Betreiber | Releases, Konfiguration und administrative Maßnahmen über bestehende Werkzeuge | Betriebsinformationen, Fehler und technische Zustände |
-| Firebase Authentication | Identitätsnachweise, Bestätigungs- und Sitzungsinformationen | Authentifizierungs- und Accountverwaltungsanforderungen |
-| Better Stack | Erreichbarkeitsprüfungen | Sichere Telemetrie und technische Fehlerinformationen |
+| Beteiligter             | Eingaben an minFactory                                                         | Ausgaben von minFactory                                               |
+| ----------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Endanwender             | Navigation, Accountaktionen, fachliche Eingaben und Aktionen                   | App-Katalog, Profile, minApp-Ansichten, Ergebnisse und Fehlerhinweise |
+| Entwickler / Betreiber  | Releases, Konfiguration und administrative Maßnahmen über bestehende Werkzeuge | Betriebsinformationen, Fehler und technische Zustände                 |
+| Firebase Authentication | Identitätsnachweise, Bestätigungs- und Sitzungsinformationen                   | Authentifizierungs- und Accountverwaltungsanforderungen               |
+| Better Stack            | Erreichbarkeitsprüfungen                                                       | Sichere Telemetrie und technische Fehlerinformationen                 |
 
 GitHub und Hosting-Dienste sind technische Entwicklungs- und Betriebsinfrastruktur; ihre Beziehungen zeigt der technische Kontext.
 
@@ -54,12 +54,12 @@ flowchart LR
     H -. Betrieb .-> MF
 ```
 
-| Externes System | Verantwortung |
-| --- | --- |
+| Externes System         | Verantwortung                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
 | Firebase Authentication | Anmeldedaten, Authentifizierung, Sitzungen, E-Mail-Bestätigung und Passwortwiederherstellung |
-| Better Stack | Logging, Monitoring, Error Tracking und Healthchecks |
-| GitHub | Versionsverwaltung und CI/CD |
-| Webhosting und Heroku | Bereitstellung und Betrieb |
+| Better Stack            | Logging, Monitoring, Error Tracking und Healthchecks                                         |
+| GitHub                  | Versionsverwaltung und CI/CD                                                                 |
+| Webhosting und Heroku   | Bereitstellung und Betrieb                                                                   |
 
 Fachliche Benutzerprofile und Berechtigungen liegen bei minFactory. Account-E-Mails nutzen Firebase, soweit fachlich ausreichend. Weitere externe Dienste benötigen fachliche Notwendigkeit und abgestimmte, featurebezogen gekapselte Integration.
 

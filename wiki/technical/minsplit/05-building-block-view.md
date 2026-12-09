@@ -23,12 +23,13 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-b
 Die Schnittstellenverträge sind in [Kapitel 3](03-system-scope-and-context.md#31-rest-api-und-fehlervertrag) beschrieben.
 
 <a id="511-endpunkte"></a>
+
 - [Endpunkte](03-system-scope-and-context.md#311-endpunkte)
-<a id="512-dto-beispiele"></a>
+  <a id="512-dto-beispiele"></a>
 - [DTO-Beispiele](03-system-scope-and-context.md#312-dto-beispiele)
-<a id="513-validierung-und-zugriff"></a>
+  <a id="513-validierung-und-zugriff"></a>
 - [Validierung und Zugriff](03-system-scope-and-context.md#313-validierung-und-zugriff)
-<a id="514-fehlervertrag"></a>
+  <a id="514-fehlervertrag"></a>
 - [Fehlervertrag](03-system-scope-and-context.md#314-fehlervertrag)
 
 ## 5.2 Datenmodell, Integrität und Migrationen
@@ -37,13 +38,13 @@ Die Schnittstellenverträge sind in [Kapitel 3](03-system-scope-and-context.md#3
 
 ### 5.2.1 Relationales Modell
 
-| Tabelle                 | Felder (fachlicher Kern)                                                                                                                                                                                                                             | Integrität                                                                                                                                                           |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minsplit_groups`       | `id UUID PK`, `creator_id FK` (minFactory-User), `name`, `description NULL`, `status ACTIVE/SETTLING/CLOSED`, `version BIGINT=1`, `share_token UNIQUE`, `next_booking_sequence BIGINT=1`, `next_event_sequence BIGINT=1`, `created_at`, `updated_at` | Index `creator_id,status`; Tokenrotation atomar, genau ein gültiger Token je Gruppe                                                                                  |
+| Tabelle                 | Felder (fachlicher Kern)                                                                                                                                                                                                                             | Integrität                                                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minsplit_groups`       | `id UUID PK`, `creator_id FK` (minFactory-User), `name`, `description NULL`, `status ACTIVE/SETTLING/CLOSED`, `version BIGINT=1`, `share_token UNIQUE`, `next_booking_sequence BIGINT=1`, `next_event_sequence BIGINT=1`, `created_at`, `updated_at` | Index `creator_id,status`; Tokenrotation atomar, genau ein gültiger Token je Gruppe                                                                              |
 | `minsplit_participants` | `id UUID PK`, `group_id FK`, `name VARCHAR(20)`, `normalized_name VARCHAR(20)`, `join_sequence BIGINT`, `is_active BOOL`, `is_creator BOOL`                                                                                                          | UNIQUE(`group_id,normalized_name`), UNIQUE(`group_id,join_sequence`); entfernte Datensätze behalten (Namen reserviert, Referenzen gültig), Ersteller immer aktiv |
-| `minsplit_expenses`     | `id UUID PK`, `group_id FK`, `payer_id FK`, `title`, `amount_cents BIGINT`, `booking_sequence BIGINT`, `cancelled_at NULL`, `replacement_for_expense_id NULL`, `created_at`                                                                          | `amount_cents > 0`, UNIQUE(`group_id,booking_sequence`); stornierte Buchungen bleiben für Chronik                                                                    |
+| `minsplit_expenses`     | `id UUID PK`, `group_id FK`, `payer_id FK`, `title`, `amount_cents BIGINT`, `booking_sequence BIGINT`, `cancelled_at NULL`, `replacement_for_expense_id NULL`, `created_at`                                                                          | `amount_cents > 0`, UNIQUE(`group_id,booking_sequence`); stornierte Buchungen bleiben für Chronik                                                                |
 | `minsplit_settlements`  | `id UUID PK`, `group_id FK`, `position INT`, `debtor_id FK`, `creditor_id FK`, `amount_cents BIGINT`, `is_confirmed BOOL`                                                                                                                            | UNIQUE(`group_id,position`), `amount_cents > 0`; Planzeilen nach Fixierung unveränderlich, nur Bezahlstatus schaltbar                                            |
-| `minsplit_history`      | `id UUID PK`, `group_id FK`, `event_sequence BIGINT`, `operation_id UUID`, `actor_participant_id FK`, `event_type`, `subject_id`, `details JSON`, `created_at`                                                                                       | UNIQUE(`group_id,event_sequence`); append-only, niemals still ändern                                                                                                 |
+| `minsplit_history`      | `id UUID PK`, `group_id FK`, `event_sequence BIGINT`, `operation_id UUID`, `actor_participant_id FK`, `event_type`, `subject_id`, `details JSON`, `created_at`                                                                                       | UNIQUE(`group_id,event_sequence`); append-only, niemals still ändern                                                                                             |
 
 Gruppensnapshot der Schlussabrechnung: `total_cents`, `eligible_total_cents`, `remainder_cents`, `share_cents` in `minsplit_groups` nach Statusübergang unveränderlich speichern; die Restverteilung je Zahler in einer klar definierten `remainder_by_payer`-JSON-Struktur oder einer schlanken Kindtabelle persistieren, um die einmalige Berechnung unverändert wiedergeben zu können. Nur technische Snapshots, keine getrennt fortzuschreibenden aktuellen Salden. Für eine 0-Cent-Gruppe sind alle Summen null.
 
@@ -75,13 +76,13 @@ Das minSplit-Feature folgt der [Plattform-Bausteinsicht](../minfactory/05-buildi
 
 ### 5.3.2 Ansichten
 
-| Ort                        | Inhalt                                                                                                                            |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Erstellergruppenübersicht  | Eigene Gruppen in ACTIVE, SETTLING, CLOSED gruppiert; Löschaktion mit Bestätigung des exakten Gruppennamens                     |
-| Gruppenübersicht | Lokal gemerkte aktive handelnde Person, wechselbar; phasenabhängige Datenprojektionen und Aktionen                   |
-| Chronik                | Einzelereignisse neueste zuerst, dynamisch aktuelle Namen, Rename mit Alt-/Neuname, Storno/Neuverbuchung getrennt                 |
-| Teilnehmer             | Aktive Personen; Ersteller kann in ACTIVE hinzufügen/umbenennen/entfernen, in SETTLING umbenennen, in CLOSED nur lesen            |
-| Einstellungen          | Nur beim authentifizierten Ersteller; Link kopieren/erneuern, irreversiblen Phasenwechsel mit Warnung auslösen, dauerhaft löschen |
+| Ort                       | Inhalt                                                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Erstellergruppenübersicht | Eigene Gruppen in ACTIVE, SETTLING, CLOSED gruppiert; Löschaktion mit Bestätigung des exakten Gruppennamens                       |
+| Gruppenübersicht          | Lokal gemerkte aktive handelnde Person, wechselbar; phasenabhängige Datenprojektionen und Aktionen                                |
+| Chronik                   | Einzelereignisse neueste zuerst, dynamisch aktuelle Namen, Rename mit Alt-/Neuname, Storno/Neuverbuchung getrennt                 |
+| Teilnehmer                | Aktive Personen; Ersteller kann in ACTIVE hinzufügen/umbenennen/entfernen, in SETTLING umbenennen, in CLOSED nur lesen            |
+| Einstellungen             | Nur beim authentifizierten Ersteller; Link kopieren/erneuern, irreversiblen Phasenwechsel mit Warnung auslösen, dauerhaft löschen |
 
 ACTIVE: Die Gruppenprojektion enthält gültige Ausgaben je aktivem Zahler, Gesamtausgaben und vorläufige Salden. Ausgaben- und Stornoaktionen verwenden die Gruppenschnittstelle; Ausgleichszahlungen sind nicht verfügbar.
 
@@ -114,12 +115,12 @@ flowchart TD
     S --> L["Lokale Teilnehmerauswahl"]
 ```
 
-| Baustein | Verantwortung |
-| --- | --- |
-| Ersteller-Ansichten | Gruppenverwaltung, Teilnehmerpflege, Phasenwechsel und Freigabe |
-| Gruppenansichten | Übersicht, Ausgaben, Salden, Zahlungsplan und Chronik |
-| Feature-Services | Bestätigter Gruppenstand, Version, Lade- und Fehlerzustände, lokale Teilnehmerauswahl |
-| REST-Datenzugriff | Kapselung geschützter und linkgebundener Schnittstellen |
+| Baustein            | Verantwortung                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| Ersteller-Ansichten | Gruppenverwaltung, Teilnehmerpflege, Phasenwechsel und Freigabe                       |
+| Gruppenansichten    | Übersicht, Ausgaben, Salden, Zahlungsplan und Chronik                                 |
+| Feature-Services    | Bestätigter Gruppenstand, Version, Lade- und Fehlerzustände, lokale Teilnehmerauswahl |
+| REST-Datenzugriff   | Kapselung geschützter und linkgebundener Schnittstellen                               |
 
 ### 5.4.2 Backend
 
@@ -134,14 +135,14 @@ flowchart TD
     P --> DB[("Gruppe, Teilnehmer, Ausgaben, Zahlungen und Chronik")]
 ```
 
-| Baustein | Verantwortung |
-| --- | --- |
-| Ersteller-Schnittstelle | Eigentümergebundene Verwaltung und administrative Aktionen |
-| Gruppen-Schnittstelle | Linkgebundener Zugriff und zulässige Aktionen aktiver Teilnehmer |
-| Gruppen-Anwendungsfälle | Berechtigungen, Versionsprüfung und atomare Transaktionskoordination |
-| Gruppen-Aggregat | Gruppenphasen, Teilnehmerbestand und fachliche Konsistenz |
-| Ausgaben- und Saldenregeln | Ganzzahlige Cent-Berechnung, Storno und Ersatzbuchung |
-| Abrechnungs- und Zahlungsregeln | Rest-Cent, deterministischer Zahlungsplan und Zahlungsstatus |
-| Persistenz-Repository | Gemeinsames Speichern der Änderung, Version und Chronikereignisse |
+| Baustein                        | Verantwortung                                                        |
+| ------------------------------- | -------------------------------------------------------------------- |
+| Ersteller-Schnittstelle         | Eigentümergebundene Verwaltung und administrative Aktionen           |
+| Gruppen-Schnittstelle           | Linkgebundener Zugriff und zulässige Aktionen aktiver Teilnehmer     |
+| Gruppen-Anwendungsfälle         | Berechtigungen, Versionsprüfung und atomare Transaktionskoordination |
+| Gruppen-Aggregat                | Gruppenphasen, Teilnehmerbestand und fachliche Konsistenz            |
+| Ausgaben- und Saldenregeln      | Ganzzahlige Cent-Berechnung, Storno und Ersatzbuchung                |
+| Abrechnungs- und Zahlungsregeln | Rest-Cent, deterministischer Zahlungsplan und Zahlungsstatus         |
+| Persistenz-Repository           | Gemeinsames Speichern der Änderung, Version und Chronikereignisse    |
 
 Die konkreten Schnittstellen, Datenmodelle und Frontend-Vorgaben stehen in den vorangehenden Abschnitten; offene technische Festlegungen bleiben unverändert.
