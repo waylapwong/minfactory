@@ -197,7 +197,7 @@ sequenceDiagram
 
 ## 6.9 Ressourcenversion und Konflikt
 
-Bei REST können zwei Clients denselben Ausgangsstand einer konfliktanfälligen Ressource besitzen. Die erste erfolgreich gespeicherte gültige Änderung gewinnt; eine fachlich konkurrierende spätere Mutation auf veralteter Grundlage wird ohne Nebenwirkung abgelehnt. Unabhängige Änderungen dürfen sich nicht blockieren. Details: [Kapitel 8.7](08-crosscutting-concepts.md#87-persistenz-transaktionen-und-versionen).
+Bei versionierten REST-Ressourcen können zwei Clients denselben Ausgangsstand besitzen. Versionierung ist nur erforderlich, wenn einfachere atomare Zustandsprüfungen nicht ausreichen. Die erste erfolgreich gespeicherte gültige Änderung gewinnt; eine fachlich konkurrierende spätere Mutation auf veralteter Grundlage wird ohne Nebenwirkung abgelehnt. Unabhängige Änderungen dürfen sich nicht blockieren. Details: [Kapitel 8.7](08-crosscutting-concepts.md#87-persistenz-transaktionen-und-versionen).
 
 ```mermaid
 sequenceDiagram

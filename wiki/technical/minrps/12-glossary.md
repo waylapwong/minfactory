@@ -15,7 +15,7 @@ Produktspezifische technische Begriffe ergänzen das [minFactory-Glossar](../min
 | socket.data                | Serververwalteter Verbindungskontext mit Teilnehmer-ID und optionaler Spiel-ID                                     |
 | Spiel / GameMetadata       | Persistente öffentliche Multiplayer-Spielidentität mit Name und Erstellungszeitpunkt                               |
 | Spielerplatz               | Einer von genau zwei nummerierten Plätzen; keine eigenständige Nutzeridentität                                     |
-| Sync                       | Lesende, bei unklarem Ausgang oder Konflikt ausdrücklich ausgelöste Anfrage nach dem aktuellen zulässigen Snapshot |
-| Teilnehmer / playerId      | Servergenerierte UUID für eine einzelne Socket-Verbindung, unabhängig von Account oder Browser-Tab                 |
+| Sync                       | Lesende, bei erforderlicher Fehlerklärung ausdrücklich ausgelöste Anfrage; Snapshot direkt im Erfolgs-ACK |
+| Teilnehmer / playerId      | Servergenerierte UUID für eine einzelne Socket-Verbindung, unabhängig von Account; jeder Browser-Tab besitzt eigene Verbindung                 |
 | WAITING / PLAYING / RESULT | Explizite Multiplayer-Phasen: Warten, laufende Runde, Ergebnisanzeige                                              |
 | Zuschauer                  | Teilnehmer ohne Spielerplatz                                                                                       |

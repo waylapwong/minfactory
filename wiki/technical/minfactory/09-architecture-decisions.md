@@ -131,7 +131,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 **Begründung:** Frontend- oder reine Transportprüfungen reichen für fachliche Zugriffsgrenzen nicht aus.
 
-**Konsequenzen:** Öffentliche Operationen ausdrücklich kennzeichnen; geschützte Socket-Commands auch nach Verbindungsaufbau prüfen.
+**Konsequenzen:** Öffentliche Operationen ausdrücklich kennzeichnen; geschützte Socket-Commands und Ausgaben auch nach Verbindungsaufbau prüfen; Authentifizierungskontext gemäß Kapitel 8.2 aktualisieren.
 
 [Architekturdetails](08-crosscutting-concepts.md)
 
@@ -151,7 +151,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 **Kontext:** Reguläre Zugriffe und Echtzeitfunktionen benötigen geeignete Verträge.
 
-**Entscheidung:** Ressourcenorientiertes REST mit generiertem OpenAPI-Client, Socket.IO bei fachlichem Echtzeitbedarf; typisierte Socket-Verträge. Native Rooms und typisiertes `socket.data` bevorzugen; eigene Repositories nur bei zusätzlichem fachlichem Bedarf.
+**Entscheidung:** Ressourcenorientiertes REST mit generiertem OpenAPI-Client, Socket.IO bei fachlichem Echtzeitbedarf; typisierte Socket-Verträge nach Kapitel 8.5 (gemeinsame ACK-Struktur und Benennung). Native Rooms und typisiertes `socket.data` bevorzugen; eigene Repositories nur bei zusätzlichem fachlichem Bedarf.
 
 **Begründung:** Ein Transport für alle Zwecke oder zusätzliche GraphQL-Infrastruktur bietet keinen belegten Mehrwert.
 
@@ -199,7 +199,7 @@ Die ADRs enthalten aktuell gültige, abgestimmte Entscheidungen. IDs bleiben sta
 
 **Kontext:** Konkurrierende Änderungen an fachlichen Ressourcen dürfen keine Daten überschreiben.
 
-**Entscheidung:** Atomare fachliche Konsistenzgrenzen und vom Service koordinierte Transaktionen. Ressourcenversionierung ausschließlich für konfliktanfällige REST-Ressourcen: `expectedVersion` prüfen und bei erfolgreicher Mutation die monoton steigende ganzzahlige `version` genau einmal erhöhen; alte Werte dürfen nicht erneut gültig werden. WebSocket-Verträge enthalten keine Ressourcenversionen. Aktionen werden geordnet anhand des aktuellen Zustands geprüft; unabhängige gültige Aktionen blockieren einander nicht. Bei zustandsbedingter Ablehnung oder unklarem Ausgang manuelle Zustandsabfrage vor weiteren betroffenen Mutationen. Technische Kompatibilitätsprüfung bleibt unberührt.
+**Entscheidung:** Atomare fachliche Konsistenzgrenzen und vom Service koordinierte Transaktionen. Ressourcenversionierung ausschließlich für REST-Ressourcen, deren fachliche Konflikte nicht durch einfachere atomare Zustandsprüfungen verhindert werden können: `expectedVersion` prüfen und bei erfolgreicher Mutation die monoton steigende ganzzahlige `version` genau einmal erhöhen; alte Werte dürfen nicht erneut gültig werden. WebSocket-Verträge enthalten keine Ressourcenversionen. Aktionen werden geordnet anhand des aktuellen Zustands geprüft; unabhängige gültige Aktionen blockieren einander nicht. Bei zustandsbedingter Ablehnung oder unklarem Ausgang manuelle Zustandsabfrage vor weiteren betroffenen Mutationen. Technische Kompatibilitätsprüfung bleibt unberührt.
 
 **Begründung:** Last-write-wins und globale Sperren sind für konfliktanfällige Ressourcen ungeeignet bzw. unnötig restriktiv.
 

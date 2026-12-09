@@ -47,7 +47,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Beitritt, Löschung und Spielaktionen konkurrieren um denselben Spielzustand.
 
-**Entscheidung:** Kritische asynchrone Abläufe durch gemeinsame Sperre pro Spiel-ID serialisieren; synchrone Domain-Mutationen und geordnete Zustellung. Versionierung gemäß MINFACTORY-ADR-015.
+**Entscheidung:** Kritische asynchrone Abläufe durch gemeinsame Sperre pro Spiel-ID serialisieren; synchrone Domain-Mutationen und geordnete Zustellung. Keine Ressourcenversionierung: atomare Existenz-/Belegungsprüfung genügt gemäß MINFACTORY-ADR-015. Spiel-ID-Sperre mit nativen Promises umfasst sämtliche Mutationen und Sync; Verbindungskontext verhindert konkurrierenden Join. Geordnete Veröffentlichung siehe Kapitel 6.
 
 **Begründung:** Join, Löschung und Spielaktionen konkurrieren um denselben Spielzustand.
 
@@ -57,17 +57,17 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Spielnamen müssen auch bei konkurrierender Erstellung eindeutig bleiben.
 
-**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen nach gemeinsamer fachlicher Unicode- und Vergleichssemantik validieren und Eindeutigkeit gegenüber sämtlichen Bestandsnamen atomar durchsetzen. Konkretes Verfahren bei Bestandskonflikten gemäß MINRPS-O-002 abstimmen.
+**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen nach gemeinsamer fachlicher Unicode- und Vergleichssemantik validieren und Eindeutigkeit gegenüber sämtlichen Bestandsnamen atomar durchsetzen. Unique-Constraint auf VARCHAR(64) utf8mb4; geeignete Kollation und konfliktfreie Bestandsdaten sind Migrationsvoraussetzungen. Bei Konflikt Migration abbrechen und Entscheidung erneut abstimmen, siehe Kapitel 8/11.
 
 **Begründung:** Die fachliche Namenseindeutigkeit muss auch bei konkurrierender Erstellung gelten.
 
-**Konsequenzen:** Eindeutigkeit atomar in DB; produktive Version und Daten prüfen
+**Konsequenzen:** Eindeutigkeit atomar in DB; produktive Kollation und Daten sind ungeprüfte Voraussetzungen.
 
 ## 9.5 MINRPS-ADR-005 – Kommunikation
 
 **Kontext:** Die Spielverwaltung benötigt keine laufende Echtzeitteilnahme; Spielaktionen benötigen einen geordneten Zustandspfad.
 
-**Entscheidung:** REST für Verwaltung und Singleplayer, Socket.IO für aktive Teilnahme. Vollständige empfängerbezogene Snapshots über Service-lokalen read-only Observable statt globalem Eventbus.
+**Entscheidung:** REST für Verwaltung und Singleplayer, Socket.IO für aktive Teilnahme. Vollständige empfängerbezogene Snapshots über Service-lokalen read-only Observable statt globalem Eventbus. Join/Sync mit Snapshot im ACK; reguläre Events gemäß Kapitel 3/6.
 
 **Begründung:** Verwaltung benötigt keine laufende Echtzeitteilnahme; ein geordneter Zustandspfad vermeidet getrennte Update-Logik.
 
@@ -101,13 +101,13 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Begründung:** Ein fehlgeschlagener Sync darf die bestehende Teilnahme nicht unbeabsichtigt beenden.
 
-**Konsequenzen:** Erfolgreicher manueller Sync entsperrt Aktionen; reguläre Snapshots bleiben sichtbar; Verlassen bleibt möglich
+**Konsequenzen:** Nur erfolgreicher aktueller manueller Sync-ACK mit Snapshot entsperrt Aktionen; reguläre Snapshots bleiben sichtbar; Verlassen bleibt möglich
 
 ## 9.9 MINRPS-ADR-009 – Verbindung und Identität
 
 **Kontext:** Die Teilnahme ist verbindungsbezogen; Transportmitgliedschaft und fachliche Rollen sind getrennt.
 
-**Entscheidung:** UUID pro Socket; native Rooms und typisiertes socket.data gemäß MINFACTORY-ADR-011. Disconnect statt Leave; nur Join enthält Spiel-ID, keine Client-Akteur-ID. Fehlgeschlagener Join baut Verbindung ab.
+**Entscheidung:** UUID pro Socket; native Rooms und typisiertes socket.data gemäß MINFACTORY-ADR-011. Disconnect statt Leave; nur Join enthält Spiel-ID, keine Client-Akteur-ID. Fehlgeschlagener Join baut Verbindung nach vollständiger Bereinigung ab. Pro Socket höchstens ein laufender Join. Plattform-Auth-Kontext unabhängig aktualisieren; Zugriff vor Commands und geschützter Ausgabe prüfen.
 
 **Begründung:** Transportmitgliedschaft und fachliche Rollen bleiben getrennt; die Teilnahme ist verbindungsbezogen.
 
@@ -117,7 +117,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** REST- und Socket.IO-Schnittstellen benötigen ihre jeweiligen Fehler- und Datenverträge.
 
-**Entscheidung:** Getrennte Socket-Typen und isolierte Vertragstests statt Shared-Package oder AsyncAPI. Gemeinsame Validierungs- und Fehlerverträge gelten.
+**Entscheidung:** Getrennte Socket-Typen und isolierte Vertragstests statt Shared-Package oder AsyncAPI; verbindliche Namen, Payloads und Fehler in Kapitel 3. Ausschließlich isolierte Unit-Tests, keine manuellen technischen Integrationsprüfungen (Abweichung gemäß Kapitel 8/11). Gemeinsame Validierungs- und Fehlerverträge gelten.
 
 **Begründung:** Die REST- und Socket-Verträge haben unterschiedliche Transportformen; eine zusätzliche gemeinsame Infrastruktur ist nicht erforderlich.
 
@@ -137,7 +137,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Die Spielübersicht und der laufende Spielzustand besitzen unterschiedliche Lebensdauern im Frontend.
 
-**Entscheidung:** Root-Services mit explizitem Reset, lokale Filter und Sortierung auf vollständiger Liste; vorhandener Guard plus beforeunload.
+**Entscheidung:** Root-Services mit explizitem Reset, getrennte Verbindungs-, Spiel- und Aktionszustände, lokale unbestätigte Geste, keine optimistischen Mutationen, computed ViewModels; lokale Filter/Sortierung auf vollständiger Liste; vorhandener Guard plus beforeunload.
 
 **Begründung:** Die vorhandene vollständige Liste erlaubt lokale Filterung; Spielzustand wird beim Verlassen explizit bereinigt.
 

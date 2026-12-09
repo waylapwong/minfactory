@@ -353,3 +353,7 @@ Es bewahrt wiederkehrende Repository-Patterns, konkrete Implementierungsreferenz
 - Einträge knapp, verständlich und möglichst unabhängig vom ursprünglichen Kontext formulieren.
 
 `AGENTS_MEMORY.md` nur ändern, wenn ein belegter, dauerhaft nützlicher Erkenntnisgewinn oder eine notwendige Korrektur vorliegt.
+
+### Architektur- und Verifikationskonventionen
+
+Alle minApp-arc42 behalten die zwölf Kapitel; ohne eigene Ergänzung genügt ein Verweis. Plattformregeln sind verbindlich, explizite begründete und abgestimmte Abweichungen möglich. Allgemeingültige Entscheidungen zentral übernehmen; domänenspezifische Verantwortung, Schnittstellen, Zustände, Konsistenzgrenzen und Mechanismen lokal beschreiben. Vollständig redundante Regeln entfernen, unterschiedliche Architektursichten dürfen referenzierend erläutern. Keine vollständigen Klassenimplementierungen in arc42. ADR-IDs stabil halten, entfallene nicht neu vergeben; geklärte offene Entscheidungen in Kapitel/ADRs überführen, Risiken getrennt halten. SRS = fachliches Verhalten, arc42 = technische Realisierung, minDesign = Gestaltung und gemeinsame Interaktionsmuster. Technische Qualitätsszenarien gemäß minFactory-arc42, keine redundante fachliche Verifikation. Änderungen über alle betroffenen minApp-Dokumentationen konsistent halten.

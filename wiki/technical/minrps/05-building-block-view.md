@@ -36,10 +36,10 @@ flowchart TD
 
 | Baustein            | Verantwortung                                                                                        |
 | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Pages / Components  | Darstellung, lokale Gestenauswahl, Nutzerinteraktion, Bestätigungen, minDesign-Zustände              |
+| Pages / Components  | Darstellung, Nutzerinteraktion, Bestätigungen, minDesign-Zustände              |
 | GameService         | Übersichtscache, Suche, Filter, Sortierung, zentraler REST-Verarbeitungszustand und Fehlerbehandlung |
-| SingleplayerService | Lokale Begegnung, Runde, Versuch, Ergebnisphase, Historie, Verfügbarkeit                             |
-| MultiplayerService  | Verbindungs- und Join-Lifecycle, Snapshot, ACK/Sync, ausstehende Aktionen, Rollen-ViewModel          |
+| SingleplayerService | Lokale Gestenauswahl, Begegnung, Runde, Versuch, Ergebnisphase, Historie, Verfügbarkeit                             |
+| MultiplayerService  | Verbindungs- und Join-Lifecycle, Snapshot, lokale Gestenauswahl, ACK/Sync, ausstehende Aktionen, Rollen-ViewModel          |
 | Repositories        | HTTP über generierte Services bzw. Socket.IO kapseln; Timeout und kontrollierter Lifecycle           |
 | Mapper              | DTO/Event zu Domain; Domain zu DTO/ViewModel gemäß Repository-Konventionen                           |
 | Shared Guard        | Bestätigung bei Verlassen aktiver Spielansichten                                                     |
@@ -101,7 +101,6 @@ classDiagram
     class Match {
         UUID gameId
         Phase phase
-        number version
     }
     class Participant {
         UUID playerId
@@ -134,15 +133,17 @@ classDiagram
     ConnectionContext "1" --> "0..1" Participant
 ```
 
-Das Diagramm beschreibt logische Verantwortlichkeiten, nicht zwingend einzelne Klassen. Metadaten und Match sind getrennte Aggregate bzw. Modelle. Nur Metadaten werden als Entity gespeichert. Der Match-Zustand entsteht beim ersten erfolgreichen Beitritt und wird nach dem letzten Teilnehmer inklusive Timer entfernt. Spieler sind nicht zugleich Zuschauer; die Zuschaueranzahl ist aus der Rollenverteilung ableitbar. Eine Begegnung existiert genau bei zwei belegten Plätzen, hat eine neue UUID und beginnt mit Rundennummer 1. Die Nummer wächst innerhalb der Begegnung. Historie enthält höchstens zehn neutrale Resultate. WAITING besitzt keine aktive Begegnung. Persistente IDs werden serverseitig neu erzeugt und niemals absichtlich wiederverwendet. Die REST-Version schützt die Löschung anhand des aktuellen Belegungszustands; auch leere Spiele besitzen eine Version. Sie ist monoton steigend und darf nach Neustart oder Neuerzeugung eines Matches nicht erneut gültig werden. Belegungsrelevante Änderungen erhöhen sie unter der Spiel-ID-Sperre; keine Ressourcenversion in Socket-Verträgen. Zum Vergabeverfahren siehe MINRPS-O-001.
+Das Diagramm beschreibt logische Verantwortlichkeiten, nicht zwingend einzelne Klassen. Metadaten und Match sind getrennte Aggregate bzw. Modelle. Nur Metadaten werden als Entity gespeichert. Der Match-Zustand entsteht beim ersten erfolgreichen Beitritt und wird nach dem letzten Teilnehmer inklusive Timer entfernt. Spieler sind nicht zugleich Zuschauer; die Zuschaueranzahl ist aus der Rollenverteilung ableitbar. Eine Begegnung existiert genau bei zwei belegten Plätzen, hat eine neue UUID und beginnt mit Rundennummer 1. Die Nummer wächst innerhalb der Begegnung. Historie enthält höchstens zehn neutrale Resultate. WAITING besitzt keine aktive Begegnung. Persistente IDs werden serverseitig neu erzeugt und niemals absichtlich wiederverwendet. Keine Ressourcenversion; Existenz und tatsächliche Leere atomar unter der Spiel-ID-Sperre prüfen.
 
 ```mermaid
 erDiagram
     MINRPS_GAMES {
         varchar id PK
-        varchar name UK
+        varchar(64) name UK
         datetime createdAt
     }
 ```
 
-name: Bei Neuerstellung 2–64 wahrnehmbare Zeichen und gemeinsame Namensregeln gemäß MINFACTORY-REQ-092. Bestehende Namen unverändert erhalten und bei der Eindeutigkeitsprüfung neuer Namen berücksichtigen. Case-insensitiver, akzentsensitiver Vergleich mit kanonischer Unicode-Äquivalenz und unveränderten inneren Leerzeichen. Die technische Durchsetzung trotz möglicher Altdatenkonflikte und die konkrete Kollation sind gemäß MINRPS-O-002 zu klären. Migration siehe Kapitel 8.
+name: VARCHAR(64) mit utf8mb4 und Unique-Constraint auf der Namensspalte. Neuerstellung 2–64 UTF-16-Codeeinheiten nach Trim; gemeinsame Namensregeln gemäß Plattform-arc42 und MINFACTORY-REQ-092. Ursprüngliche Schreibweise speichern. Geeignete Kollation muss Vergleichssemantik gewährleisten; Bestandsnamen unverändert. Migrationsvoraussetzungen und Konflikte siehe Kapitel 8 und 11.
+
+Frontend verwendet drei getrennte Multiplayer-Zustandsdimensionen: Verbindung (IDLE, CONNECTING, JOINING, JOINED, JOIN_ERROR, NOT_FOUND), fachlicher Snapshot (WAITING, PLAYING, RESULT) und Aktion (READY, PENDING, SYNC_REQUIRED, SYNCING). Keine optimistischen Mutationen. Unbestätigte Geste im jeweiligen Spielservice; Reset bei Runde, Begegnung, Rollenwechsel oder Verlassen, bei Fehler gültige Auswahl erhalten. ViewModels über computed ableiten; keine redundant gespeicherten Zustände. Root-Service-Reset invalidiert lokale Verbindungs-, Begegnungs-, Runden- und Versuchskontexte. Gemeinsame Signal-/RxJS-Konventionen siehe Plattform-arc42.

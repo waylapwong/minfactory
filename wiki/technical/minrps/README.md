@@ -2,7 +2,7 @@
 
 > Abgestimmte technische Zielarchitektur für minRPS v0.3.0. Fachliche Abstimmung: [Issue #329](https://github.com/waylapwong/minfactory/issues/329).
 
-Die [minFactory-Plattform-arc42](../minfactory/README.md) ist die verbindliche übergreifende technische Grundlage. Diese minApp-arc42 ergänzt sie ausschließlich um domänenspezifische Architektur und begründete, abgestimmte Ausnahmen. Gemeinsame Architekturgrundlagen, Konventionen und Verträge werden referenziert statt wiederholt. Ausnahmen von verbindlichen Plattformverträgen müssen zusätzlich auf Plattformebene abgestimmt und dokumentiert werden.
+Die [minFactory-Plattform-arc42](../minfactory/README.md) ist die verbindliche übergreifende technische Grundlage. Diese minApp-arc42 ergänzt sie ausschließlich um domänenspezifische Architektur und begründete, abgestimmte Ausnahmen. Gemeinsame Architekturgrundlagen, Konventionen und Verträge werden referenziert statt wiederholt. Abweichungen von verbindlichen Plattformverträgen müssen ausdrücklich begründet und abgestimmt sein; Auswirkungen auf gemeinsame Verträge werden auf Plattformebene dokumentiert. Alle zwölf Kapitel bleiben erhalten; ohne domänenspezifische Ergänzung genügt ein Verweis. Unterschiedliche Architektursichten dürfen gemeinsame Regeln referenzierend erläutern.
 
 Grundlagen: [minRPS-SRS](../../business/minrps/README.md), [minDesign](../../design/README.md), [Repository-Konventionen](../../../AGENTS.md).
 
