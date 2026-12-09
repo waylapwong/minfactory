@@ -2,18 +2,18 @@
 
 ## Inhaltsverzeichnis
 
-- [9.1 MINSPLIT-ADR-001 – Feature-Integration](#91-adr-001--feature-integration)
-- [9.2 MINSPLIT-ADR-002 – Ersteller- und Linkzugriff](#92-adr-002--ersteller--und-linkzugriff)
-- [9.3 MINSPLIT-ADR-003 – Persistenzmodell](#93-adr-003--persistenzmodell)
-- [9.4 MINSPLIT-ADR-004 – Gruppenversion](#94-adr-004--gruppenversion)
-- [9.5 MINSPLIT-ADR-005 – Atomare Gruppenmutationen](#95-adr-005--atomare-gruppenmutationen)
-- [9.6 MINSPLIT-ADR-006 – Gruppenphasen](#96-adr-006--gruppenphasen)
-- [9.7 MINSPLIT-ADR-007 – Ausgabenmodell](#97-adr-007--ausgabenmodell)
-- [9.8 MINSPLIT-ADR-008 – Teilnehmerentfernung](#98-adr-008--teilnehmerentfernung)
-- [9.9 MINSPLIT-ADR-009 – Schlussabrechnung](#99-adr-009--schlussabrechnung)
-- [9.10 MINSPLIT-ADR-010 – Chronik](#910-adr-010--chronik)
-- [9.11 MINSPLIT-ADR-011 – Kommunikation](#911-adr-011--kommunikation)
-- [9.12 MINSPLIT-ADR-012 – Teststrategie](#912-adr-012--teststrategie)
+- [9.1 MINSPLIT-ADR-001 – Feature-Integration](#91-minsplit-adr-001--feature-integration)
+- [9.2 MINSPLIT-ADR-002 – Ersteller- und Linkzugriff](#92-minsplit-adr-002--ersteller--und-linkzugriff)
+- [9.3 MINSPLIT-ADR-003 – Persistenzmodell](#93-minsplit-adr-003--persistenzmodell)
+- [9.4 MINSPLIT-ADR-004 – Gruppenversion](#94-minsplit-adr-004--gruppenversion)
+- [9.5 MINSPLIT-ADR-005 – Atomare Gruppenmutationen](#95-minsplit-adr-005--atomare-gruppenmutationen)
+- [9.6 MINSPLIT-ADR-006 – Gruppenphasen](#96-minsplit-adr-006--gruppenphasen)
+- [9.7 MINSPLIT-ADR-007 – Ausgabenmodell](#97-minsplit-adr-007--ausgabenmodell)
+- [9.8 MINSPLIT-ADR-008 – Teilnehmerentfernung](#98-minsplit-adr-008--teilnehmerentfernung)
+- [9.9 MINSPLIT-ADR-009 – Schlussabrechnung](#99-minsplit-adr-009--schlussabrechnung)
+- [9.10 MINSPLIT-ADR-010 – Chronik](#910-minsplit-adr-010--chronik)
+- [9.11 MINSPLIT-ADR-011 – Kommunikation](#911-minsplit-adr-011--kommunikation)
+- [9.12 MINSPLIT-ADR-012 – Teststrategie](#912-minsplit-adr-012--teststrategie)
 - [9.13 Weiterführende Kapitel](#913-weiterführende-kapitel)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).

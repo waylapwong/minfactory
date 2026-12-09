@@ -2,22 +2,22 @@
 
 ## Inhaltsverzeichnis
 
-- [9.1 MINRPS-ADR-001 – Persistenz und Betrieb](#91-adr-001--persistenz-und-betrieb)
-- [9.2 MINRPS-ADR-002 – Autorität und Regeln](#92-adr-002--autorität-und-regeln)
-- [9.3 MINRPS-ADR-003 – Nebenläufigkeit](#93-adr-003--nebenläufigkeit)
-- [9.4 MINRPS-ADR-004 – Namensintegrität](#94-adr-004--namensintegrität)
-- [9.5 MINRPS-ADR-005 – Kommunikation](#95-adr-005--kommunikation)
-- [9.6 MINRPS-ADR-006 – Geheimhaltung](#96-adr-006--geheimhaltung)
-- [9.7 MINRPS-ADR-007 – Rundensteuerung](#97-adr-007--rundensteuerung)
-- [9.8 MINRPS-ADR-008 – Command-Fehler](#98-adr-008--command-fehler)
-- [9.9 MINRPS-ADR-009 – Verbindung und Identität](#99-adr-009--verbindung-und-identität)
-- [9.10 MINRPS-ADR-010 – Fehler- und Schnittstellenverträge](#910-adr-010--fehler--und-schnittstellenverträge)
-- [9.11 MINRPS-ADR-011 – Singleplayer](#911-adr-011--singleplayer)
-- [9.12 MINRPS-ADR-012 – Frontend-State](#912-adr-012--frontend-state)
-- [9.13 MINRPS-ADR-013 – REST-Übersicht](#913-adr-013--rest-übersicht)
-- [9.14 MINRPS-ADR-014 – Sicherheit und Logging](#914-adr-014--sicherheit-und-logging)
-- [9.15 MINRPS-ADR-015 – Tests und Qualität](#915-adr-015--tests-und-qualität)
-- [9.16 MINRPS-ADR-016 – Dokumentation](#916-adr-016--dokumentation)
+- [9.1 MINRPS-ADR-001 – Persistenz und Betrieb](#91-minrps-adr-001--persistenz-und-betrieb)
+- [9.2 MINRPS-ADR-002 – Autorität und Regeln](#92-minrps-adr-002--autorität-und-regeln)
+- [9.3 MINRPS-ADR-003 – Nebenläufigkeit](#93-minrps-adr-003--nebenläufigkeit)
+- [9.4 MINRPS-ADR-004 – Namensintegrität](#94-minrps-adr-004--namensintegrität)
+- [9.5 MINRPS-ADR-005 – Kommunikation](#95-minrps-adr-005--kommunikation)
+- [9.6 MINRPS-ADR-006 – Geheimhaltung](#96-minrps-adr-006--geheimhaltung)
+- [9.7 MINRPS-ADR-007 – Rundensteuerung](#97-minrps-adr-007--rundensteuerung)
+- [9.8 MINRPS-ADR-008 – Command-Fehler](#98-minrps-adr-008--command-fehler)
+- [9.9 MINRPS-ADR-009 – Verbindung und Identität](#99-minrps-adr-009--verbindung-und-identität)
+- [9.10 MINRPS-ADR-010 – Fehler- und Schnittstellenverträge](#910-minrps-adr-010--fehler--und-schnittstellenverträge)
+- [9.11 MINRPS-ADR-011 – Singleplayer](#911-minrps-adr-011--singleplayer)
+- [9.12 MINRPS-ADR-012 – Frontend-State](#912-minrps-adr-012--frontend-state)
+- [9.13 MINRPS-ADR-013 – REST-Übersicht](#913-minrps-adr-013--rest-übersicht)
+- [9.14 MINRPS-ADR-014 – Sicherheit und Logging](#914-minrps-adr-014--sicherheit-und-logging)
+- [9.15 MINRPS-ADR-015 – Tests und Qualität](#915-minrps-adr-015--tests-und-qualität)
+- [9.16 MINRPS-ADR-016 – Dokumentation](#916-minrps-adr-016--dokumentation)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 

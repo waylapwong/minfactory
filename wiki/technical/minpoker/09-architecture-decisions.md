@@ -2,14 +2,14 @@
 
 ## Inhaltsverzeichnis
 
-- [9.1 MINPOKER-ADR-001 – Domänenmodell und Konsistenzgrenze](#91-adr-01--domänenmodell-und-konsistenzgrenze)
-- [9.2 MINPOKER-ADR-002 – Persistente Spielzustände](#92-adr-02--persistente-spielzustände)
-- [9.3 MINPOKER-ADR-003 – Snapshots und Commands](#93-adr-03--snapshots-und-commands)
-- [9.4 MINPOKER-ADR-004 – Account- und Gastidentität](#94-adr-04--account--und-gastidentität)
-- [9.5 MINPOKER-ADR-005 – Spielprozess und Recovery](#95-adr-05--spielprozess-und-recovery)
-- [9.6 MINPOKER-ADR-006 – Zufall und Handlogik](#96-adr-06--zufall-und-handlogik)
-- [9.7 MINPOKER-ADR-007 – REST und Socket.IO](#97-adr-07--rest-und-socketio)
-- [9.8 MINPOKER-ADR-008 – Handhistorie und Summary](#98-adr-08--handhistorie-und-summary)
+- [9.1 MINPOKER-ADR-001 – Domänenmodell und Konsistenzgrenze](#91-minpoker-adr-001--domänenmodell-und-konsistenzgrenze)
+- [9.2 MINPOKER-ADR-002 – Persistente Spielzustände](#92-minpoker-adr-002--persistente-spielzustände)
+- [9.3 MINPOKER-ADR-003 – Snapshots und Commands](#93-minpoker-adr-003--snapshots-und-commands)
+- [9.4 MINPOKER-ADR-004 – Account- und Gastidentität](#94-minpoker-adr-004--account--und-gastidentität)
+- [9.5 MINPOKER-ADR-005 – Spielprozess und Recovery](#95-minpoker-adr-005--spielprozess-und-recovery)
+- [9.6 MINPOKER-ADR-006 – Zufall und Handlogik](#96-minpoker-adr-006--zufall-und-handlogik)
+- [9.7 MINPOKER-ADR-007 – REST und Socket.IO](#97-minpoker-adr-007--rest-und-socketio)
+- [9.8 MINPOKER-ADR-008 – Handhistorie und Summary](#98-minpoker-adr-008--handhistorie-und-summary)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 

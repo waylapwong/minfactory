@@ -15,11 +15,11 @@ minPoker ist ein öffentliches Multiplayer-Single-Table-Turnier. Der vollständi
 
 | SRS      | Architekturrelevanter Treiber                                                              |
 | -------- | ------------------------------------------------------------------------------------------ |
-| MP-01/02 | Gast- und Accountidentität, exklusive Teilnahme, feste Sitzplätze, öffentlicher Zugriff    |
-| MP-03–07 | Deterministische serverseitige Turnier-/Handregeln, Chip- und Kartenintegrität             |
-| MP-08/09 | Autoritative Timer, Pause, Disconnect, Ausscheiden und Abbruch                             |
-| MP-10/11 | Sichere öffentliche/private Projektionen, responsive Darstellung und persistentes Ergebnis |
-| MP-12    | Dauerhafte Zustände, atomare Commands, Wiederherstellung und Vertraulichkeit               |
+| MINPOKER-REQ-001–MINPOKER-REQ-016 | Gast- und Accountidentität, exklusive Teilnahme, feste Sitzplätze, öffentlicher Zugriff    |
+| MINPOKER-REQ-017–MINPOKER-REQ-050 | Deterministische serverseitige Turnier-/Handregeln, Chip- und Kartenintegrität             |
+| MINPOKER-REQ-051–MINPOKER-REQ-063 | Autoritative Timer, Pause, Disconnect, Ausscheiden und Abbruch                             |
+| MINPOKER-REQ-064–MINPOKER-REQ-076 | Sichere öffentliche/private Projektionen, responsive Darstellung und persistentes Ergebnis |
+| MINPOKER-REQ-077–MINPOKER-REQ-083    | Dauerhafte Zustände, atomare Commands, Wiederherstellung und Vertraulichkeit               |
 
 ## 1.2 Qualitätsziele
 
