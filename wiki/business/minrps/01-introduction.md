@@ -9,7 +9,7 @@
 
 ## 1.1 Ziel und Geltungsbereich
 
-minRPS ist ein minimalistisches Schere-Stein-Papier-Spiel der minFactory für spontane Unterhaltung und Entscheidungen zwischen zwei Personen. Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie trifft keine Aussage über den vollständigen Lieferumfang einer einzelnen Version oder den aktuellen Implementierungsstand. Zur fachlichen Ausarbeitung siehe [Kapitel 2](02-references.md).
+minRPS ist ein minimalistisches Schere-Stein-Papier-Spiel der minFactory für spontane Unterhaltung und Entscheidungen zwischen zwei Personen. Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Zur fachlichen Ausarbeitung siehe [Kapitel 2](02-references.md).
 
 minRPS bietet Singleplayer gegen den Computergegner minRobo und öffentliche Multiplayer-Spiele mit zwei Spielerplätzen und Zuschauern. Beide Modi sind ohne Benutzerkonto nutzbar und benötigen eine Verbindung zum Server. Es gibt keinen Offline-Modus, keine abgeschlossenen Partien mit Gesamtsieger, keine Ranglisten und keine dauerhaften Spielerstatistiken.
 

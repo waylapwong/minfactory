@@ -6,7 +6,7 @@
 
 ## 4.1 Fachliche Prüffälle
 
-Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md). Sie sind keine Aussage über bereits ausgeführte oder bestandene Tests.
+Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Kapitel 3](03-specific-requirements.md).
 
 | ID | Anforderungen                                                                               | Bereich                     | Prüfszenario und erwartetes Ergebnis                                                                                                                                                                                            |
 | --- | ------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,4 +42,3 @@ Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands aus [Ka
 | MINRPS-V-030 | MINRPS-REQ-017–MINRPS-REQ-018, MINRPS-REQ-076 | Unklarer Command-Ausgang | Timeout ohne automatische Klärungsanfrage; reguläre Snapshots entsperren keine Mutationen; erfolgreicher manueller Sync erlaubt nur weiterhin zulässige Aktionen; fehlgeschlagener Sync bleibt manuell wiederholbar; Verlassen möglich. |
 | MINRPS-V-031 | MINRPS-REQ-039, MINRPS-REQ-061 | Versionskonflikt | Zwei Änderungen auf derselben Version, einschließlich gleichzeitiger Spielzüge; nur erste erfolgreich, zweite ohne Mutation abgelehnt. Nach manueller Aktualisierung erneute zulässige Bestätigung möglich; veraltete Version nach Neustart oder Neuerzeugung eines Matches ablehnen. |
 
-Die Prüfung des Implementierungsstands gegen diese Soll-Anforderungen erfolgt separat.

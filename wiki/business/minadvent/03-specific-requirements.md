@@ -24,7 +24,7 @@
   - [3.3.5 Konflikt-, Berechtigungs- und Zeitgrenzen](#335-konflikt--berechtigungs--und-zeitgrenzen)
   - [3.3.6 V1.0.0-Abgrenzung](#336-v100-abgrenzung)
 
-> Abgestimmter fachlicher Soll-Zustand v1.0.0. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Der Soll-Ist-Abgleich erfolgt separat. Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/03-specific-requirements.md).
+> Abgestimmter fachlicher Soll-Zustand v1.0.0. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/03-specific-requirements.md).
 
 ## 3.1 Kalender und Lebenszyklus
 

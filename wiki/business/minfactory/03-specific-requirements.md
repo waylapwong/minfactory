@@ -15,7 +15,7 @@
 - [3.11 Fehlerbehandlung und Datenkonsistenz](#311-fehlerbehandlung-und-datenkonsistenz)
 - [3.12 Qualitätsanforderungen](#312-qualitätsanforderungen)
 
-> Abgestimmter fachlicher Soll-Zustand. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Der Soll-Ist-Abgleich erfolgt separat.
+> Abgestimmter fachlicher Soll-Zustand. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md).
 
 ## 3.1 Plattform und Funktionsumfang
 

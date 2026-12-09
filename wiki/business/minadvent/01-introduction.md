@@ -13,7 +13,7 @@ minAdvent ist ein persönlich gestaltbarer Adventskalender innerhalb von minFact
 
 Die geplante technische Umsetzung ist unter [minAdvent – Technische Spezifikation](../../technical/minadvent/README.md) dokumentiert.
 
-Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie trifft keine Aussage über den vollständigen Lieferumfang einer einzelnen Version oder den aktuellen Implementierungsstand. Der dokumentierte fachliche Geltungsbereich ist v1.0.0. Maßgeblich sind [Kapitel 3](03-specific-requirements.md) und die [Referenzen](02-references.md).
+Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Der dokumentierte fachliche Geltungsbereich ist v1.0.0. Maßgeblich sind [Kapitel 3](03-specific-requirements.md) und die [Referenzen](02-references.md).
 
 ## 1.2 Zielgruppen
 

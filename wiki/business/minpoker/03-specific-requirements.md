@@ -15,7 +15,7 @@
 - [3.11 Platzierungen und Turnier-Summary](#311-platzierungen-und-turnier-summary)
 - [3.12 Informationsschutz, Störungen und Integrität](#312-informationsschutz-störungen-und-integrität)
 
-> Abgestimmter fachlicher Soll-Zustand. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Der Soll-Ist-Abgleich erfolgt separat. Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/03-specific-requirements.md).
+> Abgestimmter fachlicher Soll-Zustand. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/03-specific-requirements.md).
 
 ## 3.1 Identität, Zugang und Rollen
 

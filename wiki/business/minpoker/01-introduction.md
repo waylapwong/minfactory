@@ -11,7 +11,7 @@
 
 minPoker ist ein öffentliches Multiplayer-Pokerspiel für Freunde und Fremde. Es bietet einen einfachen Einstieg in authentisches No Limit Texas Hold’em in Form eines Single-Table-Sit-and-Go für zwei bis sechs menschliche Spieler. Zuschauer können Partien verfolgen. Gespielt wird ausschließlich mit virtuellen, turnierbezogenen Chips ohne Geldwert.
 
-Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie trifft keine Aussage über den vollständigen Lieferumfang einer einzelnen Version oder den aktuellen Implementierungsstand. Sie ist Grundlage für die weitere technische Konzeption, Verifikation und Release-Planung. Zur fachlichen Ausarbeitung siehe [Kapitel 2](02-references.md).
+Die Spezifikation beschreibt den abgestimmten Soll-Zustand. Sie ist Grundlage für die weitere technische Konzeption, Verifikation und Release-Planung. Zur fachlichen Ausarbeitung siehe [Kapitel 2](02-references.md).
 
 ## 1.2 Zielgruppen
 

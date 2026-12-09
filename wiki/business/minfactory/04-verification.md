@@ -6,7 +6,7 @@
 
 ## 4.1 Fachliche Prüffälle
 
-Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands. Sie sind keine Aussage über bereits ausgeführte oder bestandene Tests.
+Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands.
 
 | ID | Anforderungen | Prüfung und erwartetes Ergebnis                                                                                                                                                                                              |
 | --- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,4 +22,3 @@ Die folgenden Prüffälle beschreiben die Verifikation des Soll-Zustands. Sie si
 | MINFACTORY-V-010 | MINFACTORY-REQ-074–MINFACTORY-REQ-081       | Netzwerkfehler, Seitenladefehler einschließlich optionaler Daten, leerer Bestand, manuelle Wiederholung, unklarer Aktionsstatus, parallele Änderungen und Fehlerisolierung prüfen.                                           |
 | MINFACTORY-V-011 | MINFACTORY-REQ-082–MINFACTORY-REQ-091       | Geräte, Browser, Orientierung, Tastatur, Screenreader, reduzierte Animationen, qualitative Reaktionsfähigkeit, Nutzungslimits, Datenintegrität und Dokumentationskonsistenz prüfen.                                          |
 
-Die Prüfung des Implementierungsstands gegen diese Soll-Anforderungen erfolgt separat.
