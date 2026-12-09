@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnDestroy, OnInit, Signal, WritableSignal, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal, WritableSignal, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormField, form } from '@angular/forms/signals';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
@@ -25,6 +25,7 @@ import { MinRpsGameService } from '../../services/minrps-game.service';
     ButtonComponent,
     DialogComponent,
     InputComponent,
+    FormField,
     ReactiveFormsModule,
     DatePipe,
   ],
@@ -33,7 +34,6 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
   public readonly Color = Color;
   public readonly MinRpsOverviewFilter = MinRpsOverviewFilter;
 
-  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly gameService: MinRpsGameService = inject(MinRpsGameService);
 
   public readonly games: Signal<MinRpsOverviewViewModel[]> = this.gameService.filteredGames;
@@ -43,13 +43,11 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
   public readonly isRestOperationInProgress: Signal<boolean> = this.gameService.isRestOperationInProgress;
   public readonly canMutate: Signal<boolean> = this.gameService.canMutate;
   public readonly mutationError: Signal<string | null> = this.gameService.mutationError;
-  public readonly searchControl: FormControl<string> = new FormControl<string>(this.gameService.searchTerm(), {
-    nonNullable: true,
+  public readonly searchFilterModel = signal({
+    searchTerm: this.gameService.searchTerm(),
+    filter: this.gameService.filter(),
   });
-  public readonly filterControl: FormControl<MinRpsOverviewFilter> = new FormControl<MinRpsOverviewFilter>(
-    this.gameService.filter(),
-    { nonNullable: true },
-  );
+  public readonly searchFilterForm = form(this.searchFilterModel);
   public isDeleteDialogOpen: WritableSignal<boolean> = signal(false);
   public isNewGameDialogOpen: WritableSignal<boolean> = signal(false);
   public isNameConflict: WritableSignal<boolean> = signal(false);
@@ -58,21 +56,19 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
   private gameIdToDelete: string | null = null;
   private keepNewGameName: boolean = false;
 
-  constructor(public readonly routingService: RoutingService) {}
+  constructor(public readonly routingService: RoutingService) {
+    effect(() => {
+      const { searchTerm, filter } = this.searchFilterModel();
+      this.gameService.setSearchTerm(searchTerm);
+      this.gameService.setFilter(filter);
+    });
+  }
 
   public get newGameName(): FormControl<string> {
     return this.newGameFormGroup.controls.name;
   }
 
   public ngOnInit(): void {
-    this.searchControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: string) => {
-      this.gameService.setSearchTerm(value);
-    });
-    this.filterControl.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value: MinRpsOverviewFilter) => {
-        this.gameService.setFilter(value);
-      });
     void this.gameService.refreshGames();
   }
 
@@ -150,10 +146,10 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
   }
 
   public clearSearchAndFilter(): void {
-    this.searchControl.setValue('', { emitEvent: false });
-    this.filterControl.setValue(MinRpsOverviewFilter.All, { emitEvent: false });
-    this.gameService.setSearchTerm('');
-    this.gameService.setFilter(MinRpsOverviewFilter.All);
+    this.searchFilterModel.set({
+      searchTerm: '',
+      filter: MinRpsOverviewFilter.All,
+    });
   }
 
   public clearNameConflict(): void {

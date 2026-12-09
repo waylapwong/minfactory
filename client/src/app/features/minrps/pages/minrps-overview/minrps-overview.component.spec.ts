@@ -60,12 +60,34 @@ describe('MinRpsOverviewComponent', () => {
       expect(MINRPS_GAME_SERVICE_MOCK.refreshGames).toHaveBeenCalled();
     });
 
-    it('should preserve search and filter values in the root service', () => {
-      component.searchControl.setValue('test');
-      component.filterControl.setValue(MinRpsOverviewFilter.Full);
+    it('should preserve search and filter values in the root service', async () => {
+      component.searchFilterModel.set({
+        searchTerm: 'test',
+        filter: MinRpsOverviewFilter.Full,
+      });
+      await fixture.whenStable();
 
       expect(MINRPS_GAME_SERVICE_MOCK.setSearchTerm).toHaveBeenCalledWith('test');
       expect(MINRPS_GAME_SERVICE_MOCK.setFilter).toHaveBeenCalledWith(MinRpsOverviewFilter.Full);
+    });
+
+    it('should update root state from user input bound through Signal Forms', async () => {
+      const searchInput: HTMLInputElement = fixture.nativeElement.querySelector('#minrps-game-search');
+      searchInput.value = 'test';
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+      const filterSelect: HTMLSelectElement = fixture.nativeElement.querySelector('#minrps-game-filter');
+      filterSelect.value = MinRpsOverviewFilter.Full;
+      filterSelect.dispatchEvent(new Event('input', { bubbles: true }));
+      filterSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      await fixture.whenStable();
+
+      expect(component.searchFilterModel()).toEqual({
+        searchTerm: 'test',
+        filter: MinRpsOverviewFilter.Full,
+      });
+      expect(MINRPS_GAME_SERVICE_MOCK.setSearchTerm).toHaveBeenLastCalledWith('test');
+      expect(MINRPS_GAME_SERVICE_MOCK.setFilter).toHaveBeenLastCalledWith(MinRpsOverviewFilter.Full);
     });
   });
 
@@ -206,19 +228,25 @@ describe('MinRpsOverviewComponent', () => {
       expect(component.newGameFormGroup.value.name).toBe('');
       expect(component.isNewGameDialogOpen()).toBe(true);
     });
+  });
 
-    describe('clearSearchAndFilter()', () => {
-      it('should clear search and restore the unfiltered view', () => {
-        component.searchControl.setValue('test');
-        component.filterControl.setValue(MinRpsOverviewFilter.Full);
-
-        component.clearSearchAndFilter();
-
-        expect(component.searchControl.value).toBe('');
-        expect(component.filterControl.value).toBe(MinRpsOverviewFilter.All);
-        expect(MINRPS_GAME_SERVICE_MOCK.setSearchTerm).toHaveBeenLastCalledWith('');
-        expect(MINRPS_GAME_SERVICE_MOCK.setFilter).toHaveBeenLastCalledWith(MinRpsOverviewFilter.All);
+  describe('clearSearchAndFilter()', () => {
+    it('should clear search and restore the unfiltered view', async () => {
+      component.searchFilterModel.set({
+        searchTerm: 'test',
+        filter: MinRpsOverviewFilter.Full,
       });
+      await fixture.whenStable();
+
+      component.clearSearchAndFilter();
+      await fixture.whenStable();
+
+      expect(component.searchFilterModel()).toEqual({
+        searchTerm: '',
+        filter: MinRpsOverviewFilter.All,
+      });
+      expect(MINRPS_GAME_SERVICE_MOCK.setSearchTerm).toHaveBeenLastCalledWith('');
+      expect(MINRPS_GAME_SERVICE_MOCK.setFilter).toHaveBeenLastCalledWith(MinRpsOverviewFilter.All);
     });
   });
 
