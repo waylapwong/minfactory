@@ -2,7 +2,7 @@
 
 > Fachlicher Soll-Zustand noch nicht vollständig spezifiziert. Diese SRS enthält ausschließlich bereits dokumentierte Aussagen. Datenschutz und Informationssicherheit werden in der Plattform-SRS separat erarbeitet.
 
-Gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
+Die [minFactory-Plattform-SRS](../minfactory/README.md) ist die verbindliche übergreifende fachliche Grundlage. Diese minApp-SRS ergänzt sie ausschließlich um Anforderungen der eigenen fachlichen Domäne. Gemeinsame Plattformanforderungen werden referenziert statt wiederholt; ausdrücklich vorgesehene minApp-spezifische Konkretisierungen bleiben zulässig.
 
 ## Kapitel
 

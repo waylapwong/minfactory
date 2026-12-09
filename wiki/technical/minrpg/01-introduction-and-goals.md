@@ -1,5 +1,5 @@
 # 1. Einführung und Ziele
 
-In diesem Kapitel sind derzeit keine eigenständigen Architekturinformationen dokumentiert.
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/01-introduction-and-goals.md).
 
-Übergreifende Vorgaben: [minFactory](../minfactory/README.md).
+minRPG-spezifische Ergänzungen sind noch nicht dokumentiert.

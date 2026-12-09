@@ -1,8 +1,8 @@
 # minSplit – Fachliche Produktspezifikation (SRS)
 
-> Abgestimmter fachlicher Soll-Zustand v1.0.0. Die Anforderungen beschreiben das Zielprodukt, nicht automatisch den aktuellen Implementierungsstand. Datenschutz und Informationssicherheit werden in der Plattform-SRS separat erarbeitet.
+> Abgestimmter fachlicher Soll-Zustand v1.0.0. Datenschutz und Informationssicherheit werden in der Plattform-SRS separat erarbeitet.
 
-Gemeinsame Anforderungen sind unter [minFactory](../minfactory/README.md) dokumentiert.
+Die [minFactory-Plattform-SRS](../minfactory/README.md) ist die verbindliche übergreifende fachliche Grundlage. Diese minApp-SRS ergänzt sie ausschließlich um Anforderungen der eigenen fachlichen Domäne. Gemeinsame Plattformanforderungen werden referenziert statt wiederholt; ausdrücklich vorgesehene minApp-spezifische Konkretisierungen bleiben zulässig.
 
 ## Kapitel
 

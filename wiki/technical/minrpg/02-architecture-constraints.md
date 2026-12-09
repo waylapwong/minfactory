@@ -1,5 +1,5 @@
 # 2. Randbedingungen
 
-In diesem Kapitel sind derzeit keine eigenständigen Architekturinformationen dokumentiert.
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/02-architecture-constraints.md).
 
-Übergreifende Vorgaben: [minFactory](../minfactory/README.md).
+minRPG-spezifische Ergänzungen sind noch nicht dokumentiert.

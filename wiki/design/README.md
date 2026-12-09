@@ -12,6 +12,6 @@ minDesign bündelt die gemeinsamen Gestaltungsgrundlagen und Interaktionsregeln 
 
 ## Abgrenzung
 
-Die [fachliche Dokumentation](../business/README.md) beschreibt Anforderungen und Nutzerfunktionen. Die [technische Dokumentation](../technical/README.md) beschreibt Architektur und Umsetzung. minDesign legt künftig die übergreifenden visuellen, interaktiven und textlichen UI-Vorgaben fest. Gemeinsame Designregeln werden hier einmal dokumentiert; andere Dokumentationen verweisen bei Bedarf darauf.
+Die [fachliche Dokumentation](../business/README.md) beschreibt Anforderungen und Nutzerfunktionen. Die [technische Dokumentation](../technical/README.md) beschreibt Architektur und Umsetzung. minDesign legt künftig die übergreifenden visuellen, interaktiven und textlichen UI-Vorgaben fest. Gemeinsame Designregeln werden hier einmal dokumentiert; andere Dokumentationen verweisen bei Bedarf darauf. Konkrete Farben, Icons, Animationen, Layouts, Diagrammformen und visuelle Bedienelemente gehören in die gestalterische Dokumentation, auch wenn sie produktspezifisch sind. Die SRS definiert die fachlich erforderlichen Informationen und Aktionen, die arc42 deren technische Architektur. Noch nicht ausgearbeitete Gestaltungsvorgaben begründen keine verbindlichen Designentscheidungen.
 
 [Dokumentationskonventionen](../../AGENTS.md#dokumentation)

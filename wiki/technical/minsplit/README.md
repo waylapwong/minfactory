@@ -1,8 +1,10 @@
-# minsplit – Technische Architekturdokumentation (arc42)
+# minSplit – Technische Architekturdokumentation (arc42)
 
-Produktspezifische Dokumentation; gemeinsame Architekturkonzepte sind unter [minFactory](../minfactory/README.md) dokumentiert.
+> Technische Zielarchitektur.
 
-> Die übernommenen Spezifikationen enthalten ausdrücklich geplante Soll-Zustände. Diese sind nicht automatisch bereits implementiert.
+Die [minFactory-Plattform-arc42](../minfactory/README.md) ist die verbindliche übergreifende technische Grundlage. Diese minApp-arc42 ergänzt sie ausschließlich um domänenspezifische Architektur und begründete, abgestimmte Ausnahmen. Gemeinsame Architekturgrundlagen, Konventionen und Verträge werden referenziert statt wiederholt. Ausnahmen von verbindlichen Plattformverträgen müssen zusätzlich auf Plattformebene abgestimmt und dokumentiert werden.
+
+Grundlagen: [minSplit-SRS](../../business/minsplit/README.md), [minDesign](../../design/README.md), [Repository-Konventionen](../../../AGENTS.md).
 
 ## Kapitel
 

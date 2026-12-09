@@ -18,7 +18,6 @@
 ## 2.2 Produktspezifische Grundlagen
 
 - [Issue #328 – fachliche Ausarbeitung des Soll-Zustands](https://github.com/waylapwong/minfactory/issues/328)
-- [Issue #174 – frühere Dokumentation des Ist-Zustands](https://github.com/waylapwong/minfactory/issues/174) (historische Referenz, nicht verbindlich für den Soll-Zustand)
 
 ## 2.3 Technische Referenzen
 

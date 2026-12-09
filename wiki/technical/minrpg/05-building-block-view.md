@@ -1,5 +1,5 @@
 # 5. Bausteinsicht
 
-In diesem Kapitel sind derzeit keine eigenständigen Architekturinformationen dokumentiert.
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/05-building-block-view.md).
 
-Übergreifende Vorgaben: [minFactory](../minfactory/README.md).
+minRPG-spezifische Ergänzungen sind noch nicht dokumentiert.

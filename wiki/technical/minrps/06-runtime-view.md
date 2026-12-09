@@ -1,5 +1,17 @@
 # 6. Laufzeitsicht
 
+## Inhaltsverzeichnis
+
+- [6.1 Übersicht und Spielverwaltung](#61-übersicht-und-spielverwaltung)
+- [6.2 Beitritt und Löschung](#62-beitritt-und-löschung)
+- [6.3 Multiplayer-Verbindungslebenszyklus](#63-multiplayer-verbindungslebenszyklus)
+- [6.4 Multiplayer-Spielzustände](#64-multiplayer-spielzustände)
+- [6.5 Eventstream und unsichere Command-Rückmeldung](#65-eventstream-und-unsichere-command-rückmeldung)
+- [6.6 Disconnect und Navigation](#66-disconnect-und-navigation)
+- [6.7 Singleplayer](#67-singleplayer)
+
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/06-runtime-view.md).
+
 Alle Abläufe beschreiben das Zielsystem. Die fachlichen Bedingungen und Darstellungsregeln stehen in der [SRS](../../business/minrps/03-specific-requirements.md).
 
 ## 6.1 Übersicht und Spielverwaltung

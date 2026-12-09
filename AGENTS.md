@@ -22,7 +22,7 @@ Senior Fullstack Developer.
 ## Grundregeln
 
 - Vor Änderungen den relevanten aktuellen Code prüfen.
-- Bestehende Projektstruktur, Naming Conventions und Patterns fortführen.
+- Bestehende Projektstruktur, Naming Conventions und Patterns fortführen, soweit sie der abgestimmten Zielarchitektur entsprechen.
 - Einfache, lesbare und wartbare Lösungen bevorzugen.
 - Kein Overengineering.
 - Keine neuen Patterns oder Abstraktionen ohne klaren Mehrwert.
@@ -34,15 +34,15 @@ Senior Fullstack Developer.
 
 ## Architektur
 
-- Bestehende Clean Architecture und Feature-Isolation beibehalten.
+- Die verbindliche [minFactory-Zielarchitektur](wiki/technical/minfactory/README.md) anwenden: Drei-Schichten-Architektur (Presentation, Application, Data) mit frameworkunabhängigen Domain Models und Feature-Isolation.
 - Bestehende Verantwortlichkeiten und Abhängigkeitsgrenzen respektieren.
-- Domain Objects bestehen aus Aggregate Roots und Value Objects.
+- Aggregate Roots und Value Objects entsprechend fachlicher Komplexität einsetzen; keine künstlichen Domain-Abstraktionen.
 - Fachliche Regeln, Invarianten und Zustandsübergänge möglichst in Domain Objects kapseln.
 - Domain Objects dürfen keine Abhängigkeiten zu Angular, NestJS, HTTP, Socket.IO oder Persistenztechnologien besitzen.
 - Controller und Gateways sind Transportadapter und enthalten keine unnötige Business-Logik.
 - Services orchestrieren Anwendungsfälle und koordinieren Domain Objects und Repositories.
-- Repositories kapseln externe Systeme und Datenzugriffe.
-- Komponenten verantworten Darstellung und Benutzerinteraktion.
+- Repositories kapseln externe Datenquellen und eigenständige In-Memory-Datenbestände; lokale Zugriffe synchron, externe asynchron. Keine reaktive Zustandsführung oder Orchestrierung in Repositories.
+- Pages koordinieren Darstellung, Benutzerinteraktionen und Service-Aufrufe; untergeordnete Components sind Presentational Components mit Inputs und Outputs sowie gegebenenfalls temporärem technischem UI-Zustand. Kein direkter Presentation-Zugriff auf Repositories.
 - Keine Business-Logik oder Mapping-Logik zwischen mehreren Schichten duplizieren.
 - Neue Abstraktionen nur einführen, wenn sie eine tatsächlich benötigte Verantwortung trennen.
 - Cross-Feature-Abhängigkeiten vermeiden, sofern keine fachliche Notwendigkeit besteht.
@@ -60,7 +60,7 @@ Senior Fullstack Developer.
 - Nur tatsächlich benötigte Mapper anlegen.
 - Triviale Durchreichungen nicht unnötig abstrahieren.
 - Mapping-Logik nicht in Controllern, Services, Repositories oder Angular-Komponenten duplizieren.
-- Bestehende Clean-Architecture-, Feature- und Repository-Grenzen wahren.
+- Schichten-, Feature- und Repository-Grenzen gemäß Plattform-arc42 wahren.
 - Diese Richtungsregel gilt für NestJS und analog für Angular-Modellgrenzen.
 - Ohne Persistenz-Entities keinen künstlichen Entity-Layer oder EntityMapper im Frontend anlegen.
 
@@ -70,10 +70,12 @@ Senior Fullstack Developer.
 
 - Vor jeder Implementierung die relevante fachliche, technische und gestalterische Dokumentation prüfen und bei Bedarf aktualisieren.
 - Anforderungen, Architektur, Design System und Implementierung konsistent halten. Widersprüche melden und klären; den dokumentierten Soll-Zustand nicht eigenmächtig an den Code anpassen.
-- Fachliche Dokumentation beschreibt Anforderungen und Nutzerfunktionen, technische Dokumentation Architektur und Implementierung, das Design System visuelle, interaktive und textliche UI-Vorgaben.
+- Die Projektdokumentation beschreibt den abgestimmten Soll-Zustand unabhängig vom Implementierungsstand: SRS die fachlichen Anforderungen und Nutzerfunktionen, arc42 die technische Zielarchitektur und minDesign die gestalterischen, interaktiven und textlichen UI-Vorgaben.
+- Der Produktivcode bildet den Ist-Zustand ab und dient als Analysegrundlage, nicht automatisch als verbindliche Vorgabe für den Soll-Zustand.
+- Bereits geplante Maßnahmen zur Schließung der Soll-Ist-Differenz in GitHub Issues erfassen; noch nicht geplante Abweichungen zur Abstimmung vorlegen. Implementierungsfortschritt und temporäre Soll-Ist-Abweichungen nicht in der dauerhaften Projektdokumentation pflegen.
 - Gemeinsame Aspekte bei minFactory dokumentieren; minApps beschreiben nur eigene Besonderheiten und verweisen auf die Plattform. Übergreifende UI-Vorgaben zentral in minDesign dokumentieren.
 - Überschneidungen durch Verweise statt doppelte Regeln auflösen.
-- Geplante Soll-Zustände eindeutig als geplant und nicht bereits implementiert kennzeichnen, insbesondere bei minAdvent und minSplit. Vorbereitende minDesign-Themenseiten nicht als verbindliche Designentscheidungen behandeln.
+- Noch nicht abgestimmte Anforderungen, Architektur- und Designentscheidungen nicht als verbindlichen Soll-Zustand darstellen. Vorbereitende minDesign-Themenseiten nicht als verbindliche Designentscheidungen behandeln.
 - Veraltete Inhalte ersetzen oder entfernen; Git dient als Änderungshistorie.
 - Offizielle Dokumentationen, Standards und Primärquellen bevorzugen.
 - Bestehende Weiterleitungen migrierter Wiki-Dateien zur Linkkompatibilität erhalten.
@@ -82,7 +84,11 @@ Senior Fullstack Developer.
 ### Sprache, Schreibstil und Struktur
 
 - Dokumentation auf Deutsch schreiben; technische Bezeichner, Dateinamen und Codebeispiele bleiben Englisch.
-- Sachlich, präzise und ergebnisorientiert formulieren. Fließtext kurz und kompakt halten; unnötige Einleitungen, Wiederholungen und Ausschmückungen vermeiden.
+- Sachlich, präzise und ergebnisorientiert in vollständigen, knappen Sätzen formulieren. Fließtext kurz und kompakt halten; unnötige Einleitungen, Wiederholungen und Ausschmückungen vermeiden.
+- Für Struktur, Redaktion und Stil ist die jeweilige übergreifende Dokumentation die verbindliche Referenz: minFactory-SRS für fachliche Spezifikationen, minFactory-arc42 für technische Architekturen und minDesign für gestalterische Dokumentation. Gemeinsame Konventionen gelten dokumentationsübergreifend; domänenspezifisch notwendige Abweichungen bleiben zulässig.
+- Neutrale Überschriften, einheitliche Fachbegriffe, konsistente Tabellenüberschriften, relative Querverweise und sparsame Hervorhebungen verwenden. Fettschrift auf stabile Anforderungskennungen, ADR-Feldbezeichnungen und tatsächlich notwendige Hervorhebungen beschränken. Technische Bezeichner in Codeformat schreiben, sofern sie konkrete Code- oder Schnittstellenbezeichner sind.
+- Verbindliche Regeln mit „muss“, Berechtigungen und Verbote mit „darf“ bzw. „darf nicht“, Empfehlungen mit „sollte“ und Optionen mit „kann“ formulieren; beschreibende Zustandsdefinitionen und Architekturzusammenhänge dürfen im Indikativ stehen. Bei redaktioneller Überarbeitung keine Verbindlichkeit ändern.
+- Statushinweise, Plattformbezug und Kapitelübersichten nach der jeweiligen Referenz vereinheitlichen. Abgestimmte Zielzustände, Entwürfe und noch nicht dokumentierte Inhalte klar unterscheiden. Fachliche und technische Zusagen, stabile IDs, Zahlenwerte, Ausnahmen und offene Entscheidungen bei redaktionellen Migrationen erhalten; verschobene Inhalte und Querverweise konsistent halten.
 - Fließtext für kurze Erläuterungen, Listen für Aufzählungen und Tabellen für strukturierte Vergleiche verwenden.
 - Geeignete Sachverhalte bevorzugt als Mermaid-Diagramm statt als Fließtext darstellen, insbesondere Architektur, Abläufe, Sequenzen, Zustände, Abhängigkeiten und Datenmodelle. Diagramme nur bei tatsächlichem Mehrwert einsetzen; ergänzenden Text auf notwendige Erläuterungen begrenzen.
 - Dateinamen auf Englisch in `kebab-case` schreiben; etablierte Dateinamen wie `README.md` beibehalten.
@@ -92,26 +98,39 @@ Senior Fullstack Developer.
 - Unterüberschriften auf Kapitelseiten der SRS, arc42 und minDesign hierarchisch und fortlaufend anhand der Kapitelnummer und Überschriftenebene nummerieren (z. B. `1.1`, `1.2`, `1.2.1`). Die bestehenden Hauptkapitelnummern beibehalten; in minDesign die Nummer des jeweiligen Hauptbereichs als Ausgangspunkt verwenden und die Hierarchie entsprechend der Dokumentationsstruktur fortführen. Inhaltsverzeichnisse von der Nummerierung ausschließen. Nummerierte Überschriften und ihre Abschnittslinks in Inhaltsverzeichnissen und Querverweisen bei Änderungen konsistent halten.
 - Leere Kapitel mit „Noch nicht dokumentiert“ oder „Nicht relevant“ kennzeichnen und keine Inhalte erfinden.
 
+### Dokumentationskennungen
+
+- Stabile Kennungen in SRS und arc42 repositoryweit eindeutig als `PRODUKT-TYP-001` bilden: offizielles Produktpräfix in Großbuchstaben, Kennungstyp und mindestens dreistellige positive laufende Nummer. Zulässige Typen: `REQ` (fachliche Anforderung), `V` (fachlicher Prüffall), `ADR` (Architekturentscheidung), `QS` (technisches Qualitätsszenario oder Prüffall), `R` (Risiko), `TD` (technische Schuld), `O` (offener Punkt).
+- Jede eigenständige Anforderung, jeden tabellarischen fachlichen Prüffall, jede Architekturentscheidung, jedes technische Qualitätsszenario sowie jedes einzeln dokumentierte Risiko, jede technische Schuld und jeden einzeln dokumentierten offenen Punkt genau einmal im zuständigen Definitionskapitel kennzeichnen. Reine Beispiele, Überschriften, Zusammenfassungen und Soll-Ist-Abgleiche ohne eigenständige Definition benötigen keine neuen Kennungen. Keine Platzhalterdefinitionen erfinden.
+- Bestehende Kennungen bei Umstrukturierung und Verlagerung erhalten, niemals für andere Inhalte erneut vergeben; Lücken sind zulässig. Querverweise mit vollständiger Kennung formulieren; Bereiche mit beiden vollständigen Endkennungen desselben Produkts und Typs angeben. Referenzen sind keine erneuten Definitionen.
+- Bei Änderungen an SRS oder arc42 im redaktionellen Review eindeutige Definitionen, gültige Kennungsformate und vollständige Querverweise einschließlich Kennungsbereichen sicherstellen. Fachliche Eignung von Prüffällen und historische Nichtwiederverwendung berücksichtigen. Keine zusätzliche automatisierte Prüfung oder CI-Erweiterung allein für Dokumentationskennungen einführen.
+
 ### Fachliche Dokumentation
 
 - Fachliche Dokumentation unter [wiki/business/](wiki/business/README.md) als SRS gemäß [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html) nach Produktfunktionen und fachlichen Anforderungen gliedern.
 - Jede fachliche Anforderung mit einer eindeutigen, dauerhaft gültigen ID versehen, beispielsweise `MINSPLIT-REQ-001`. IDs bei Änderungen beibehalten und nicht für andere Anforderungen wiederverwenden.
-- Die [minFactory-SRS](wiki/business/minfactory/README.md) ist die verbindliche redaktionelle Referenz für alle SRS. Die Kapitel 1. Einleitung, 2. Referenzen, 3. Spezifische Anforderungen, 4. Verifikation und 5. Anhänge beibehalten. In Kapitel 1 Ziel und Geltungsbereich, Zielgruppen und Rollen sowie Abgrenzung beschreiben; produktspezifische Unterkapitel sind bei Bedarf zulässig.
+- Die [minFactory-SRS](wiki/business/minfactory/README.md) ist die verbindliche redaktionelle Referenz für alle SRS. Die Kapitel 1. Einleitung, 2. Referenzen, 3. Spezifische Anforderungen, 4. Verifikation und 5. Anhänge beibehalten. Kapitel 1 einheitlich in „1.1 Ziel und Geltungsbereich“, „1.2 Zielgruppen“, „1.3 Rollen“ und „1.4 Abgrenzung“ gliedern; produktspezifische Ergänzungen bei Bedarf nachgeordnet aufnehmen.
 - Die README jeder SRS enthält den Produktnamen in seiner offiziellen Schreibweise, einen Hinweis zum fachlichen Soll-Zustand, bei minApps einen Verweis auf die Plattform-SRS sowie Links zu allen fünf Kapiteln.
 - Anforderungen in Kapitel 3 nach fachlichen Funktionsbereichen gruppieren und als Aufzählung mit fettgedruckter ID im Format `- **PRODUKT-REQ-001:** Anforderung` formulieren. Produktpräfix in Großbuchstaben, fortlaufende mindestens dreistellige Nummer unabhängig von Kapitelnummern verwenden. Zusammengehörige Geschäftsregeln, Tabellen und Abläufe können durch eine gemeinsame ID eindeutig referenziert werden; unabhängig prüfbare Regeln nach Möglichkeit trennen. Tabellen, Formeln und Diagramme einer expliziten Anforderungs-ID zuordnen.
 - Kapitel 4 enthält fachliche Prüffälle mit Bezug zu den IDs aus Kapitel 3 und überprüfbare erwartete Ergebnisse; bestehende Prüffallkennungen bei Änderungen erhalten. ID-Bereiche sind zulässig, sofern alle referenzierten IDs existieren. Beispiele und Testfalltabellen bevorzugt in Kapitel 4, Begriffe und ergänzende Regelwerke in Kapitel 5 dokumentieren. Eine SRS beschreibt ausschließlich den Soll-Zustand; Soll-Ist-Abgleich, Implementierungsfortschritt und tatsächlich ausgeführte Tests separat dokumentieren.
 - Kapitel 2 beginnt mit „Normative und projektinterne Grundlagen“ und verweist auf ISO/IEC/IEEE 29148, WCAG 2.2 als Qualitätsziel, die Dokumentationskonventionen, minDesign und bei minApps die Plattform-SRS. Produktspezifische Grundlagen und technische Referenzen bei Bedarf getrennt aufführen; bei minApps die maßgeblichen übergreifenden Anforderungen verlinken, statt sie zu wiederholen. Technische Referenzen begründen keine zusätzlichen fachlichen Funktionszusagen. Keine Anforderungen für noch nicht spezifizierte Produkte erfinden.
-- Verbindliche Anforderungen grundsätzlich mit „muss“, Empfehlungen mit „sollte“ und optionale Anforderungen mit „kann“ formulieren. Berechtigungen und Verbote mit „darf“ beziehungsweise „darf nicht“ ausdrücken. Eindeutige fachliche Zustandsdefinitionen, Invarianten, feste Werte und ergänzende Erläuterungen innerhalb einer Anforderung dürfen im Indikativ formuliert werden; die Verbindlichkeit darf dadurch nicht unklar werden.
+- Übergreifende fachliche Regeln ausschließlich in der minFactory-SRS definieren. Analog zu den arc42-Verweisen in minApp-SRS die einschlägigen vollständigen `MINFACTORY-REQ-*`-Kennungen mit einem Link auf den zugehörigen Plattformabschnitt nennen. Bei gemischten Anforderungen nur den bereits übergreifend geregelten Anteil durch den Verweis ersetzen; minApp-spezifische Konkretisierungen, Grenzen, Ausnahmen und Fehlerfolgen erhalten. Bestehende Anforderungs- und Prüffallkennungen auch bei einer Umstellung auf Verweise beibehalten; minApp-spezifische Verifikation der gemeinsamen Regeln bleibt zulässig.
 - Bei der redaktionellen Migration bestehender SRS fachliche Aussagen, Randfälle, Zahlenwerte, Berechnungen und zulässige Ausnahmen erhalten. Historische Anforderungsgruppen, die durch Einzelanforderungs-IDs ersetzt werden, über eine Zuordnung nachvollziehbar halten. Überschriftennummern sind keine stabilen Anforderungskennungen. Bei der Verifikation prüfen, dass alle Anforderungs-IDs in Kapitel 4 referenziert werden und keine unbekannten IDs oder ungültigen Bereiche vorkommen; die Referenz allein ersetzt keine inhaltlich geeigneten Prüffälle.
-- Kapitel 4 beginnt mit „Fachliche Prüffälle“. Tabellen enthalten mindestens Anforderungsbezug sowie Prüfszenario und erwartetes Ergebnis; vorhandene Prüffall-IDs und fachlich notwendige Zusatzspalten bleiben erhalten. Kapitel 5 beginnt bei vorhandenen Begriffen mit „Begriffe“; produktspezifische Anhänge folgen bei Bedarf. Kapitel ohne Unterüberschriften müssen keine leeren Inhaltsverzeichnisse enthalten. Die README folgt in dieser Reihenfolge: Produkttitel, Hinweis zum Soll-Zustand, bei minApps Plattformverweis und Kapitelübersicht.
+- Kapitel 4 beginnt mit „Fachliche Prüffälle“. Prüffalltabellen enthalten mindestens eine eindeutige Prüffall-ID, Anforderungsbezug (soweit bereits zugeordnet) sowie Prüfszenario und erwartetes Ergebnis; vorhandene Prüffall-IDs und fachlich notwendige Zusatzspalten bleiben erhalten. Kapitel 5 beginnt bei vorhandenen Begriffen mit „Begriffe“; produktspezifische Anhänge folgen bei Bedarf. Kapitel ohne Unterüberschriften müssen keine leeren Inhaltsverzeichnisse enthalten. Die README folgt in dieser Reihenfolge: Produkttitel, Hinweis zum Soll-Zustand, bei minApps Plattformverweis und Kapitelübersicht.
+- Standardhinweise zum Soll-Zustand, zur Verifikation und zum Plattformbezug nach dem Muster der minFactory-SRS formulieren. Bewusst festgelegte fachliche Versionsgrenzen und noch nicht spezifizierte Inhalte ausdrücklich erhalten. In Kapitel 1 die Produktübersicht, Zielgruppen, Rollen und Abgrenzung voneinander trennen; verbindliche Detailregeln in Kapitel 3 referenzieren. Ticket- und Quellenbezüge bevorzugt in Kapitel 2 führen; keine Umsetzungsaufgaben oder Fortschrittsberichte in der SRS pflegen. Technische und gestalterische Details der zuständigen Dokumentationsdomäne zuordnen und bei einer Migration bestehende Zusagen nachvollziehbar erhalten.
 - Neben regulärem Verhalten auch Berechtigungen, Validierungen, Randfälle, Fehlerzustände und fachliche Zustandsübergänge dokumentieren, soweit relevant.
-- Anforderungen technikneutral beschreiben. Technische Details nur aufnehmen, wenn sie selbst eine fachliche Anforderung darstellen.
+- Anforderungen technik- und gestaltungsneutral beschreiben. Fachlich erforderliche Informationen, Aktionen, Berechtigungen und Wirkungen spezifizieren, nicht deren technische Realisierung oder konkrete visuelle Darstellung. Technische Details nur aufnehmen, wenn sie selbst eine fachliche Anforderung darstellen.
 
 ### Technische Dokumentation
 
 - Technische Dokumentation unter [wiki/technical/](wiki/technical/README.md) nach den originalen zwölf [arc42-Kapiteln](https://arc42.org/overview) gliedern.
-- Architektur, Verantwortlichkeiten und Zusammenhänge erklären; den Quellcode nicht auf Klassen- oder Methodenebene nacherzählen.
+- Die abgestimmte Zielarchitektur, Verantwortlichkeiten und Zusammenhänge erklären; den Quellcode nicht auf Klassen- oder Methodenebene nacherzählen. Keine visuellen Gestaltungsvorgaben, Komponentenwahl aus gestalterischen Gründen oder Layoutvorgaben definieren. Technische Frontend-Verantwortlichkeiten, Zustandsführung und Schnittstellen bleiben Gegenstand der arc42.
+- Die minFactory-arc42 ist die verbindliche strukturelle und redaktionelle Referenz. README-Reihenfolge: Produkttitel, Hinweis zum Architekturstatus, bei minApps Plattformverweis, Grundlagen (SRS, minDesign, Repository-Konventionen), Kapitelübersicht. Kapitelseiten beginnen nach dem Inhaltsverzeichnis mit dem Verweis auf das entsprechende Plattformkapitel. Fehlende produktspezifische Inhalte ohne künstliche Unterkapitel kennzeichnen.
+- Kapitel 3 beschreibt Systemgrenzen und Schnittstellenverträge, Kapitel 4 die Lösungsstrategie, Kapitel 5 statische Bausteine und Verantwortlichkeiten, Kapitel 6 Laufzeitabläufe und Zustandsübergänge, Kapitel 7 die Verteilung, Kapitel 8 übergreifende technische Konzepte einschließlich Teststrategie und Kapitel 10 konkrete Qualitätsszenarien. Details einmal an der zuständigen Stelle definieren und andernorts referenzieren. Kapitel 11 enthält dauerhafte Risiken, technische Schulden und offene Architekturentscheidungen; keine Ist-Befunde, historischen Codeanalysen, Referenz-Commits oder Verweise darauf in SRS oder arc42 aufnehmen. GitHub Issues und Git-Historie dienen der Nachvollziehbarkeit außerhalb der Soll-Dokumentation.
+- Qualitätsszenarien mit ID, Ausgangssituation/Ereignis, erwartetem Verhalten und prüfbarem Nachweis dokumentieren; vorhandene Fachbezüge und Zusatzspalten erhalten. Fehlende Nachweise nicht erfinden. ADR-Kontext beschreibt das konkrete Architekturproblem, nicht nur den Titel; Entscheidung, Begründung und Konsequenzen getrennt formulieren.
+- Die minFactory-arc42 definiert die gemeinsamen architektonischen Grundlagen, Konventionen und Verträge aller minApps. MinApp-spezifische Architekturentscheidungen und begründete, abgestimmte Ausnahmen in der jeweiligen minApp-arc42 dokumentieren; Ausnahmen von verbindlichen Plattformverträgen zusätzlich auf Plattformebene abstimmen und dokumentieren.
 - Wesentliche Architekturentscheidungen als Architecture Decision Records (ADRs) in arc42-Kapitel 09 mit Kontext, Entscheidung, Begründung und Konsequenzen dokumentieren.
+- Alle stabilen technischen Dokumentationskennungen gemäß den übergreifenden Dokumentationskennungen bilden (z. B. `MINFACTORY-ADR-001`, `MINRPS-ADR-001`, `MINPOKER-QS-001`, `MINFACTORY-R-001`, `MINFACTORY-TD-001`). Kennungen produkt- und typbezogen eindeutig halten, nicht erneut vergeben und bei Querverweisen vollständig verwenden. Historische Kennungen in arc42 durch gültige Kennungen ersetzen; Git und ursprüngliche Issues bewahren die Historie. Kapitelnummern, Code-Bezeichner und GitHub-Issue-Nummern sind keine technischen Dokumentationskennungen.
 - Codebeispiele nur verwenden, wenn sie ein wichtiges Pattern erklären; ansonsten bestehende Referenzimplementierungen verlinken.
 - Konkrete Dependency-Versionen nicht duplizieren; die jeweiligen `package.json`-Dateien als Quelle verwenden.
 
@@ -137,21 +156,21 @@ Senior Fullstack Developer.
 - Sichtbarkeit und Veränderbarkeit möglichst restriktiv halten.
 - Bestehende Typen, Enums und Utilities wiederverwenden, statt parallele Definitionen anzulegen.
 - Keine unnötigen Wrapper, Helper, Interfaces oder zusätzlichen Services erstellen.
-- Bestehende Fehlerbehandlung und Logging-Konventionen fortführen.
+- Fehlerbehandlung und Logging gemäß Plattform-arc42 umsetzen.
 - Fehler nicht ohne fachliche Begründung unterdrücken.
 
 ## Frontend
 
 - Angular Standalone Components verwenden.
-- Bestehende Feature-Struktur mit Pages, Components, Services, Repositories, Models, Mappern und Mocks fortführen.
+- Feature-Struktur mit Pages, Components, Services, Repositories, Models, Mappern und Mocks gemäß [Plattform-Bausteinsicht](wiki/technical/minfactory/05-building-block-view.md) verwenden; nur benötigte Bausteine anlegen.
 - Angular Signals für lokalen und geteilten Anwendungszustand bevorzugen.
 - Veränderbaren Feature-State möglichst in Services kapseln.
 - Interne WritableSignals und öffentliche readonly Signals beziehungsweise computed Signals verwenden, wenn dadurch Zustandsänderungen kontrolliert werden können.
 - Abgeleitete Werte über `computed()` statt über redundanten veränderbaren State bereitstellen.
-- Bei generierten OpenAPI-Services RxJS Observables verwenden und sie bei Bedarf an der Verbrauchsstelle in Signals umwandeln.
-- API-Zugriffe über bestehende Repositories kapseln.
-- Angular-Komponenten sollen keine generierten API-Services direkt verwenden, wenn ein passendes Feature-Repository existiert.
-- Für Formulare die bestehenden Angular-Reactive-Forms-Patterns fortführen.
+- Einmalige generierte REST-Observables mit `firstValueFrom` und `async/await` verarbeiten; kontinuierliche Datenströme mit RxJS. Anwendungszustand in Services über Signals bereitstellen.
+- API-Zugriffe ausschließlich über Repositories kapseln.
+- Pages und Components greifen nicht direkt auf generierte API-Services oder Repositories zu.
+- Native Angular Signal Forms für neue fachliche Formulare verwenden. Bestehende Reactive Forms und betroffene minDesign-Komponenten schrittweise migrieren.
 - Feature-Pages nach bestehenden Routing-Patterns lazy laden.
 - Bei laufenden Spielen oder schützenswerten Zuständen vorhandene CanDeactivate-Patterns berücksichtigen.
 - Feature-Root-Components mit separaten HTML-Templates und Router-Outlets entsprechend bestehenden Patterns umsetzen.
@@ -178,9 +197,9 @@ Senior Fullstack Developer.
 ## Backend
 
 - NestJS mit Constructor Injection verwenden.
-- Bestehende Module-, Controller-, Service-, Repository-, DTO- und Entity-Patterns fortführen.
+- Module-, Controller-, Service-, Repository-, DTO- und Entity-Patterns gemäß Plattform-Bausteinsicht verwenden.
 - Feature-spezifische Provider im zuständigen NestJS-Modul registrieren.
-- REST APIs, Socket.IO und Swagger/OpenAPI konsistent mit dem bestehenden Code verwenden.
+- REST APIs, Socket.IO und Swagger/OpenAPI gemäß den [Plattformverträgen](wiki/technical/minfactory/08-crosscutting-concepts.md) verwenden.
 - Controller und Gateways möglichst schlank halten.
 - Fachliche Validierung und Zustandsübergänge nicht unnötig in Transportadapter verlagern.
 - DTO-Validierung und bestehende Fehlerkonventionen verwenden.
@@ -207,11 +226,11 @@ Senior Fullstack Developer.
 - Socket-Event-Handler nicht mehrfach registrieren.
 - Beim Disconnect beziehungsweise Destroy registrierte Event-Handler zuverlässig entfernen.
 - Für die Registrierung und Entfernung dieselben Handler-Referenzen verwenden.
-- Socket-Verbindungen und Listener entsprechend dem Lifecycle der betreffenden Features verwalten.
+- Socket-Verbindungen und Listener entsprechend dem Lifecycle der betreffenden Features verwalten. Automatische Wiederverbindung deaktivieren; Wiederverbindung ausschließlich ausdrücklich auslösen. Keine automatische Wiederholung fehlgeschlagener Lese- oder Schreiboperationen; reguläre Echtzeitupdates bleiben zulässig.
 - Clientseitig übermittelte Spieleridentitäten nicht ungeprüft vertrauen.
 - Spieleridentitäten serverseitig gegen die authentifizierte Socket-Identität prüfen.
 - Multiplayer-Zustandsänderungen serverseitig validieren.
-- Bestehende Room- und Player-ID-Repositories beziehungsweise Systeme verwenden.
+- Native Socket.IO-Rooms und typisiertes `socket.data` für Transportmitgliedschaft und Verbindungskontext bevorzugen. Eigene Room- oder Player-ID-Repositories nur bei zusätzlichem fachlichem Bedarf einsetzen; keine redundante Transportzustandsverwaltung. Fachliche Rollen und Berechtigungen bleiben in der Domain beziehungsweise im Anwendungsfall.
 
 ## OpenAPI
 
@@ -244,7 +263,7 @@ Senior Fullstack Developer.
 - Bei Socket-Logik Registrierung, Deregistrierung und wiederholte Lifecycle-Aufrufe berücksichtigen.
 - Zufalls- oder zeitabhängiges Verhalten für deterministische Tests kontrollieren.
 - Flaky Tests und unnötige Abhängigkeiten von Ausführungsreihenfolgen vermeiden.
-- Unit-Tests als Standard bevorzugen. Zusätzliche API-, Integrations-, Regressions- oder E2E-Tests nur bei ausdrücklicher Anforderung oder wenn ein relevantes Risiko mit Unit-Tests nicht ausreichend abgedeckt werden kann; die Ausnahme begründen.
+- Automatisiert ausschließlich Unit-Tests gemäß [Plattform-Teststrategie](wiki/technical/minfactory/08-crosscutting-concepts.md) vorsehen. Relevante bausteinübergreifende Szenarien gezielt manuell prüfen; weitere automatisierte Testarten nur nach gesonderter Architekturentscheidung.
 - Für Datenbankmigrationen standardmäßig keine separaten Unit-Tests ergänzen; bei begründetem Bedarf außerhalb des Migrationsverzeichnisses testen. Keine `*.spec.ts`-Dateien im Migrationsverzeichnis ablegen.
 
 ### Verifikation

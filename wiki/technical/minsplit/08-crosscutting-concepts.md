@@ -1,77 +1,60 @@
 # 8. Querschnittliche Konzepte
 
-## minSplit | Sicherheit, Zugriffe und Datenschutz
+## Inhaltsverzeichnis
 
-> **Soll-Konzept v1.0.0** · [Übersicht](README.md)
+- [8.1 Sicherheit, Zugriffe und Datenschutz](#81-sicherheit-zugriffe-und-datenschutz)
+  - [8.1.1 Authentifizierte Ersteller](#811-authentifizierte-ersteller)
+  - [8.1.2 Freigabelink als Bearer Secret](#812-freigabelink-als-bearer-secret)
+  - [8.1.3 Bedrohungsmodell und Schutz](#813-bedrohungsmodell-und-schutz)
+  - [8.1.4 Account- und Gruppenlöschung](#814-account--und-gruppenlöschung)
+- [8.2 Produktspezifische Qualitätssicherung](#82-produktspezifische-qualitätssicherung)
+- [8.3 Transaktionen und Konsistenz](#83-transaktionen-und-konsistenz)
+- [8.4 Chronik](#84-chronik)
 
-#### Authentifizierte Ersteller
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/08-crosscutting-concepts.md).
 
-Vorhandene Firebase-/minFactory-Integrationen verwenden: `FirebaseGuard`, `MinFactoryUserGuard`, `AuthorizationGuard`, vorhandene `@Can()`-/Policy- und `@User()`-Konventionen. Für jede Erstelleraktion (Create/List/Get, Teilnehmerverwaltung, Status, Rotation, Delete) eigene Gruppenzugehörigkeit anhand authentifizierter **minFactory-User-ID** serverseitig prüfen. Der Gruppen-Creator bleibt Teilnehmer und ist nicht entfernbar. Ein öffentlicher Link oder eine vom Client genannte handelnde Person **verleiht keine Eigentümerrechte**.
+## 8.1 Sicherheit, Zugriffe und Datenschutz
 
-#### Freigabelink als Bearer Secret
+### 8.1.1 Authentifizierte Ersteller
 
-Beim Erstellen der Gruppe einen kryptografisch sicheren Token mit **mindestens 256 Bit Entropie** erzeugen; **genau einen** gültigen Token pro Gruppe. Den **aktuellen Token** wie bei der bestehenden minAdvent-Spezifikation in einer geschützten eindeutigen Datenbankspalte vorhalten, sodass der angemeldete Ersteller den bestehenden Link jederzeit wieder abrufen/kopieren kann. Das ist eine bewusst sicherheitssensible reversible Speicherung: DB-Berechtigungen und Backups besonders schützen. Nur der Ersteller darf den Token über authentifizierte Routen lesen; öffentliche Responses enthalten ihn nicht. Diese Details sind technische Sicherheitsentscheidungen, keine zusätzliche fachliche Zugangshürde.
+Erstellerzugriffe folgen MINFACTORY-ADR-008 und MINFACTORY-ADR-009. Für jede Erstelleraktion (Create/List/Get, Teilnehmerverwaltung, Status, Rotation, Delete) eigene Gruppenzugehörigkeit anhand authentifizierter **minFactory-User-ID** serverseitig prüfen. Der Gruppen-Creator bleibt Teilnehmer und ist nicht entfernbar. Ein öffentlicher Link oder eine vom Client genannte handelnde Person **verleiht keine Eigentümerrechte**.
 
-Bei Rotation den bisher gespeicherten **Klartext-Token in `minsplit_groups.share_token` atomar durch einen neuen CSPRNG-Token ersetzen**, globale Version einmal erhöhen; nach Commit ist ausschließlich der neue Token gültig. Es existiert für v1.0.0 kein zusätzliches Token-Hash- oder Digest-Feld. Gleichzeitige Linkzugriffe/Rotationen werden im Gruppen-Transaktionskontext erneut geprüft. Öffentliche Antworten für ungültigen/rotierten/gelöschten Token: derselbe neutrale **404 GROUP_UNAVAILABLE**, ohne Gruppenexistenz zu verraten.
+### 8.1.2 Freigabelink als Bearer Secret
 
-Token im Pfad ist geheim: HTTPS, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` für tokenbasierte Antworten, keine Indexierung, keine Token in Serverlogs, URL-Logging, Tracing, Analytics, Querystrings anderer Dienste oder Client-Fehlern. Client-Speicherung der **handelnden Teilnehmer-ID** ist erlaubt; das Geheimnis selbst nicht erneut in Local/SessionStorage ablegen. Externe URLs mit `noopener noreferrer`; vorhandene CORS-/Helmet/CSP-Regeln beibehalten. Client darf keine dritte Partei mit Token im Referer kontaktieren.
+Beim Erstellen der Gruppe einen Freigabetoken gemäß MINFACTORY-ADR-017 erzeugen; genau einen gültigen Token pro Gruppe. Nur der authentifizierte Ersteller darf den aktuellen Token erneut abrufen oder kopieren; öffentliche Responses enthalten ihn nicht.
 
-#### Bedrohungsmodell und Schutz
+Bei Rotation wird der Freigabetoken gemäß MINFACTORY-ADR-017 in `minsplit_groups.share_token` atomar ersetzt und die Gruppenversion einmal erhöht. Nach Commit ist ausschließlich der neue Token gültig. Für v1.0.0 ist kein zusätzliches Token-Hash- oder Digest-Feld vorgesehen. Gleichzeitige Linkzugriffe und Rotationen werden im Gruppen-Transaktionskontext erneut geprüft. Ungültige, rotierte oder gelöschte Freigaben liefern den neutralen minSplit-Fehler `404 GROUP_UNAVAILABLE` gemäß MINFACTORY-ADR-013.
+
+Schutz des geheimen URL-Pfads gemäß [Plattformkonzepten](../minfactory/08-crosscutting-concepts.md). Nur die handelnde Teilnehmer-ID darf lokal gespeichert werden, nicht zusätzlich der Freigabetoken.
+
+### 8.1.3 Bedrohungsmodell und Schutz
 
 Linkbesitz berechtigt **alle** phasenabhängigen öffentlichen Aktionen. Die gewählte `actorParticipantId` muss zur Gruppe gehören und aktiv sein, ist aber **unverifiziert**; jeder Linkinhaber könnte jede aktive Identität auswählen. Die Chronik dokumentiert deshalb nur die _behauptete_ handelnde Person, keinen beweissicheren Absender. Erstelleraktionen verwenden die authentifizierte Creator-ID, nicht die Personenauswahl. Einen einzelnen entfernten Benutzer allein durch Entfernen **nicht** vom Shared-Link-Zugriff aussperren; dazu ist Linkrotation für **alle** bisherigen Linkinhaber nötig.
 
-**Rate Limiting neu einführen**, da derzeit kein bestehendes NestJS-Throttler-/Proxy-IP-Pattern vorausgesetzt werden kann: `@nestjs/throttler` in die NestJS-Anwendung integrieren und öffentliche GET-/Schreibendpunkte mit konfigurierbaren, getrennten Limits schützen. Die Client-IP ausschließlich aus der vom HTTP-Server ermittelten Remote-Adresse beziehungsweise aus Forwarded-Headern **nur bei explizit konfigurierten vertrauenswürdigen Reverse-Proxys** ableiten (`trust proxy` auf bekannte Proxy-Hops/Netze begrenzen, nicht pauschal allen Headern vertrauen). Am Eintrittsproxy untrusted `X-Forwarded-For`-Header bereinigen/überschreiben; andernfalls den Header ignorieren. Nur so lassen sich IP-Spoofing und das irrtümliche gemeinsame Limitieren aller Clients hinter demselben Proxy vermeiden. Limits für fehlgeschlagene Tokenzugriffe ebenso wie reguläre Zugriffe setzen; bei Überschreitung `429` und nach Möglichkeit `Retry-After` ausgeben. Token niemals im Klartext in Rate-Limit-Keys oder Logs verwenden; bei Bedarf nur einen nicht rückrechenbaren Digest mit serverseitigem Secret für tokenbezogene Limits benutzen. Für mehrere Serverinstanzen muss ein geteilter Throttling-Speicher vorgesehen werden; keine zusätzlichen Infrastrukturkomponenten für eine Einzelinstanz vorab verlangen. Alle Teilnehmer-IDs, Expense-/Settlement-IDs auf Gruppenzugehörigkeit kontrollieren; Verwechslungen gruppenübergreifender IDs abweisen. DTO-Whitelist, Servervalidierung für Namen, Beträge, Längen, Zustände und Versionen; nutzergenerierten Text sicher als Text rendern (keine HTML-Injektion). Loggen nur operationale Metadaten, Status-/Fehlercode, Request-ID/Laufzeit ohne Token, Beschreibungen, Teilnehmernamen und Geldhistorie.
+Gemeinsames Rate Limiting für öffentliche Lese- und Schreibzugriffe einschließlich ungültiger Tokenzugriffe; strengere Limits bei Bedarf. Alle Teilnehmer-IDs, Expense-/Settlement-IDs auf Gruppenzugehörigkeit kontrollieren; Verwechslungen gruppenübergreifender IDs abweisen. Gemeinsame Validierungs- und Loggingregeln gelten. Insbesondere keine Beschreibungen, Teilnehmernamen oder Geldhistorie in technischen Logs.
 
-#### Account- und Gruppenlöschung
+### 8.1.4 Account- und Gruppenlöschung
 
-Gruppenlöschung verlangt im UI ausdrückliche Bestätigung mit exaktem Gruppennamen; serverseitig in einer Transaktion Version, Owner und `confirmationName` überprüfen. Kinddaten (Participants, Expenses, Settlements, History und ggf. Remainder-Snapshots) samt Freigabetoken durch FK-Cascade bzw. gleichwertige Transaktionslöschung vollständig entfernen. Bei Löschung des minFactory-Accounts die verknüpften Gruppen in den bestehenden Löschablauf einbinden; Firebase/MySQL sind keine gemeinsame verteilte ACID-Transaktion, Teilausfälle entsprechend vorhandener Wiederaufnahme-/Idempotenzkonvention behandeln. Keine Archivierung nach endgültiger Löschung.
+Gruppenlöschung verlangt im UI ausdrückliche Bestätigung mit exaktem Gruppennamen; serverseitig in einer Transaktion Version, Owner und `confirmationName` überprüfen. Kinddaten (Participants, Expenses, Settlements, History und ggf. Remainder-Snapshots) samt Freigabetoken durch FK-Cascade bzw. gleichwertige Transaktionslöschung vollständig entfernen. Der gemeinsame Accountlöschprozess gemäß MINFACTORY-ADR-010 entfernt alle eigenen Gruppen einschließlich ihrer Kinddaten. Keine Archivierung nach endgültiger Löschung.
 
----
+## 8.2 Produktspezifische Qualitätssicherung
 
-## minSplit | Unit-Tests und Review
+Die gemeinsame [Teststrategie](../minfactory/08-crosscutting-concepts.md#812-teststrategie-und-codequalität) gilt. Die produktspezifischen Prüffälle stehen in [Kapitel 10](10-quality-requirements.md).
 
-> **Soll-Konzept v1.0.0** · [Übersicht](README.md) · [Fachliche Beispiele](../../business/minsplit/03-specific-requirements.md)
+## 8.3 Transaktionen und Konsistenz
 
-#### Teststrategie
+`group.version` beginnt nach Create bei 1. Jeder erfolgreiche tatsächlich zustandsändernde Request verlangt `expectedVersion` und erhöht die Version exakt einmal. Dazu gehören Statuswechsel, Hinzufügen/Umbenennen/Entfernen, einzelne Ausgabenaktionen, Zahlungsbestätigung/-storno, Linkrotation und Löschung (bei Löschung keine fortbestehende Ressource/Version). Reine GETs und lokale Personenauswahl sind keine Mutationen. Fehlgeschlagene oder wegen fachlicher Konflikte abgelehnte Requests ändern nichts.
 
-Nur isolierte **Unit-Tests**, Backend mit bestehendem Jest/ts-jest, Frontend mit bestehenden Angular/Jasmine-/Karma-Mitteln; Repository, Guards, EntityManager/Transaktion, CSPRNG, Clock und API-Services über wiederverwendbare **separate Mocks**. Keine Inline-Mocks und keine für v1.0.0 geforderten API-, Integrations-, E2E-, realen DB-, Last- oder Regressionstests. Sicherheit und Nebenläufigkeitslogik im jeweiligen Service/Guard mit Mocks prüfen; keine zusätzliche Test-Infrastruktur einführen.
+Einzelner transaktionaler Ablauf für alle Gruppenmutationen:
 
-#### Prüffälle
+1. Anonymen Token bzw. authentifizierten Nutzer identifizieren; für Ersteller Owner-Berechtigung, für öffentliche Änderungen eine aktive handelnde Teilnehmer-ID prüfen.
+2. Innerhalb einer MariaDB/TypeORM-Transaktion die Gruppenzeile über `SELECT ... FOR UPDATE` sperren und Token/Eigentümerschaft erneut prüfen (besonders relevant bei Linkrotation).
+3. Zuerst `expectedVersion` mit gespeicherter Version vergleichen, dann Status-, Ressourcen- und Geschäftsregeln; bei Konflikt Transaktion abbrechen.
+4. Gesamte Änderung, zugehörige Einzel-Chronikereignisse und genau eine Versionsinkrementierung schreiben. Erst danach committen; erfolgreiche Response liefert neue Version.
+5. Parallele Anfragen treffen nach dem Sperren auf die inzwischen aktualisierte Version und werden mit `409 VERSION_CONFLICT` abgelehnt, nicht stillschweigend wiederholt. Gesperrte/gelöschte Tokens ergeben neutralen 404.
 
-| Bereich                    | Eingabe/Aktion                                          | Erwartung                                                                                                   |
-| -------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Gruppenanlage              | Creator + eine weitere Person                           | ACTIVE, Ersteller aktiv, 2 Personen, `version=1`, Join-Sequenzen 1/2, Link erzeugt                          |
-| Gruppenanlage              | Nur Creator                                             | Abweisung, keine Gruppe                                                                                     |
-| Eindeutige Namen           | `" Anna "` und `"anna"`                                 | Trim, case-insensitiv Konflikt; auch bei entferntem Datensatz reserviert                                    |
-| Umbenennen                 | Ben → Benjamin                                          | Eigenes Rename-Ereignis alt/neu; historische Chronik zeigt aktuellen Namen                                  |
-| Gruppen-Version            | Zwei Anfragen mit gleicher `expectedVersion`            | Nur erste Änderung gewinnt, Version nur einmal erhöht; zweite 409                                           |
-| Gruppenentfernung          | Ben hat 2 gültige Ausgaben; Anna Ersatz                 | 2 Stornos + 2 neue Ausgaben + Entfernen mit je eigenem Event; **eine** Versionserhöhung; Betrag unverändert |
-| Rollback                   | Zweite Ersatzbuchung schlägt fehl                       | Keine Entfernung/Storno/Neuanlage/Events persistieren                                                       |
-| Mindestgröße               | Bei 2 Aktiven einen entfernen                           | Abweisung; Ersteller nie entfernbar                                                                         |
-| Buchungsreihenfolge        | Gleicher Zeitstempel bei verschiedenen Ausgaben         | Streng aufsteigende eindeutige Buchungsnummer entscheidet, wer Rest trägt                                   |
-| Volle Teilbarkeit          | Anna zahlt 600 Cent, 3 Aktive                           | `T=V=600`, `q=200`, `r=0`, Ben/Clemens zahlen je 200 an Anna                                                |
-| Rest-Cent                  | Anna 4 Cent, danach Ben 3 Cent, 5 Aktive                | `T=7`, `V=5`, `q=1`, `r=2`; Ben trägt 2 Cent, berücksichtigt Ben 1 und Anna 4                               |
-| Weniger als Personen       | Anna zahlt 3 Cent, 5 Aktive                             | `V=0`, `r=3`, keine Ausgleichszahlungen, Abrechnung trotzdem startbar                                       |
-| Storno                     | Anna 1000 Cent storniert, Ben 600 Cent gültig, 3 Aktive | `T=600`, `q=200`, Annas Storno bleibt sichtbar, nicht berücksichtigt                                        |
-| Deterministischer Plan     | Join-Reihenfolge A,B,C,D; Salden `+5,+5,-5,-5` Cent     | C→A 5 Cent, D→B 5 Cent, sonst nichts; reproduzierbar                                                        |
-| Zahlung                    | Ein vorgeschlagener Transfer bestätigt                  | Status CONFIRMED, einmaliger Versionsanstieg, Salden Zahler +Betrag / Empfänger -Betrag                     |
-| Zahlungsstorno             | CONFIRMED → OPEN                                        | Ein Chronikevent; Salden/Progress zurück, fixer Plan unverändert                                            |
-| Doppelbestätigung          | Zwei konkurrierende Bestätigungen                       | Nur eine erfolgreich; andere 409, keine doppelten Events                                                    |
-| Schließen mit offenem Plan | Ein Transfer offen, Status CLOSED                       | Nach UI-Warnung zulässig; Transfer offen und lesbar; danach keine Zahlungsänderung                          |
-| Löschen                    | Falscher Bestätigungsname / richtige Angabe             | Falscher Name: keine Löschung; richtig: alle abhängigen Daten/Token weg                                     |
-| Linkrotation               | Zwei Versuche mit alter Version                         | Eine Rotation erfolgreich; alter Link sofort neutral 404, zweiter 409                                       |
-| Sicherheitsmodell          | Öffentlich `actorParticipantId` behauptet Creator       | Keine administrativen Berechtigungen; aktive Actor-ID für Fachereignisse ausreichend                        |
-| Frontend                   | 409 bei unsaved Form                                    | Eingaben bleiben; Neuladen/Verwerfen nur bestätigt                                                          |
-| Frontend                   | SETTLING mit 0 Zahlungen                                | 100% fachlicher Abschluss ohne Division durch 0 und ohne auswählbare Zahlungen                              |
-| Frontend                   | CLOSED                                                  | Salden, Chronik, offene Zahlungen lesbar, keine Schreibaktionen                                             |
+Teilnehmerentfernung: Gruppe sperren; Mindestzahl und Ersatzvalidität prüfen; alle gültigen Ausgaben des Entfernten stabil sortiert laden; jedes Original stornieren und mit neuem `bookingSequence` für den Ersatz neu erfassen; jeweils gesonderte Chronik-Ereignisse erzeugen; Teilnehmer inaktiv setzen; Gruppenversion nur einmal erhöhen. Bei irgendeinem Fehler vollständiger Rollback, niemals Teilübertragung. Die historischen Buchungen bleiben in der Chronik; die Verteilung wird über die nun aktiven Teilnehmer neu abgeleitet. Private Auslagen zwischen dem Entfernten und Ersatz werden nicht modelliert.
 
-#### Dokumentations-Review
+## 8.4 Chronik
 
-- Fachliche Source of Truth vollständig geprüft: [Gruppen](../../business/minsplit/03-specific-requirements.md), [Ausgaben](../../business/minsplit/03-specific-requirements.md), [Abrechnung](../../business/minsplit/03-specific-requirements.md), [Benutzerabläufe](../../business/minsplit/03-specific-requirements.md).
-- API-Authentifizierung und Swagger/Mapper-/Repository-Namensgebung anhand der aktuellen minFactory-Projektkonventionen ausrichten, nicht neue parallele Infrastruktur schaffen.
-- Konsistenz: Rest-Cent werden nie in Ausgleichsplan/Salden aufgenommen; Ersatzbuchungen erhalten neue Sequenzen; nur aktive Personen erscheinen in Abrechnungsbalken; jeder bestätigte Plantransfer führt schließlich alle Salden auf null.
-- Dokumentationsänderung umfasst keine lauffähige Feature-Implementierung; für einen Markdown-only-PR sind keine betroffenen ausführbaren Unit-Tests/Linter vorhanden.
-
-#### Vor Implementierung am aktuellen Code konkretisieren
-
-Die exakten Controller-/DTO-Namen und genutzten Auth-/Datenbank-Relationen, maximale Längen von Gruppenname/Beschreibung/Ausgabentitel, Tokenanzeige nach Hashspeicherung, physische Ablage des Remainder-Snapshots und die Transaktionsintegration in vorhandene Repositories sind auf Implementierungstickets zu übertragen. Diese Detailentscheidungen dürfen die in der fachlichen Dokumentation fixierten Regeln nicht ändern.
+Jede erfolgreiche fachliche Änderung erzeugt ein oder mehrere append-only Ereignisse: Gruppe erstellt, Teilnehmer angelegt/umbenannt/entfernt, Ausgabe erfasst/storniert, die individuellen Umbuchungen, Statuswechsel, Zahlung bestätigt/storniert, Link erneuert. Für die Teilnehmerentfernung entstehen mehrere Ereignisse innerhalb derselben Transaktion mit gemeinsamer `operationId`, eindeutig geordnet durch `eventSequence`. Keine nachträglichen Änderungen historischer Ereignisse; Namensfelder werden beim Lesen über stabile Teilnehmer-IDs dynamisch aufgelöst. Beim Rename speichert das Ereignis selbst die alten und neuen Namen als historischen Sachverhalt. Alle Einträge neueste zuerst; Gruppenlöschung löscht auch Chronik. Änderungen der lokal gewählten Person und bloße Lesezugriffe werden nicht protokolliert.

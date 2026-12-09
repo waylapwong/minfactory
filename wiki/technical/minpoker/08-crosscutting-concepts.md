@@ -1,10 +1,20 @@
 # 8. Querschnittliche Konzepte
 
+## Inhaltsverzeichnis
+
+- [8.1 Autorisierung und Identität](#81-autorisierung-und-identität)
+- [8.2 Kommunikation und Fehler](#82-kommunikation-und-fehler)
+- [8.3 Persistenz, Konsistenz und Datenlebenszyklus](#83-persistenz-konsistenz-und-datenlebenszyklus)
+- [8.4 Timer und Wiederherstellung](#84-timer-und-wiederherstellung)
+- [8.5 Zufall, Pokerregeln und Chipintegrität](#85-zufall-pokerregeln-und-chipintegrität)
+- [8.6 Frontend, Logging und Betrieb](#86-frontend-logging-und-betrieb)
+- [8.7 Teststrategie](#87-teststrategie)
+
 ## 8.1 Autorisierung und Identität
 
-Bestehende Plattformauthentifizierung: [minFactory](../minfactory/08-crosscutting-concepts.md). Ist: Gateway verlangt Firebase-Token und User-Auflösung, REST-Controller schützt alle Endpunkte. Soll:
+Für Authentication und Authorization gelten die [Plattformkonzepte](../minfactory/08-crosscutting-concepts.md).
 
-- Registrierter Principal wird aus verifiziertem Token und minFactory-Benutzer abgeleitet. Gäste erhalten einen serverseitig ausgestellten, kryptografisch zufälligen, langlebigen und widerrufbaren Identitätsnachweis, getrennt von Account und öffentlicher Teilnehmer-ID. Vorschlag: featurebezogenes opakes Token, nur Hash serverseitig speichern; sichere Browser-Persistenz und Übertragung über TLS. Konkrete Cookie-/Origin-Konfiguration ist vor Implementierung zu prüfen (Kapitel 11). Kein Vertrauen in übermittelte Player-ID oder Namen.
+- Registrierter Principal wird aus verifiziertem Token und minFactory-Benutzer abgeleitet. Gäste erhalten einen serverseitig ausgestellten, kryptografisch zufälligen, langlebigen und widerrufbaren Identitätsnachweis, getrennt von Account und öffentlicher Teilnehmer-ID. Vorschlag: featurebezogenes opakes Token, nur Hash serverseitig speichern; sichere Browser-Persistenz und Übertragung über TLS. Die konkrete Cookie-/Origin-Konfiguration ist noch offen; siehe [Kapitel 11](11-risks-and-technical-debt.md). Kein Vertrauen in übermittelte Player-ID oder Namen.
 - Autorisierung jedes Commands anhand Principal, aktueller Verbindungsgeneration, Partie, Rolle, Phase und fachlicher Berechtigung. Der öffentliche Link ist keine Authentifizierung. Nur Ersteller verwaltet laut SRS; Plattformadmin-Ausnahmen dürfen nicht stillschweigend aus bestehender Delete-Policy übernommen werden.
 - Gast- und Account-ID sind getrennte Namensräume. Exklusive Teilnahme wird über persistente eindeutige Principal-Zuordnung zu höchstens einer Live-Partie abgesichert; eine reine Verwaltungsanfrage belegt sie nicht. Bei Ausscheiden als Zuschauer bleibt die Teilnahme bis Verlassen bestehen. Gesperrte/terminale Teilnehmer können keine spielverändernden Aktionen ausführen.
 - Bei neuem Socket wird eine neue Session-Generation aktiviert, alte Session entzogen und private Zustellung auf aktuelle Verbindung beschränkt. Ein alter Socket darf weder Commands ausführen noch einen neuen Socket durch Disconnect-Ereignis entwerten.
@@ -12,54 +22,74 @@ Bestehende Plattformauthentifizierung: [minFactory](../minfactory/08-crosscuttin
 
 ## 8.2 Kommunikation und Fehler
 
-REST nutzt bestehende Controller, DTO-Validierung, Request-ID, Swagger-Operation-IDs und generierten Client. Vorgesehene Operationen: öffentliche Liste, eigene Liste, Create, Delete, read-only Summary. Status-/Zählwerte stammen aus dauerhafter autoritativer Quelle. REST-Delete und Socket-Kommandos verwenden dieselbe Konsistenzgrenze.
+REST folgt den Plattformkonventionen für Controller, DTO-Validierung, Request-ID, Swagger-Operation-IDs und Client-Generierung. Vorgesehene Operationen: öffentliche Liste, eigene Liste, Create, Delete, read-only Summary. Status-/Zählwerte stammen aus dauerhafter autoritativer Quelle. REST-Delete und Socket-Kommandos verwenden dieselbe Konsistenzgrenze.
 
-Socket.IO behält die vorhandene Command-/Event-Trennung. Konzeptioneller Command-Umschlag:
+Socket.IO verwendet die plattformweite Command-/Event-Trennung. Konzeptioneller Command-Umschlag:
 
 | Feld             | Zweck                                                   |
 | ---------------- | ------------------------------------------------------- |
 | gameId           | Partieadressierung, serverseitig geprüft                |
 | commandId        | Eindeutige Wiederholungsidentität pro Principal/Partie  |
-| expectedRevision | Letzter bekannter autoritativer Stand                   |
+| expectedVersion  | Letzter bekannter autoritativer Stand                   |
 | handId / turnId  | Bindung von Pokeraktion an konkrete Hand und Zug        |
 | action + payload | Validierter typisierter Inhalt; Einsatz in ganzen Chips |
 
-Die Verbindung liefert Principal und Generation serverseitig. Join/Sync sind Lese-/Teilnahmeoperationen mit eigener Semantik; für Mutationen gelten Revision und spezifische Fachguards. Veraltete spielverändernde Commands werden mit aktuellem Snapshot abgelehnt; bei Wiederholung derselben ID wird das gespeicherte Ergebnis zurückgegeben, auch wenn die Revision inzwischen weitergelaufen ist. Derselbe Schlüssel mit abweichendem Payload wird abgelehnt. Interne Commands für Timer verwenden systemseitig erzeugte eindeutige IDs. Fehlercodes unterscheiden ungültige Aktion, unberechtigt, Konflikt, nicht vorhanden, temporär nicht verfügbar; Client zeigt verständlichen Text und übernimmt den aktuellen Zustand.
+Die Verbindung liefert Principal und Generation serverseitig. Join/Sync sind Lese-/Teilnahmeoperationen mit eigener Semantik; für Mutationen gelten Version und spezifische Fachguards. Veraltete spielverändernde Commands werden ohne Mutation abgelehnt; der Client klärt Konflikte ausdrücklich gemäß Plattformvertrag; bei Wiederholung derselben ID wird das gespeicherte Ergebnis zurückgegeben, auch wenn die Version inzwischen weitergelaufen ist. Derselbe Schlüssel mit abweichendem Payload wird abgelehnt. Interne Commands für Timer verwenden systemseitig erzeugte eindeutige IDs. Fehlercodes unterscheiden ungültige Aktion, unberechtigt, Konflikt, nicht vorhanden, temporär nicht verfügbar; Client zeigt verständlichen Text und übernimmt den aktuellen Zustand.
 
-Snapshots enthalten gameId, Revision, Phase und serverseitigen Zeitbezug. Öffentlicher Snapshot geht an den Room, privater ausschließlich an die autorisierte aktuelle Session; beide tragen dieselbe Revision. Client verwirft falsche Partie/alte Revision, zeigt nur zusammenpassende private Daten, löscht alte Karten bei Handwechsel, Rollenverlust oder Sessionwechsel. Bei Lücke/fehlender privater Projektion fordert er einen vollständigen Snapshot an. Ack/Events erst nach Commit; verlorene Zustellung ist durch Sync reparierbar. Keine automatische neue Wette bei Reconnect.
+Snapshots enthalten gameId, version, Phase und serverseitigen Zeitbezug. Öffentlicher Snapshot geht an den Room, privater ausschließlich an die autorisierte aktuelle Session; beide tragen dieselbe Version. Client verwirft falsche Partie/alte Version, zeigt nur zusammenpassende private Daten, löscht alte Karten bei Handwechsel, Rollenverlust oder Sessionwechsel. Bei Lücke oder fehlender privater Projektion sperrt er betroffene Aktionen und bietet ausdrücklich ausgelösten lesenden Sync an. ACK und Events folgen erst nach erfolgreicher Mutation und bei dauerhaften Änderungen nach Commit. Keine automatische Wiederholung oder Wiederverbindung.
+
+Die Git-Commit-basierte Kompatibilitätsprüfung gemäß MINFACTORY-ADR-020 gilt für REST und Socket.IO. Inkompatible Mutationen werden vor fachlicher Ausführung blockiert; der Client bietet manuelles Neuladen an.
 
 ## 8.3 Persistenz, Konsistenz und Datenlebenszyklus
 
-Vorschlag: vorhandene relationale DB und TypeORM mit versioniertem serialisiertem Aggregate-Snapshot, suchbaren Metadaten und separater Teilnahmezuordnung/Command-Deduplizierung. Physische Tabellen-/Spaltennamen bleiben Entwurf. Keine parallele Wahrheit in Metadaten und Snapshot: Status und Revision werden gemeinsam geschrieben.
+Der persistente Turnierstand wird vor der ersten Hand und nach jedem vollständigen Handabschluss atomar gespeichert. Die laufende Hand wird nicht persistiert. Dauerhafte Verwaltungsdaten, Identitätszuordnungen und terminale Ergebnisse werden bei ihrer Änderung gespeichert. Physische Tabellen- und Spaltennamen bleiben Entwurf.
 
-| Logischer Bestand | Schlüssel / Inhalt                                                                             |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| Game              | UUID, owner, name, status, revision, snapshotSchemaVersion, aktueller Snapshot                 |
-| Participation     | principalKey eindeutig für Live-Teilnahme, gameId, Teilnehmerreferenz                          |
-| GuestCredential   | Hash/Principal, Widerruf bzw. Lebensdauer; keine Kartendaten                                   |
-| CommandReceipt    | gameId, principalKey, commandId eindeutig; Payload-Fingerprint und minimales Ergebnis/Revision |
-| Summary           | Teil des terminalen Game-Zustands oder Projektion derselben Transaktion                        |
+| Logischer Bestand | Lebensdauer und Inhalt                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| Game              | Dauerhaft: UUID, Eigentümer, Name, Status, bestätigter Turnierstand und Version         |
+| Participation     | Dauerhafte exklusive Principal-Zuordnung, Teilnehmerreferenz                            |
+| GuestCredential   | Dauerhaft: Hash/Principal, Widerruf bzw. Lebensdauer; keine Kartendaten                 |
+| Laufende Hand     | Flüchtig: Hand-ID, Karten, Deck, Einsätze, Pots, Zugzustand und Handtimer               |
+| CommandReceipt    | Deduplizierung innerhalb der jeweiligen Konsistenzgrenze; keine dauerhafte Handhistorie |
+| Summary           | Dauerhafter terminaler Turnierstand bzw. dessen Projektion                              |
 
-Mutation: Transaktion öffnen, betroffene Identitäts-/Game-Sperren in fester Reihenfolge (Principal vor Game bei Teilnahmeänderung; keine beliebige weitere Sperre innerhalb einer bereits gehaltenen Game-Sperre, betroffene Principals vorab bestimmen und nach Lock erneut prüfen; bei Änderung Retry), Receipt prüfen, aktuellen Snapshot validieren, Domain anwenden, Integritätsprüfung, Zustand und Receipt speichern, Commit, dann Events/Scheduler. Unique Constraint schützt globale Teilnahme auch bei konkurrierenden Erstbeitritten. Konflikt/Rollback veröffentlicht keine neue Revision. Keine persistierten Domänenobjekte mit Framework-Referenzen; EntityMapper stellt Typen, Karten und Collections wieder her.
+Mutationen pro Partie serialisieren; fachliche Regeln, erwartete Version und Deduplizierung vor Änderung prüfen. Handaktionen werden atomar im flüchtigen Zustand ausgeführt. Beim vollständigen Handabschluss werden aktualisierte Stacks, Platzierungen, Handzähler und bestätigte Turnierzeit gemeinsam mit der Version atomar gespeichert. Erst nach Commit gilt die Hand als dauerhaft abgeschlossen. Dauerhafte Verwaltungsänderungen werden transaktional ausgeführt. Bei Teilnahmeänderungen bleiben die gemeinsame Sperrreihenfolge und die eindeutige Principal-Zuordnung maßgeblich.
 
-Receipt-Aufbewahrung mindestens für zulässige Wiederholungsfenster; für ältere Commands verhindern Hand-/Turn-/Revisionsguards erneute Wirkung. Die genaue Retention muss vor Umsetzung festgelegt werden. Es werden keine öffentlich abrufbaren Handverläufe gespeichert; aktueller Handzustand und notwendige technische Deduplizierungsdaten dienen ausschließlich Spielintegrität. Terminale Partie löscht nicht benötigte private Karten/Deckdaten nach Ergebnisphase; Summary und Sperr-/Identitätsdaten nur solange erforderlich. Partie-Löschung entfernt zugehörige Daten und invalidiert Link, Caches und Timer. Backup-Retention und Konto-Löschung sind in Kapitel 11 offen.
+Die Ressourcenversion folgt MINFACTORY-ADR-015. Veraltete Commands dürfen auch nach Prozessneustart nicht wieder gültig werden; die technische Vergabe monotoner Versionen über die flüchtige Handgrenze hinweg ist noch zu konkretisieren. Neue Hand- und Zugidentitäten schützen zusätzlich gegen verspätete Spielaktionen.
+
+Keine persistierte Kartenfolge, keine abrufbare Handhistorie und kein Wiederaufbau verlorener Hände. Die Behandlung dauerhafter Ausscheidens-, Sperr- und Verwaltungsentscheidungen während einer offenen Hand muss mit der Handgrenze abgestimmt werden. Partie-Löschung entfernt zugehörige Daten und invalidiert Link, flüchtigen Zustand und Timer.
+
+Accountlöschung folgt MINFACTORY-ADR-010: sämtliche eigenen Partien einschließlich laufender Turniere löschen; in fremden Partien personenbezogene Accountzuordnungen entfernen, fachliche Teilnahme- und Ergebnisdaten nach MINPOKER-REQ-063 erhalten. Alte Sessions und Zugriffsrechte dürfen nicht weiterwirken. Der plattformweite dauerhafte, wiederaufnehmbare Löschprozess bleibt maßgeblich.
 
 ## 8.4 Timer und Wiederherstellung
 
-Der Server entscheidet alle Zeitübergänge. Laufende Phase, Timer-ID/Generation, Restdauer und letzte belastbare Zeitmarke werden zusammen mit dem Snapshot persistiert. Eine monotone Laufzeituhr dient der Berechnung während des Prozesses; persistente Zeitmarken dienen nur Wiederherstellung und Synchronisierung. Client-Countdown ist Anzeige, keine Autorität.
+Der Server entscheidet alle Zeitübergänge. Laufende Handtimer, Generationen und Deadlines sind flüchtig. Client-Countdowns sind Anzeige, keine Autorität.
 
 - Zugzeit 60 Sekunden, Blind-Level 10 Minuten, Karten-Runout 1 Sekunde pro Stufe, Ergebnisphase 5 Sekunden gemäß SRS. Timer-Generation verhindert verspätete Callbacks; Blind-Level-Wechsel nur beim Handbeginn.
-- Pause friert Restzeiten und aktive Spielzeit ein. Fortsetzen setzt Deadlines aus Restdauer neu. Keine planmäßige Pause; alle im Sit-out lösen automatische Pause aus.
-- Dauerhafte Checkpoints auch ohne Spieleraktionen und Shutdown-Hook begrenzen Verlust der zuletzt bekannten aktiven Zeit; Recovery verwendet ausschließlich belastbare Checkpoints, nicht die gesamte Wallclock-Differenz bis Neustart. Alle unterbrochenen Turniere werden pausiert wiederhergestellt; Verbindungsstatus wird neu aufgebaut. Alte Timer/Socket-Generationen werden ungültig.
-- Ein harter Prozessabsturz kann zwischen Checkpoints liegen: exakte Ausfallgrenze ist ohne zusätzliche belastbare Laufzeiterfassung nicht bekannt. Die Checkpoint-Toleranz und Messstrategie sind vor Implementierung fachlich/technisch abzustimmen (Kapitel 11); keine Behauptung, dass beliebig genaue Recovery bereits gelöst ist.
-- Bei Schema-/Integritätsfehler keine blinde Reinitialisierung. Verlässliche Daten gesondert erhalten, fehlerbedingten Abbruch speichern und unbekannte Angaben in Summary kennzeichnen. Bei nicht erreichbarer DB keine Spielmutation bestätigen; nach Wiederverfügbarkeit Recovery ausführen.
+- Pause im selben Prozess friert Restzeiten und aktive Spielzeit ein. Fortsetzen setzt Deadlines aus Restdauer neu. Keine planmäßige Pause; alle im Sit-out lösen automatische Pause aus.
+- Nach Neustart gilt ausschließlich der letzte bestätigte persistente Turnierstand. Die verlorene Hand wird nicht rekonstruiert, alte Timer und Socket-Sessions werden ungültig. Ausfallzeit wird nicht zur aktiven Spielzeit gerechnet. Die genaue Behandlung der Zeit der verworfenen Hand ist noch abzustimmen.
+- Bei nicht lesbarem oder unzuverlässigem dauerhaftem Turnierstand keine blinde Reinitialisierung; fehlerbedingter Abbruch mit verlässlichen Daten. Bei fehlgeschlagenem Handabschluss-Commit kein bestätigtes dauerhaftes Ergebnis veröffentlichen.
 
 ## 8.5 Zufall, Pokerregeln und Chipintegrität
 
-Serverseitig kryptografisch geeignete Zufallsquelle (z. B. Node crypto.randomInt) für unverzerrtes Shuffle; Deck-/Ziehzustand vor Veröffentlichung dauerhaft speichern, bei Recovery nicht neu mischen. Domain erhält kontrollierbare Zufallsinputs für deterministische Unit-Tests. Handbewertung als reine Funktion über gültige Karten, keine Abhängigkeit von UI. Die Pot-Abrechnung ermittelt Beitragsstufen aus ganzzahligen Einsätzen, gibt ungematchte Beträge zurück, wertet berechtigte Spieler je Pot aus und verteilt Restchips exakt nach SRS.
+Serverseitig kryptografisch geeignete Zufallsquelle (z. B. Node crypto.randomInt) für unverzerrtes Shuffle; Deck-/Ziehzustand während der laufenden Hand ausschließlich flüchtig halten. Eine neue Hand erhält einen neu gemischten Deckzustand. Domain erhält kontrollierbare Zufallsinputs für deterministische Unit-Tests. Handbewertung als reine Funktion über gültige Karten, keine Abhängigkeit von UI. Die Pot-Abrechnung ermittelt Beitragsstufen aus ganzzahligen Einsätzen, gibt ungematchte Beträge zurück, wertet berechtigte Spieler je Pot aus und verteilt Restchips exakt nach SRS.
 
 Invarianten je Mutation: alle Karten eindeutig, Stack/Einsätze nicht negativ, keine doppelten Sitze, gültiger Zug, nur berechtigte Gewinner. Summe aus Stacks, noch gebundenen Einsätzen und absichtlich entnommenen Chips entspricht Anfangsbestand; bereits ausgezahlte Pots dürfen nicht nochmals als gebunden gezählt werden. Rückerstattung bei Abbruch berücksichtigt ausgeschiedene Spieler und entnommene Chips. Ergebnis und Zähler werden gemeinsam fixiert.
 
 ## 8.6 Frontend, Logging und Betrieb
 
-Signals halten autoritative Projektionen und lokale UI-Eingaben getrennt. ViewModels berechnen Anzeige in BB (max. zwei Dezimalstellen), Rotation und Formatierung; Einsatzeingabe bleibt Chips. Server liefert Call-/Min-/Max-Grenzen, Raise-Recht und Pot-Grundlage oder fertige Quick-Select-Werte aus derselben Domain-Berechnung. Client blockiert Interaktion bei fehlender Verbindung/Sync, zeigt zuletzt bekannten öffentlichen Zustand und behandelt Bestätigungen nach minDesign. Handkarten und Secrets nie in Browser-/Server-Debuglogs; aktuelles JSON-Logging in Gateway, Service und Mapper muss bereinigt werden. Log nur korrelierbare Request-/Command-ID, Partie-ID, Revision, Fehlerklasse und Dauer; keine vollständigen Snapshots. Teststrategie siehe Kapitel 10.
+Signals halten autoritative Projektionen und lokale UI-Eingaben getrennt. ViewModels berechnen Anzeige in BB (max. zwei Dezimalstellen), Rotation und Formatierung; Einsatzeingabe bleibt Chips. Server liefert Call-/Min-/Max-Grenzen, Raise-Recht und Pot-Grundlage oder fertige Quick-Select-Werte aus derselben Domain-Berechnung. Client blockiert Interaktion bei fehlender Verbindung/Sync, zeigt zuletzt bekannten öffentlichen Zustand und behandelt Bestätigungen nach minDesign. Gemeinsame Loggingregeln gemäß MINFACTORY-ADR-021; insbesondere keine Handkarten oder Secrets in Browser- oder Server-Logs. Log nur korrelierbare Request-/Command-ID, Partie-ID, Version, Fehlerklasse und Dauer; keine vollständigen Snapshots. Die Teststrategie steht in [Abschnitt 8.7](#87-teststrategie).
+
+## 8.7 Teststrategie
+
+| Ebene                     | Prüfungen im Architekturentwurf                                                                                                                                                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain                    | Vitest-Unit-Tests für Root, Hand, Karten/Ranking, No-Limit-Regeln, Potberechnung, Platzierungen; feste Deckreihenfolge und kontrollierte Zeit, Grenzwerte der SRS                                                                |
+| Application               | Vitest mit vorhandenen Mock-Providern für Repositories, Policies, Uhr/Scheduler und Room-System; Commit/Rejection, Version, Deduplizierung, Handgrenzen, Projektion                                                              |
+| Adapter/Mapper            | DTO-/Command-Validierung, öffentliche/private Payload-Felder, Entity-Roundtrip, keine Credentials/Karten in Logs                                                                                                                 |
+| Frontend                  | Vitest mit Angular TestBed, vorhandene zentrale Mocks; Subscription-Lifecycle, stale Snapshot, Reconnect, erlaubte Aktionen, Eingabeeinheit, responsive Views                                                                    |
+| Persistenz und Konkurrenz | Technische Prüfszenarien an realer DB für Locks/Unique Constraints, Crash zwischen Commit/Emit, Migration/Roundtrip; gezielte manuelle Systemprüfungen gemäß [Plattform-Teststrategie](../minfactory/10-quality-requirements.md) |
+
+Fachliche Fälle MINPOKER-V-001–MINPOKER-V-008, MINPOKER-V-028, MINPOKER-V-052 decken Identität/Zugang ab; MINPOKER-V-009–MINPOKER-V-024, MINPOKER-V-039, MINPOKER-V-047–MINPOKER-V-048, MINPOKER-V-053–MINPOKER-V-054 Pokerregeln; MINPOKER-V-025–MINPOKER-V-037, MINPOKER-V-040–MINPOKER-V-041, MINPOKER-V-049–MINPOKER-V-051, MINPOKER-V-056 Lebenszyklus/Timer; MINPOKER-V-042–MINPOKER-V-046, MINPOKER-V-055 Integrität und Neustart. Die fachlichen Fälle sind den zuständigen Tests und manuellen Prüfungen zuzuordnen. Tests kontrollieren fachliche Ergebnisse statt bloßer Existenz, verwenden keine probabilistischen Shuffle-Assertions und setzen Mock-Zustände zurück.
+
+Für Tests und Prüfungen gilt die [Plattform-Teststrategie](../minfactory/08-crosscutting-concepts.md).

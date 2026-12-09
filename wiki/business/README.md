@@ -1,10 +1,12 @@
 # Fachliche Dokumentation
 
-Fachliche Produktspezifikationen (SRS).
+Die [minFactory-Plattformspezifikation (SRS)](minfactory/README.md) definiert die verbindlichen gemeinsamen fachlichen Anforderungen und Geschäftsregeln aller minApps. Die minApp-SRS-Dokumentationen ergänzen diese um ihre eigenen fachlichen Anforderungen und verweisen auf die einschlägigen Plattformanforderungen, statt sie zu wiederholen. Ausdrücklich vorgesehene minApp-spezifische Konkretisierungen bleiben zulässig.
+
+Die [technischen Architekturdokumentationen (arc42)](../technical/README.md) beschreiben die technische Realisierung; [minDesign](../design/README.md) definiert die verabschiedeten gemeinsamen UI-Vorgaben.
 
 ## Plattform
 
-- [minFactory](minfactory/README.md)
+- [minFactory – Fachliche Plattformspezifikation](minfactory/README.md)
 
 ## minGames
 

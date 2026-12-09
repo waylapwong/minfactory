@@ -26,7 +26,7 @@
 - [3.7 Ergebnishistorie](#37-ergebnishistorie)
 - [3.8 Übergreifende Anforderungen](#38-übergreifende-anforderungen)
 
-> Abgestimmter fachlicher Soll-Zustand. Übergreifende Anforderungen: [minFactory](../minfactory/03-specific-requirements.md). Fachliche Prüffälle: [Kapitel 4](04-verification.md).
+> Abgestimmter fachlicher Soll-Zustand. Fachliche Prüffälle stehen in [Kapitel 4](04-verification.md). Übergreifende Anforderungen gelten gemäß [minFactory](../minfactory/03-specific-requirements.md).
 
 ## 3.1 Allgemeines und Navigation
 
@@ -65,7 +65,7 @@
 
 ### 3.2.3 Fehlgeschlagene Aktionen
 
-- **MINRPS-REQ-017:** Bei vorübergehend fehlgeschlagenen Spielaktionen bleibt der Nutzer im Spiel und erhält einen Fehlerhinweis. Eine weiterhin zulässige Aktion kann manuell wiederholt werden; automatische Wiederholungen sind nicht vorgesehen. Bereits angenommene Spielzüge dürfen nicht nochmals gewertet werden. Der aktuelle gültige Zustand ist vor einer Wiederholung maßgeblich. Bei unklarem Ausgang eines Multiplayer-Commands oder einem Versionskonflikt muss ein Hinweis erscheinen; weitere mutierende Aktionen bleiben bis zur erfolgreichen, ausdrücklich ausgelösten Aktualisierung gesperrt. Reguläre Echtzeit-Updates bleiben sichtbar, ersetzen diese Klärung jedoch nicht. Verlassen bleibt möglich.
+- **MINRPS-REQ-017:** Bei vorübergehend fehlgeschlagenen Spielaktionen gelten [MINFACTORY-REQ-074](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) bis [MINFACTORY-REQ-076](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz); der Nutzer bleibt im Spiel und darf nur eine weiterhin zulässige Aktion wiederholen. Bereits angenommene Spielzüge dürfen nicht nochmals gewertet werden. Der aktuelle gültige Zustand ist vor einer Wiederholung maßgeblich. Bei unklarem Ausgang einer Multiplayer-Aktion oder einem Versionskonflikt gilt zusätzlich [MINFACTORY-REQ-080](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz); weitere mutierende Aktionen bleiben bis zur erfolgreichen, ausdrücklich ausgelösten Aktualisierung gesperrt. Reguläre Echtzeit-Updates bleiben sichtbar, ersetzen diese Klärung jedoch nicht. Verlassen bleibt möglich.
 
 - **MINRPS-REQ-018:** Bei einem eindeutig nicht angenommenen Spielzug werden Auswahl und Bestätigung in derselben noch laufenden Runde wieder freigegeben; die gewählte Geste bleibt erhalten. Ein vorübergehender Fehler allein löscht keine Ergebnishistorie. Besondere Verbindungsfehler werden gemäß den jeweiligen Spielmodusregeln behandelt.
 
@@ -105,14 +105,14 @@
 
 - **MINRPS-REQ-037:** Jeder Nutzer darf ausschließlich ein vollständig leeres Spiel löschen (kein Spieler und kein Zuschauer). Die Löschaktion wird nur bei Spielen angezeigt, die nach dem zuletzt geladenen Zustand vollständig leer sind.
 - **MINRPS-REQ-038:** Die Löschung erfordert eine Sicherheitsabfrage und ist unwiderruflich. Abbrechen lässt das Spiel unverändert.
-- **MINRPS-REQ-039:** Auch zum Zeitpunkt der tatsächlichen Löschung muss das Spiel existieren und vollständig leer sein. Betreten und Löschen dürfen nicht zu einer Teilnahme an einem bereits gelöschten Spiel führen. Löschung und konkurrierende Änderungen des Multiplayer-Spielzustands (insbesondere Platzwahl, Platzfreigabe und Spielzug) unterliegen der [Versionsprüfung der Plattform](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Die erste erfolgreiche Änderung auf Basis eines aktuellen Spielstands gewinnt; weitere Änderungen auf Basis desselben veralteten Stands werden ohne Mutation abgelehnt.
+- **MINRPS-REQ-039:** Auch zum Zeitpunkt der tatsächlichen Löschung muss das Spiel existieren und vollständig leer sein. Betreten und Löschen dürfen nicht zu einer Teilnahme an einem bereits gelöschten Spiel führen. Löschung und konkurrierende Änderungen des Multiplayer-Spielzustands (insbesondere Platzwahl, Platzfreigabe und Spielzug) unterliegen [MINFACTORY-REQ-079](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz).
 - **MINRPS-REQ-040:** Nach Löschung ist der Name wieder verfügbar; der alte Link bleibt ungültig.
 - **MINRPS-REQ-041:** Nach eigener erfolgreicher Löschung wird nur der betroffene Eintrag aus der Spielübersicht entfernt.
 - **MINRPS-REQ-042:** Ist das Spiel inzwischen belegt, wird die Löschung abgelehnt. Der Nutzer erhält einen Fehlerhinweis und der betroffene Eintrag wird anhand seines tatsächlichen Zustands aktualisiert.
 - **MINRPS-REQ-043:** Wurde das Spiel bereits durch einen anderen Nutzer gelöscht, erscheint ein entsprechender Hinweis und der Eintrag wird entfernt, ohne eine eigene erfolgreiche Löschung vorzutäuschen.
 - **MINRPS-REQ-044:** Andere Spieleinträge behalten bei diesen Aktionen ihren zuletzt geladenen Zustand. Suche, Filter und Sortierung werden weiterhin angewendet.
 
-- **MINRPS-REQ-045:** Während Erstellung oder Löschung läuft, ist die betroffene Aktion bis zur Rückmeldung gesperrt. Der Nutzer erhält eine sichtbare Verarbeitungsrückmeldung. Bei einem Fehler kann eine weiterhin zulässige Aktion erneut ausgeführt werden.
+- **MINRPS-REQ-045:** Für Erstellung und Löschung gelten [MINFACTORY-REQ-076](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) und [MINFACTORY-REQ-078](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Die betroffene Aktion bleibt bis zur Rückmeldung gesperrt; der Nutzer erhält eine sichtbare Verarbeitungsrückmeldung und darf bei einem Fehler nur eine weiterhin zulässige Aktion wiederholen.
 
 ## 3.5 Öffentliche Multiplayer-Spielübersicht
 
@@ -144,7 +144,7 @@
 - **MINRPS-REQ-053:** Aktionsbezogene Änderungen gemäß 3.4 betreffen nur den jeweiligen Eintrag. Der tatsächlich aktuelle Spielzustand bestimmt stets die Zulässigkeit einer Aktion.
 - **MINRPS-REQ-054:** Existieren keine Spiele, zeigt die Übersicht einen Leerzustand mit Möglichkeit zur Erstellung.
 - **MINRPS-REQ-055:** Existieren Spiele, aber keine passenden Suchergebnisse, zeigt sie einen anderen Leerzustand mit Möglichkeit zum Zurücksetzen von Suche und Filter.
-- **MINRPS-REQ-056:** Bei fehlgeschlagenem erstmaligem Laden oder fehlgeschlagener Aktualisierung erscheint gemäß [Plattformanforderungen zur Fehlerbehandlung](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) ein Fehlerzustand der gesamten Seite mit Wiederholungsmöglichkeit. Suche und Filter bleiben erhalten. Fehler dürfen nicht als Leerzustand dargestellt werden.
+- **MINRPS-REQ-056:** Bei fehlgeschlagenem erstmaligem Laden oder fehlgeschlagener Aktualisierung gelten [MINFACTORY-REQ-075](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz), [MINFACTORY-REQ-076](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) und [MINFACTORY-REQ-077](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz). Suche und Filter bleiben erhalten.
 
 ## 3.6 Multiplayer-Teilnahme und Rollen
 
@@ -213,4 +213,4 @@
 
 ## 3.8 Übergreifende Anforderungen
 
-- **MINRPS-REQ-090:** Fehlerhinweise, Sicherheitsabfragen, Ladezustände und Leerzustände sind entsprechend den gültigen minFactory- und minDesign-Vorgaben umzusetzen. Diese SRS definiert fachlich erforderliche Informationen und Aktionen, nicht konkrete Komponenten, Protokolle oder Layoutdetails jenseits der abgestimmten Spielerperspektive. Technische Kapazitäts- und Missbrauchsschutzmaßnahmen sind unabhängig von fachlich unbegrenzten Spielen und Zuschauern zu behandeln.
+- **MINRPS-REQ-090:** Für Fehlerhinweise, Sicherheitsabfragen, Ladezustände und Leerzustände gelten [MINFACTORY-REQ-072](../minfactory/03-specific-requirements.md#39-navigation-und-plattformstruktur), [MINFACTORY-REQ-074](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) bis [MINFACTORY-REQ-081](../minfactory/03-specific-requirements.md#311-fehlerbehandlung-und-datenkonsistenz) und die [minDesign-Vorgaben](../../design/README.md). Diese SRS definiert fachlich erforderliche Informationen und Aktionen, nicht konkrete Komponenten, Protokolle oder Layoutdetails jenseits der abgestimmten Spielerperspektive. Technische Kapazitäts- und Missbrauchsschutzmaßnahmen sind unabhängig von fachlich unbegrenzten Spielen und Zuschauern zu behandeln.

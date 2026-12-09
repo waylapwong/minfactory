@@ -1,22 +1,19 @@
 # 12. Glossar
 
-Fachliche Begriffe und Handrangfolge stehen in der [SRS](../../business/minpoker/05-appendices.md). Ergänzende technische Begriffe:
+Produktspezifische technische Begriffe ergänzen das [minFactory-Glossar](../minfactory/12-glossary.md). Fachliche Begriffe stehen in der [minPoker-SRS](../../business/minpoker/05-appendices.md). Dort steht auch die Handrangfolge.
 
 | Begriff               | Bedeutung                                                                                                |
 | --------------------- | -------------------------------------------------------------------------------------------------------- |
 | Aggregate Root        | MinPokerGame als fachliche Konsistenzgrenze für Partie, Teilnehmer und laufende Hand                     |
+| Handgrenze            | Dauerhaft bestätigter Turnierstand vor der ersten bzw. nach einer abgeschlossenen Hand                   |
+| Command Receipt       | Nachweis eines verarbeiteten Command-Schlüssels innerhalb der jeweiligen Konsistenzgrenze                |
 | Principal             | Intern verifizierte registrierte oder Gastidentität, unabhängig von Socket und Anzeigename               |
-| Teilnehmer-ID         | Öffentliche partielokale pseudonyme Identität                                                            |
-| Verbindungsgeneration | Kennung der aktuell zugelassenen Session; alte Verbindungen werden ungültig                              |
-| Command               | Typisierte Aufforderung an die autoritative Anwendung, keine bereits erfolgte Aktion                     |
-| Command Receipt       | Dauerhafter Nachweis eines verarbeiteten Command-Schlüssels und seines Ergebnisses                       |
-| Revision              | Monoton steigende Version des autoritativen Partiezustands                                               |
-| Snapshot              | Vollständige aktuelle Zustandsrepräsentation; Persistenz-Snapshot ist nicht gleich öffentlicher Snapshot |
 | Projektion            | Explizit berechtigungsgefilterte Darstellung des Domain-Zustands                                         |
-| Turn-ID               | Eindeutige Kennung eines konkreten Spielerzugs zur Abwehr verspäteter Aktionen                           |
-| Timer-Generation      | Kennung eines gültigen Timer-Laufs, durch Pause/Wechsel invalidierbar                                    |
-| Checkpoint            | Dauerhaft gespeicherter belastbarer Zeit-/Zustandsstand                                                  |
 | Rehydratisierung      | Wiederaufbau des Domain-Modells aus validiertem Persistenzzustand                                        |
+| Version               | Monoton steigende Version des autoritativen Partiezustands                                               |
 | Room                  | Socket.IO-Zustellgruppe einer Partie, keine eigenständige Autorisierungsquelle                           |
-| ADR                   | Architecture Decision Record, nachvollziehbare technische Entscheidung                                   |
-| Ist / Soll            | Nachgewiesener aktueller Codezustand / geplante Zielarchitektur                                          |
+| Snapshot              | Vollständige aktuelle Zustandsrepräsentation; Persistenz-Snapshot ist nicht gleich öffentlicher Snapshot |
+| Teilnehmer-ID         | Öffentliche partielokale pseudonyme Identität                                                            |
+| Timer-Generation      | Kennung eines gültigen Timer-Laufs, durch Pause/Wechsel invalidierbar                                    |
+| Turn-ID               | Eindeutige Kennung eines konkreten Spielerzugs zur Abwehr verspäteter Aktionen                           |
+| Verbindungsgeneration | Kennung der aktuell zugelassenen Session; alte Verbindungen werden ungültig                              |

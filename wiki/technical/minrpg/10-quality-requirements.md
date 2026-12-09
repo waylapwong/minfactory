@@ -1,5 +1,5 @@
 # 10. Qualitätsanforderungen
 
-In diesem Kapitel sind derzeit keine eigenständigen Architekturinformationen dokumentiert.
+Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/10-quality-requirements.md).
 
-Übergreifende Vorgaben: [minFactory](../minfactory/README.md).
+minRPG-spezifische Ergänzungen sind noch nicht dokumentiert.

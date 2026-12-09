@@ -1,8 +1,12 @@
 # minRPS – Technische Architekturdokumentation (arc42)
 
-Produktspezifische **Zielarchitektur** für minRPS v0.3.0, abgestimmt im Rahmen von [Issue #329](https://github.com/waylapwong/minfactory/issues/329). Fachliche Grundlage: [minRPS-SRS](../../business/minrps/README.md). Gemeinsame Architekturkonzepte sind unter [minFactory](../minfactory/README.md) dokumentiert.
+> Abgestimmte technische Zielarchitektur für minRPS v0.3.0. Fachliche Abstimmung: [Issue #329](https://github.com/waylapwong/minfactory/issues/329).
 
-Der aktuelle Implementierungsstand weicht teilweise von der Zielarchitektur ab. Der zentrale Soll-Ist-Abgleich mit Referenzstand, Risiken und Ticketzuordnung befindet sich in Kapitel 11.
+Die [minFactory-Plattform-arc42](../minfactory/README.md) ist die verbindliche übergreifende technische Grundlage. Diese minApp-arc42 ergänzt sie ausschließlich um domänenspezifische Architektur und begründete, abgestimmte Ausnahmen. Gemeinsame Architekturgrundlagen, Konventionen und Verträge werden referenziert statt wiederholt. Ausnahmen von verbindlichen Plattformverträgen müssen zusätzlich auf Plattformebene abgestimmt und dokumentiert werden.
+
+Grundlagen: [minRPS-SRS](../../business/minrps/README.md), [minDesign](../../design/README.md), [Repository-Konventionen](../../../AGENTS.md).
+
+Risiken und offene Verifikation stehen in [Kapitel 11](11-risks-and-technical-debt.md).
 
 ## Kapitel
 

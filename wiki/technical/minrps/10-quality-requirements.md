@@ -1,5 +1,20 @@
 # 10. Qualitätsanforderungen
 
-minRPS definiert keine eigenständigen technischen Qualitätsziele, Prioritäten oder zusätzlichen quantitativen Qualitätsgrenzen. Es gelten die [Qualitätsanforderungen von minFactory](../minfactory/10-quality-requirements.md).
+## Inhaltsverzeichnis
 
-Die verbindlichen produktspezifischen fachlichen Anforderungen stehen in der [SRS](../../business/minrps/03-specific-requirements.md); technische Zeit-, Zustands- und Schnittstellenverträge in Kapitel 2, 3 und 6. Die abgestimmte Verifikationsstrategie steht in Kapitel 8. Die fehlende Ausarbeitung der plattformweiten Qualitätsanforderungen ist in Kapitel 11 als Dokumentationslücke ausgewiesen.
+- [10.1 Produktspezifische Prüffälle](#101-produktspezifische-prüffälle)
+
+Es gelten die [Qualitätsanforderungen der minFactory-arc42](../minfactory/10-quality-requirements.md). minRPS definiert keine eigenständigen technischen Qualitätsziele, Prioritäten oder zusätzlichen quantitativen Qualitätsgrenzen.
+
+Die produktspezifischen fachlichen Anforderungen stehen in der [SRS](../../business/minrps/03-specific-requirements.md); die technischen Zeit-, Zustands- und Schnittstellenverträge in [Kapitel 2](02-architecture-constraints.md), [Kapitel 3](03-system-scope-and-context.md) und [Kapitel 6](06-runtime-view.md). Die Teststrategie steht in [Kapitel 8](08-crosscutting-concepts.md).
+
+## 10.1 Produktspezifische Prüffälle
+
+| ID            | Ausgangssituation und Ereignis                                                                                         | Erwartetes Systemverhalten                               | Prüfkriterium / Nachweis                                     | Fachbezug / Qualitätsziel |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ | ------------------------- |
+| MINRPS-QS-001 | Neun Gestenkombinationen und kontrollierter Zufall                                                                     | Gemäß den referenzierten Fach- und Architekturverträgen. | Domain-/Service-Unit-Tests                                   | —                         |
+| MINRPS-QS-002 | Phase, Rolle, Versionskonflikte, konkurrierende und doppelte Commands, veraltete Timer                                 | Gemäß den referenzierten Fach- und Architekturverträgen. | Domain-/Service-Unit-Tests mit kontrollierter Zeit und Mocks | —                         |
+| MINRPS-QS-003 | Projektion aus jeder Rolle einschließlich unvollständiger Runde                                                        | Gemäß den referenzierten Fach- und Architekturverträgen. | Projektions- und Gateway-Unit-Tests                          | —                         |
+| MINRPS-QS-004 | ACK, ausschließlich manuell ausgelöster Klärungs-Sync, Timeout, alte Antworten, Lifecycle                              | Gemäß den referenzierten Fach- und Architekturverträgen. | Service-/Repository-/Gateway-Unit-Tests                      | —                         |
+| MINRPS-QS-005 | Suche, Filter, Sortierung, Cache und Sperren                                                                           | Gemäß den referenzierten Fach- und Architekturverträgen. | Frontend-Service-Unit-Tests                                  | —                         |
+| MINRPS-QS-006 | Join/Lösch-Race, echte DB-Eindeutigkeit und Migration, Socket-Verträge über reale Clients, Browsernavigation, Neustart | Gemäß den referenzierten Fach- und Architekturverträgen. | Manuelle bausteinübergreifende Prüfung                       | —                         |
