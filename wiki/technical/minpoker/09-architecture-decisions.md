@@ -15,11 +15,13 @@ Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-a
 
 Die ADRs aus #312 bleiben Entwurfsentscheidungen, soweit sie nicht im Plattformabgleich ausdrücklich abgestimmt wurden. Persistenzgrenze, Versionierung, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung und Release-Kompatibilität sind im Rahmen von #359 abgestimmt; die Umsetzung ist nicht Gegenstand dieser Dokumentation.
 
+Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfactory/09-architecture-decisions.md); ersatzlos entfallene redundante ADR-Kennungen werden nicht erneut vergeben.
+
 ## 9.1 MINPOKER-ADR-001 – Domänenmodell und Konsistenzgrenze
 
 **Kontext:** Domänenmodell und Konsistenzgrenze im minPoker-Zielentwurf.
 
-**Entscheidung:** Bestehende Clean Architecture behalten; MinPokerGame als Root, Hand und Spieler als interne Konsistenzgrenze.
+**Entscheidung:** MinPokerGame bildet die fachliche Konsistenzgrenze für Turnier, Hand und Spieler. Die gemeinsame Schichtenarchitektur gilt gemäß MINFACTORY-ADR-003.
 
 **Begründung:** Separate unabhängige Hand-Services oder Microservice erhöhen Transaktions-/Mapping-Aufwand.
 
@@ -39,7 +41,7 @@ Die ADRs aus #312 bleiben Entwurfsentscheidungen, soweit sie nicht im Plattforma
 
 **Kontext:** Snapshots und Commands im minPoker-Zielentwurf.
 
-**Entscheidung:** Versionierte Snapshots mit version und expectedVersion gemäß MINFACTORY-ADR-015, typisierte Commands, Deduplizierung, private und öffentliche Projektionen; keine optimistischen Pokeränderungen. Bei unvollständigem oder unklarem Zustand manuell ausgelösten Sync anbieten.
+**Entscheidung:** Empfängerbezogene vollständige Poker-Snapshots mit Hand-/Zugidentität und bedarfsgerechter Command-Deduplizierung. Versionierung und Fehlerklärung gemäß MINFACTORY-ADR-015 und MINFACTORY-ADR-013.
 
 **Begründung:** Deltas oder Event-Replay reduzieren Übertragung, erhöhen Recovery-Komplexität. Vollständige kleine Snapshots vereinfachen Sync.
 
@@ -59,7 +61,7 @@ Die ADRs aus #312 bleiben Entwurfsentscheidungen, soweit sie nicht im Plattforma
 
 **Kontext:** Spielprozess und Recovery im minPoker-Zielentwurf.
 
-**Entscheidung:** Gemeinsamer Single-Instance-Betrieb; laufende Hand und Timer flüchtig. Nach Neustart letzten bestätigten Turnierstand laden, pausieren und beim Fortsetzen neue Hand beginnen.
+**Entscheidung:** Nach Neustart letzten bestätigten Turnierstand laden, pausieren und beim Fortsetzen neue Hand beginnen. Laufende Hand und Timer bleiben flüchtig.
 
 **Begründung:** Redis/Queue/mehrere Worker erst bei belegtem Skalierungsbedarf.
 
@@ -79,7 +81,7 @@ Die ADRs aus #312 bleiben Entwurfsentscheidungen, soweit sie nicht im Plattforma
 
 **Kontext:** REST und Socket.IO im minPoker-Zielentwurf.
 
-**Entscheidung:** REST für Übersicht/Verwaltung/Summary, Socket.IO für Live-Spiel; beide verwenden dieselbe Domain-/Transaktionsgrenze.
+**Entscheidung:** REST für Übersicht, Verwaltung und Summary; Socket.IO für Live-Spiel. Beide verwenden dieselbe fachliche Konsistenzgrenze.
 
 **Begründung:** Alles über einen Transport umzubauen hätte keinen belegten Nutzen.
 

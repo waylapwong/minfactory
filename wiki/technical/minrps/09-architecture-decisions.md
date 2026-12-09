@@ -16,20 +16,20 @@
 - [9.12 MINRPS-ADR-012 – Frontend-State](#912-minrps-adr-012--frontend-state)
 - [9.13 MINRPS-ADR-013 – REST-Übersicht](#913-minrps-adr-013--rest-übersicht)
 - [9.14 MINRPS-ADR-014 – Sicherheit und Logging](#914-minrps-adr-014--sicherheit-und-logging)
-- [9.15 MINRPS-ADR-015 – Tests und Qualität](#915-minrps-adr-015--tests-und-qualität)
-- [9.16 MINRPS-ADR-016 – Dokumentation](#916-minrps-adr-016--dokumentation)
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für die Zielarchitektur; Implementierungsabweichungen stehen in Kapitel 11. Die Architekturabstimmung ist in [Issue #329](https://github.com/waylapwong/minfactory/issues/329) dokumentiert. Nicht separat dokumentierte Begründungen werden nicht ergänzt.
+Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für die Zielarchitektur; Implementierungsabweichungen stehen in Kapitel 11. Die Architekturabstimmung ist in [Issue #329](https://github.com/waylapwong/minfactory/issues/329) dokumentiert. Begründungen sind aus den dokumentierten fachlichen Anforderungen und Architekturverträgen abgeleitet.
+
+Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfactory/09-architecture-decisions.md); ersatzlos entfallene redundante ADR-Kennungen werden nicht erneut vergeben.
 
 ## 9.1 MINRPS-ADR-001 – Persistenz und Betrieb
 
 **Kontext:** Persistenz und Betrieb.
 
-**Entscheidung:** Metadaten dauerhaft, Matches flüchtig und getrennt; lazy Erzeugung und Löschung bei null Teilnehmern; Single Instance statt verteilt gespeichertem Zustand
+**Entscheidung:** Spielmetadaten dauerhaft speichern; Matches ausschließlich flüchtig, bei erstem gültigem Join erzeugen und bei null Teilnehmern entfernen. Gemeinsame Betriebsregeln siehe MINFACTORY-ADR-016 und MINFACTORY-ADR-018.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Spielidentität und Begegnung haben unterschiedliche fachliche Lebensdauern.
 
 **Konsequenzen:** Kein Redis, kein Restore von Begegnungen; Betriebsrandbedingung
 
@@ -37,9 +37,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Autorität und Regeln.
 
-**Entscheidung:** Server entscheidet Ergebnisse, Rollen und Phasen; explizite Phase, Begegnungs-ID und Rundennummer; gemeinsame reine Ergebnisregel statt doppelter Spiellogik
+**Entscheidung:** Explizite Begegnungsphase, Begegnungs-ID und Rundennummer; gemeinsame reine serverseitige Ergebnisregel für Singleplayer und Multiplayer.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Begegnungs- und Rundenidentitäten unterscheiden gültige Aktionen von verspäteten Aktionen.
 
 **Konsequenzen:** Alte Aktionen abweisen; Frontend nur Darstellung und Eingabe
 
@@ -47,9 +47,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Nebenläufigkeit.
 
-**Entscheidung:** Geordnete Zustellung und Verarbeitung mit serverseitiger monoton steigender ganzzahliger Spielversion gemäß MINFACTORY-ADR-015, ohne erneute Gültigkeit alter Versionen nach Neustart oder Match-Neuerzeugung; synchrone Domain-Mutationen und gezielte gemeinsame Sperre pro Spiel-ID für kritische asynchrone Abläufe
+**Entscheidung:** Kritische asynchrone Abläufe durch gemeinsame Sperre pro Spiel-ID serialisieren; synchrone Domain-Mutationen und geordnete Zustellung. Versionierung gemäß MINFACTORY-ADR-015.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Join, Löschung und Spielaktionen konkurrieren um denselben Spielzustand.
 
 **Konsequenzen:** Keine globale Sperre; keine verteilte Konsistenz; Versandordnung explizit sicherstellen
 
@@ -59,7 +59,7 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Entscheidung:** Case-insensitiver, akzentsensitiver Unique-Index, kanonische Unicode-Äquivalenz, keine normalisierte Spalte; automatische Konfliktumbenennung bei Migration
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Die fachliche Namenseindeutigkeit muss auch bei konkurrierender Erstellung gelten.
 
 **Konsequenzen:** Eindeutigkeit atomar in DB; produktive Version und Daten prüfen
 
@@ -67,9 +67,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Kommunikation.
 
-**Entscheidung:** REST für Verwaltung und Singleplayer, Socket.IO für aktive Teilnahme; vollständige Snapshots und Service-lokaler read-only Observable statt globalem Eventbus; native ACK separat
+**Entscheidung:** REST für Verwaltung und Singleplayer, Socket.IO für aktive Teilnahme. Vollständige empfängerbezogene Snapshots über Service-lokalen read-only Observable statt globalem Eventbus.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Verwaltung benötigt keine laufende Echtzeitteilnahme; ein geordneter Zustandspfad vermeidet getrennte Update-Logik.
 
 **Konsequenzen:** Ein konsistenter Zustandsfluss; vollständige Snapshots verursachen Übertragungsaufwand
 
@@ -79,7 +79,7 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Entscheidung:** Eigener Projektionsservice statt Maskierung einzelner Eventpfade
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Alle Ausgabewege müssen dieselben Sichtbarkeitsregeln anwenden.
 
 **Konsequenzen:** Jede Zustandsausgabe muss Projektion durchlaufen
 
@@ -89,7 +89,7 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Entscheidung:** Service besitzt Ergebnis-Timer; Serverübergang statt Client-Timer oder Restzeit im Multiplayer
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Die Ergebnisphase ist serverseitig verbindlich und darf nicht durch Client-Timer entschieden werden.
 
 **Konsequenzen:** Maximal ein Timer pro Spiel; Netzwerkverzögerungen beeinflussen sichtbare Dauer
 
@@ -97,9 +97,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Command-Fehler.
 
-**Entscheidung:** Bei unbekanntem Ausgang ausschließlich ausdrücklich ausgelöster lesender Sync, keine automatische Klärungsanfrage oder Mutation; bei Sync-Fehler Teilnahme erhalten und Mutationen sperren; 10 s Timeout
+**Entscheidung:** Bei fehlgeschlagenem manuellem Sync bleibt die Teilnahme erhalten und Mutationen bleiben gesperrt. Gemeinsame Fehlerklärung und Timeout gemäß Plattformvertrag.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Ein fehlgeschlagener Sync darf die bestehende Teilnahme nicht unbeabsichtigt beenden.
 
 **Konsequenzen:** Erfolgreicher manueller Sync entsperrt Aktionen; reguläre Snapshots bleiben sichtbar; Verlassen bleibt möglich
 
@@ -107,9 +107,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Verbindung und Identität.
 
-**Entscheidung:** UUID pro Socket, typisiertes socket.data, native Rooms, keine redundanten Maps; expliziter Connect, keine Reconnection; Disconnect statt Leave; nur Join enthält Spiel-ID, keine Client-Akteur-ID; fehlgeschlagener Join baut Verbindung ab
+**Entscheidung:** UUID pro Socket; native Rooms und typisiertes socket.data gemäß MINFACTORY-ADR-011. Disconnect statt Leave; nur Join enthält Spiel-ID, keine Client-Akteur-ID. Fehlgeschlagener Join baut Verbindung ab.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Transportmitgliedschaft und fachliche Rollen bleiben getrennt; die Teilnahme ist verbindungsbezogen.
 
 **Konsequenzen:** Einfacher Lifecycle und serverseitige Autorisierung; Retry beginnt als neuer Zuschauer; entspricht den gemeinsamen Socket.IO-Konventionen gemäß MINFACTORY-ADR-011
 
@@ -117,9 +117,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Fehler- und Schnittstellenverträge.
 
-**Entscheidung:** Gemeinsame Fehlersemantik mit transportspezifischen Hüllen; getrennte Socket-Typen und isolierte Vertragstests statt Shared-Package/AsyncAPI; native DTO-Validierung plus Domain-Regeln
+**Entscheidung:** Getrennte Socket-Typen und isolierte Vertragstests statt Shared-Package oder AsyncAPI. Gemeinsame Validierungs- und Fehlerverträge gelten.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Die REST- und Socket-Verträge haben unterschiedliche Transportformen; eine zusätzliche gemeinsame Infrastruktur ist nicht erforderlich.
 
 **Konsequenzen:** Vertrag muss beidseitig gepflegt werden; kein manuelles Editieren generierter REST-Dateien
 
@@ -127,9 +127,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Singleplayer.
 
-**Entscheidung:** Zustandslose REST-Ergebnisberechnung; lokale Begegnungs-/Runden-/Versuchsidentität und Ergebnisphase; eindeutige Ablehnung von unbekanntem Ergebnis trennen; gemeinsamer 10 s Timeout; manuelle Verfügbarkeitsprüfung über öffentlichen GET /health ohne DB
+**Entscheidung:** Zustandslose REST-Ergebnisberechnung; lokale Begegnungs-, Runden- und Versuchsidentität und Ergebnisphase; manuelle Verfügbarkeitsprüfung über öffentlichen GET /health ohne DB.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Singleplayer benötigt keine serverseitige Begegnungspersistenz.
 
 **Konsequenzen:** Keine persistenten Sessions, kein Polling, keine automatische Wiederholung; unbekannte Runde verwerfen
 
@@ -137,9 +137,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Frontend-State.
 
-**Entscheidung:** Native Signals und Root-Services mit explizitem Reset; lokale Filter/Sortierung auf vollständiger Liste; vorhandener Guard plus beforeunload
+**Entscheidung:** Root-Services mit explizitem Reset, lokale Filter und Sortierung auf vollständiger Liste; vorhandener Guard plus beforeunload.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Die vorhandene vollständige Liste erlaubt lokale Filterung; Spielzustand wird beim Verlassen explizit bereinigt.
 
 **Konsequenzen:** Kein zusätzlicher Store, keine Pagination, keine Echtzeitübersicht; Browsergrenzen beachten
 
@@ -147,9 +147,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** REST-Übersicht.
 
-**Entscheidung:** Unbekannter Schreibausgang erfordert manuelle Aktualisierung; gegenseitiger Ausschluss der REST-Operationen innerhalb einer Client-Instanz
+**Entscheidung:** Gegenseitiger Ausschluss der REST-Operationen innerhalb einer Client-Instanz; bei unbekanntem Schreibausgang gilt die gemeinsame manuelle Fehlerklärung.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Konkurrierende lokale REST-Operationen könnten die Klärung eines unbekannten Schreibausgangs erschweren.
 
 **Konsequenzen:** Keine Idempotency-Keys, keine automatische Abfrage bei unbekanntem Ausgang; Suche/Filter bleiben nutzbar
 
@@ -157,28 +157,9 @@ Die abgestimmten Entscheidungen sind thematisch zusammengefasst. Sie gelten für
 
 **Kontext:** Sicherheit und Logging.
 
-**Entscheidung:** Plattformweiter Missbrauchsschutz und Logger mit Kontext statt produktspezifischem Rate-Limit oder Audit
+**Entscheidung:** Keine minRPS-spezifischen Rate-Limits oder Audit-Infrastruktur; Gesten und vollständige Spiel-Payloads nicht protokollieren.
 
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
+**Begründung:** Die gemeinsamen Schutzmechanismen gelten auch für minRPS; Gesten sind während einer Runde vertraulich.
 
 **Konsequenzen:** Gemeinsame Schutzlücken dokumentieren; keine Gesten oder kompletten Payloads loggen
 
-## 9.15 MINRPS-ADR-015 – Tests und Qualität
-
-**Kontext:** Tests und Qualität.
-
-**Entscheidung:** Ausschließlich automatisierte Unit-Tests, manuelle bausteinübergreifende Prüfungen; nur plattformweite Qualitätsziele
-
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
-
-**Konsequenzen:** Restrisiken bei Laufzeitkompatibilität und Last; keine produktspezifischen erfundenen Grenzwerte
-
-## 9.16 MINRPS-ADR-016 – Dokumentation
-
-**Kontext:** Dokumentation.
-
-**Entscheidung:** Thematisch gruppierte Entscheidungen, Zielarchitektur mit zentralem Ist-Abgleich, architekturrelevante Details und umfassende Mermaid-Diagramme
-
-**Begründung:** Soweit dokumentiert, in der Entscheidungsbeschreibung enthalten; keine zusätzliche Begründung ergänzt.
-
-**Konsequenzen:** Kein doppeltes Ist-/Soll-Handbuch; Code bleibt Referenz für Implementierungsdetails
