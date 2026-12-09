@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { NEVER, TimeoutError, of } from 'rxjs';
 import { MinRPSApiService, MinRpsGameDto } from '../../../core/generated';
 import { MINRPS_API_SERVICE_MOCK } from '../mocks/minrps-api.service.mock';
 import { MinRpsGameRepository } from './minrps-game.repository';
@@ -98,6 +98,20 @@ describe('MinRpsGameRepository', () => {
 
       expect(result).toEqual(mockDtos);
       expect(MINRPS_API_SERVICE_MOCK.getAllMinRpsGames).toHaveBeenCalled();
+    });
+
+    it('should fail a REST request after the platform timeout', async () => {
+      MINRPS_API_SERVICE_MOCK.getAllMinRpsGames.mockReturnValue(NEVER);
+      vi.useFakeTimers();
+
+      try {
+        const request: Promise<MinRpsGameDto[]> = repository.getAll();
+        const requestError: Promise<void> = expect(request).rejects.toBeInstanceOf(TimeoutError);
+        await vi.advanceTimersByTimeAsync(10_000);
+        await requestError;
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 });

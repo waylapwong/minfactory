@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ROUTING_SERVICE_MOCK } from '../../../../core/routing/mocks/routing.service.mock';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { Color } from '../../../../shared/enums/color.enum';
+import { MinRpsOverviewFilter } from '../../models/enums/minrps-overview-filter.enum';
 import { MINRPS_GAME_SERVICE_MOCK } from '../../mocks/minrps-game.service.mock';
 import { MinRpsGameService } from '../../services/minrps-game.service';
 import { MinRpsOverviewComponent } from './minrps-overview.component';
@@ -12,9 +13,14 @@ describe('MinRpsOverviewComponent', () => {
   let fixture: ComponentFixture<MinRpsOverviewComponent>;
 
   beforeEach(async () => {
+    MINRPS_GAME_SERVICE_MOCK.reset();
+    MINRPS_GAME_SERVICE_MOCK.reset.mockClear();
     MINRPS_GAME_SERVICE_MOCK.createGame.mockClear();
     MINRPS_GAME_SERVICE_MOCK.deleteGame.mockClear();
     MINRPS_GAME_SERVICE_MOCK.refreshGames.mockClear();
+    MINRPS_GAME_SERVICE_MOCK.setSearchTerm.mockClear();
+    MINRPS_GAME_SERVICE_MOCK.setFilter.mockClear();
+    MINRPS_GAME_SERVICE_MOCK.invalidatePendingOverviewRequests.mockClear();
     ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer.mockClear();
 
     await TestBed.configureTestingModule({
@@ -40,12 +46,26 @@ describe('MinRpsOverviewComponent', () => {
   });
 
   it('should inject game service games signal', () => {
-    expect(component.games).toBe(MINRPS_GAME_SERVICE_MOCK.games);
+    expect(component.games).toBe(MINRPS_GAME_SERVICE_MOCK.filteredGames);
+  });
+
+  it('should invalidate pending overview requests when destroyed', () => {
+    fixture.destroy();
+
+    expect(MINRPS_GAME_SERVICE_MOCK.invalidatePendingOverviewRequests).toHaveBeenCalled();
   });
 
   describe('ngOnInit()', () => {
     it('should call refreshGames on init', () => {
       expect(MINRPS_GAME_SERVICE_MOCK.refreshGames).toHaveBeenCalled();
+    });
+
+    it('should preserve search and filter values in the root service', () => {
+      component.searchControl.setValue('test');
+      component.filterControl.setValue(MinRpsOverviewFilter.Full);
+
+      expect(MINRPS_GAME_SERVICE_MOCK.setSearchTerm).toHaveBeenCalledWith('test');
+      expect(MINRPS_GAME_SERVICE_MOCK.setFilter).toHaveBeenCalledWith(MinRpsOverviewFilter.Full);
     });
   });
 
@@ -185,6 +205,20 @@ describe('MinRpsOverviewComponent', () => {
 
       expect(component.newGameFormGroup.value.name).toBe('');
       expect(component.isNewGameDialogOpen()).toBe(true);
+    });
+
+    describe('clearSearchAndFilter()', () => {
+      it('should clear search and restore the unfiltered view', () => {
+        component.searchControl.setValue('test');
+        component.filterControl.setValue(MinRpsOverviewFilter.Full);
+
+        component.clearSearchAndFilter();
+
+        expect(component.searchControl.value).toBe('');
+        expect(component.filterControl.value).toBe(MinRpsOverviewFilter.All);
+        expect(MINRPS_GAME_SERVICE_MOCK.setSearchTerm).toHaveBeenLastCalledWith('');
+        expect(MINRPS_GAME_SERVICE_MOCK.setFilter).toHaveBeenLastCalledWith(MinRpsOverviewFilter.All);
+      });
     });
   });
 

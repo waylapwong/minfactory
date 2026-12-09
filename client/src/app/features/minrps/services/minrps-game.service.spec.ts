@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { MinRpsGameDto } from '../../../core/generated';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository';
 import { MINRPS_GAME_REPOSITORY_MOCK } from '../mocks/minrps-game.repository.mock';
+import { MinRpsOverviewFilter } from '../models/enums/minrps-overview-filter.enum';
 import { MinRpsGameService } from './minrps-game.service';
 
 describe('MinRpsGameService', () => {
@@ -25,11 +26,11 @@ describe('MinRpsGameService', () => {
       },
     });
 
-  beforeEach(() => {
-    MINRPS_GAME_REPOSITORY_MOCK.create.mockClear();
-    MINRPS_GAME_REPOSITORY_MOCK.delete.mockClear();
-    MINRPS_GAME_REPOSITORY_MOCK.get.mockClear();
-    MINRPS_GAME_REPOSITORY_MOCK.getAll.mockClear();
+  beforeEach(async () => {
+    MINRPS_GAME_REPOSITORY_MOCK.create.mockReset();
+    MINRPS_GAME_REPOSITORY_MOCK.delete.mockReset();
+    MINRPS_GAME_REPOSITORY_MOCK.get.mockReset();
+    MINRPS_GAME_REPOSITORY_MOCK.getAll.mockReset().mockResolvedValue([]);
 
     TestBed.configureTestingModule({
       providers: [
@@ -39,6 +40,10 @@ describe('MinRpsGameService', () => {
       ],
     });
     service = TestBed.inject(MinRpsGameService);
+    expect(service.isLoading()).toBe(true);
+    expect(service.canMutate()).toBe(false);
+    await service.refreshGames();
+    MINRPS_GAME_REPOSITORY_MOCK.getAll.mockClear();
   });
 
   it('should be created', () => {
@@ -126,7 +131,7 @@ describe('MinRpsGameService', () => {
       MINRPS_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
 
       await service.createGame('Test Game');
-      await service.deleteGame('test-id');
+      await expect(service.deleteGame('test-id')).resolves.toBe(true);
 
       expect(MINRPS_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('test-id');
       expect(service.games().length).toBe(0);
@@ -163,7 +168,7 @@ describe('MinRpsGameService', () => {
       await service.createGame('Test Game 1');
       await service.createGame('Test Game 2');
       await service.createGame('Test Game 3');
-      await service.deleteGame('test-id-2');
+      await expect(service.deleteGame('test-id-2')).resolves.toBe(true);
 
       const games = service.games();
       expect(games.length).toBe(2);
@@ -183,10 +188,11 @@ describe('MinRpsGameService', () => {
       MINRPS_GAME_REPOSITORY_MOCK.delete.mockRejectedValue(createNotFoundError());
 
       await service.createGame('Test Game');
-      await service.deleteGame('test-id');
+      await expect(service.deleteGame('test-id')).resolves.toBe(false);
 
       expect(MINRPS_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('test-id');
-      expect(service.games().length).toBe(0);
+      expect(service.games().length).toBe(1);
+      expect(service.isWriteLocked()).toBe(true);
     });
 
     it('should rethrow non-not-found errors', async () => {
@@ -262,6 +268,192 @@ describe('MinRpsGameService', () => {
 
       expect(MINRPS_GAME_REPOSITORY_MOCK.getAll).toHaveBeenCalled();
       expect(service.games().length).toBe(2);
+    });
+
+    it('should keep cached games unchanged and expose a page error when refresh fails', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockResolvedValue({
+        id: 'existing-id',
+        name: 'Existing Game',
+        createdAt: new Date().toISOString(),
+        observerCount: 0,
+        playerCount: 0,
+      });
+      await service.createGame('Existing Game');
+      MINRPS_GAME_REPOSITORY_MOCK.getAll.mockRejectedValue(createInternalServerError());
+
+      await service.refreshGames();
+
+      expect(service.hasLoadError()).toBe(true);
+      expect(service.games()).toHaveLength(1);
+      expect(service.isLoading()).toBe(false);
+    });
+
+    it('should clear the write lock only after a successful refresh', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockRejectedValue(createInternalServerError());
+      await expect(service.createGame('Unknown Outcome')).rejects.toThrow();
+      expect(service.isWriteLocked()).toBe(true);
+
+      MINRPS_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue([
+        {
+          id: 'refreshed-id',
+          name: 'Refreshed Game',
+          createdAt: new Date().toISOString(),
+          observerCount: 0,
+          playerCount: 0,
+        },
+      ]);
+      await service.refreshGames();
+
+      expect(service.games().map((game) => game.id)).toEqual(['refreshed-id']);
+      expect(service.isWriteLocked()).toBe(false);
+      expect(service.mutationError()).toBeNull();
+    });
+
+    it('should ignore a response after the overview is left without resetting search state', async () => {
+      let resolveGames!: (games: MinRpsGameDto[]) => void;
+      MINRPS_GAME_REPOSITORY_MOCK.getAll.mockImplementation(
+        () =>
+          new Promise<MinRpsGameDto[]>((resolve) => {
+            resolveGames = resolve;
+          }),
+      );
+
+      const refreshPromise: Promise<void> = service.refreshGames();
+      service.setSearchTerm('retained');
+      service.invalidatePendingOverviewRequests();
+      resolveGames([
+        {
+          id: 'stale-id',
+          name: 'Stale Game',
+          createdAt: new Date().toISOString(),
+          observerCount: 0,
+          playerCount: 0,
+        },
+      ]);
+      await refreshPromise;
+
+      expect(service.games()).toEqual([]);
+      expect(service.hasLoadError()).toBe(false);
+      expect(service.isLoading()).toBe(false);
+      expect(service.searchTerm()).toBe('retained');
+    });
+  });
+
+  describe('REST operation state', () => {
+    it('should prevent another write while an overview operation is active', async () => {
+      let resolveCreate!: (game: MinRpsGameDto) => void;
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockImplementation(
+        () =>
+          new Promise<MinRpsGameDto>((resolve) => {
+            resolveCreate = resolve;
+          }),
+      );
+
+      const createPromise: Promise<boolean> = service.createGame('Test Game');
+
+      expect(service.isRestOperationInProgress()).toBe(true);
+      await expect(service.deleteGame('test-id')).rejects.toThrow('already in progress');
+
+      resolveCreate({
+        id: 'test-id',
+        name: 'Test Game',
+        createdAt: new Date().toISOString(),
+        observerCount: 0,
+        playerCount: 0,
+      });
+      await createPromise;
+
+      expect(service.isRestOperationInProgress()).toBe(false);
+    });
+
+    it('should lock writes after an unknown create outcome', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockRejectedValue(createInternalServerError());
+
+      await expect(service.createGame('Test Game')).rejects.toThrow();
+
+      expect(service.isWriteLocked()).toBe(true);
+      expect(service.mutationError()).toContain('Erstellung konnte nicht bestätigt werden');
+      expect(service.canMutate()).toBe(false);
+    });
+
+    it('should lock writes after a delete conflict without removing the cached game', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockResolvedValue({
+        id: 'test-id',
+        name: 'Test Game',
+        createdAt: new Date().toISOString(),
+        observerCount: 0,
+        playerCount: 0,
+      });
+      await service.createGame('Test Game');
+      MINRPS_GAME_REPOSITORY_MOCK.delete.mockRejectedValue(
+        new HttpErrorResponse({
+          status: HttpStatusCode.Conflict,
+          error: { statusCode: HttpStatusCode.Conflict },
+        }),
+      );
+
+      await expect(service.deleteGame('test-id')).resolves.toBe(false);
+
+      expect(service.isWriteLocked()).toBe(true);
+      expect(service.games()).toHaveLength(1);
+      expect(service.mutationError()).toContain('nicht mehr leer');
+    });
+  });
+
+  describe('filteredGames', () => {
+    it('should apply case-insensitive search, occupancy filters, and required sorting', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue([
+        {
+          id: 'empty',
+          name: 'Empty Room',
+          createdAt: new Date('2024-01-03').toISOString(),
+          observerCount: 0,
+          playerCount: 0,
+        },
+        {
+          id: 'available-old',
+          name: 'Rock Match',
+          createdAt: new Date('2024-01-01').toISOString(),
+          observerCount: 0,
+          playerCount: 1,
+        },
+        {
+          id: 'available-new',
+          name: 'Rock Rematch',
+          createdAt: new Date('2024-01-04').toISOString(),
+          observerCount: 1,
+          playerCount: 1,
+        },
+        {
+          id: 'full',
+          name: 'Full Match',
+          createdAt: new Date('2024-01-05').toISOString(),
+          observerCount: 0,
+          playerCount: 2,
+        },
+      ]);
+      await service.refreshGames();
+
+      expect(service.games().map((game) => game.id)).toEqual(['available-new', 'available-old', 'empty', 'full']);
+
+      service.setSearchTerm('rOcK');
+      service.setFilter(MinRpsOverviewFilter.AvailableSeats);
+      expect(service.filteredGames().map((game) => game.id)).toEqual(['available-new', 'available-old']);
+
+      service.setSearchTerm('');
+      service.setFilter(MinRpsOverviewFilter.Empty);
+      expect(service.filteredGames().map((game) => game.id)).toEqual(['empty']);
+    });
+
+    it('should clear search and filter state on reset', () => {
+      service.setSearchTerm('match');
+      service.setFilter(MinRpsOverviewFilter.Full);
+
+      service.reset();
+
+      expect(service.searchTerm()).toBe('');
+      expect(service.filter()).toBe(MinRpsOverviewFilter.All);
+      expect(service.games()).toEqual([]);
     });
   });
 });

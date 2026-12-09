@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom, timeout } from 'rxjs';
 import { MinRPSApiService, MinRpsCreateGameDto, MinRpsGameDto } from '../../../core/generated';
+
+const REST_REQUEST_TIMEOUT_MS: number = 10_000;
 
 @Injectable({
   providedIn: 'root',
@@ -10,18 +12,22 @@ export class MinRpsGameRepository {
 
   public async create(name: string): Promise<MinRpsGameDto> {
     const dto: MinRpsCreateGameDto = { name };
-    return await firstValueFrom(this.apiService.createMinRpsGame('', dto));
+    return await this.firstResponse(this.apiService.createMinRpsGame('', dto));
   }
 
   public async delete(id: string): Promise<void> {
-    return await firstValueFrom(this.apiService.deleteMinRpsGame(id, ''));
+    return await this.firstResponse(this.apiService.deleteMinRpsGame(id, ''));
   }
 
   public async get(id: string): Promise<MinRpsGameDto> {
-    return await firstValueFrom(this.apiService.getMinRpsGame(id, ''));
+    return await this.firstResponse(this.apiService.getMinRpsGame(id, ''));
   }
 
   public async getAll(): Promise<MinRpsGameDto[]> {
-    return await firstValueFrom(this.apiService.getAllMinRpsGames(''));
+    return await this.firstResponse(this.apiService.getAllMinRpsGames(''));
+  }
+
+  private async firstResponse<T>(response: Observable<T>): Promise<T> {
+    return await firstValueFrom(response.pipe(timeout({ first: REST_REQUEST_TIMEOUT_MS })));
   }
 }
