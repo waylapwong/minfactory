@@ -1,5 +1,6 @@
 import { MinRpsMove, MinRpsResult } from '../../../core/generated';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
+import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum';
 import { MinRpsPayloadMapper } from './minrps-payload.mapper';
 
 describe('MinRpsPayloadMapper', () => {
@@ -7,6 +8,9 @@ describe('MinRpsPayloadMapper', () => {
     it('should map payload to domain', () => {
       const payload: MinRpsMatchUpdatedPayload = {
         matchId: 'game-123',
+        encounterId: 'encounter-1',
+        phase: MinRpsMatchPhase.Result,
+        roundNumber: 1,
         observers: ['observer-1', 'observer-2'],
         player1HasSelectedMove: true,
         player1Id: 'player-1',
@@ -45,6 +49,9 @@ describe('MinRpsPayloadMapper', () => {
     it('should create a new result history array', () => {
       const payload: MinRpsMatchUpdatedPayload = {
         matchId: 'game-123',
+        encounterId: 'encounter-1',
+        phase: MinRpsMatchPhase.Result,
+        roundNumber: 2,
         observers: [],
         player1HasSelectedMove: false,
         player1Id: 'player-1',
@@ -72,6 +79,9 @@ describe('MinRpsPayloadMapper', () => {
     it('should fallback to empty result history when payload history is missing', () => {
       const payload: MinRpsMatchUpdatedPayload = {
         matchId: 'game-123',
+        encounterId: '',
+        phase: MinRpsMatchPhase.Waiting,
+        roundNumber: 0,
         observers: [],
         player1HasSelectedMove: false,
         player1Id: 'player-1',

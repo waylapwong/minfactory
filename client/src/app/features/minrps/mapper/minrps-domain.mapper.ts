@@ -15,6 +15,9 @@ export class MinRpsDomainMapper {
     const heroIsPlayer1 = hero.id === domain.player1.id;
 
     viewModel.gameId = domain.id;
+    viewModel.encounterId = domain.encounterId;
+    viewModel.phase = domain.phase;
+    viewModel.roundNumber = domain.roundNumber;
     viewModel.heroHasSelectedMove = hero.hasSelectedMove;
     viewModel.heroMove = hero.move;
     viewModel.heroName = hero.name;
@@ -33,6 +36,7 @@ export class MinRpsDomainMapper {
       (domain.result === MinRpsResult.Player2 && heroIsPlayer1);
 
     viewModel.isObserver = heroId !== domain.player1.id && heroId !== domain.player2.id && domain.observers.has(heroId);
+    viewModel.canReleaseSeat = !viewModel.isObserver;
     viewModel.canTakeHeroSeat = viewModel.isObserver && !domain.player1.isSeated;
     viewModel.canTakeVillainSeat = viewModel.isObserver && !domain.player2.isSeated;
 

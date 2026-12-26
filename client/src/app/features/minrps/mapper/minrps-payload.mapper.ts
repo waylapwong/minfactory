@@ -7,6 +7,9 @@ export class MinRpsPayloadMapper {
     const domain: MinRpsGame = new MinRpsGame();
 
     domain.id = payload.matchId;
+    domain.encounterId = payload.encounterId;
+    domain.phase = payload.phase;
+    domain.roundNumber = payload.roundNumber;
     payload.observers.forEach((observerId: string) => {
       domain.observers.set(observerId, new MinRpsPlayer({ id: observerId }));
     });

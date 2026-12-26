@@ -7,7 +7,7 @@ import { MinRpsSingleplayerService } from './minrps-singleplayer.service';
 
 describe('MinRpsSingleplayerService', () => {
   let service: MinRpsSingleplayerService;
-  const PUFFER_TIME = 2000;
+  const PUFFER_TIME = 3000;
 
   beforeEach(() => {
     MINRPS_PLAY_REPOSITORY_MOCK.play.mockClear();
@@ -67,6 +67,36 @@ describe('MinRpsSingleplayerService', () => {
       await service.playGame(MinRpsMove.Rock);
       service.setupNewGame(true);
 
+      expect(service.game().resultHistory).toEqual([]);
+    });
+
+    it('stores an unconfirmed move in the service and clears it on context reset', () => {
+      service.selectMove(MinRpsMove.Rock);
+      expect(service.selectedMove()).toBe(MinRpsMove.Rock);
+
+      service.setupNewGame(true);
+
+      expect(service.selectedMove()).toBe(MinRpsMove.None);
+    });
+
+    it('ignores a response from a previous encounter', async () => {
+      let resolvePlay: (result: MinRpsPlayResultDto) => void = () => undefined;
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolvePlay = resolve;
+        }),
+      );
+      const playPromise: Promise<void> = service.playGame(MinRpsMove.Rock);
+      service.setupNewGame(true);
+      resolvePlay({
+        player1Move: MinRpsMove.Rock,
+        player2Move: MinRpsMove.Scissors,
+        result: MinRpsResult.Player1,
+      });
+
+      await playPromise;
+
+      expect(service.game().result).toBe(MinRpsResult.None);
       expect(service.game().resultHistory).toEqual([]);
     });
   });
@@ -212,6 +242,7 @@ describe('MinRpsSingleplayerService', () => {
 
       for (let i = 0; i < 11; i++) {
         await service.playGame(MinRpsMove.Rock);
+        vi.advanceTimersByTime(PUFFER_TIME);
       }
 
       expect(service.game().resultHistory).toEqual([

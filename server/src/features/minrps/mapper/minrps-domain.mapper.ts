@@ -5,6 +5,8 @@ import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
 import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
 import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload.js';
+import { MinRpsMatch } from '../models/domains/minrps-match.js';
+import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum.js';
 
 export class MinRpsDomainMapper {
   public static toDto(domain: MinRpsGame): MinRpsGameDto {
@@ -29,10 +31,13 @@ export class MinRpsDomainMapper {
     return entity;
   }
 
-  public static toMatchUpdatedPayload(domain: MinRpsGame): MinRpsMatchUpdatedPayload {
+  public static toMatchUpdatedPayload(domain: MinRpsMatch): MinRpsMatchUpdatedPayload {
     const payload: MinRpsMatchUpdatedPayload = new MinRpsMatchUpdatedPayload();
 
     payload.matchId = domain.id;
+    payload.encounterId = domain.encounterId;
+    payload.phase = domain.phase;
+    payload.roundNumber = domain.roundNumber;
     payload.observers = Array.from(domain.observers.keys());
     payload.player1HasSelectedMove = domain.player1.move !== MinRpsMove.None;
     payload.player1Id = domain.player1.id;
@@ -45,8 +50,7 @@ export class MinRpsDomainMapper {
     payload.player2Name = 'Spieler 2';
     payload.player2Move = domain.player2.move;
     payload.resultHistory = [...domain.resultHistory];
-    // Only get result if game is ready, otherwise return None
-    payload.result = domain.isGameReady() ? domain.getResult() : MinRpsResult.None;
+    payload.result = domain.phase === MinRpsMatchPhase.Result ? domain.result : MinRpsResult.None;
 
     return payload;
   }

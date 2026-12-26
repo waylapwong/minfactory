@@ -41,7 +41,7 @@
               @if (game().canTakeHeroSeat) {
                 <min-button
                   [color]="Color.Blue"
-                  [isDisabled]="mutationPending() || syncRequired()"
+                  [isDisabled]="mutationPending() || syncRequired() || syncPending()"
                   (clicked)="seatGame(1)"
                 >
                   Platz nehmen
@@ -87,7 +87,7 @@
               @if (game().canTakeVillainSeat) {
                 <min-button
                   [color]="Color.Blue"
-                  [isDisabled]="mutationPending() || syncRequired()"
+                  [isDisabled]="mutationPending() || syncRequired() || syncPending()"
                   (clicked)="seatGame(2)"
                 >
                   Platz nehmen
@@ -168,6 +168,13 @@
               <img src="assets/svgs/minrps/player.svg" alt="Spieler" class="h-16 w-16" />
               <div class="text-sm font-bold">{{ game().heroName }}</div>
               <span class="rounded bg-blue-100 px-2 py-1 text-xs font-bold text-blue-900">Du</span>
+              <min-button
+                [color]="Color.Gray"
+                [isDisabled]="mutationPending() || syncRequired() || syncPending()"
+                (clicked)="isReleaseSeatDialogOpen.set(true)"
+              >
+                Platz freigeben
+              </min-button>
             </div>
           </minrps-card>
         </div>
@@ -200,7 +207,11 @@
             class="basis-3xs"
             [color]="Color.Blue"
             [isDisabled]="
-              selectedMove() === MinRpsMove.None || game().heroHasSelectedMove || mutationPending() || syncRequired()
+              selectedMove() === MinRpsMove.None ||
+              game().heroHasSelectedMove ||
+              mutationPending() ||
+              syncRequired() ||
+              syncPending()
             "
             (clicked)="playGame()"
           >
@@ -246,5 +257,13 @@
   <div class="flex flex-row justify-end gap-2">
     <min-button [color]="Color.Red" (clicked)="confirmLeave()">Verlassen</min-button>
     <min-button [color]="Color.Gray" (clicked)="cancelLeave()">Abbrechen</min-button>
+  </div>
+</min-dialog>
+
+<min-dialog title="Spielerplatz freigeben" [isOpen]="isReleaseSeatDialogOpen()" (closed)="closeReleaseSeatDialog()">
+  <p class="my-4">Möchtest du deinen Spielerplatz wirklich freigeben?</p>
+  <div class="flex flex-row justify-end gap-2">
+    <min-button [color]="Color.Red" (clicked)="confirmReleaseSeat()">Freigeben</min-button>
+    <min-button [color]="Color.Gray" (clicked)="closeReleaseSeatDialog()">Abbrechen</min-button>
   </div>
 </min-dialog>

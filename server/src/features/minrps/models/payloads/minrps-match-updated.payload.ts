@@ -1,8 +1,12 @@
 import { MinRpsResult } from '../enums/minrps-game-result.enum.js';
+import { MinRpsMatchPhase } from '../enums/minrps-match-phase.enum.js';
 import { MinRpsMove } from '../enums/minrps-move.enum.js';
 
 export class MinRpsMatchUpdatedPayload {
   public matchId: string;
+  public encounterId: string;
+  public phase: MinRpsMatchPhase;
+  public roundNumber: number;
   public observers: string[];
   public player1HasSelectedMove: boolean;
   public player1Id: string;

@@ -3,6 +3,7 @@ import { MinRpsResult } from '../enums/minrps-game-result.enum.js';
 import { MinRpsMove } from '../enums/minrps-move.enum.js';
 import { MinRpsPlayer } from './minrps-player.js';
 import { MinRpsErrorCode } from '../../errors/error-codes/minrps-error-codes.js';
+import { MinRpsResultRule } from './minrps-result-rule.js';
 
 export class MinRpsGame {
   private readonly RESULT_HISTORY_LIMIT = 10;
@@ -31,13 +32,7 @@ export class MinRpsGame {
 
   public getResult(): MinRpsResult {
     this.checkRules();
-    const player1Move: MinRpsMove = this.player1.move;
-    const player2Move: MinRpsMove = this.player2.move;
-    if (player1Move === player2Move) {
-      return MinRpsResult.Draw;
-    } else {
-      return player1Move === this.mapToWinningMove(player2Move) ? MinRpsResult.Player1 : MinRpsResult.Player2;
-    }
+    return MinRpsResultRule.determine(this.player1.move, this.player2.move);
   }
 
   public isGameReady(): boolean {
@@ -153,19 +148,6 @@ export class MinRpsGame {
     }
     if (this.player1.move === MinRpsMove.None || this.player2.move === MinRpsMove.None) {
       throw new GameRuleException('Player must select a move');
-    }
-  }
-
-  private mapToWinningMove(losingMove: MinRpsMove): MinRpsMove {
-    switch (losingMove) {
-      case MinRpsMove.Rock:
-        return MinRpsMove.Paper;
-      case MinRpsMove.Paper:
-        return MinRpsMove.Scissors;
-      case MinRpsMove.Scissors:
-        return MinRpsMove.Rock;
-      default:
-        return MinRpsMove.None;
     }
   }
 }

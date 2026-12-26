@@ -10,42 +10,85 @@ import { MinRpsPlayRepository } from '../repositories/minrps-play.repository';
   providedIn: 'root',
 })
 export class MinRpsSingleplayerService {
-  private readonly PUFFER_TIME = 2000;
+  private readonly RESULT_PHASE_MS = 3000;
   private readonly RESULT_HISTORY_LIMIT = 10;
   private readonly cachedGame: WritableSignal<MinRpsGame> = signal(new MinRpsGame());
   private readonly cachedResultHistory: WritableSignal<MinRpsResult[]> = signal([]);
+  private readonly selectedMoveState: WritableSignal<MinRpsMove> = signal(MinRpsMove.None);
+  private contextVersion: number = 0;
+  private attemptVersion: number = 0;
+  private encounterId: string = crypto.randomUUID();
+  private roundNumber: number = 1;
+  private resultTimer: ReturnType<typeof setTimeout> | null = null;
 
-  public game: Signal<MinRpsSingleplayerViewModel> = computed(() => {
+  public readonly selectedMove: Signal<MinRpsMove> = this.selectedMoveState.asReadonly();
+  public readonly game: Signal<MinRpsSingleplayerViewModel> = computed(() => {
     const viewModel: MinRpsSingleplayerViewModel = MinRpsDomainMapper.domainToSingleplayerViewModel(this.cachedGame());
-
     viewModel.resultHistory = [...this.cachedResultHistory()];
-
     return viewModel;
   });
 
   constructor(private readonly playRepository: MinRpsPlayRepository) {}
 
-  public async playGame(heroMove: MinRpsMove): Promise<void> {
-    // Set player 1 move
-    const newGame: MinRpsGame = new MinRpsGame(this.cachedGame());
-    newGame.player1.move = heroMove;
-    this.cachedGame.set(newGame);
-    // Build DTO
-    const playDto: MinRpsPlayDto = MinRpsDomainMapper.domainToPlayDto(this.cachedGame());
-    // Make request
-    const playResultDto: MinRpsPlayResultDto = await this.playRepository.play(playDto);
-    const playResultDomain: MinRpsGame = MinRpsDtoMapper.playResultDtoToDomain(playResultDto);
-    // Update game state
-    this.cachedGame.set(playResultDomain);
-    this.appendResultToHistory(playResultDomain.result);
-    // Reset game after PUFFER_TIME
-    setTimeout(() => {
-      this.setupNewGame();
-    }, this.PUFFER_TIME);
+  public selectMove(move: MinRpsMove): void {
+    if (this.cachedGame().player1.move === MinRpsMove.None) {
+      this.selectedMoveState.set(move);
+    }
+  }
+
+  public async playGame(heroMove: MinRpsMove = this.selectedMove()): Promise<void> {
+    if (heroMove === MinRpsMove.None || this.cachedGame().player1.move !== MinRpsMove.None) {
+      return;
+    }
+
+    this.selectedMoveState.set(heroMove);
+    const context: number = this.contextVersion;
+    const encounterId: string = this.encounterId;
+    const roundNumber: number = this.roundNumber;
+    const attempt: number = ++this.attemptVersion;
+    const pendingGame: MinRpsGame = new MinRpsGame(this.cachedGame());
+    pendingGame.player1.move = heroMove;
+    this.cachedGame.set(pendingGame);
+
+    try {
+      const playDto: MinRpsPlayDto = MinRpsDomainMapper.domainToPlayDto(pendingGame);
+      const playResultDto: MinRpsPlayResultDto = await this.playRepository.play(playDto);
+      if (!this.isCurrentAttempt(context, encounterId, roundNumber, attempt)) {
+        return;
+      }
+
+      const playResultDomain: MinRpsGame = MinRpsDtoMapper.playResultDtoToDomain(playResultDto);
+      this.cachedGame.set(playResultDomain);
+      this.appendResultToHistory(playResultDomain.result);
+      this.resultTimer = setTimeout(() => {
+        if (this.isCurrentAttempt(context, encounterId, roundNumber, attempt)) {
+          this.cachedGame.set(new MinRpsGame());
+          this.selectedMoveState.set(MinRpsMove.None);
+          this.roundNumber++;
+          this.resultTimer = null;
+        }
+      }, this.RESULT_PHASE_MS);
+    } catch (error: unknown) {
+      if (this.isCurrentAttempt(context, encounterId, roundNumber, attempt)) {
+        const failedGame: MinRpsGame = new MinRpsGame(this.cachedGame());
+        failedGame.player1.move = MinRpsMove.None;
+        this.cachedGame.set(failedGame);
+      }
+      throw error;
+    }
   }
 
   public setupNewGame(resetHistory: boolean = false): void {
+    this.contextVersion++;
+    this.attemptVersion++;
+    this.encounterId = crypto.randomUUID();
+    this.roundNumber = 1;
+    if (this.resultTimer !== null) {
+      clearTimeout(this.resultTimer);
+      this.resultTimer = null;
+    }
     this.cachedGame.set(new MinRpsGame());
+    this.selectedMoveState.set(MinRpsMove.None);
 
     if (resetHistory) {
       this.cachedResultHistory.set([]);
@@ -57,10 +100,17 @@ export class MinRpsSingleplayerService {
       return;
     }
 
-    this.cachedResultHistory.update((history: MinRpsResult[]) => {
-      const nextHistory: MinRpsResult[] = [...history, result];
+    this.cachedResultHistory.update((history: MinRpsResult[]) =>
+      [...history, result].slice(-this.RESULT_HISTORY_LIMIT),
+    );
+  }
 
-      return nextHistory.slice(-this.RESULT_HISTORY_LIMIT);
-    });
+  private isCurrentAttempt(context: number, encounterId: string, roundNumber: number, attempt: number): boolean {
+    return (
+      context === this.contextVersion &&
+      encounterId === this.encounterId &&
+      roundNumber === this.roundNumber &&
+      attempt === this.attemptVersion
+    );
   }
 }

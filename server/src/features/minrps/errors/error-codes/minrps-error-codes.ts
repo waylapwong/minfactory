@@ -10,5 +10,8 @@ export const MinRpsErrorCode = {
     NotJoined: 'MINRPS_NOT_JOINED',
     InvalidRole: 'MINRPS_INVALID_ROLE',
     SeatOccupied: 'MINRPS_SEAT_OCCUPIED',
+    MoveAlreadySubmitted: 'MINRPS_MOVE_ALREADY_SUBMITTED',
+    StaleRound: 'MINRPS_STALE_ROUND',
+    InvalidMove: 'MINRPS_INVALID_MOVE',
   },
 };
