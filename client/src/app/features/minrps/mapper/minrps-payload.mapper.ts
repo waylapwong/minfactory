@@ -13,12 +13,14 @@ export class MinRpsPayloadMapper {
     domain.player1 = new MinRpsPlayer({
       hasSelectedMove: payload.player1HasSelectedMove,
       id: payload.player1Id,
+      isSeated: payload.player1IsSeated,
       move: payload.player1Move,
       name: payload.player1Name,
     });
     domain.player2 = new MinRpsPlayer({
       hasSelectedMove: payload.player2HasSelectedMove,
       id: payload.player2Id,
+      isSeated: payload.player2IsSeated,
       move: payload.player2Move,
       name: payload.player2Name,
     });

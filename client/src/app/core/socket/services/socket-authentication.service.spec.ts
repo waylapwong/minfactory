@@ -35,6 +35,24 @@ describe('SocketAuthenticationService', () => {
     expect(SOCKET_CLIENT_MOCK.connect).toHaveBeenCalledOnce();
   });
 
+  it('should not open a socket when token loading is aborted', async () => {
+    let resolveIdToken: (idToken: string | null) => void = () => undefined;
+    AUTHENTICATION_SERVICE_MOCK.getIdToken.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveIdToken = resolve;
+      }),
+    );
+    const abortController = new AbortController();
+    const connection = service.connect(SOCKET_CLIENT_MOCK as unknown as Socket, false, abortController.signal);
+
+    abortController.abort();
+    resolveIdToken('late-token');
+    await connection;
+
+    expect(SOCKET_CLIENT_MOCK.connect).not.toHaveBeenCalled();
+    expect(SOCKET_CLIENT_MOCK.on).not.toHaveBeenCalled();
+  });
+
   it('should update an existing connection when the Firebase token changes', async () => {
     await service.connect(SOCKET_CLIENT_MOCK as unknown as Socket, false);
     AUTHENTICATION_SERVICE_MOCK.getIdToken.mockResolvedValue('refreshed-token');

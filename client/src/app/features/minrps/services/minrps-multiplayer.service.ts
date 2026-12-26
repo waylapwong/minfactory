@@ -37,6 +37,7 @@ export class MinRpsMultiplayerService {
   private readonly cachedPlayerId: WritableSignal<string> = signal('');
   private readonly logger: LoggerService = new LoggerService('MinRpsMultiplayerService');
   private attemptVersion: number = 0;
+  private connectionAbortController: AbortController | null = null;
   private connectionTimeout: ReturnType<typeof setTimeout> | null = null;
   private isSubscribed: boolean = false;
 
@@ -53,11 +54,13 @@ export class MinRpsMultiplayerService {
     this.connectionErrorState.set(null);
     this.connectionStateState.set(MinRpsMultiplayerConnectionState.Connecting);
     this.subscribeToEvents();
+    const connectionAbortController: AbortController = new AbortController();
+    this.connectionAbortController = connectionAbortController;
     this.connectionTimeout = setTimeout(() => {
       this.failJoin(attempt, false, 'Die Verbindung konnte nicht innerhalb von 10 Sekunden hergestellt werden.');
     }, SOCKET_ACK_TIMEOUT_MS);
 
-    await this.socketAuthenticationService.connect(this.socketRepository, false);
+    await this.socketAuthenticationService.connect(this.socketRepository, false, connectionAbortController.signal);
   }
 
   public disconnect(): void {
@@ -225,6 +228,8 @@ export class MinRpsMultiplayerService {
   private stopSocket(): void {
     this.clearConnectionTimeout();
     this.unsubscribeFromEvents();
+    this.connectionAbortController?.abort();
+    this.connectionAbortController = null;
     this.socketAuthenticationService.disconnect(this.socketRepository);
   }
 
@@ -262,6 +267,8 @@ export class MinRpsMultiplayerService {
       typeof value.player1HasSelectedMove === 'boolean' &&
       'player1Id' in value &&
       typeof value.player1Id === 'string' &&
+      'player1IsSeated' in value &&
+      typeof value.player1IsSeated === 'boolean' &&
       'player1Move' in value &&
       typeof value.player1Move === 'string' &&
       'player1Name' in value &&
@@ -270,6 +277,8 @@ export class MinRpsMultiplayerService {
       typeof value.player2HasSelectedMove === 'boolean' &&
       'player2Id' in value &&
       typeof value.player2Id === 'string' &&
+      'player2IsSeated' in value &&
+      typeof value.player2IsSeated === 'boolean' &&
       'player2Move' in value &&
       typeof value.player2Move === 'string' &&
       'player2Name' in value &&

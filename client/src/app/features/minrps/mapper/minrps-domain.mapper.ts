@@ -33,8 +33,8 @@ export class MinRpsDomainMapper {
       (domain.result === MinRpsResult.Player2 && heroIsPlayer1);
 
     viewModel.isObserver = heroId !== domain.player1.id && heroId !== domain.player2.id && domain.observers.has(heroId);
-    viewModel.canTakeHeroSeat = viewModel.isObserver && !domain.player1.id;
-    viewModel.canTakeVillainSeat = viewModel.isObserver && !domain.player2.id;
+    viewModel.canTakeHeroSeat = viewModel.isObserver && !domain.player1.isSeated;
+    viewModel.canTakeVillainSeat = viewModel.isObserver && !domain.player2.isSeated;
 
     return viewModel;
   }

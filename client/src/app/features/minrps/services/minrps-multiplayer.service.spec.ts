@@ -20,10 +20,12 @@ describe('MinRpsMultiplayerService', () => {
     observers: ['participant-1'],
     player1HasSelectedMove: false,
     player1Id: '',
+    player1IsSeated: false,
     player1Move: MinRpsMove.None,
     player1Name: '',
     player2HasSelectedMove: false,
     player2Id: '',
+    player2IsSeated: false,
     player2Move: MinRpsMove.None,
     player2Name: '',
     resultHistory: [],
@@ -115,6 +117,11 @@ describe('MinRpsMultiplayerService', () => {
 
       expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.JoinError);
       expect(MINRPS_SOCKET_REPOSITORY_MOCK.ioSocket.off).toHaveBeenCalledWith('connect', expect.any(Function));
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.connect).toHaveBeenCalledWith(
+        MINRPS_SOCKET_REPOSITORY_MOCK,
+        false,
+        expect.objectContaining({ aborted: true }),
+      );
     } finally {
       vi.useRealTimers();
     }

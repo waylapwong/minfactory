@@ -98,9 +98,11 @@ describe('MinRpsDomainMapper', () => {
 
       expect(payload.matchId).toBe('match-1');
       expect(payload.player1Id).toBe('player-1');
+      expect(payload.player1IsSeated).toBe(true);
       expect(payload.player1Name).toBe('Alice');
       expect(payload.player1Move).toBe(MinRpsMove.Rock);
       expect(payload.player2Id).toBe('player-2');
+      expect(payload.player2IsSeated).toBe(true);
       expect(payload.player2Name).toBe('Bob');
       expect(payload.player2Move).toBe(MinRpsMove.Paper);
       expect(payload.resultHistory).toEqual([]);
@@ -112,6 +114,8 @@ describe('MinRpsDomainMapper', () => {
 
       const payload = MinRpsDomainMapper.toMatchUpdatedPayload(domain);
 
+      expect(payload.player1IsSeated).toBe(false);
+      expect(payload.player2IsSeated).toBe(false);
       expect(payload.resultHistory).toEqual([]);
       expect(payload.result).toBe(MinRpsResult.None);
     });

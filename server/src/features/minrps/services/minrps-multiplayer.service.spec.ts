@@ -92,6 +92,8 @@ describe('MinRpsMultiplayerService', () => {
     expect(snapshot.observers).toEqual([participantId]);
     expect(snapshot.player1Id).toBe('');
     expect(snapshot.player2Id).toBe('');
+    expect(snapshot.player1IsSeated).toBe(false);
+    expect(snapshot.player2IsSeated).toBe(false);
     expect(socket.data.matchId).toBe(GAME_ID);
     expect(socket.join).toHaveBeenCalledExactlyOnceWith(GAME_ID);
     expect(matchRepository.findOne(GAME_ID)?.observers.size).toBe(1);
@@ -234,10 +236,12 @@ describe('MinRpsMultiplayerService', () => {
       observers: ['observer-1', 'observer-2'],
       player1HasSelectedMove: true,
       player1Id: 'player-1',
+      player1IsSeated: true,
       player1Move: MinRpsMove.Rock,
       player1Name: 'Alice',
       player2HasSelectedMove: false,
       player2Id: 'player-2',
+      player2IsSeated: true,
       player2Move: MinRpsMove.None,
       player2Name: 'Bob',
       resultHistory: [],
@@ -249,11 +253,15 @@ describe('MinRpsMultiplayerService', () => {
 
     expect(playerView.player1Id).toBe('player-1');
     expect(playerView.player2Id).toBe('');
+    expect(playerView.player1IsSeated).toBe(true);
+    expect(playerView.player2IsSeated).toBe(true);
     expect(playerView.observers).toEqual([]);
     expect(playerView.player1Move).toBe(MinRpsMove.Rock);
     expect(playerView.player2Move).toBe(MinRpsMove.None);
     expect(observerView.player1Id).toBe('');
     expect(observerView.player2Id).toBe('');
+    expect(observerView.player1IsSeated).toBe(true);
+    expect(observerView.player2IsSeated).toBe(true);
     expect(observerView.observers).toEqual(['observer-1']);
     expect(observerView.player1Move).toBe(MinRpsMove.None);
   });

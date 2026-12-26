@@ -36,10 +36,12 @@ export class MinRpsDomainMapper {
     payload.observers = Array.from(domain.observers.keys());
     payload.player1HasSelectedMove = domain.player1.move !== MinRpsMove.None;
     payload.player1Id = domain.player1.id;
+    payload.player1IsSeated = domain.player1.id !== '';
     payload.player1Name = domain.player1.name;
     payload.player1Move = domain.player1.move;
     payload.player2HasSelectedMove = domain.player2.move !== MinRpsMove.None;
     payload.player2Id = domain.player2.id;
+    payload.player2IsSeated = domain.player2.id !== '';
     payload.player2Name = domain.player2.name;
     payload.player2Move = domain.player2.move;
     payload.resultHistory = [...domain.resultHistory];
