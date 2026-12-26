@@ -59,6 +59,7 @@ describe('MinRpsMultiplayerComponent', () => {
     MINRPS_MULTIPLAYER_SERVICE_MOCK.selectMove.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.setGameId.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.playGame.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.releaseSeat.mockClear();
 
     const mockActivatedRoute = {
       snapshot: {
@@ -258,6 +259,26 @@ describe('MinRpsMultiplayerComponent', () => {
       component.seatGame(1);
 
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('releaseSeat confirmation', () => {
+    it('does not release the seat when the confirmation is cancelled', () => {
+      component.isReleaseSeatDialogOpen.set(true);
+
+      component.closeReleaseSeatDialog();
+
+      expect(component.isReleaseSeatDialogOpen()).toBe(false);
+      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.releaseSeat).not.toHaveBeenCalled();
+    });
+
+    it('releases the seat only after confirmation', () => {
+      component.isReleaseSeatDialogOpen.set(true);
+
+      component.confirmReleaseSeat();
+
+      expect(component.isReleaseSeatDialogOpen()).toBe(false);
+      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.releaseSeat).toHaveBeenCalledOnce();
     });
   });
 

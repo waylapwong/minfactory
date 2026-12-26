@@ -158,8 +158,11 @@ export class MinRpsMultiplayerService {
   }
 
   public async releaseSeat(): Promise<void> {
+    const game: MinRpsGame = this.cachedGame();
+    const playerId: string = this.cachedPlayerId();
     if (
       this.connectionState() !== MinRpsMultiplayerConnectionState.Joined ||
+      (game.player1.id !== playerId && game.player2.id !== playerId) ||
       this.mutationPending() ||
       this.syncRequired() ||
       this.syncPending()

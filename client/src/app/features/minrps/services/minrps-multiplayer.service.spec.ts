@@ -288,6 +288,114 @@ describe('MinRpsMultiplayerService', () => {
     expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(3);
   });
 
+  it('releases the own seat through a pending snapshot acknowledgement and resets local selection on role change', async () => {
+    const encounterId: string = '11111111-1111-4111-8111-111111111111';
+    const playingSnapshot: MinRpsMatchUpdatedPayload = {
+      ...snapshot,
+      ownSeat: 1,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: true, confirmed: false },
+      ],
+      spectatorCount: 0,
+      phase: MinRpsMatchPhase.Playing,
+      encounterId,
+      roundNumber: 1,
+    };
+    const releasedSnapshot: MinRpsMatchUpdatedPayload = {
+      ...snapshot,
+      seats: [
+        { occupied: false, confirmed: false },
+        { occupied: true, confirmed: false },
+      ],
+    };
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValueOnce({
+      status: 'success',
+      correlationId: 'join-id',
+      data: snapshot,
+    });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+    getSocketHandler(MinRpsMatchEvent.Updated)(playingSnapshot);
+    service.selectMove(MinRpsMove.Rock);
+
+    let resolveRelease: (outcome: {
+      status: 'success';
+      correlationId: string;
+      data: MinRpsMatchUpdatedPayload;
+    }) => void = () => undefined;
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveRelease = resolve;
+      }),
+    );
+    const releaseRequest = service.releaseSeat();
+
+    expect(service.mutationPending()).toBe(true);
+    expect(service.game().isObserver).toBe(false);
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenLastCalledWith(
+      MinRpsMatchCommand.Release,
+      expect.any(Object),
+    );
+    const releaseCommand = vi.mocked(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).mock.calls.at(-1)?.[1];
+    expect(releaseCommand).not.toHaveProperty('matchId');
+    expect(releaseCommand).not.toHaveProperty('playerId');
+
+    getSocketHandler(MinRpsMatchEvent.Updated)(releasedSnapshot);
+    expect(service.game().isObserver).toBe(true);
+    expect(service.selectedMove()).toBe(MinRpsMove.None);
+    expect(service.mutationPending()).toBe(true);
+    resolveRelease({ status: 'success', correlationId: 'release-id', data: releasedSnapshot });
+    await releaseRequest;
+
+    expect(service.mutationPending()).toBe(false);
+    expect(service.syncRequired()).toBe(false);
+  });
+
+  it('blocks release for observers and after an unknown outcome until manual sync succeeds', async () => {
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'join-id', data: snapshot })
+      .mockResolvedValueOnce({
+        status: 'success',
+        correlationId: 'seat-id',
+        data: {
+          ...snapshot,
+          ownSeat: 1,
+          seats: [
+            { occupied: true, confirmed: false },
+            { occupied: false, confirmed: false },
+          ],
+          spectatorCount: 0,
+        },
+      })
+      .mockResolvedValueOnce({ status: 'unknown', correlationId: 'release-id', reason: 'timeout' })
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'sync-id', data: snapshot });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+
+    await service.releaseSeat();
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(1);
+
+    await service.seatGame(1);
+    await service.releaseSeat();
+    expect(service.syncRequired()).toBe(true);
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(3);
+
+    await service.releaseSeat();
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(3);
+    await service.syncGame();
+    expect(service.syncRequired()).toBe(false);
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(4);
+  });
+
   it('sends the current encounter and round and clears local selection on the next round', async () => {
     const encounterId: string = '11111111-1111-4111-8111-111111111111';
     const playingSnapshot: MinRpsMatchUpdatedPayload = {

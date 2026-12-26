@@ -62,6 +62,35 @@ describe('MinRpsMatch', () => {
       expect(match.encounterId).not.toBe(previousEncounterId);
       expect(match.roundNumber).toBe(1);
     });
+
+    it.each(['waiting', 'playing', 'result'] as const)(
+      'clears round state when a player releases their seat during %s',
+      (phase) => {
+        const match = new MinRpsMatch();
+        match.addObserver('player-1');
+        match.addObserver('player-2');
+        match.seatPlayer('player-1', 1);
+        if (phase !== 'waiting') {
+          match.seatPlayer('player-2', 2);
+          match.play('player-1', MinRpsMove.Rock, match.encounterId, match.roundNumber);
+        }
+        if (phase === 'result') {
+          match.play('player-2', MinRpsMove.Paper, match.encounterId, match.roundNumber);
+        }
+
+        match.releasePlayer('player-1');
+
+        expect(match.phase).toBe(MinRpsMatchPhase.Waiting);
+        expect(match.encounterId).toBe('');
+        expect(match.roundNumber).toBe(0);
+        expect(match.result).toBe(MinRpsResult.None);
+        expect(match.resultHistory).toEqual([]);
+        expect(match.player1.id).toBe('');
+        expect(match.player1.move).toBe(MinRpsMove.None);
+        expect(match.player2.move).toBe(MinRpsMove.None);
+        expect(match.observers.has('player-1')).toBe(true);
+      },
+    );
   });
 
   describe('MinRpsResultRule.determine()', () => {

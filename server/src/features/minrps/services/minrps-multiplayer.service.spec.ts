@@ -319,6 +319,49 @@ describe('MinRpsMultiplayerService', () => {
     }
   });
 
+  it.each([true, false])('serializes a concurrent release and play command (releaseFirst=%s)', async (releaseFirst) => {
+    const player1 = createSocket('socket-1');
+    const player2 = createSocket('socket-2');
+    await joinSocket(player1);
+    await joinSocket(player2);
+    await seatSocket(player1, 1);
+    await seatSocket(player2, 2);
+    const match = matchRepository.findOne(GAME_ID);
+    if (!match) {
+      throw new Error('Expected the match to exist after seating both players');
+    }
+
+    const playCommand: MinRpsMatchPlayPayload = {
+      correlationId: CORRELATION_ID,
+      matchId: GAME_ID,
+      playerMove: MinRpsMove.Rock,
+      encounterId: match.encounterId,
+      roundNumber: match.roundNumber,
+    };
+    const outcomes: PromiseSettledResult<MinRpsMatchState>[] = releaseFirst
+      ? await Promise.allSettled([
+          service.releasePlayer(player1, { correlationId: CORRELATION_ID }),
+          service.playMatch(player1, playCommand),
+        ])
+      : await Promise.allSettled([
+          service.playMatch(player1, playCommand),
+          service.releasePlayer(player1, { correlationId: CORRELATION_ID }),
+        ]);
+
+    expect(outcomes[0].status).toBe('fulfilled');
+    expect(outcomes.at(-1)?.status).toBe(releaseFirst ? 'rejected' : 'fulfilled');
+    expect(matchRepository.findOne(GAME_ID)).toMatchObject({
+      phase: MinRpsMatchPhase.Waiting,
+      encounterId: '',
+      roundNumber: 0,
+      resultHistory: [],
+    });
+    expect(matchRepository.findOne(GAME_ID)?.player1.id).toBe('');
+    expect(matchRepository.findOne(GAME_ID)?.player1.move).toBe(MinRpsMove.None);
+    expect(matchRepository.findOne(GAME_ID)?.player2.move).toBe(MinRpsMove.None);
+    expect(matchRepository.findOne(GAME_ID)?.observers.has(player1.data.playerId!)).toBe(true);
+  });
+
   it('serializes competing seat requests so only one observer takes a free seat', async () => {
     const firstSocket = createSocket('socket-1');
     const secondSocket = createSocket('socket-2');
