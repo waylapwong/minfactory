@@ -1,38 +1,66 @@
-import type { Mocked } from 'vitest';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Socket } from 'socket.io';
 import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
 import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
 import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
-import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload.js';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
 import { MinRpsMatchSyncPayload } from '../models/payloads/minrps-match-sync.payload.js';
-import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
+import type { MinRpsSocket } from '../models/minrps-socket-data.js';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository.js';
 import { MINRPS_GAME_REPOSITORY_MOCK } from '../mocks/minrps-game.repository.mock.js';
 import { MinRpsMatchRepository } from '../repositories/minrps-match.repository.js';
-import { MinRpsPlayerIdRepository } from '../repositories/minrps-player-id.repository.js';
 import { MinRpsGameOperationLock } from '../systems/minrps-game-operation-lock.js';
-import { MinRpsRoomSystem } from '../systems/minrps-room.system.js';
 import { MinRpsMultiplayerService } from './minrps-multiplayer.service.js';
 
-const TEST_CORRELATION_ID: string = '00000000-0000-4000-8000-000000000001';
+const GAME_ID: string = 'abcdefab-cdef-4abc-8def-abcdefabcdef';
+const CORRELATION_ID: string = '00000000-0000-4000-8000-000000000002';
 
 describe('MinRpsMultiplayerService', () => {
   let service: MinRpsMultiplayerService;
-  let playerIdRepository: MinRpsPlayerIdRepository;
-  let roomSystem: MinRpsRoomSystem;
-  let mockSocket: Mocked<Socket>;
+  let matchRepository: MinRpsMatchRepository;
+
+  const createSocket = (id: string): MinRpsSocket =>
+    ({
+      id,
+      connected: true,
+      data: {},
+      join: vi.fn().mockResolvedValue(undefined),
+      leave: vi.fn().mockResolvedValue(undefined),
+    }) as unknown as MinRpsSocket;
+
+  const createJoinCommand = (matchId: string = GAME_ID): MinRpsMatchJoinPayload => ({
+    correlationId: CORRELATION_ID,
+    matchId,
+  });
+
+  const createSyncCommand = (): MinRpsMatchSyncPayload => ({
+    correlationId: CORRELATION_ID,
+  });
+
+  const joinSocket = async (socket: MinRpsSocket, matchId: string = GAME_ID): Promise<void> => {
+    service.handleConnection(socket);
+    await service.joinMatch(socket, createJoinCommand(matchId));
+  };
+
+  const seatSocket = async (socket: MinRpsSocket, seat: 1 | 2, name: string): Promise<void> => {
+    const command: MinRpsMatchSeatPayload = {
+      correlationId: CORRELATION_ID,
+      matchId: GAME_ID,
+      playerName: name,
+      seat,
+    };
+    await service.seatPlayer(socket, command);
+  };
 
   beforeEach(async () => {
+    vi.clearAllMocks();
+    MINRPS_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(new MinRpsGameEntity());
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MinRpsMultiplayerService,
-        MinRpsRoomSystem,
         MinRpsMatchRepository,
-        MinRpsPlayerIdRepository,
         MinRpsGameOperationLock,
         {
           provide: MinRpsGameRepository,
@@ -42,505 +70,206 @@ describe('MinRpsMultiplayerService', () => {
     }).compile();
 
     service = module.get<MinRpsMultiplayerService>(MinRpsMultiplayerService);
-    playerIdRepository = module.get<MinRpsPlayerIdRepository>(MinRpsPlayerIdRepository);
-    roomSystem = module.get<MinRpsRoomSystem>(MinRpsRoomSystem);
-    MINRPS_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(new MinRpsGameEntity());
-
-    mockSocket = {
-      id: 'test-socket-id',
-      join: vi.fn(),
-      leave: vi.fn(),
-    } as any;
+    matchRepository = module.get<MinRpsMatchRepository>(MinRpsMatchRepository);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  it('creates an independent server-generated participant identity in socket.data', () => {
+    const socket = createSocket('socket-1');
+
+    service.handleConnection(socket);
+
+    expect(socket.data.playerId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   });
 
-  describe('handleConnection', () => {
-    it('should generate a playerId for new connection', () => {
-      const payload = service.handleConnection(mockSocket);
+  it('joins as a spectator and returns a participant-scoped initial snapshot', async () => {
+    const socket = createSocket('socket-1');
+    service.handleConnection(socket);
+    const participantId: string = socket.data.playerId!;
 
-      expect(payload).toBeDefined();
-      expect(payload.playerId).toBeDefined();
-      expect(typeof payload.playerId).toBe('string');
-      expect(payload.playerId.length).toBeGreaterThan(0);
-    });
+    const snapshot = await service.joinMatch(socket, createJoinCommand());
+
+    expect(snapshot.matchId).toBe(GAME_ID);
+    expect(snapshot.observers).toEqual([participantId]);
+    expect(snapshot.player1Id).toBe('');
+    expect(snapshot.player2Id).toBe('');
+    expect(snapshot.player1IsSeated).toBe(false);
+    expect(snapshot.player2IsSeated).toBe(false);
+    expect(socket.data.matchId).toBe(GAME_ID);
+    expect(socket.join).toHaveBeenCalledExactlyOnceWith(GAME_ID);
+    expect(matchRepository.findOne(GAME_ID)?.observers.size).toBe(1);
   });
 
-  describe('joinMatch', () => {
-    it('should add player to room and return match updated payload', async () => {
-      const joinPayload: MinRpsMatchJoinPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-      };
+  it('does not create duplicate participation when the same socket joins the same game again', async () => {
+    const socket = createSocket('socket-1');
+    await joinSocket(socket);
 
-      const result = await service.joinMatch(mockSocket, joinPayload);
+    const snapshot = await service.joinMatch(socket, createJoinCommand());
 
-      expect(result).toBeDefined();
-      expect(result.matchId).toBe('match-1');
-    });
+    expect(snapshot.observers).toEqual([socket.data.playerId]);
+    expect(socket.join).toHaveBeenCalledOnce();
+    expect(matchRepository.findOne(GAME_ID)?.observers.size).toBe(1);
   });
 
-  describe('leaveMatch', () => {
-    it('should remove player from room', async () => {
-      const joinPayload: MinRpsMatchJoinPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-      };
-      await service.joinMatch(mockSocket, joinPayload);
-
-      const leavePayload: MinRpsMatchLeavePayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-      };
-
-      const result = await service.leaveMatch(mockSocket, leavePayload);
-
-      expect(result).toBeDefined();
-      expect(result.matchId).toBe('match-1');
-    });
-
-    it('should throw NotFoundException when match does not exist', async () => {
-      const leavePayload: MinRpsMatchLeavePayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'non-existent-match',
-        playerId: 'player-1',
-      };
-
-      await expect(service.leaveMatch(mockSocket, leavePayload)).rejects.toThrow(NotFoundException);
-    });
-  });
-
-  describe('seatPlayer', () => {
-    it('should seat player1', async () => {
-      const seatPayload: MinRpsMatchSeatPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerName: 'Alice',
-        seat: 1,
-      };
-
-      const result = await service.seatPlayer(seatPayload);
-
-      expect(result).toBeDefined();
-      expect(result.matchId).toBe('match-1');
-    });
-
-    it('should seat two players in the same match', async () => {
-      const seat1: MinRpsMatchSeatPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerName: 'Alice',
-        seat: 1,
-      };
-      await service.seatPlayer(seat1);
-
-      const seat2: MinRpsMatchSeatPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerName: 'Bob',
-        seat: 2,
-      };
-      const result = await service.seatPlayer(seat2);
-
-      expect(result).toBeDefined();
-      expect(result.matchId).toBe('match-1');
-    });
-
-    it('should reset result history when a new player takes a vacated seat', async () => {
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerName: 'Alice',
-        seat: 1,
-      });
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerName: 'Bob',
-        seat: 2,
-      });
-
-      // Build up history
-      await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerMove: MinRpsMove.Rock,
-      });
-      await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerMove: MinRpsMove.Paper,
-      });
-      await service.resetMatch('match-1');
-
-      // Player2 leaves
-      service.leaveMatch(mockSocket, {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-      });
-
-      // New player takes seat2
-      const result = await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-3',
-        playerName: 'Charlie',
-        seat: 2,
-      });
-
-      expect(result.resultHistory).toEqual([]);
-    });
-  });
-
-  describe('playMatch', () => {
-    beforeEach(async () => {
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerName: 'Alice',
-        seat: 1,
-      });
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerName: 'Bob',
-        seat: 2,
-      });
-    });
-
-    it('should return match state when player makes a move', async () => {
-      const playPayload: MinRpsMatchPlayPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerMove: MinRpsMove.Rock,
-      };
-
-      const result = await service.playMatch(playPayload);
-
-      expect(result).toBeDefined();
-      expect(result.player1Move).toBe(MinRpsMove.None); // Hidden until both play
-      expect(result.player2Move).toBe(MinRpsMove.None);
-    });
-
-    it('should hide opponent move until both players have played', async () => {
-      await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerMove: MinRpsMove.Rock,
-      });
-
-      const result = await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerMove: MinRpsMove.Paper,
-      });
-
-      expect(result.player1Move).toBe(MinRpsMove.Rock);
-      expect(result.player2Move).toBe(MinRpsMove.Paper);
-      expect(result.resultHistory).toEqual([MinRpsResult.Player2]);
-    });
-
-    it('should not add history entry when only one player has played', async () => {
-      const result = await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerMove: MinRpsMove.Rock,
-      });
-
-      expect(result.resultHistory).toEqual([]);
-    });
-
-    it('should throw error when player not in match tries to play', async () => {
-      const playPayload: MinRpsMatchPlayPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'unknown-player',
-        playerMove: MinRpsMove.Rock,
-      };
-
-      await expect(service.playMatch(playPayload)).rejects.toThrow();
-    });
-
-    it('should throw error when match does not exist', async () => {
-      const playPayload: MinRpsMatchPlayPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'non-existent',
-        playerId: 'player-1',
-        playerMove: MinRpsMove.Rock,
-      };
-
-      await expect(service.playMatch(playPayload)).rejects.toThrow(NotFoundException);
-    });
-  });
-
-  describe('resetMatch', () => {
-    it('should reset player moves', async () => {
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerName: 'Alice',
-        seat: 1,
-      });
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerName: 'Bob',
-        seat: 2,
-      });
-
-      await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerMove: MinRpsMove.Rock,
-      });
-      await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerMove: MinRpsMove.Paper,
-      });
-
-      const resetResult = await service.resetMatch('match-1');
-
-      expect(resetResult).toBeDefined();
-      expect(resetResult.player1Move).toBe(MinRpsMove.None);
-      expect(resetResult.player2Move).toBe(MinRpsMove.None);
-      expect(resetResult.resultHistory).toEqual([MinRpsResult.Player2]);
-    });
-
-    it('should keep only last 10 results in history', async () => {
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-2',
-        playerId: 'player-1',
-        playerName: 'Alice',
-        seat: 1,
-      });
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-2',
-        playerId: 'player-2',
-        playerName: 'Bob',
-        seat: 2,
-      });
-
-      for (let i = 0; i < 11; i++) {
-        await service.playMatch({
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'match-2',
-          playerId: 'player-1',
-          playerMove: MinRpsMove.Rock,
-        });
-        await service.playMatch({
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'match-2',
-          playerId: 'player-2',
-          playerMove: i % 2 === 0 ? MinRpsMove.Paper : MinRpsMove.Scissors,
-        });
-        await service.resetMatch('match-2');
-      }
-
-      const finalResult = await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-2',
-        playerId: 'player-1',
-        playerMove: MinRpsMove.Rock,
-      });
-
-      expect(finalResult.resultHistory.length).toBe(10);
-    });
-
-    it('should throw NotFoundException when match does not exist', async () => {
-      await expect(service.resetMatch('non-existent-match')).rejects.toThrow(NotFoundException);
-    });
-  });
-
-  describe('syncMatch', () => {
-    it('returns a locked read-only snapshot for a joined socket', async () => {
-      await service.joinMatch(mockSocket, {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-      });
-
-      const command: MinRpsMatchSyncPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-      };
-      const snapshot = await service.syncMatch(mockSocket, command);
-
-      expect(snapshot.matchId).toBe('match-1');
-      expect(snapshot.observers).toEqual(['player-1']);
-      expect(MINRPS_GAME_REPOSITORY_MOCK.findOne).toHaveBeenCalledWith('match-1', TEST_CORRELATION_ID);
-    });
-
-    it.each([{ seat: 1 as const }, { seat: 2 as const }])(
-      "reveals only the requesting player's move before the round resolves (seat $seat)",
-      async ({ seat }) => {
-        const playerId: string = service.handleConnection(mockSocket).playerId;
-        await service.joinMatch(mockSocket, {
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'match-1',
-          playerId,
-        });
-
-        const player1Id: string = seat === 1 ? playerId : 'player-1';
-        const player2Id: string = seat === 2 ? playerId : 'player-2';
-        await service.seatPlayer({
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'match-1',
-          playerId: player1Id,
-          playerName: 'Alice',
-          seat: 1,
-        });
-        await service.seatPlayer({
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'match-1',
-          playerId: player2Id,
-          playerName: 'Bob',
-          seat: 2,
-        });
-        await service.playMatch({
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'match-1',
-          playerId,
-          playerMove: MinRpsMove.Rock,
-        });
-
-        const snapshot = await service.syncMatch(mockSocket, {
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'match-1',
-        });
-
-        expect(snapshot.player1Move).toBe(seat === 1 ? MinRpsMove.Rock : MinRpsMove.None);
-        expect(snapshot.player2Move).toBe(seat === 2 ? MinRpsMove.Rock : MinRpsMove.None);
-        expect(snapshot.player1HasSelectedMove).toBe(seat === 1);
-        expect(snapshot.player2HasSelectedMove).toBe(seat === 2);
-      },
+  it('rejects a concurrent second join from the same socket', async () => {
+    const socket = createSocket('socket-1');
+    service.handleConnection(socket);
+    let releaseLookup: (game: MinRpsGameEntity) => void = () => undefined;
+    MINRPS_GAME_REPOSITORY_MOCK.findOne.mockReturnValueOnce(
+      new Promise((resolve) => {
+        releaseLookup = resolve;
+      }),
     );
 
-    it('hides both moves from observers until both players have selected', async () => {
-      const observerId: string = service.handleConnection(mockSocket).playerId;
-      await service.joinMatch(mockSocket, {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: observerId,
-      });
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerName: 'Alice',
-        seat: 1,
-      });
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerName: 'Bob',
-        seat: 2,
-      });
-      await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-1',
-        playerMove: MinRpsMove.Rock,
-      });
+    const firstJoin = service.joinMatch(socket, createJoinCommand());
+    await expect(service.joinMatch(socket, createJoinCommand())).rejects.toBeInstanceOf(ConflictException);
 
-      const pendingSnapshot = await service.syncMatch(mockSocket, {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-      });
-
-      expect(pendingSnapshot.player1Move).toBe(MinRpsMove.None);
-      expect(pendingSnapshot.player2Move).toBe(MinRpsMove.None);
-      expect(pendingSnapshot.player1HasSelectedMove).toBe(true);
-
-      await service.playMatch({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'player-2',
-        playerMove: MinRpsMove.Paper,
-      });
-
-      const resolvedSnapshot = await service.syncMatch(mockSocket, {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-      });
-
-      expect(resolvedSnapshot.player1Move).toBe(MinRpsMove.Rock);
-      expect(resolvedSnapshot.player2Move).toBe(MinRpsMove.Paper);
-    });
-
-    it('rejects a sync request from a socket outside the game room', async () => {
-      await expect(
-        service.syncMatch(mockSocket, {
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'match-1',
-        }),
-      ).rejects.toThrow(ForbiddenException);
-    });
+    releaseLookup(new MinRpsGameEntity());
+    await expect(firstJoin).resolves.toMatchObject({ matchId: GAME_ID });
+    expect(socket.join).toHaveBeenCalledOnce();
   });
 
-  describe('handleDisconnect', () => {
-    it('should return null when player is not in a room', async () => {
-      service.handleConnection(mockSocket);
-      const result = await service.handleDisconnect(mockSocket);
+  it('rejects joining a different game on an already assigned socket', async () => {
+    const socket = createSocket('socket-1');
+    await joinSocket(socket);
 
-      expect(result).toBeNull();
+    await expect(
+      service.joinMatch(socket, createJoinCommand('11111111-1111-4111-8111-111111111111')),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(socket.join).toHaveBeenCalledOnce();
+  });
+
+  it('cleans up a join when the native room operation fails', async () => {
+    const socket = createSocket('socket-1');
+    service.handleConnection(socket);
+    vi.mocked(socket.join).mockRejectedValueOnce(new Error('room failure'));
+
+    await expect(service.joinMatch(socket, createJoinCommand())).rejects.toThrow('room failure');
+
+    expect(socket.data.matchId).toBeUndefined();
+    expect(matchRepository.findOne(GAME_ID)).toBeNull();
+    expect(socket.leave).not.toHaveBeenCalled();
+  });
+
+  it('does not complete a join when disconnect happens while game lookup is pending', async () => {
+    const socket = createSocket('socket-1');
+    service.handleConnection(socket);
+    let releaseLookup: (game: MinRpsGameEntity) => void = () => undefined;
+    MINRPS_GAME_REPOSITORY_MOCK.findOne.mockReturnValueOnce(
+      new Promise((resolve) => {
+        releaseLookup = resolve;
+      }),
+    );
+    const joinPromise = service.joinMatch(socket, createJoinCommand());
+    const disconnectPromise = service.handleDisconnect(socket);
+
+    releaseLookup(new MinRpsGameEntity());
+    await expect(joinPromise).rejects.toBeInstanceOf(ConflictException);
+    await expect(disconnectPromise).resolves.toBeNull();
+    expect(socket.join).not.toHaveBeenCalled();
+    expect(matchRepository.findOne(GAME_ID)).toBeNull();
+  });
+
+  it('cleans up a native room when disconnect happens while the socket is joining it', async () => {
+    const socket = createSocket('socket-1');
+    service.handleConnection(socket);
+    let completeRoomJoin: () => void = () => undefined;
+    vi.mocked(socket.join).mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        completeRoomJoin = resolve;
+      }),
+    );
+
+    const joinPromise = service.joinMatch(socket, createJoinCommand());
+    await vi.waitFor(() => {
+      expect(socket.join).toHaveBeenCalledWith(GAME_ID);
     });
+    const disconnectPromise = service.handleDisconnect(socket);
 
-    it('should return match state when player disconnects from active match', async () => {
-      const connectionPayload = service.handleConnection(mockSocket);
-      await service.joinMatch(mockSocket, {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: connectionPayload.playerId,
-      });
-      await service.seatPlayer({
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: connectionPayload.playerId,
-        playerName: 'Alice',
-        seat: 1,
-      });
+    completeRoomJoin();
+    await expect(joinPromise).rejects.toBeInstanceOf(ConflictException);
+    await expect(disconnectPromise).resolves.toBeNull();
+    expect(socket.leave).toHaveBeenCalledOnce();
+    expect(socket.data.matchId).toBeUndefined();
+    expect(matchRepository.findOne(GAME_ID)).toBeNull();
+  });
 
-      const result = await service.handleDisconnect(mockSocket);
+  it('derives player identity from socket.data for seating and play', async () => {
+    const player1 = createSocket('socket-1');
+    const player2 = createSocket('socket-2');
+    await joinSocket(player1);
+    await joinSocket(player2);
+    await seatSocket(player1, 1, 'Alice');
+    await seatSocket(player2, 2, 'Bob');
 
-      expect(result === null || result.matchId === 'match-1').toBeTruthy();
+    const firstMove: MinRpsMatchPlayPayload = {
+      correlationId: CORRELATION_ID,
+      matchId: GAME_ID,
+      playerMove: MinRpsMove.Rock,
+    };
+    const pendingSnapshot = await service.playMatch(player1, firstMove);
+    expect(pendingSnapshot.player1Move).toBe(MinRpsMove.None);
+    expect(pendingSnapshot.player2Move).toBe(MinRpsMove.None);
+
+    const resolvedSnapshot = await service.playMatch(player2, {
+      ...firstMove,
+      playerMove: MinRpsMove.Paper,
     });
+    expect(resolvedSnapshot.player1Move).toBe(MinRpsMove.Rock);
+    expect(resolvedSnapshot.player2Move).toBe(MinRpsMove.Paper);
+    expect(resolvedSnapshot.resultHistory).toEqual([MinRpsResult.Player2]);
+  });
 
-    it('should remove player from room when match is not found during disconnect', async () => {
-      const playerId = 'manual-player-id';
-      playerIdRepository.save(mockSocket.id, playerId);
-      roomSystem.addPlayerToRoom(mockSocket, 'match-without-data');
+  it('uses socket.data for sync authorization and returns only the participant projection', async () => {
+    const socket = createSocket('socket-1');
+    await joinSocket(socket);
 
-      const result = await service.handleDisconnect(mockSocket);
+    const snapshot = await service.syncMatch(socket, createSyncCommand());
 
-      expect(result).toBeNull();
-      expect(roomSystem.getPlayerRoomName(mockSocket)).toBeNull();
-    });
+    expect(snapshot.observers).toEqual([socket.data.playerId]);
+    expect(snapshot.player1Id).toBe('');
+    expect(snapshot.player2Id).toBe('');
+  });
+
+  it('projects only the recipient identity and hides pending opponent moves', () => {
+    const pendingSnapshot = {
+      matchId: GAME_ID,
+      observers: ['observer-1', 'observer-2'],
+      player1HasSelectedMove: true,
+      player1Id: 'player-1',
+      player1IsSeated: true,
+      player1Move: MinRpsMove.Rock,
+      player1Name: 'Alice',
+      player2HasSelectedMove: false,
+      player2Id: 'player-2',
+      player2IsSeated: true,
+      player2Move: MinRpsMove.None,
+      player2Name: 'Bob',
+      resultHistory: [],
+      result: MinRpsResult.None,
+    };
+
+    const playerView = service.projectMatchUpdatedPayload(pendingSnapshot, 'player-1');
+    const observerView = service.projectMatchUpdatedPayload(pendingSnapshot, 'observer-1');
+
+    expect(playerView.player1Id).toBe('player-1');
+    expect(playerView.player2Id).toBe('');
+    expect(playerView.player1IsSeated).toBe(true);
+    expect(playerView.player2IsSeated).toBe(true);
+    expect(playerView.observers).toEqual([]);
+    expect(playerView.player1Move).toBe(MinRpsMove.Rock);
+    expect(playerView.player2Move).toBe(MinRpsMove.None);
+    expect(observerView.player1Id).toBe('');
+    expect(observerView.player2Id).toBe('');
+    expect(observerView.player1IsSeated).toBe(true);
+    expect(observerView.player2IsSeated).toBe(true);
+    expect(observerView.observers).toEqual(['observer-1']);
+    expect(observerView.player1Move).toBe(MinRpsMove.None);
+  });
+
+  it('rejects sync from a socket that has not joined a game', async () => {
+    const socket = createSocket('socket-1');
+    service.handleConnection(socket);
+
+    await expect(service.syncMatch(socket, createSyncCommand())).rejects.toBeInstanceOf(ForbiddenException);
   });
 });

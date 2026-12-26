@@ -5,6 +5,30 @@ import { MinRpsDomainMapper } from './minrps-domain.mapper';
 
 describe('MinRpsDomainMapper', () => {
   describe('domainToMultiplayerViewModel()', () => {
+    it('does not offer occupied seats to spectators when player identities are hidden', () => {
+      const domain = new MinRpsGame();
+      domain.observers.set('observer', new MinRpsPlayer({ id: 'observer' }));
+      domain.player1 = new MinRpsPlayer({ isSeated: true });
+      domain.player2 = new MinRpsPlayer({ isSeated: true });
+
+      const viewModel = MinRpsDomainMapper.domainToMultiplayerViewModel(domain, 'observer');
+
+      expect(viewModel.isObserver).toBe(true);
+      expect(viewModel.canTakeHeroSeat).toBe(false);
+      expect(viewModel.canTakeVillainSeat).toBe(false);
+    });
+
+    it('offers only unoccupied seats to spectators', () => {
+      const domain = new MinRpsGame();
+      domain.observers.set('observer', new MinRpsPlayer({ id: 'observer' }));
+      domain.player1 = new MinRpsPlayer({ isSeated: true });
+
+      const viewModel = MinRpsDomainMapper.domainToMultiplayerViewModel(domain, 'observer');
+
+      expect(viewModel.canTakeHeroSeat).toBe(false);
+      expect(viewModel.canTakeVillainSeat).toBe(true);
+    });
+
     it('should map result history unchanged for player1 hero', () => {
       const domain = new MinRpsGame();
       domain.player1.id = 'hero';

@@ -43,15 +43,26 @@ export class SocketAuthenticationService {
     });
   }
 
-  public async connect(socket: Socket, requiresUser: boolean): Promise<void> {
+  public async connect(socket: Socket, requiresUser: boolean, abortSignal?: AbortSignal): Promise<void> {
+    if (abortSignal?.aborted) {
+      return;
+    }
+
     let idToken: string | null;
     try {
       idToken = await this.authenticationService.getIdToken();
     } catch (error: unknown) {
+      if (abortSignal?.aborted) {
+        return;
+      }
       this.logger.error(
         `Unable to load Firebase token for socket connection: ${error instanceof Error ? error.message : String(error)}`,
       );
       this.routingService.navigateToHomePage();
+      return;
+    }
+
+    if (abortSignal?.aborted) {
       return;
     }
 
@@ -84,6 +95,10 @@ export class SocketAuthenticationService {
       socket.ioSocket.auth = { token: idToken };
       socket.on('connect', registration.onConnect);
       socket.on('disconnect', registration.onDisconnect);
+      if (abortSignal?.aborted) {
+        this.unregister(socket);
+        return;
+      }
       socket.connect();
     } catch (error: unknown) {
       this.unregister(socket);

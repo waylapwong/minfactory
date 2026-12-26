@@ -2,14 +2,14 @@ import { Injectable, Signal, WritableSignal, computed, signal } from '@angular/c
 import { MinRpsMove } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
 import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
+import { SOCKET_ACK_TIMEOUT_MS, SocketCommandOutcome } from '../../../core/socket/socket-ack';
 import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper';
 import { MinRpsPayloadMapper } from '../mapper/minrps-payload.mapper';
 import { MinRpsGame } from '../models/domains/minrps-game';
 import { MinRpsMatchCommand } from '../models/enums/minrps-match-command.enum';
 import { MinRpsMatchEvent } from '../models/enums/minrps-match-event.enum';
-import { MinRpsMatchConnectedPayload } from '../models/payloads/minrps-match-connected.payload';
+import { MinRpsMultiplayerConnectionState } from '../models/enums/minrps-multiplayer-connection-state.enum';
 import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload';
-import { MinRpsMatchLeavePayload } from '../models/payloads/minrps-match-leave.payload';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
 import { MinRpsMatchSyncPayload } from '../models/payloads/minrps-match-sync.payload';
@@ -21,15 +21,24 @@ import { MinRpsSocketRepository } from '../repositories/minrps-socket.repository
   providedIn: 'root',
 })
 export class MinRpsMultiplayerService {
+  private readonly connectionStateState: WritableSignal<MinRpsMultiplayerConnectionState> = signal(
+    MinRpsMultiplayerConnectionState.Idle,
+  );
+  private readonly connectionErrorState: WritableSignal<string | null> = signal(null);
+
   public readonly game: Signal<MinRpsMultiplayerViewModel> = computed(() =>
     MinRpsDomainMapper.domainToMultiplayerViewModel(this.cachedGame(), this.cachedPlayerId()),
   );
   public readonly playerId: Signal<string> = computed(() => this.cachedPlayerId());
+  public readonly connectionState: Signal<MinRpsMultiplayerConnectionState> = this.connectionStateState.asReadonly();
+  public readonly connectionError: Signal<string | null> = this.connectionErrorState.asReadonly();
 
   private readonly cachedGame: WritableSignal<MinRpsGame> = signal(new MinRpsGame());
   private readonly cachedPlayerId: WritableSignal<string> = signal('');
   private readonly logger: LoggerService = new LoggerService('MinRpsMultiplayerService');
-
+  private attemptVersion: number = 0;
+  private connectionAbortController: AbortController | null = null;
+  private connectionTimeout: ReturnType<typeof setTimeout> | null = null;
   private isSubscribed: boolean = false;
 
   constructor(
@@ -37,59 +46,60 @@ export class MinRpsMultiplayerService {
     private readonly socketAuthenticationService: SocketAuthenticationService,
   ) {}
 
-  public async connect(): Promise<void> {
+  public async joinGame(): Promise<void> {
+    this.attemptVersion++;
+    const attempt: number = this.attemptVersion;
+    this.stopSocket();
+    this.cachedPlayerId.set('');
+    this.connectionErrorState.set(null);
+    this.connectionStateState.set(MinRpsMultiplayerConnectionState.Connecting);
     this.subscribeToEvents();
-    await this.socketAuthenticationService.connect(this.socketRepository, false);
+    const connectionAbortController: AbortController = new AbortController();
+    this.connectionAbortController = connectionAbortController;
+    this.connectionTimeout = setTimeout(() => {
+      this.failJoin(attempt, false, 'Die Verbindung konnte nicht innerhalb von 10 Sekunden hergestellt werden.');
+    }, SOCKET_ACK_TIMEOUT_MS);
+
+    await this.socketAuthenticationService.connect(this.socketRepository, false, connectionAbortController.signal);
   }
 
   public disconnect(): void {
-    this.unsubscribeFromEvents();
-    this.socketAuthenticationService.disconnect(this.socketRepository);
-  }
-
-  public leaveGame(): void {
-    const command: MinRpsMatchLeavePayload = new MinRpsMatchLeavePayload();
-    command.matchId = this.cachedGame().id;
-    command.playerId = this.cachedPlayerId();
-    this.sendCommand(MinRpsMatchCommand.Leave, command);
-    this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Leave}`);
+    this.attemptVersion++;
+    this.stopSocket();
+    this.cachedPlayerId.set('');
+    this.connectionStateState.set(MinRpsMultiplayerConnectionState.Idle);
   }
 
   public playGame(playerMove: MinRpsMove): void {
+    if (this.connectionState() !== MinRpsMultiplayerConnectionState.Joined) {
+      return;
+    }
+
     const command: MinRpsMatchPlayPayload = new MinRpsMatchPlayPayload();
-    // player 1
-    if (this.cachedPlayerId() === this.cachedGame().player1.id) {
-      // build command
-      command.matchId = this.cachedGame().id;
-      command.playerId = this.cachedGame().player1.id;
-      command.playerMove = playerMove;
-    }
-    // player 2
-    if (this.cachedPlayerId() === this.cachedGame().player2.id) {
-      // build command
-      command.matchId = this.cachedGame().id;
-      command.playerId = this.cachedGame().player2.id;
-      command.playerMove = playerMove;
-    }
-    // send command
+    command.matchId = this.cachedGame().id;
+    command.playerMove = playerMove;
     this.sendCommand(MinRpsMatchCommand.Play, command);
-    this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Play}`);
   }
 
   public seatGame(playerName: string, seat: 1 | 2): void {
+    if (this.connectionState() !== MinRpsMultiplayerConnectionState.Joined) {
+      return;
+    }
+
     const command: MinRpsMatchSeatPayload = new MinRpsMatchSeatPayload();
     command.matchId = this.cachedGame().id;
-    command.playerId = this.cachedPlayerId();
     command.playerName = playerName;
     command.seat = seat;
     this.sendCommand(MinRpsMatchCommand.Seat, command);
-    this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Seat}`);
   }
 
   public async syncGame(): Promise<void> {
+    if (this.connectionState() !== MinRpsMultiplayerConnectionState.Joined) {
+      return;
+    }
+
     const command: MinRpsMatchSyncPayload = new MinRpsMatchSyncPayload();
-    command.matchId = this.cachedGame().id;
-    const outcome = await this.socketRepository.sendCommand(MinRpsMatchCommand.Sync, command);
+    const outcome: SocketCommandOutcome = await this.socketRepository.sendCommand(MinRpsMatchCommand.Sync, command);
 
     if (outcome.status !== 'success') {
       const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
@@ -110,29 +120,81 @@ export class MinRpsMultiplayerService {
     const newGame: MinRpsGame = new MinRpsGame(this.cachedGame());
     newGame.id = id;
     this.cachedGame.set(newGame);
+    this.cachedPlayerId.set('');
+    this.connectionStateState.set(MinRpsMultiplayerConnectionState.Idle);
+    this.connectionErrorState.set(null);
   }
 
-  private joinGame(): void {
-    const command: MinRpsMatchJoinPayload = new MinRpsMatchJoinPayload();
-    command.matchId = this.cachedGame().id;
-    command.playerId = this.cachedPlayerId();
-    this.sendCommand(MinRpsMatchCommand.Join, command);
-    this.logger.debug(`Outgoing Command: ${MinRpsMatchCommand.Join}`);
-  }
+  private readonly onSocketConnect = (): void => {
+    if (this.connectionState() !== MinRpsMultiplayerConnectionState.Connecting) {
+      return;
+    }
 
-  private readonly onMatchConnectedEvent = (event: MinRpsMatchConnectedPayload): void => {
-    this.logger.debug('Incoming Event: Connected');
-    this.cachedPlayerId.set(event.playerId);
-    this.joinGame();
+    this.clearConnectionTimeout();
+    this.connectionStateState.set(MinRpsMultiplayerConnectionState.Joining);
+    void this.requestJoin(this.attemptVersion);
+  };
+
+  private readonly onSocketConnectError = (): void => {
+    this.failJoin(this.attemptVersion, false, 'Die Verbindung ist fehlgeschlagen. Du kannst es erneut versuchen.');
+  };
+
+  private readonly onSocketDisconnect = (): void => {
+    if (
+      this.connectionState() === MinRpsMultiplayerConnectionState.Connecting ||
+      this.connectionState() === MinRpsMultiplayerConnectionState.Joining ||
+      this.connectionState() === MinRpsMultiplayerConnectionState.Joined
+    ) {
+      this.failJoin(this.attemptVersion, false, 'Die Verbindung zum Spiel wurde unterbrochen.');
+    }
   };
 
   private readonly onMatchUpdatedEvent = (event: MinRpsMatchUpdatedPayload): void => {
-    this.logger.debug('Incoming Event: Updated');
+    if (this.connectionState() !== MinRpsMultiplayerConnectionState.Joined) {
+      return;
+    }
     this.cachedGame.set(MinRpsPayloadMapper.matchUpdatedPayloadToDomain(event));
   };
 
+  private async requestJoin(attempt: number): Promise<void> {
+    const command: MinRpsMatchJoinPayload = new MinRpsMatchJoinPayload();
+    command.matchId = this.cachedGame().id;
+    const outcome: SocketCommandOutcome = await this.socketRepository.sendCommand(MinRpsMatchCommand.Join, command);
+
+    if (attempt !== this.attemptVersion) {
+      return;
+    }
+
+    if (
+      outcome.status === 'success' &&
+      this.isMatchUpdatedPayload(outcome.data) &&
+      outcome.data.matchId.toLowerCase() === command.matchId.toLowerCase()
+    ) {
+      const ownParticipantId: string = outcome.data.observers[0] || outcome.data.player1Id || outcome.data.player2Id;
+      if (!ownParticipantId) {
+        this.failJoin(attempt, false, 'Der Server hat keine gültige Spielteilnahme bestätigt.');
+        return;
+      }
+
+      this.cachedPlayerId.set(ownParticipantId);
+      this.cachedGame.set(MinRpsPayloadMapper.matchUpdatedPayloadToDomain(outcome.data));
+      this.connectionErrorState.set(null);
+      this.connectionStateState.set(MinRpsMultiplayerConnectionState.Joined);
+      return;
+    }
+
+    if (outcome.status === 'unknown' && outcome.code === 'NOT_FOUND') {
+      this.failJoin(attempt, true, 'Dieses Spiel existiert nicht mehr.');
+      return;
+    }
+
+    const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
+    const reason: string = 'reason' in outcome ? `: ${outcome.reason}` : '';
+    this.failJoin(attempt, false, `Der Beitritt ist fehlgeschlagen${code}${reason}. Du kannst es erneut versuchen.`);
+  }
+
   private sendCommand(event: MinRpsMatchCommand, command: object): void {
-    void this.socketRepository.sendCommand(event, command).then((outcome) => {
+    void this.socketRepository.sendCommand(event, command).then((outcome: SocketCommandOutcome) => {
       if (outcome.status !== 'success') {
         const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
         const reason: string = 'reason' in outcome ? `: ${outcome.reason}` : '';
@@ -145,8 +207,10 @@ export class MinRpsMultiplayerService {
     if (this.isSubscribed) {
       return;
     }
-    this.socketRepository.on(MinRpsMatchEvent.Connected, this.onMatchConnectedEvent);
-    this.socketRepository.on(MinRpsMatchEvent.Updated, this.onMatchUpdatedEvent);
+    this.socketRepository.ioSocket.on('connect', this.onSocketConnect);
+    this.socketRepository.ioSocket.on('connect_error', this.onSocketConnectError);
+    this.socketRepository.ioSocket.on('disconnect', this.onSocketDisconnect);
+    this.socketRepository.ioSocket.on(MinRpsMatchEvent.Updated, this.onMatchUpdatedEvent);
     this.isSubscribed = true;
   }
 
@@ -154,9 +218,40 @@ export class MinRpsMultiplayerService {
     if (!this.isSubscribed) {
       return;
     }
-    this.socketRepository.off(MinRpsMatchEvent.Connected, this.onMatchConnectedEvent);
-    this.socketRepository.off(MinRpsMatchEvent.Updated, this.onMatchUpdatedEvent);
+    this.socketRepository.ioSocket.off('connect', this.onSocketConnect);
+    this.socketRepository.ioSocket.off('connect_error', this.onSocketConnectError);
+    this.socketRepository.ioSocket.off('disconnect', this.onSocketDisconnect);
+    this.socketRepository.ioSocket.off(MinRpsMatchEvent.Updated, this.onMatchUpdatedEvent);
     this.isSubscribed = false;
+  }
+
+  private stopSocket(): void {
+    this.clearConnectionTimeout();
+    this.unsubscribeFromEvents();
+    this.connectionAbortController?.abort();
+    this.connectionAbortController = null;
+    this.socketAuthenticationService.disconnect(this.socketRepository);
+  }
+
+  private failJoin(attempt: number, notFound: boolean, message: string): void {
+    if (attempt !== this.attemptVersion) {
+      return;
+    }
+
+    this.attemptVersion++;
+    this.clearConnectionTimeout();
+    this.connectionErrorState.set(message);
+    this.connectionStateState.set(
+      notFound ? MinRpsMultiplayerConnectionState.NotFound : MinRpsMultiplayerConnectionState.JoinError,
+    );
+    this.stopSocket();
+  }
+
+  private clearConnectionTimeout(): void {
+    if (this.connectionTimeout !== null) {
+      clearTimeout(this.connectionTimeout);
+      this.connectionTimeout = null;
+    }
   }
 
   private isMatchUpdatedPayload(value: unknown): value is MinRpsMatchUpdatedPayload {
@@ -172,6 +267,8 @@ export class MinRpsMultiplayerService {
       typeof value.player1HasSelectedMove === 'boolean' &&
       'player1Id' in value &&
       typeof value.player1Id === 'string' &&
+      'player1IsSeated' in value &&
+      typeof value.player1IsSeated === 'boolean' &&
       'player1Move' in value &&
       typeof value.player1Move === 'string' &&
       'player1Name' in value &&
@@ -180,6 +277,8 @@ export class MinRpsMultiplayerService {
       typeof value.player2HasSelectedMove === 'boolean' &&
       'player2Id' in value &&
       typeof value.player2Id === 'string' &&
+      'player2IsSeated' in value &&
+      typeof value.player2IsSeated === 'boolean' &&
       'player2Move' in value &&
       typeof value.player2Move === 'string' &&
       'player2Name' in value &&
