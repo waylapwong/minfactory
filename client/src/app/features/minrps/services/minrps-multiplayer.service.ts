@@ -91,7 +91,7 @@ export class MinRpsMultiplayerService {
     const playerId: string = this.cachedPlayerId();
     const isPlayer: boolean = game.player1.id === playerId || game.player2.id === playerId;
     const hasSubmittedMove: boolean =
-      game.player1.id === playerId ? game.player1.hasSelectedMove : game.player2.id === playerId;
+      game.player1.id === playerId ? game.player1.hasSelectedMove : game.player2.hasSelectedMove;
     if (
       this.connectionState() !== MinRpsMultiplayerConnectionState.Joined ||
       game.phase !== MinRpsMatchPhase.Playing ||
@@ -388,7 +388,8 @@ export class MinRpsMultiplayerService {
     const isStaleEncounter: boolean =
       previous.encounterId !== '' &&
       next.encounterId !== previous.encounterId &&
-      previous.phase !== MinRpsMatchPhase.Waiting;
+      previous.phase !== MinRpsMatchPhase.Waiting &&
+      next.phase !== MinRpsMatchPhase.Waiting;
     if (isOlderInCurrentEncounter || isStaleEncounter) {
       return false;
     }

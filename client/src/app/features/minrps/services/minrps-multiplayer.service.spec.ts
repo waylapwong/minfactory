@@ -315,4 +315,100 @@ describe('MinRpsMultiplayerService', () => {
     expect(service.selectedMove()).toBe(MinRpsMove.None);
     expect(service.game().roundNumber).toBe(2);
   });
+
+  it('allows player 2 to submit one move per round', async () => {
+    const encounterId: string = '11111111-1111-4111-8111-111111111111';
+    const playingSnapshot: MinRpsMatchUpdatedPayload = {
+      ...snapshot,
+      observers: [],
+      encounterId,
+      phase: MinRpsMatchPhase.Playing,
+      roundNumber: 1,
+      player1Id: 'player-1',
+      player1IsSeated: true,
+      player1Name: 'Spieler 1',
+      player2Id: 'participant-1',
+      player2IsSeated: true,
+      player2Name: 'Spieler 2',
+    };
+    const submittedSnapshot: MinRpsMatchUpdatedPayload = {
+      ...playingSnapshot,
+      player2HasSelectedMove: true,
+      player2Move: MinRpsMove.Rock,
+    };
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'join-id', data: snapshot })
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'play-id', data: submittedSnapshot });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+
+    getSocketHandler(MinRpsMatchEvent.Updated)(playingSnapshot);
+    await service.playGame(MinRpsMove.Rock);
+
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenLastCalledWith(
+      MinRpsMatchCommand.Play,
+      expect.objectContaining({ playerMove: MinRpsMove.Rock, encounterId, roundNumber: 1 }),
+    );
+
+    await service.playGame(MinRpsMove.Paper);
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(2);
+  });
+
+  it('accepts a waiting snapshot and a new encounter during manual synchronization', async () => {
+    const encounterId: string = '11111111-1111-4111-8111-111111111111';
+    const nextEncounterId: string = '22222222-2222-4222-8222-222222222222';
+    const playingSnapshot: MinRpsMatchUpdatedPayload = {
+      ...snapshot,
+      observers: [],
+      encounterId,
+      phase: MinRpsMatchPhase.Playing,
+      roundNumber: 1,
+      player1Id: 'player-1',
+      player1IsSeated: true,
+      player1Name: 'Spieler 1',
+      player2Id: 'participant-2',
+      player2IsSeated: true,
+      player2Name: 'Spieler 2',
+    };
+    const waitingSnapshot: MinRpsMatchUpdatedPayload = {
+      ...playingSnapshot,
+      encounterId: '',
+      phase: MinRpsMatchPhase.Waiting,
+      roundNumber: 0,
+      player1Id: '',
+      player1IsSeated: false,
+      player1Move: MinRpsMove.None,
+      player2Move: MinRpsMove.None,
+      resultHistory: [],
+      result: MinRpsResult.None,
+    };
+    const nextEncounterSnapshot: MinRpsMatchUpdatedPayload = {
+      ...playingSnapshot,
+      encounterId: nextEncounterId,
+    };
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'join-id', data: snapshot })
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'sync-id', data: waitingSnapshot });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+    getSocketHandler(MinRpsMatchEvent.Updated)(playingSnapshot);
+
+    await service.syncGame();
+
+    expect(service.syncRequired()).toBe(false);
+    expect(service.game().phase).toBe(MinRpsMatchPhase.Waiting);
+    expect(service.game().encounterId).toBe('');
+
+    getSocketHandler(MinRpsMatchEvent.Updated)(nextEncounterSnapshot);
+    expect(service.game().phase).toBe(MinRpsMatchPhase.Playing);
+    expect(service.game().encounterId).toBe(nextEncounterId);
+  });
 });
