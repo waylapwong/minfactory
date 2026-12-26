@@ -1,7 +1,11 @@
 import { MinRpsMove, MinRpsResult } from '../../../../core/generated';
+import { MinRpsMatchPhase } from '../enums/minrps-match-phase.enum';
 
 export class MinRpsMatchUpdatedPayload {
   public matchId!: string;
+  public encounterId!: string;
+  public phase!: MinRpsMatchPhase;
+  public roundNumber!: number;
   public observers!: string[];
   public player1HasSelectedMove!: boolean;
   public player1Id!: string;

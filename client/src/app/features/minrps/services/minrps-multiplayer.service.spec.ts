@@ -8,6 +8,7 @@ import { MinRpsMatchCommand } from '../models/enums/minrps-match-command.enum';
 import { MinRpsMatchEvent } from '../models/enums/minrps-match-event.enum';
 import { MinRpsMultiplayerConnectionState } from '../models/enums/minrps-multiplayer-connection-state.enum';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
+import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum';
 import { MinRpsSocketRepository } from '../repositories/minrps-socket.repository';
 import { MINRPS_SOCKET_REPOSITORY_MOCK } from '../mocks/minrps-socket.repository.mock';
 import { MinRpsMultiplayerService } from './minrps-multiplayer.service';
@@ -17,6 +18,9 @@ describe('MinRpsMultiplayerService', () => {
 
   const snapshot: MinRpsMatchUpdatedPayload = {
     matchId: '00000000-0000-4000-8000-000000000001',
+    encounterId: '',
+    phase: MinRpsMatchPhase.Waiting,
+    roundNumber: 0,
     observers: ['participant-1'],
     player1HasSelectedMove: false,
     player1Id: '',
@@ -251,5 +255,64 @@ describe('MinRpsMultiplayerService', () => {
     expect(service.syncRequired()).toBe(false);
     expect(service.commandError()).toBeNull();
     expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(3);
+  });
+
+  it('sends the current encounter and round and clears local selection on the next round', async () => {
+    const encounterId: string = '11111111-1111-4111-8111-111111111111';
+    const playingSnapshot: MinRpsMatchUpdatedPayload = {
+      ...snapshot,
+      observers: [],
+      encounterId,
+      phase: MinRpsMatchPhase.Playing,
+      roundNumber: 1,
+      player1HasSelectedMove: false,
+      player1Id: 'participant-1',
+      player1IsSeated: true,
+      player1Name: 'Spieler 1',
+      player2Id: 'participant-2',
+      player2IsSeated: true,
+      player2Name: 'Spieler 2',
+    };
+    const submittedSnapshot: MinRpsMatchUpdatedPayload = {
+      ...playingSnapshot,
+      player1HasSelectedMove: true,
+      player1Move: MinRpsMove.Rock,
+    };
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'join-id', data: snapshot })
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'play-id', data: submittedSnapshot });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+
+    getSocketHandler(MinRpsMatchEvent.Updated)(playingSnapshot);
+    service.selectMove(MinRpsMove.Rock);
+    expect(service.selectedMove()).toBe(MinRpsMove.Rock);
+    await service.playGame();
+
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenLastCalledWith(
+      MinRpsMatchCommand.Play,
+      expect.objectContaining({
+        matchId: snapshot.matchId,
+        playerMove: MinRpsMove.Rock,
+        encounterId,
+        roundNumber: 1,
+      }),
+    );
+    expect(service.selectedMove()).toBe(MinRpsMove.Rock);
+
+    getSocketHandler(MinRpsMatchEvent.Updated)({
+      ...submittedSnapshot,
+      roundNumber: 2,
+      player1HasSelectedMove: false,
+      player1Move: MinRpsMove.None,
+      player2HasSelectedMove: false,
+      player2Move: MinRpsMove.None,
+    });
+    expect(service.selectedMove()).toBe(MinRpsMove.None);
+    expect(service.game().roundNumber).toBe(2);
   });
 });

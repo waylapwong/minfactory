@@ -1,9 +1,13 @@
 import { MinRpsResult } from '../../../../core/generated';
 import { MinRpsPlayer } from './minrps-player';
+import { MinRpsMatchPhase } from '../enums/minrps-match-phase.enum';
 
 export class MinRpsGame {
   public createdAt: Date = new Date();
   public id: string = '';
+  public encounterId: string = '';
+  public phase: MinRpsMatchPhase = MinRpsMatchPhase.Waiting;
+  public roundNumber: number = 0;
   public name: string = '';
   public observers: Map<string, MinRpsPlayer> = new Map<string, MinRpsPlayer>();
   public player1: MinRpsPlayer = new MinRpsPlayer();

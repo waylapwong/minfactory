@@ -48,8 +48,9 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
   public syncPending: Signal<boolean> = inject(MinRpsMultiplayerService).syncPending;
   public commandError: Signal<string | null> = inject(MinRpsMultiplayerService).commandError;
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
+  public isReleaseSeatDialogOpen: WritableSignal<boolean> = signal(false);
   public isShareSnackbarOpen: WritableSignal<boolean> = signal(false);
-  public selectedMove: WritableSignal<MinRpsMove> = signal(MinRpsMove.None);
+  public selectedMove: Signal<MinRpsMove> = inject(MinRpsMultiplayerService).selectedMove;
   public submitText: Signal<string> = computed(() => {
     switch (this.selectedMove()) {
       case MinRpsMove.None:
@@ -106,6 +107,15 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
     this.isShareSnackbarOpen.set(false);
   }
 
+  public closeReleaseSeatDialog(): void {
+    this.isReleaseSeatDialogOpen.set(false);
+  }
+
+  public confirmReleaseSeat(): void {
+    this.isReleaseSeatDialogOpen.set(false);
+    void this.multiplayerService.releaseSeat();
+  }
+
   public confirmLeave(): void {
     this.isLeaveDialogOpen.set(false);
     this.leaveConfirmationResolver?.(true);
@@ -136,7 +146,7 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
     if (this.game().isObserver || this.game().heroHasSelectedMove) {
       return;
     }
-    this.selectedMove.set(move);
+    this.multiplayerService.selectMove(move);
   }
 
   public async shareGameUrl(): Promise<void> {

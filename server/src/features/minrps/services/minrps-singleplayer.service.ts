@@ -1,30 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper.js';
-import { MinRpsDtoMapper } from '../mapper/minrps-dto.mapper.js';
-import { MinRpsGame } from '../models/domains/minrps-game.js';
-import { MinRpsPlayer } from '../models/domains/minrps-player.js';
 import { MinRpsPlayResultDto } from '../models/dtos/minrps-play-result.dto.js';
 import { MinRpsPlayDto } from '../models/dtos/minrps-play.dto.js';
-import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
 import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsResultRule } from '../models/domains/minrps-result-rule.js';
 
 @Injectable()
 export class MinRpsSingleplayerService {
   public playGame(playDto: MinRpsPlayDto): MinRpsPlayResultDto {
-    // Mapping
-    const domain: MinRpsGame = MinRpsDtoMapper.playDtoToDomain(playDto);
-    // NPC setup
-    const npcPlayer: MinRpsPlayer = new MinRpsPlayer();
-    npcPlayer.id = 'npc'; // Set NPC ID
-    npcPlayer.name = 'NPC';
-    domain.setPlayer2(npcPlayer);
-    domain.setPlayer2Move(this.getRandomMove());
-    // Game result
-    const result: MinRpsResult = domain.getResult();
-    // Mapping
-    const responseDto: MinRpsPlayResultDto = MinRpsDomainMapper.toPlayResultDto(domain);
-    responseDto.result = result;
-
+    const player2Move: MinRpsMove = this.getRandomMove();
+    const responseDto: MinRpsPlayResultDto = new MinRpsPlayResultDto();
+    responseDto.player1Move = playDto.player1Move;
+    responseDto.player2Move = player2Move;
+    responseDto.result = MinRpsResultRule.determine(playDto.player1Move, player2Move);
     return responseDto;
   }
 

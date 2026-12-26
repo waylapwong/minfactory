@@ -33,10 +33,11 @@ export class MinRpsSingleplayerComponent implements OnInit, OnDestroy, CanLeaveG
   public readonly MinRpsMove: typeof MinRpsMove = MinRpsMove;
   public readonly MinRpsResult: typeof MinRpsResult = MinRpsResult;
 
-  public game: Signal<MinRpsSingleplayerViewModel> = inject(MinRpsSingleplayerService).game;
+  private readonly singleplayerService: MinRpsSingleplayerService = inject(MinRpsSingleplayerService);
+  public game: Signal<MinRpsSingleplayerViewModel> = this.singleplayerService.game;
+  public selectedMove: Signal<MinRpsMove> = this.singleplayerService.selectedMove;
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
   public selectableMoves: MinRpsMove[] = [MinRpsMove.Rock, MinRpsMove.Paper, MinRpsMove.Scissors];
-  public selectedMove: WritableSignal<MinRpsMove> = signal(MinRpsMove.None);
   public submitText = computed(() => {
     switch (this.selectedMove()) {
       case MinRpsMove.None:
@@ -54,10 +55,7 @@ export class MinRpsSingleplayerComponent implements OnInit, OnDestroy, CanLeaveG
 
   private leaveConfirmationResolver: ((value: boolean) => void) | null = null;
 
-  constructor(
-    public readonly routingService: RoutingService,
-    private readonly singleplayerService: MinRpsSingleplayerService,
-  ) {}
+  constructor(public readonly routingService: RoutingService) {}
 
   public ngOnInit(): void {
     this.singleplayerService.setupNewGame(true);
@@ -66,6 +64,7 @@ export class MinRpsSingleplayerComponent implements OnInit, OnDestroy, CanLeaveG
   public ngOnDestroy(): void {
     this.leaveConfirmationResolver?.(false);
     this.leaveConfirmationResolver = null;
+    this.singleplayerService.setupNewGame(true);
   }
 
   public canDeactivate(): Promise<boolean> {
@@ -89,10 +88,10 @@ export class MinRpsSingleplayerComponent implements OnInit, OnDestroy, CanLeaveG
   }
 
   public async playGame(): Promise<void> {
-    await this.singleplayerService.playGame(this.selectedMove());
+    await this.singleplayerService.playGame();
   }
 
   public selectMove(move: MinRpsMove): void {
-    this.selectedMove.set(move);
+    this.singleplayerService.selectMove(move);
   }
 }

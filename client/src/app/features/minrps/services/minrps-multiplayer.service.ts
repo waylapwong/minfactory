@@ -1,5 +1,5 @@
 import { Injectable, Signal, WritableSignal, computed, signal } from '@angular/core';
-import { MinRpsMove } from '../../../core/generated';
+import { MinRpsMove, MinRpsResult } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
 import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
 import { SOCKET_ACK_TIMEOUT_MS, SocketCommandOutcome } from '../../../core/socket/socket-ack';
@@ -11,10 +11,12 @@ import { MinRpsMatchEvent } from '../models/enums/minrps-match-event.enum';
 import { MinRpsMultiplayerConnectionState } from '../models/enums/minrps-multiplayer-connection-state.enum';
 import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload';
+import { MinRpsMatchReleasePayload } from '../models/payloads/minrps-match-release.payload';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload';
 import { MinRpsMatchSyncPayload } from '../models/payloads/minrps-match-sync.payload';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
 import { MinRpsMultiplayerViewModel } from '../models/viewmodels/minrps-multiplayer.viewmodel';
+import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum';
 import { MinRpsSocketRepository } from '../repositories/minrps-socket.repository';
 
 @Injectable({
@@ -29,6 +31,7 @@ export class MinRpsMultiplayerService {
   private readonly syncRequiredState: WritableSignal<boolean> = signal(false);
   private readonly syncPendingState: WritableSignal<boolean> = signal(false);
   private readonly commandErrorState: WritableSignal<string | null> = signal(null);
+  private readonly selectedMoveState: WritableSignal<MinRpsMove> = signal(MinRpsMove.None);
 
   public readonly game: Signal<MinRpsMultiplayerViewModel> = computed(() =>
     MinRpsDomainMapper.domainToMultiplayerViewModel(this.cachedGame(), this.cachedPlayerId()),
@@ -40,6 +43,7 @@ export class MinRpsMultiplayerService {
   public readonly syncRequired: Signal<boolean> = this.syncRequiredState.asReadonly();
   public readonly syncPending: Signal<boolean> = this.syncPendingState.asReadonly();
   public readonly commandError: Signal<string | null> = this.commandErrorState.asReadonly();
+  public readonly selectedMove: Signal<MinRpsMove> = this.selectedMoveState.asReadonly();
 
   private readonly cachedGame: WritableSignal<MinRpsGame> = signal(new MinRpsGame());
   private readonly cachedPlayerId: WritableSignal<string> = signal('');
@@ -82,7 +86,78 @@ export class MinRpsMultiplayerService {
     this.connectionStateState.set(MinRpsMultiplayerConnectionState.Idle);
   }
 
-  public playGame(playerMove: MinRpsMove): void {
+  public async playGame(playerMove: MinRpsMove = this.selectedMove()): Promise<void> {
+    const game: MinRpsGame = this.cachedGame();
+    const playerId: string = this.cachedPlayerId();
+    const isPlayer: boolean = game.player1.id === playerId || game.player2.id === playerId;
+    const hasSubmittedMove: boolean =
+      game.player1.id === playerId ? game.player1.hasSelectedMove : game.player2.id === playerId;
+    if (
+      this.connectionState() !== MinRpsMultiplayerConnectionState.Joined ||
+      game.phase !== MinRpsMatchPhase.Playing ||
+      !isPlayer ||
+      hasSubmittedMove ||
+      playerMove === MinRpsMove.None ||
+      this.mutationPending() ||
+      this.syncRequired() ||
+      this.syncPending() ||
+      game.encounterId === '' ||
+      game.roundNumber < 1
+    ) {
+      return;
+    }
+
+    const command: MinRpsMatchPlayPayload = new MinRpsMatchPlayPayload();
+    command.matchId = game.id;
+    command.playerMove = playerMove;
+    command.encounterId = game.encounterId;
+    command.roundNumber = game.roundNumber;
+    this.selectedMoveState.set(playerMove);
+    const attempt: number = this.attemptVersion;
+    this.mutationPendingState.set(true);
+    this.commandErrorState.set(null);
+    const outcome: SocketCommandOutcome = await this.socketRepository.sendCommand(MinRpsMatchCommand.Play, command);
+    if (attempt !== this.attemptVersion || !this.mutationPending()) {
+      return;
+    }
+
+    if (
+      outcome.status === 'success' &&
+      this.isMatchUpdatedPayload(outcome.data) &&
+      outcome.data.matchId.toLowerCase() === command.matchId.toLowerCase() &&
+      outcome.data.encounterId === command.encounterId &&
+      outcome.data.roundNumber === command.roundNumber
+    ) {
+      const current: MinRpsGame = this.cachedGame();
+      if (current.encounterId === command.encounterId && current.roundNumber === command.roundNumber) {
+        this.acceptSnapshot(outcome.data);
+      }
+      this.mutationPendingState.set(false);
+      return;
+    }
+
+    const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
+    this.logger.warn(`Command ${MinRpsMatchCommand.Play} ended with ${outcome.status}${code}`);
+    this.requireSync('Der Spielzug konnte nicht sicher bestätigt werden. Aktualisiere den Spielstand.');
+  }
+
+  public selectMove(playerMove: MinRpsMove): void {
+    const game = this.cachedGame();
+    const isPlayer: boolean = game.player1.id === this.cachedPlayerId() || game.player2.id === this.cachedPlayerId();
+    if (
+      this.connectionState() === MinRpsMultiplayerConnectionState.Joined &&
+      game.phase === MinRpsMatchPhase.Playing &&
+      isPlayer &&
+      playerMove !== MinRpsMove.None &&
+      !this.mutationPending() &&
+      !this.syncRequired() &&
+      !this.syncPending()
+    ) {
+      this.selectedMoveState.set(playerMove);
+    }
+  }
+
+  public async releaseSeat(): Promise<void> {
     if (
       this.connectionState() !== MinRpsMultiplayerConnectionState.Joined ||
       this.mutationPending() ||
@@ -92,10 +167,27 @@ export class MinRpsMultiplayerService {
       return;
     }
 
-    const command: MinRpsMatchPlayPayload = new MinRpsMatchPlayPayload();
-    command.matchId = this.cachedGame().id;
-    command.playerMove = playerMove;
-    this.sendCommand(MinRpsMatchCommand.Play, command);
+    const attempt: number = this.attemptVersion;
+    const command: MinRpsMatchReleasePayload = new MinRpsMatchReleasePayload();
+    this.mutationPendingState.set(true);
+    this.commandErrorState.set(null);
+    const outcome: SocketCommandOutcome = await this.socketRepository.sendCommand(MinRpsMatchCommand.Release, command);
+    if (attempt !== this.attemptVersion) {
+      return;
+    }
+    if (
+      outcome.status === 'success' &&
+      this.isMatchUpdatedPayload(outcome.data) &&
+      outcome.data.matchId.toLowerCase() === this.cachedGame().id.toLowerCase()
+    ) {
+      this.acceptSnapshot(outcome.data);
+      this.mutationPendingState.set(false);
+      return;
+    }
+
+    const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
+    this.logger.warn(`Command ${MinRpsMatchCommand.Release} ended with ${outcome.status}${code}`);
+    this.requireSync('Der Spielerplatz konnte nicht sicher freigegeben werden. Aktualisiere den Spielstand.');
   }
 
   public async seatGame(seat: 1 | 2): Promise<void> {
@@ -121,7 +213,15 @@ export class MinRpsMultiplayerService {
     }
 
     if (outcome.status === 'success') {
-      if (this.pendingSeatSnapshotReceived) {
+      if (
+        this.isMatchUpdatedPayload(outcome.data) &&
+        outcome.data.matchId.toLowerCase() === this.cachedGame().id.toLowerCase() &&
+        this.pendingSeat !== null &&
+        this.ownsSeat(outcome.data, this.pendingSeat)
+      ) {
+        this.acceptSnapshot(outcome.data);
+        this.clearPendingMutation();
+      } else if (this.pendingSeatSnapshotReceived) {
         this.clearPendingMutation();
       } else {
         this.requireSync(
@@ -180,16 +280,22 @@ export class MinRpsMultiplayerService {
       return;
     }
 
-    this.cachedGame.set(MinRpsPayloadMapper.matchUpdatedPayloadToDomain(outcome.data));
+    if (!this.acceptSnapshot(outcome.data)) {
+      this.syncRequiredState.set(true);
+      this.commandErrorState.set('Der Spielstand hat sich während der Aktualisierung geändert. Aktualisiere erneut.');
+      return;
+    }
     this.syncRequiredState.set(false);
     this.commandErrorState.set(null);
   }
 
   public setGameId(id: string): void {
+    this.attemptVersion++;
     const newGame: MinRpsGame = new MinRpsGame(this.cachedGame());
     newGame.id = id;
     this.cachedGame.set(newGame);
     this.cachedPlayerId.set('');
+    this.selectedMoveState.set(MinRpsMove.None);
     this.connectionStateState.set(MinRpsMultiplayerConnectionState.Idle);
     this.connectionErrorState.set(null);
     this.clearMutationState();
@@ -230,7 +336,7 @@ export class MinRpsMultiplayerService {
     if (this.pendingSeat !== null && this.ownsSeat(event, this.pendingSeat)) {
       this.pendingSeatSnapshotReceived = true;
     }
-    this.cachedGame.set(MinRpsPayloadMapper.matchUpdatedPayloadToDomain(event));
+    this.acceptSnapshot(event);
   };
 
   private async requestJoin(attempt: number): Promise<void> {
@@ -270,14 +376,36 @@ export class MinRpsMultiplayerService {
     this.failJoin(attempt, false, `Der Beitritt ist fehlgeschlagen${code}${reason}. Du kannst es erneut versuchen.`);
   }
 
-  private sendCommand(event: MinRpsMatchCommand, command: object): void {
-    void this.socketRepository.sendCommand(event, command).then((outcome: SocketCommandOutcome) => {
-      if (outcome.status !== 'success') {
-        const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
-        const reason: string = 'reason' in outcome ? `: ${outcome.reason}` : '';
-        this.logger.warn(`Command ${event} ended with ${outcome.status}${code}${reason} [${outcome.correlationId}]`);
-      }
-    });
+  private acceptSnapshot(payload: MinRpsMatchUpdatedPayload): boolean {
+    const previous: MinRpsGame = this.cachedGame();
+    const next: MinRpsGame = MinRpsPayloadMapper.matchUpdatedPayloadToDomain(payload);
+    const isOlderInCurrentEncounter: boolean =
+      previous.encounterId === next.encounterId &&
+      (next.roundNumber < previous.roundNumber ||
+        (next.roundNumber === previous.roundNumber &&
+          previous.phase === MinRpsMatchPhase.Result &&
+          next.phase !== MinRpsMatchPhase.Result));
+    const isStaleEncounter: boolean =
+      previous.encounterId !== '' &&
+      next.encounterId !== previous.encounterId &&
+      previous.phase !== MinRpsMatchPhase.Waiting;
+    if (isOlderInCurrentEncounter || isStaleEncounter) {
+      return false;
+    }
+
+    const wasPlayer: boolean =
+      previous.player1.id === this.cachedPlayerId() || previous.player2.id === this.cachedPlayerId();
+    const isPlayer: boolean = next.player1.id === this.cachedPlayerId() || next.player2.id === this.cachedPlayerId();
+    if (
+      previous.encounterId !== next.encounterId ||
+      previous.roundNumber !== next.roundNumber ||
+      next.phase === MinRpsMatchPhase.Result ||
+      (wasPlayer && !isPlayer)
+    ) {
+      this.selectedMoveState.set(MinRpsMove.None);
+    }
+    this.cachedGame.set(next);
+    return true;
   }
 
   private ownsSeat(payload: MinRpsMatchUpdatedPayload, seat: 1 | 2): boolean {
@@ -299,6 +427,7 @@ export class MinRpsMultiplayerService {
 
   private clearMutationState(): void {
     this.clearPendingMutation();
+    this.selectedMoveState.set(MinRpsMove.None);
     this.syncRequiredState.set(false);
     this.syncPendingState.set(false);
     this.commandErrorState.set(null);
@@ -356,11 +485,36 @@ export class MinRpsMultiplayerService {
   }
 
   private isMatchUpdatedPayload(value: unknown): value is MinRpsMatchUpdatedPayload {
+    if (typeof value !== 'object' || value === null) {
+      return false;
+    }
+    const phase: MinRpsMatchPhase | undefined =
+      'phase' in value && Object.values(MinRpsMatchPhase).includes(value.phase as MinRpsMatchPhase)
+        ? (value.phase as MinRpsMatchPhase)
+        : undefined;
+    const hasValidRound: boolean =
+      phase === MinRpsMatchPhase.Waiting
+        ? 'encounterId' in value && value.encounterId === '' && 'roundNumber' in value && value.roundNumber === 0
+        : phase !== undefined &&
+          'encounterId' in value &&
+          typeof value.encounterId === 'string' &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.encounterId) &&
+          'roundNumber' in value &&
+          typeof value.roundNumber === 'number' &&
+          Number.isSafeInteger(value.roundNumber) &&
+          value.roundNumber > 0;
     return (
-      typeof value === 'object' &&
-      value !== null &&
       'matchId' in value &&
       typeof value.matchId === 'string' &&
+      hasValidRound &&
+      'encounterId' in value &&
+      typeof value.encounterId === 'string' &&
+      'phase' in value &&
+      phase !== undefined &&
+      'roundNumber' in value &&
+      typeof value.roundNumber === 'number' &&
+      Number.isSafeInteger(value.roundNumber) &&
+      value.roundNumber >= 0 &&
       'observers' in value &&
       Array.isArray(value.observers) &&
       value.observers.every((observer: unknown) => typeof observer === 'string') &&
@@ -371,7 +525,7 @@ export class MinRpsMultiplayerService {
       'player1IsSeated' in value &&
       typeof value.player1IsSeated === 'boolean' &&
       'player1Move' in value &&
-      typeof value.player1Move === 'string' &&
+      Object.values(MinRpsMove).includes(value.player1Move as MinRpsMove) &&
       'player1Name' in value &&
       typeof value.player1Name === 'string' &&
       'player2HasSelectedMove' in value &&
@@ -381,14 +535,14 @@ export class MinRpsMultiplayerService {
       'player2IsSeated' in value &&
       typeof value.player2IsSeated === 'boolean' &&
       'player2Move' in value &&
-      typeof value.player2Move === 'string' &&
+      Object.values(MinRpsMove).includes(value.player2Move as MinRpsMove) &&
       'player2Name' in value &&
       typeof value.player2Name === 'string' &&
       'result' in value &&
-      typeof value.result === 'string' &&
+      Object.values(MinRpsResult).includes(value.result as MinRpsResult) &&
       'resultHistory' in value &&
       Array.isArray(value.resultHistory) &&
-      value.resultHistory.every((result: unknown) => typeof result === 'string')
+      value.resultHistory.every((result: unknown) => Object.values(MinRpsResult).includes(result as MinRpsResult))
     );
   }
 }

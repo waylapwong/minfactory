@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinRpsGame } from '../models/domains/minrps-game.js';
+import { MinRpsMatch } from '../models/domains/minrps-match.js';
 import { MinRpsMatchRepository } from './minrps-match.repository.js';
 
 describe('MinRpsMatchRepository', () => {
@@ -19,7 +19,7 @@ describe('MinRpsMatchRepository', () => {
 
   describe('save', () => {
     it('should save a match to the map', () => {
-      const game = new MinRpsGame();
+      const game = new MinRpsMatch();
       game.id = 'test-id';
       game.name = 'Test Game';
 
@@ -29,11 +29,11 @@ describe('MinRpsMatchRepository', () => {
     });
 
     it('should overwrite existing match with same id', () => {
-      const game1 = new MinRpsGame();
+      const game1 = new MinRpsMatch();
       game1.id = 'test-id';
       game1.name = 'Game 1';
 
-      const game2 = new MinRpsGame();
+      const game2 = new MinRpsMatch();
       game2.id = 'test-id';
       game2.name = 'Game 2';
 
@@ -47,7 +47,7 @@ describe('MinRpsMatchRepository', () => {
 
   describe('findOne', () => {
     it('should return match when found', () => {
-      const game = new MinRpsGame();
+      const game = new MinRpsMatch();
       game.id = 'test-id';
       game.name = 'Test Game';
 
@@ -67,7 +67,7 @@ describe('MinRpsMatchRepository', () => {
 
   describe('delete', () => {
     it('should delete a match from the map', () => {
-      const game = new MinRpsGame();
+      const game = new MinRpsMatch();
       game.id = 'test-id';
       game.name = 'Test Game';
 
@@ -96,7 +96,7 @@ describe('MinRpsMatchRepository', () => {
     });
 
     it('should return existing match when it exists', () => {
-      const game = new MinRpsGame();
+      const game = new MinRpsMatch();
       game.id = 'existing-match';
       repository.save(game);
 

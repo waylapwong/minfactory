@@ -54,27 +54,27 @@ describe('MinRpsSingleplayerComponent', () => {
 
   describe('submitText computed signal', () => {
     it('should return "Wähle einen Zug" when no move is selected', () => {
-      component.selectedMove.set(MinRpsMove.None);
+      component.selectMove(MinRpsMove.None);
       expect(component.submitText()).toBe('Wähle einen Zug');
     });
 
     it('should return "Spiele Stein!" when rock is selected', () => {
-      component.selectedMove.set(MinRpsMove.Rock);
+      component.selectMove(MinRpsMove.Rock);
       expect(component.submitText()).toBe('Spiele Stein!');
     });
 
     it('should return "Spiele Papier!" when paper is selected', () => {
-      component.selectedMove.set(MinRpsMove.Paper);
+      component.selectMove(MinRpsMove.Paper);
       expect(component.submitText()).toBe('Spiele Papier!');
     });
 
     it('should return "Spiele Schere!" when scissors is selected', () => {
-      component.selectedMove.set(MinRpsMove.Scissors);
+      component.selectMove(MinRpsMove.Scissors);
       expect(component.submitText()).toBe('Spiele Schere!');
     });
 
     it('should return empty string for unknown move', () => {
-      component.selectedMove.set('unknown' as MinRpsMove);
+      component.selectMove('unknown' as MinRpsMove);
       expect(component.submitText()).toBe('');
     });
   });

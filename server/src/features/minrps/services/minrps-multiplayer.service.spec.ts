@@ -198,15 +198,25 @@ describe('MinRpsMultiplayerService', () => {
     await joinSocket(player2);
     await seatSocket(player1, 1);
     await seatSocket(player2, 2);
+    const match = matchRepository.findOne(GAME_ID);
+    if (!match) {
+      throw new Error('Expected the match to exist after seating both players');
+    }
 
     const firstMove: MinRpsMatchPlayPayload = {
       correlationId: CORRELATION_ID,
       matchId: GAME_ID,
       playerMove: MinRpsMove.Rock,
+      encounterId: match.encounterId,
+      roundNumber: match.roundNumber,
     };
     const pendingSnapshot = await service.playMatch(player1, firstMove);
-    expect(pendingSnapshot.player1Move).toBe(MinRpsMove.None);
-    expect(pendingSnapshot.player2Move).toBe(MinRpsMove.None);
+    expect(service.projectMatchUpdatedPayload(pendingSnapshot, player1.data.playerId).player1Move).toBe(
+      MinRpsMove.Rock,
+    );
+    expect(service.projectMatchUpdatedPayload(pendingSnapshot, player1.data.playerId).player2Move).toBe(
+      MinRpsMove.None,
+    );
 
     const resolvedSnapshot = await service.playMatch(player2, {
       ...firstMove,
@@ -215,6 +225,83 @@ describe('MinRpsMultiplayerService', () => {
     expect(resolvedSnapshot.player1Move).toBe(MinRpsMove.Rock);
     expect(resolvedSnapshot.player2Move).toBe(MinRpsMove.Paper);
     expect(resolvedSnapshot.resultHistory).toEqual([MinRpsResult.Player2]);
+  });
+
+  it('advances to a fresh round only after the server-owned result timer expires', async () => {
+    vi.useFakeTimers();
+    try {
+      const player1 = createSocket('socket-1');
+      const player2 = createSocket('socket-2');
+      await joinSocket(player1);
+      await joinSocket(player2);
+      await seatSocket(player1, 1);
+      await seatSocket(player2, 2);
+      const match = matchRepository.findOne(GAME_ID);
+      if (!match) {
+        throw new Error('Expected the match to exist after seating both players');
+      }
+      const encounterId: string = match.encounterId;
+      const roundNumber: number = match.roundNumber;
+      const firstPlay: MinRpsMatchPlayPayload = {
+        correlationId: CORRELATION_ID,
+        matchId: GAME_ID,
+        playerMove: MinRpsMove.Rock,
+        encounterId,
+        roundNumber,
+      };
+
+      await service.playMatch(player1, firstPlay);
+      const resultSnapshot = await service.playMatch(player2, {
+        ...firstPlay,
+        playerMove: MinRpsMove.Paper,
+      });
+      expect(resultSnapshot.phase).toBe('RESULT');
+      expect(resultSnapshot.resultHistory).toHaveLength(1);
+
+      await vi.advanceTimersByTimeAsync(2999);
+      expect(matchRepository.findOne(GAME_ID)?.roundNumber).toBe(1);
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(matchRepository.findOne(GAME_ID)?.roundNumber).toBe(2);
+      expect(matchRepository.findOne(GAME_ID)?.phase).toBe('PLAYING');
+      expect(matchRepository.findOne(GAME_ID)?.resultHistory).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('cancels a result timer when a player releases their seat', async () => {
+    vi.useFakeTimers();
+    try {
+      const player1 = createSocket('socket-1');
+      const player2 = createSocket('socket-2');
+      await joinSocket(player1);
+      await joinSocket(player2);
+      await seatSocket(player1, 1);
+      await seatSocket(player2, 2);
+      const match = matchRepository.findOne(GAME_ID);
+      if (!match) {
+        throw new Error('Expected the match to exist after seating both players');
+      }
+      const playCommand: MinRpsMatchPlayPayload = {
+        correlationId: CORRELATION_ID,
+        matchId: GAME_ID,
+        playerMove: MinRpsMove.Rock,
+        encounterId: match.encounterId,
+        roundNumber: match.roundNumber,
+      };
+      await service.playMatch(player1, playCommand);
+      await service.playMatch(player2, { ...playCommand, playerMove: MinRpsMove.Paper });
+      await service.releasePlayer(player1, { correlationId: CORRELATION_ID });
+
+      await vi.advanceTimersByTimeAsync(3000);
+
+      expect(matchRepository.findOne(GAME_ID)?.phase).toBe('WAITING');
+      expect(matchRepository.findOne(GAME_ID)?.roundNumber).toBe(0);
+      expect(matchRepository.findOne(GAME_ID)?.resultHistory).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('serializes competing seat requests so only one observer takes a free seat', async () => {
