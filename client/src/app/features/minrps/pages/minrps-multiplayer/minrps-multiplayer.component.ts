@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, inject, signal } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MinRpsMove, MinRpsResult } from '../../../../core/generated';
 import { LoggerService } from '../../../../core/logging/services/logger.service';
@@ -7,7 +6,6 @@ import { RoutingService } from '../../../../core/routing/services/routing.servic
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
 import { DividerComponent } from '../../../../shared/components/divider/divider.component';
-import { InputComponent } from '../../../../shared/components/input/input.component';
 import { SnackbarComponent } from '../../../../shared/components/snackbar/snackbar.component';
 import { Color } from '../../../../shared/enums/color.enum';
 import { CanLeaveGame } from '../../../../shared/guards/leave-game.guard';
@@ -30,8 +28,6 @@ import { MinRpsMultiplayerService } from '../../services/minrps-multiplayer.serv
     MinRpsResultHistoryComponent,
     MinRpsCardComponent,
     DialogComponent,
-    InputComponent,
-    ReactiveFormsModule,
     SnackbarComponent,
   ],
 })
@@ -47,12 +43,13 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
   public game: Signal<MinRpsMultiplayerViewModel> = inject(MinRpsMultiplayerService).game;
   public connectionState: Signal<MinRpsMultiplayerConnectionState> = inject(MinRpsMultiplayerService).connectionState;
   public connectionError: Signal<string | null> = inject(MinRpsMultiplayerService).connectionError;
+  public mutationPending: Signal<boolean> = inject(MinRpsMultiplayerService).mutationPending;
+  public syncRequired: Signal<boolean> = inject(MinRpsMultiplayerService).syncRequired;
+  public syncPending: Signal<boolean> = inject(MinRpsMultiplayerService).syncPending;
+  public commandError: Signal<string | null> = inject(MinRpsMultiplayerService).commandError;
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
-  public isSeatDialogOpen: WritableSignal<boolean> = signal(false);
   public isShareSnackbarOpen: WritableSignal<boolean> = signal(false);
-  public seatFormGroup: FormGroup = new FormGroup({});
   public selectedMove: WritableSignal<MinRpsMove> = signal(MinRpsMove.None);
-  public selectedSeat: WritableSignal<0 | 1 | 2> = signal(0);
   public submitText: Signal<string> = computed(() => {
     switch (this.selectedMove()) {
       case MinRpsMove.None:
@@ -73,18 +70,12 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
 
   constructor(
     private readonly activatedRoute: ActivatedRoute,
-    private readonly formBuilder: FormBuilder,
     private readonly multiplayerService: MinRpsMultiplayerService,
     public readonly routingService: RoutingService,
   ) {}
 
-  public get seatName(): FormControl {
-    return this.seatFormGroup.get('name') as FormControl<string>;
-  }
-
   public ngOnInit() {
     this.setGameId();
-    this.seatFormGroup = this.createSeatFormGroup();
     void this.multiplayerService.joinGame();
   }
 
@@ -99,7 +90,6 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
       return Promise.resolve(true);
     }
     this.leaveConfirmationResolver?.(false);
-    this.closeSeatDialog();
     this.isLeaveDialogOpen.set(true);
     return new Promise<boolean>((resolve) => {
       this.leaveConfirmationResolver = resolve;
@@ -112,10 +102,6 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
     this.leaveConfirmationResolver = null;
   }
 
-  public closeSeatDialog(): void {
-    this.isSeatDialogOpen.set(false);
-  }
-
   public closeShareSnackbar(): void {
     this.isShareSnackbarOpen.set(false);
   }
@@ -126,36 +112,24 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
     this.leaveConfirmationResolver = null;
   }
 
-  public openSeatDialog(seat: 1 | 2): void {
+  public seatGame(seat: 1 | 2): void {
+    if (this.mutationPending() || this.syncRequired() || this.syncPending()) {
+      return;
+    }
     if (seat === 1 && !this.game().canTakeHeroSeat) {
       return;
     }
     if (seat === 2 && !this.game().canTakeVillainSeat) {
       return;
     }
-    this.seatFormGroup = this.createSeatFormGroup();
-    this.selectedSeat.set(seat);
-    this.isSeatDialogOpen.set(true);
+    void this.multiplayerService.seatGame(seat);
   }
 
   public playGame(): void {
-    if (this.game().isObserver) {
+    if (this.game().isObserver || this.mutationPending() || this.syncRequired() || this.syncPending()) {
       return;
     }
     this.multiplayerService.playGame(this.selectedMove());
-  }
-
-  public seatGame(): void {
-    if (this.seatFormGroup.invalid || this.selectedSeat() === 0) {
-      return;
-    }
-    const playerName: string = this.seatName.value.trim();
-    if (!playerName) {
-      return;
-    }
-    this.multiplayerService.seatGame(playerName, this.selectedSeat() as 1 | 2);
-    this.selectedSeat.set(0);
-    this.isSeatDialogOpen.set(false);
   }
 
   public selectMove(move: MinRpsMove): void {
@@ -186,10 +160,8 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
     this.routingService.navigateToMinRpsOverview();
   }
 
-  private createSeatFormGroup(): FormGroup {
-    return this.formBuilder.group({
-      name: ['', [Validators.maxLength(16), Validators.required]],
-    });
+  public syncGame(): void {
+    void this.multiplayerService.syncGame();
   }
 
   private setGameId(): void {

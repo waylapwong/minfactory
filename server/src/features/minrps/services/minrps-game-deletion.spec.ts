@@ -106,8 +106,6 @@ describe('minRPS game deletion and multiplayer operations', () => {
     await multiplayerService.joinMatch(socket, { correlationId: CORRELATION_ID, matchId: GAME_ID });
     const seat: MinRpsMatchSeatPayload = {
       correlationId: CORRELATION_ID,
-      matchId: GAME_ID,
-      playerName: 'Player 1',
       seat: 1,
     };
 

@@ -175,4 +175,81 @@ describe('MinRpsMultiplayerService', () => {
     expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Idle);
     expect(service.playerId()).toBe('');
   });
+
+  it('sends seat commands without client identity or player name and waits for its own snapshot and acknowledgement', async () => {
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValueOnce({
+      status: 'success',
+      correlationId: 'join-id',
+      data: snapshot,
+    });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+
+    let resolveSeat: (outcome: { status: 'success'; correlationId: string }) => void = () => undefined;
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSeat = resolve;
+      }),
+    );
+    const seatRequest = service.seatGame(1);
+
+    expect(service.mutationPending()).toBe(true);
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenLastCalledWith(
+      MinRpsMatchCommand.Seat,
+      expect.objectContaining({ seat: 1 }),
+    );
+    const seatCommand = vi.mocked(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).mock.calls.at(-1)?.[1];
+    expect(seatCommand).not.toHaveProperty('matchId');
+    expect(seatCommand).not.toHaveProperty('playerName');
+
+    getSocketHandler(MinRpsMatchEvent.Updated)({
+      ...snapshot,
+      observers: [],
+      player1Id: 'participant-1',
+      player1IsSeated: true,
+      player1Name: 'Spieler 1',
+    });
+    resolveSeat({ status: 'success', correlationId: 'seat-id' });
+    await seatRequest;
+
+    expect(service.mutationPending()).toBe(false);
+    expect(service.syncRequired()).toBe(false);
+    expect(service.game().isObserver).toBe(false);
+  });
+
+  it('requires a manual sync after a seat conflict and blocks further mutations until a valid snapshot arrives', async () => {
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand
+      .mockResolvedValueOnce({ status: 'success', correlationId: 'join-id', data: snapshot })
+      .mockResolvedValueOnce({
+        status: 'rejected',
+        correlationId: 'seat-id',
+        code: 'MINRPS_SEAT_OCCUPIED',
+      })
+      .mockResolvedValueOnce({
+        status: 'success',
+        correlationId: 'sync-id',
+        data: snapshot,
+      });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+
+    await service.seatGame(1);
+    expect(service.syncRequired()).toBe(true);
+    expect(service.commandError()).toContain('belegt');
+    service.playGame(MinRpsMove.Rock);
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(2);
+
+    await service.syncGame();
+    expect(service.syncRequired()).toBe(false);
+    expect(service.commandError()).toBeNull();
+    expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(3);
+  });
 });

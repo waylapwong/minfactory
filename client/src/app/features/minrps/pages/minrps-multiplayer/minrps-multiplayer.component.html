@@ -21,6 +21,15 @@
       </min-button>
     </div>
 
+    @if (commandError()) {
+      <div class="mt-12 flex flex-col items-center justify-center gap-2" role="alert">
+        <p>{{ commandError() }}</p>
+        <min-button [color]="Color.Blue" [isDisabled]="syncPending()" (clicked)="syncGame()">
+          {{ syncPending() ? 'Spielstand wird aktualisiert …' : 'Spielstand aktualisieren' }}
+        </min-button>
+      </div>
+    }
+
     @if (game().isObserver) {
       <!-- PLAYER 1 SIDE (SPECTATOR) -->
       <div class="flex basis-1/2 flex-col justify-evenly">
@@ -30,7 +39,13 @@
               <img src="assets/svgs/minrps/player.svg" alt="Spieler" class="h-16 w-16" />
               <div class="text-sm font-bold">{{ game().heroName }}</div>
               @if (game().canTakeHeroSeat) {
-                <min-button [color]="Color.Blue" (clicked)="openSeatDialog(1)">Platz nehmen</min-button>
+                <min-button
+                  [color]="Color.Blue"
+                  [isDisabled]="mutationPending() || syncRequired()"
+                  (clicked)="seatGame(1)"
+                >
+                  Platz nehmen
+                </min-button>
               }
             </div>
           </minrps-card>
@@ -70,7 +85,13 @@
               <img src="assets/svgs/minrps/player.svg" alt="Spieler" class="h-16 w-16" />
               <div class="text-sm font-bold">{{ game().villainName }}</div>
               @if (game().canTakeVillainSeat) {
-                <min-button [color]="Color.Blue" (clicked)="openSeatDialog(2)">Platz nehmen</min-button>
+                <min-button
+                  [color]="Color.Blue"
+                  [isDisabled]="mutationPending() || syncRequired()"
+                  (clicked)="seatGame(2)"
+                >
+                  Platz nehmen
+                </min-button>
               }
             </div>
           </minrps-card>
@@ -146,6 +167,7 @@
             <div class="flex flex-col items-center gap-2">
               <img src="assets/svgs/minrps/player.svg" alt="Spieler" class="h-16 w-16" />
               <div class="text-sm font-bold">{{ game().heroName }}</div>
+              <span class="rounded bg-blue-100 px-2 py-1 text-xs font-bold text-blue-900">Du</span>
             </div>
           </minrps-card>
         </div>
@@ -177,7 +199,9 @@
           <min-button
             class="basis-3xs"
             [color]="Color.Blue"
-            [isDisabled]="selectedMove() === MinRpsMove.None || game().heroHasSelectedMove"
+            [isDisabled]="
+              selectedMove() === MinRpsMove.None || game().heroHasSelectedMove || mutationPending() || syncRequired()
+            "
             (clicked)="playGame()"
           >
             {{ submitText() }}
@@ -215,22 +239,6 @@
     }
   </div>
 }
-
-<!-- SEAT GAME DIALOG -->
-<min-dialog title="Platz nehmen" [isOpen]="isSeatDialogOpen()" (closed)="closeSeatDialog()">
-  <div class="mb-4 flex flex-col">
-    <min-input
-      label="Spielername"
-      [formControlInput]="seatName"
-      id="seat-name-input"
-      placeholder="Namen eingeben"
-    ></min-input>
-  </div>
-
-  <div class="flex flex-row justify-end">
-    <min-button [color]="Color.Blue" [isDisabled]="seatFormGroup.invalid" (clicked)="seatGame()">Beitreten</min-button>
-  </div>
-</min-dialog>
 
 <!-- LEAVE DIALOG -->
 <min-dialog title="Spiel verlassen" [isOpen]="isLeaveDialogOpen()" (closed)="cancelLeave()">

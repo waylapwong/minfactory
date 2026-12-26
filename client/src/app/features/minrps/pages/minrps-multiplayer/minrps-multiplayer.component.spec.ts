@@ -47,9 +47,14 @@ describe('MinRpsMultiplayerComponent', () => {
     MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel());
     MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionState.set(MinRpsMultiplayerConnectionState.Joined);
     MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionError.set(null);
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.mutationPending.set(false);
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.syncRequired.set(false);
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.syncPending.set(false);
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.commandError.set(null);
     MINRPS_MULTIPLAYER_SERVICE_MOCK.joinGame.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.disconnect.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.syncGame.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.selectMove.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.setGameId.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.playGame.mockClear();
@@ -234,57 +239,32 @@ describe('MinRpsMultiplayerComponent', () => {
     });
   });
 
-  describe('seatName getter', () => {
-    it('should return the name form control', () => {
-      const control = component.seatName;
-      expect(control).toBeTruthy();
-      expect(control.value).toBe('');
-    });
-  });
-
-  describe('openSeatDialog()', () => {
-    it('should open dialog for seat 1 when canTakeHeroSeat is true', () => {
+  describe('seatGame()', () => {
+    it('should take the selected free seat directly without asking for a name', () => {
       MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel({ canTakeHeroSeat: true }));
-      component.openSeatDialog(1);
-      expect(component.selectedSeat()).toBe(1);
-      expect(component.isSeatDialogOpen()).toBe(true);
+
+      component.seatGame(1);
+
+      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame).toHaveBeenCalledWith(1);
+      expect(fixture.nativeElement.querySelector('min-input')).toBeNull();
     });
 
-    it('should not open dialog for seat 1 when canTakeHeroSeat is false', () => {
+    it('should not take an unavailable seat or mutate while sync is required', () => {
       MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel({ canTakeHeroSeat: false }));
-      component.isSeatDialogOpen.set(false);
-      component.openSeatDialog(1);
-      expect(component.isSeatDialogOpen()).toBe(false);
-    });
-
-    it('should open dialog for seat 2 when canTakeVillainSeat is true', () => {
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel({ canTakeVillainSeat: true }));
-      component.openSeatDialog(2);
-      expect(component.selectedSeat()).toBe(2);
-      expect(component.isSeatDialogOpen()).toBe(true);
-    });
-
-    it('should not open dialog for seat 2 when canTakeVillainSeat is false', () => {
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel({ canTakeVillainSeat: false }));
-      component.isSeatDialogOpen.set(false);
-      component.openSeatDialog(2);
-      expect(component.isSeatDialogOpen()).toBe(false);
-    });
-
-    it('should reset form when opening dialog', () => {
+      component.seatGame(1);
       MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel({ canTakeHeroSeat: true }));
-      component.seatFormGroup.patchValue({ name: 'Old Name' });
-      component.openSeatDialog(1);
-      expect(component.seatName.value).toBe('');
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.syncRequired.set(true);
+      component.seatGame(1);
+
+      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame).not.toHaveBeenCalled();
     });
   });
 
-  describe('closeSeatDialog()', () => {
-    it('should close the seat dialog', () => {
-      component.isSeatDialogOpen.set(true);
-      component.closeSeatDialog();
-      expect(component.isSeatDialogOpen()).toBe(false);
-    });
+  it('marks the current player seat as belonging to the participant', () => {
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel({ isObserver: false }));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Du');
   });
 
   describe('canDeactivate()', () => {
@@ -340,74 +320,6 @@ describe('MinRpsMultiplayerComponent', () => {
       const promise = component.canDeactivate();
       component.cancelLeave();
       await expect(promise).resolves.toEqual(false);
-    });
-  });
-
-  describe('seatGame()', () => {
-    it('should call multiplayerService.seatGame when form is valid and seat is selected', () => {
-      component.selectedSeat.set(1);
-      component.seatFormGroup.patchValue({ name: 'Alice' });
-
-      component.seatGame();
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame).toHaveBeenCalled();
-      expect(component.isSeatDialogOpen()).toBe(false);
-    });
-
-    it('should not call multiplayerService.seatGame when form is invalid', () => {
-      component.selectedSeat.set(1);
-      component.seatFormGroup.patchValue({ name: '' });
-
-      component.seatGame();
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame).not.toHaveBeenCalled();
-    });
-
-    it('should not call multiplayerService.seatGame when no seat selected', () => {
-      component.selectedSeat.set(0);
-      component.seatFormGroup.patchValue({ name: 'Alice' });
-
-      component.seatGame();
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame).not.toHaveBeenCalled();
-    });
-
-    it('should reset selectedSeat to 0 after success', () => {
-      component.selectedSeat.set(1);
-      component.seatFormGroup.patchValue({ name: 'Alice' });
-
-      component.seatGame();
-
-      expect(component.selectedSeat()).toBe(0);
-    });
-
-    it('should not call multiplayerService.seatGame when name is only whitespace', () => {
-      component.selectedSeat.set(1);
-      component.seatFormGroup.patchValue({ name: '   ' });
-
-      component.seatGame();
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('form validation', () => {
-    it('should require name field', () => {
-      const control = component.seatName;
-      control.setValue('');
-      expect(control.hasError('required')).toBe(true);
-    });
-
-    it('should enforce maximum length of 16', () => {
-      const control = component.seatName;
-      control.setValue('A'.repeat(17));
-      expect(control.hasError('maxlength')).toBe(true);
-    });
-
-    it('should be valid with proper length', () => {
-      const control = component.seatName;
-      control.setValue('Alice');
-      expect(control.valid).toBe(true);
     });
   });
 });
