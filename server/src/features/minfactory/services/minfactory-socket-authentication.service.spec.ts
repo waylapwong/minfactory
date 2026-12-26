@@ -64,7 +64,7 @@ describe('MinFactorySocketAuthenticationService', () => {
     expect(socket.data.minFactoryAuthentication).toEqual({ blocked: true, idToken: null });
   });
 
-  it('should wait for a pending authentication update before authorizing a command', async () => {
+  it('should wait for a pending authentication update through a fetched socket reference', async () => {
     const user = Object.assign(new MinFactoryUser(), { id: 'user-id', role: UserRole.User });
     let resolveTokenValidation: ((value: { uid: string; email: string }) => void) | undefined;
     AUTHENTICATION_SERVICE_MOCK.verifyIdToken
@@ -78,7 +78,8 @@ describe('MinFactorySocketAuthenticationService', () => {
     MINFACTORY_USER_SERVICE_MOCK.findByFirebaseUid.mockResolvedValue(user);
 
     const update: Promise<MinFactoryUser | null> = service.updateContext(socket, 'refreshed-token', UserRole.User);
-    const authorization: Promise<MinFactoryUser | null> = service.authorizeSocket(socket, UserRole.User);
+    const fetchedSocket: Pick<Socket, 'id' | 'data'> = { id: socket.id, data: socket.data };
+    const authorization: Promise<MinFactoryUser | null> = service.authorizeSocket(fetchedSocket, UserRole.User);
 
     await Promise.resolve();
     expect(resolveTokenValidation).toBeDefined();

@@ -1,28 +1,73 @@
-import type { Mocked } from 'vitest';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
+import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
+import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum.js';
 import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
-import { MinRpsMatchReleasePayload } from '../models/payloads/minrps-match-release.payload.js';
-import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
-import { MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-socket-authentication.service.mock.js';
+import { MinRpsMatchState } from '../models/payloads/minrps-match-state.js';
+import { MinRpsMatchUpdate } from '../models/payloads/minrps-match-update.js';
+import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload.js';
+import type { MinRpsSocket } from '../models/minrps-socket-data.js';
 import { MinFactorySocketAuthenticationService } from '../../minfactory/services/minfactory-socket-authentication.service.js';
+import { MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-socket-authentication.service.mock.js';
 import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
 import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service.js';
-import { MINRPS_MULTIPLAYER_SERVICE_MOCK } from '../mocks/minrps-multiplayer.service.mock.js';
-import { MINRPS_SERVER_MOCK } from '../mocks/minrps-server.mock.js';
+import {
+  MINRPS_MATCH_UPDATES_SUBJECT,
+  MINRPS_MULTIPLAYER_SERVICE_MOCK,
+} from '../mocks/minrps-multiplayer.service.mock.js';
+import {
+  MINRPS_REMOTE_SOCKET_EMIT_MOCK,
+  MINRPS_REMOTE_SOCKET_MOCK,
+  MINRPS_SERVER_FETCH_SOCKETS_MOCK,
+  MINRPS_SERVER_MOCK,
+} from '../mocks/minrps-server.mock.js';
 import { MINRPS_SOCKET_MOCK } from '../mocks/minrps-socket.mock.js';
 import { MinRpsGateway } from './minrps.gateway.js';
 
 const TEST_CORRELATION_ID: string = '00000000-0000-4000-8000-000000000001';
+const MATCH_ID: string = '00000000-0000-4000-8000-000000000002';
+const MATCH_STATE: MinRpsMatchState = new MinRpsMatchState({
+  matchId: MATCH_ID,
+  encounterId: '11111111-1111-4111-8111-111111111111',
+  phase: MinRpsMatchPhase.Playing,
+  roundNumber: 1,
+  observers: ['observer-1'],
+  seats: [
+    { playerId: 'player-1', occupied: true, confirmed: true, move: MinRpsMove.Rock },
+    { playerId: 'player-2', occupied: true, confirmed: false, move: MinRpsMove.None },
+  ],
+  result: MinRpsResult.None,
+  history: [],
+});
+const MATCH_SNAPSHOT: MinRpsMatchUpdatedPayload = {
+  matchId: MATCH_ID,
+  ownSeat: 1,
+  seats: [
+    { occupied: true, confirmed: true, move: MinRpsMove.Rock },
+    { occupied: true, confirmed: false },
+  ],
+  spectatorCount: 1,
+  phase: MinRpsMatchPhase.Playing,
+  encounterId: '11111111-1111-4111-8111-111111111111',
+  roundNumber: 1,
+  result: null,
+  history: [],
+};
 
 describe('MinRpsGateway', () => {
   let gateway: MinRpsGateway;
-  let mockSocket: Mocked<Socket>;
-  let mockServer: Mocked<Server>;
+  let mockSocket: MinRpsSocket;
+  let mockServer: Server;
 
   beforeEach(async () => {
+    vi.clearAllMocks();
+    MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket.mockReset().mockResolvedValue(null);
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload.mockReturnValue(MATCH_SNAPSHOT);
+    MINRPS_SERVER_FETCH_SOCKETS_MOCK.mockResolvedValue([MINRPS_REMOTE_SOCKET_MOCK]);
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MinRpsGateway,
@@ -38,252 +83,130 @@ describe('MinRpsGateway', () => {
     }).compile();
 
     gateway = module.get<MinRpsGateway>(MinRpsGateway);
-
-    mockSocket = MINRPS_SOCKET_MOCK as any;
-    mockServer = MINRPS_SERVER_MOCK as any;
-
+    mockSocket = MINRPS_SOCKET_MOCK as unknown as MinRpsSocket;
+    mockServer = MINRPS_SERVER_MOCK as unknown as Server;
     gateway.server = mockServer;
   });
 
   afterEach(() => {
+    gateway.onModuleDestroy();
     vi.clearAllMocks();
   });
 
-  it('should be defined', () => {
-    expect(gateway).toBeDefined();
-    expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.setMatchUpdateHandler).toHaveBeenCalledWith(expect.any(Function));
+  it('authenticates connections and updates without emitting a connected event', async () => {
+    await gateway.handleConnection(mockSocket);
+
+    expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket).toHaveBeenCalledWith(
+      mockSocket,
+      UserRole.Guest,
+    );
+    expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.handleConnection).toHaveBeenCalledWith(mockSocket);
+    expect(mockSocket.emit).not.toHaveBeenCalled();
   });
 
-  describe('handleConnection', () => {
-    it('should validate the guest-capable context without sending a connected event', async () => {
-      await gateway.handleConnection(mockSocket);
+  it('returns the recipient-projected initial snapshot in the join acknowledgement', async () => {
+    const command: MinRpsMatchJoinPayload = { correlationId: TEST_CORRELATION_ID, matchId: MATCH_ID };
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.joinMatch.mockResolvedValue(MATCH_STATE);
+    mockSocket.data.playerId = 'player-1';
 
-      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket).toHaveBeenCalledWith(
-        mockSocket,
-        UserRole.Guest,
-      );
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.handleConnection).toHaveBeenCalledWith(mockSocket);
-      expect(mockSocket.emit).not.toHaveBeenCalled();
-    });
+    const acknowledgement = await gateway.handleJoinCommand(mockSocket, command);
+
+    expect(acknowledgement).toEqual({ success: true, data: MATCH_SNAPSHOT });
+    expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload).toHaveBeenCalledWith(MATCH_STATE, 'player-1');
+    expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket).toHaveBeenCalledWith(
+      mockSocket,
+      UserRole.Guest,
+    );
+    expect(MINRPS_SERVER_MOCK.in).not.toHaveBeenCalled();
   });
 
-  describe('handleAuthenticationUpdate()', () => {
-    it('should update the context while allowing guest access', async () => {
-      const command = {
-        correlationId: TEST_CORRELATION_ID,
-        idToken: null,
-      };
-
-      await expect(gateway.handleAuthenticationUpdate(mockSocket, command)).resolves.toEqual({ success: true });
-
-      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.updateContext).toHaveBeenCalledWith(
-        mockSocket,
-        null,
-        UserRole.Guest,
-      );
+  it('delivers each ordered mutation snapshot before its command acknowledgement', async () => {
+    const command: MinRpsMatchPlayPayload = {
+      correlationId: TEST_CORRELATION_ID,
+      matchId: MATCH_ID,
+      playerMove: MinRpsMove.Paper,
+      encounterId: MATCH_STATE.encounterId,
+      roundNumber: 1,
+    };
+    const order: string[] = [];
+    mockSocket.data.playerId = 'player-1';
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload.mockImplementation((_state, participantId) => {
+      order.push(`project:${participantId}`);
+      return MATCH_SNAPSHOT;
     });
+    MINRPS_REMOTE_SOCKET_EMIT_MOCK.mockImplementation(() => {
+      order.push('event');
+    });
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockImplementation(() => {
+      MINRPS_MATCH_UPDATES_SUBJECT.next(new MinRpsMatchUpdate(MATCH_STATE, TEST_CORRELATION_ID));
+      return Promise.resolve(MATCH_STATE);
+    });
+
+    const acknowledgement = await gateway.handlePlayCommand(mockSocket, command);
+
+    expect(acknowledgement).toEqual({ success: true, data: MATCH_SNAPSHOT });
+    expect(order).toEqual(['project:remote-player', 'event', 'project:player-1']);
+    expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket).toHaveBeenCalledWith(
+      MINRPS_REMOTE_SOCKET_MOCK,
+      UserRole.Guest,
+    );
   });
 
-  describe('handleJoinCommand', () => {
-    it('should return the initial snapshot in the successful join acknowledgement', async () => {
-      const joinPayload: MinRpsMatchJoinPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'abcdefab-cdef-4abc-8def-abcdefabcdef',
-      };
-      const mockEvent = { matchId: joinPayload.matchId };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.joinMatch.mockResolvedValue(mockEvent as any);
-
-      const acknowledgement = await gateway.handleJoinCommand(mockSocket, joinPayload);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.joinMatch).toHaveBeenCalledWith(mockSocket, joinPayload);
-      expect(mockServer.in).not.toHaveBeenCalled();
-      expect(acknowledgement).toEqual({ success: true, data: mockEvent });
+  it('does not send a protected update to a participant whose access was revoked', async () => {
+    const command: MinRpsMatchPlayPayload = {
+      correlationId: TEST_CORRELATION_ID,
+      matchId: MATCH_ID,
+      playerMove: MinRpsMove.Paper,
+      encounterId: MATCH_STATE.encounterId,
+      roundNumber: 1,
+    };
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockImplementation(() => {
+      MINRPS_MATCH_UPDATES_SUBJECT.next(new MinRpsMatchUpdate(MATCH_STATE, TEST_CORRELATION_ID));
+      return Promise.resolve(MATCH_STATE);
     });
+    MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket
+      .mockRejectedValueOnce(new ForbiddenException())
+      .mockResolvedValueOnce(null);
+
+    await gateway.handlePlayCommand(mockSocket, command);
+
+    expect(MINRPS_REMOTE_SOCKET_MOCK.disconnect).toHaveBeenCalledWith(true);
+    expect(MINRPS_REMOTE_SOCKET_EMIT_MOCK).not.toHaveBeenCalled();
   });
 
-  describe('handlePlayCommand', () => {
-    it('should handle play command when only one player has played', async () => {
-      const playPayload: MinRpsMatchPlayPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'abcdefab-cdef-4abc-8def-abcdefabcdef',
-        playerMove: MinRpsMove.Rock,
-        encounterId: '11111111-1111-4111-8111-111111111111',
-        roundNumber: 1,
-      };
-      const mockEvent = {
-        matchId: playPayload.matchId,
-        encounterId: playPayload.encounterId,
-        phase: 'PLAYING',
-        roundNumber: 1,
-        observers: [],
-        player1HasSelectedMove: true,
-        player1Id: 'player-1',
-        player1Move: MinRpsMove.Rock,
-        player1Name: 'Alice',
-        player2HasSelectedMove: false,
-        player2Id: 'player-2',
-        player2Move: MinRpsMove.None,
-        player2Name: 'Bob',
-        result: 'None',
-      };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockResolvedValue(mockEvent as any);
-      mockSocket.data.playerId = 'player-1';
-
-      await gateway.handlePlayCommand(mockSocket, playPayload);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch).toHaveBeenCalledWith(mockSocket, playPayload);
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload).toHaveBeenCalledWith(mockEvent, 'player-1');
+  it('reports an unknown outcome if access is revoked after a committed mutation', async () => {
+    const command: MinRpsMatchPlayPayload = {
+      correlationId: TEST_CORRELATION_ID,
+      matchId: MATCH_ID,
+      playerMove: MinRpsMove.Paper,
+      encounterId: MATCH_STATE.encounterId,
+      roundNumber: 1,
+    };
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockImplementation(() => {
+      MINRPS_MATCH_UPDATES_SUBJECT.next(new MinRpsMatchUpdate(MATCH_STATE, TEST_CORRELATION_ID));
+      return Promise.resolve(MATCH_STATE);
     });
+    MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket
+      .mockResolvedValueOnce(null)
+      .mockRejectedValueOnce(new ForbiddenException());
 
-    it('should mask player2 move when player2 is the playing client', async () => {
-      const playPayload: MinRpsMatchPlayPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'abcdefab-cdef-4abc-8def-abcdefabcdef',
-        playerMove: MinRpsMove.Paper,
-        encounterId: '11111111-1111-4111-8111-111111111111',
-        roundNumber: 1,
-      };
-      const mockEvent = {
-        matchId: playPayload.matchId,
-        encounterId: playPayload.encounterId,
-        phase: 'PLAYING',
-        roundNumber: 1,
-        observers: [],
-        player1HasSelectedMove: false,
-        player1Id: 'player-1',
-        player1Move: MinRpsMove.None,
-        player1Name: 'Alice',
-        player2HasSelectedMove: true,
-        player2Id: 'player-2',
-        player2Move: MinRpsMove.Paper,
-        player2Name: 'Bob',
-        result: 'None',
-      };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockResolvedValue(mockEvent as any);
-      mockSocket.data.playerId = 'player-2';
+    await expect(gateway.handlePlayCommand(mockSocket, command)).rejects.toBeInstanceOf(ConflictException);
 
-      await gateway.handlePlayCommand(mockSocket, playPayload);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload).toHaveBeenCalledWith(mockEvent, 'player-2');
-    });
-
-    it('returns the authoritative result snapshot without owning the result timer', async () => {
-      const playPayload: MinRpsMatchPlayPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'abcdefab-cdef-4abc-8def-abcdefabcdef',
-        playerMove: MinRpsMove.Rock,
-        encounterId: '11111111-1111-4111-8111-111111111111',
-        roundNumber: 1,
-      };
-      const mockEvent = {
-        matchId: playPayload.matchId,
-        encounterId: playPayload.encounterId,
-        phase: 'RESULT',
-        roundNumber: 1,
-        player1Move: MinRpsMove.Rock,
-        player2Move: MinRpsMove.Paper,
-      };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockResolvedValue(mockEvent as any);
-
-      await gateway.handlePlayCommand(mockSocket, playPayload);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch).toHaveBeenCalledWith(mockSocket, playPayload);
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload).toHaveBeenCalledWith(
-        mockEvent,
-        mockSocket.data.playerId,
-      );
-    });
+    expect(mockSocket.disconnect).toHaveBeenCalledWith(true);
   });
 
-  describe('handleSeatCommand', () => {
-    it('returns the participant-projected seat snapshot', async () => {
-      const seatPayload: MinRpsMatchSeatPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        seat: 1,
-      };
-      const mockEvent = { matchId: 'match-1' };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer.mockResolvedValue(mockEvent as any);
+  it('returns sync state directly in an authorized acknowledgement', async () => {
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.syncMatch.mockResolvedValue(MATCH_STATE);
 
-      await gateway.handleSeatCommand(mockSocket, seatPayload);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer).toHaveBeenCalledWith(mockSocket, seatPayload);
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload).toHaveBeenCalledWith(
-        mockEvent,
-        mockSocket.data.playerId,
-      );
+    const acknowledgement = await gateway.handleSyncCommand(mockSocket, {
+      correlationId: TEST_CORRELATION_ID,
     });
 
-    describe('handleReleaseCommand', () => {
-      it('returns the participant-projected release snapshot', async () => {
-        const command: MinRpsMatchReleasePayload = { correlationId: TEST_CORRELATION_ID };
-        const snapshot = { matchId: 'match-1' };
-        MINRPS_MULTIPLAYER_SERVICE_MOCK.releasePlayer.mockResolvedValue(snapshot as any);
-
-        const acknowledgement = await gateway.handleReleaseCommand(mockSocket, command);
-
-        expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.releasePlayer).toHaveBeenCalledWith(mockSocket, command);
-        expect(acknowledgement).toEqual({ success: true, data: snapshot });
-        expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload).toHaveBeenCalledWith(
-          snapshot,
-          mockSocket.data.playerId,
-        );
-      });
-    });
-
-    it('masks incomplete round gestures in other state-update events', async () => {
-      const seatPayload: MinRpsMatchSeatPayload = {
-        correlationId: TEST_CORRELATION_ID,
-        seat: 1,
-      };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer.mockResolvedValue({
-        matchId: 'match-1',
-        player1HasSelectedMove: true,
-        player1Move: MinRpsMove.Rock,
-        player2HasSelectedMove: false,
-        player2Move: MinRpsMove.None,
-      } as any);
-
-      await gateway.handleSeatCommand(mockSocket, seatPayload);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload).toHaveBeenCalledWith(
-        expect.objectContaining({ player1HasSelectedMove: true, player2HasSelectedMove: false }),
-        mockSocket.data.playerId,
-      );
-    });
-  });
-
-  describe('handleSyncCommand', () => {
-    it('returns the read-only snapshot in the acknowledgement', async () => {
-      const command = {
-        correlationId: TEST_CORRELATION_ID,
-      };
-      const snapshot = { matchId: 'match-1' };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.syncMatch.mockResolvedValue(snapshot as any);
-
-      const acknowledgement = await gateway.handleSyncCommand(mockSocket, command);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.syncMatch).toHaveBeenCalledWith(mockSocket, command);
-      expect(acknowledgement).toEqual({ success: true, data: snapshot });
-    });
-  });
-
-  describe('handleDisconnect', () => {
-    it('should handle disconnect and broadcast if player was in a match', async () => {
-      const mockEvent = { matchId: 'match-1', observers: ['player-2'], player1Id: '', player2Id: '' };
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect.mockResolvedValue(mockEvent as any);
-
-      await gateway.handleDisconnect(mockSocket);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect).toHaveBeenCalledWith(mockSocket);
-    });
-
-    it('should handle disconnect with no active match', async () => {
-      MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect.mockResolvedValue(null);
-
-      await gateway.handleDisconnect(mockSocket);
-
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.handleDisconnect).toHaveBeenCalledWith(mockSocket);
-      expect(mockServer.in).not.toHaveBeenCalled();
-    });
+    expect(acknowledgement).toEqual({ success: true, data: MATCH_SNAPSHOT });
+    expect(MINRPS_SERVER_MOCK.in).not.toHaveBeenCalled();
+    expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket).toHaveBeenCalledWith(
+      mockSocket,
+      UserRole.Guest,
+    );
   });
 });

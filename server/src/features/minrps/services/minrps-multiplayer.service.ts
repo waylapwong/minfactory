@@ -4,6 +4,7 @@ import { GameRuleException } from '../../../shared/exceptions/game-rule.exceptio
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper.js';
 import { MinRpsMatch } from '../models/domains/minrps-match.js';
+import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
 import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum.js';
 import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
 import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
@@ -11,6 +12,8 @@ import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.pay
 import { MinRpsMatchReleasePayload } from '../models/payloads/minrps-match-release.payload.js';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
 import { MinRpsMatchSyncPayload } from '../models/payloads/minrps-match-sync.payload.js';
+import { MinRpsMatchState } from '../models/payloads/minrps-match-state.js';
+import { MinRpsMatchUpdate } from '../models/payloads/minrps-match-update.js';
 import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload.js';
 import type { MinRpsSocket } from '../models/minrps-socket-data.js';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository.js';
@@ -22,13 +25,12 @@ import { MinRpsErrorCode } from '../errors/error-codes/minrps-error-codes.js';
 export class MinRpsMultiplayerService {
   private readonly RESULT_PHASE_MS = 3000;
   private readonly logger: LoggerService = new LoggerService(MinRpsMultiplayerService.name);
-  private readonly matchUpdatesSubject: Subject<MinRpsMatchUpdatedPayload> = new Subject<MinRpsMatchUpdatedPayload>();
+  private readonly matchUpdatesSubject: Subject<MinRpsMatchUpdate> = new Subject<MinRpsMatchUpdate>();
   private readonly resultTimers: Map<string, ReturnType<typeof setTimeout>> = new Map<
     string,
     ReturnType<typeof setTimeout>
   >();
-  private matchUpdateHandler: ((payload: MinRpsMatchUpdatedPayload) => Promise<void>) | null = null;
-  public readonly matchUpdates$: Observable<MinRpsMatchUpdatedPayload> = this.matchUpdatesSubject.asObservable();
+  public readonly matchUpdates$: Observable<MinRpsMatchUpdate> = this.matchUpdatesSubject.asObservable();
 
   constructor(
     private readonly gameRepository: MinRpsGameRepository,
@@ -36,15 +38,11 @@ export class MinRpsMultiplayerService {
     private readonly gameOperationLock: MinRpsGameOperationLock,
   ) {}
 
-  public setMatchUpdateHandler(handler: (payload: MinRpsMatchUpdatedPayload) => Promise<void>): void {
-    this.matchUpdateHandler = handler;
-  }
-
   public handleConnection(client: MinRpsSocket): void {
     client.data.playerId = crypto.randomUUID();
   }
 
-  public async handleDisconnect(client: MinRpsSocket): Promise<MinRpsMatchUpdatedPayload | null> {
+  public async handleDisconnect(client: MinRpsSocket): Promise<MinRpsMatchState | null> {
     client.data.disconnecting = true;
     const playerId: string | undefined = client.data.playerId;
     const matchId: string | undefined = client.data.matchId ?? client.data.joiningMatchId;
@@ -52,7 +50,7 @@ export class MinRpsMultiplayerService {
       return null;
     }
 
-    return await this.gameOperationLock.runExclusive(matchId, async () => {
+    return await this.gameOperationLock.runExclusive(matchId, () => {
       const match: MinRpsMatch | null = this.matchRepository.findOne(matchId);
       if (!match) {
         return null;
@@ -68,13 +66,13 @@ export class MinRpsMultiplayerService {
           this.clearResultTimer(matchId);
         }
       }
-      const snapshot: MinRpsMatchUpdatedPayload = MinRpsDomainMapper.toMatchUpdatedPayload(match);
-      await this.publishMatchUpdate(snapshot);
+      const snapshot: MinRpsMatchState = MinRpsDomainMapper.toMatchState(match);
+      this.publishMatchUpdate(snapshot);
       return snapshot;
     });
   }
 
-  public async joinMatch(client: MinRpsSocket, command: MinRpsMatchJoinPayload): Promise<MinRpsMatchUpdatedPayload> {
+  public async joinMatch(client: MinRpsSocket, command: MinRpsMatchJoinPayload): Promise<MinRpsMatchState> {
     const gameId: string = command.matchId.toLowerCase();
     const playerId: string | undefined = client.data.playerId;
     if (!playerId || client.data.disconnecting) {
@@ -97,7 +95,7 @@ export class MinRpsMultiplayerService {
         if (!match) {
           throw new NotFoundException('MINRPS.MATCH.NOT_FOUND');
         }
-        return this.toParticipantPayload(match, playerId);
+        return MinRpsDomainMapper.toMatchState(match);
       });
     }
 
@@ -129,7 +127,9 @@ export class MinRpsMultiplayerService {
           addedObserver = true;
           client.data.matchId = gameId;
           this.matchRepository.save(match);
-          return this.toParticipantPayload(match, playerId);
+          const snapshot: MinRpsMatchState = MinRpsDomainMapper.toMatchState(match);
+          this.publishMatchUpdate(snapshot, command.correlationId, playerId);
+          return snapshot;
         } catch (error: unknown) {
           if (client.data.matchId === gameId) {
             delete client.data.matchId;
@@ -153,9 +153,9 @@ export class MinRpsMultiplayerService {
     }
   }
 
-  public async playMatch(client: MinRpsSocket, command: MinRpsMatchPlayPayload): Promise<MinRpsMatchUpdatedPayload> {
+  public async playMatch(client: MinRpsSocket, command: MinRpsMatchPlayPayload): Promise<MinRpsMatchState> {
     const gameId: string = command.matchId.toLowerCase();
-    return await this.gameOperationLock.runExclusive(gameId, async () => {
+    return await this.gameOperationLock.runExclusive(gameId, () => {
       const playerId: string = this.getJoinedPlayerId(client, gameId);
       const match: MinRpsMatch | null = this.matchRepository.findOne(gameId);
       if (!match) {
@@ -166,18 +166,15 @@ export class MinRpsMultiplayerService {
       if (updatedMatch.phase === MinRpsMatchPhase.Result) {
         this.scheduleResultTimer(gameId, updatedMatch.encounterId, updatedMatch.roundNumber);
       }
-      const snapshot: MinRpsMatchUpdatedPayload = MinRpsDomainMapper.toMatchUpdatedPayload(updatedMatch);
-      await this.publishMatchUpdate(snapshot);
+      const snapshot: MinRpsMatchState = MinRpsDomainMapper.toMatchState(updatedMatch);
+      this.publishMatchUpdate(snapshot, command.correlationId);
       return snapshot;
     });
   }
 
-  public async releasePlayer(
-    client: MinRpsSocket,
-    command: MinRpsMatchReleasePayload,
-  ): Promise<MinRpsMatchUpdatedPayload> {
+  public async releasePlayer(client: MinRpsSocket, command: MinRpsMatchReleasePayload): Promise<MinRpsMatchState> {
     const gameId: string = this.getJoinedGameId(client);
-    return await this.gameOperationLock.runExclusive(gameId, async () => {
+    return await this.gameOperationLock.runExclusive(gameId, () => {
       const playerId: string = this.getJoinedPlayerId(client, gameId);
       const match: MinRpsMatch | null = this.matchRepository.findOne(gameId);
       if (!match) {
@@ -193,13 +190,13 @@ export class MinRpsMultiplayerService {
       }
       this.clearResultTimer(gameId);
       const updatedMatch: MinRpsMatch = this.matchRepository.save(match);
-      const snapshot: MinRpsMatchUpdatedPayload = MinRpsDomainMapper.toMatchUpdatedPayload(updatedMatch);
-      await this.publishMatchUpdate(snapshot);
+      const snapshot: MinRpsMatchState = MinRpsDomainMapper.toMatchState(updatedMatch);
+      this.publishMatchUpdate(snapshot, command.correlationId);
       return snapshot;
     });
   }
 
-  public async seatPlayer(client: MinRpsSocket, command: MinRpsMatchSeatPayload): Promise<MinRpsMatchUpdatedPayload> {
+  public async seatPlayer(client: MinRpsSocket, command: MinRpsMatchSeatPayload): Promise<MinRpsMatchState> {
     const gameId: string = this.getJoinedGameId(client);
     return await this.gameOperationLock.runExclusive(gameId, async () => {
       const playerId: string = this.getJoinedPlayerId(client, gameId);
@@ -222,13 +219,13 @@ export class MinRpsMultiplayerService {
         throw error;
       }
       const updatedMatch: MinRpsMatch = this.matchRepository.save(match);
-      const snapshot: MinRpsMatchUpdatedPayload = MinRpsDomainMapper.toMatchUpdatedPayload(updatedMatch);
-      await this.publishMatchUpdate(snapshot);
+      const snapshot: MinRpsMatchState = MinRpsDomainMapper.toMatchState(updatedMatch);
+      this.publishMatchUpdate(snapshot, command.correlationId);
       return snapshot;
     });
   }
 
-  public async syncMatch(client: MinRpsSocket, command: MinRpsMatchSyncPayload): Promise<MinRpsMatchUpdatedPayload> {
+  public async syncMatch(client: MinRpsSocket, command: MinRpsMatchSyncPayload): Promise<MinRpsMatchState> {
     const gameId: string = this.getJoinedGameId(client);
     return await this.gameOperationLock.runExclusive(gameId, async () => {
       const playerId: string = this.getJoinedPlayerId(client, gameId);
@@ -243,37 +240,33 @@ export class MinRpsMultiplayerService {
         throw new NotFoundException('MINRPS.MATCH.NOT_FOUND');
       }
 
-      return this.toParticipantPayload(match, playerId);
+      return MinRpsDomainMapper.toMatchState(match);
     });
   }
 
   public projectMatchUpdatedPayload(
-    payload: MinRpsMatchUpdatedPayload,
+    state: MinRpsMatchState,
     participantId: string | undefined,
   ): MinRpsMatchUpdatedPayload {
-    const projected: MinRpsMatchUpdatedPayload = {
-      ...payload,
-      observers: payload.observers.filter((observerId: string) => observerId === participantId),
-      resultHistory: [...payload.resultHistory],
-    };
-    const player1Id: string = payload.player1Id;
-    const player2Id: string = payload.player2Id;
+    const ownSeat: 1 | 2 | null =
+      state.seats[0].playerId === participantId ? 1 : state.seats[1].playerId === participantId ? 2 : null;
+    const isResult: boolean = state.phase === MinRpsMatchPhase.Result;
+    const projectedSeats: MinRpsMatchUpdatedPayload['seats'] = [
+      this.projectSeat(state.seats[0], ownSeat === 1 || isResult),
+      this.projectSeat(state.seats[1], ownSeat === 2 || isResult),
+    ];
 
-    if (player1Id !== participantId) {
-      projected.player1Id = '';
-    }
-    if (player2Id !== participantId) {
-      projected.player2Id = '';
-    }
-    if (!payload.player1HasSelectedMove || !payload.player2HasSelectedMove) {
-      if (player1Id !== participantId) {
-        projected.player1Move = MinRpsMove.None;
-      }
-      if (player2Id !== participantId) {
-        projected.player2Move = MinRpsMove.None;
-      }
-    }
-    return projected;
+    return {
+      matchId: state.matchId,
+      ownSeat,
+      seats: projectedSeats,
+      spectatorCount: state.observers.length,
+      phase: state.phase,
+      encounterId: state.phase === MinRpsMatchPhase.Waiting ? null : state.encounterId,
+      roundNumber: state.phase === MinRpsMatchPhase.Waiting ? null : state.roundNumber,
+      result: isResult ? this.toSnapshotResult(state.result) : null,
+      history: state.history.map((result: MinRpsResult) => this.toSnapshotResult(result)!),
+    };
   }
 
   private getJoinedGameId(client: MinRpsSocket): string {
@@ -291,8 +284,31 @@ export class MinRpsMultiplayerService {
     return client.data.playerId;
   }
 
-  private toParticipantPayload(match: MinRpsMatch, playerId: string): MinRpsMatchUpdatedPayload {
-    return this.projectMatchUpdatedPayload(MinRpsDomainMapper.toMatchUpdatedPayload(match), playerId);
+  private projectSeat(
+    seat: MinRpsMatchState['seats'][number],
+    revealMove: boolean,
+  ): MinRpsMatchUpdatedPayload['seats'][number] {
+    const projected: MinRpsMatchUpdatedPayload['seats'][number] = {
+      occupied: seat.occupied,
+      confirmed: seat.confirmed,
+    };
+    if (revealMove && seat.move !== MinRpsMove.None) {
+      projected.move = seat.move;
+    }
+    return projected;
+  }
+
+  private toSnapshotResult(result: MinRpsResult): 1 | 2 | 'draw' | null {
+    switch (result) {
+      case MinRpsResult.Player1:
+        return 1;
+      case MinRpsResult.Player2:
+        return 2;
+      case MinRpsResult.Draw:
+        return 'draw';
+      case MinRpsResult.None:
+        return null;
+    }
   }
 
   private scheduleResultTimer(matchId: string, encounterId: string, roundNumber: number): void {
@@ -310,7 +326,7 @@ export class MinRpsMultiplayerService {
     timer: ReturnType<typeof setTimeout>,
   ): Promise<void> {
     try {
-      await this.gameOperationLock.runExclusive(matchId, async () => {
+      await this.gameOperationLock.runExclusive(matchId, () => {
         if (this.resultTimers.get(matchId) !== timer) {
           return;
         }
@@ -319,13 +335,11 @@ export class MinRpsMultiplayerService {
           return;
         }
         this.matchRepository.save(match);
-        const snapshot: MinRpsMatchUpdatedPayload = MinRpsDomainMapper.toMatchUpdatedPayload(match);
-        await this.publishMatchUpdate(snapshot);
+        const snapshot: MinRpsMatchState = MinRpsDomainMapper.toMatchState(match);
+        this.publishMatchUpdate(snapshot);
       });
     } catch (error: unknown) {
-      this.logger.error(
-        `Failed to advance minRPS match ${matchId}: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      this.logger.error('Failed to advance minRPS match after result timer');
     } finally {
       if (this.resultTimers.get(matchId) === timer) {
         this.resultTimers.delete(matchId);
@@ -341,11 +355,11 @@ export class MinRpsMultiplayerService {
     }
   }
 
-  private async publishMatchUpdate(payload: MinRpsMatchUpdatedPayload): Promise<void> {
-    if (this.matchUpdateHandler) {
-      await this.matchUpdateHandler(payload);
-    } else {
-      this.matchUpdatesSubject.next(payload);
-    }
+  private publishMatchUpdate(
+    state: MinRpsMatchState,
+    correlationId: string = '',
+    excludedParticipantId?: string,
+  ): void {
+    this.matchUpdatesSubject.next(new MinRpsMatchUpdate(state, correlationId, excludedParticipantId));
   }
 }
