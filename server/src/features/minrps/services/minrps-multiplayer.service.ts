@@ -3,10 +3,9 @@ import { Observable, Subject } from 'rxjs';
 import { GameRuleException } from '../../../shared/exceptions/game-rule.exception.js';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper.js';
+import { MinRpsMatchStateMapper } from '../mapper/minrps-match-state.mapper.js';
 import { MinRpsMatch } from '../models/domains/minrps-match.js';
-import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
 import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum.js';
-import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
 import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
 import { MinRpsMatchReleasePayload } from '../models/payloads/minrps-match-release.payload.js';
@@ -248,25 +247,7 @@ export class MinRpsMultiplayerService {
     state: MinRpsMatchState,
     participantId: string | undefined,
   ): MinRpsMatchUpdatedPayload {
-    const ownSeat: 1 | 2 | null =
-      state.seats[0].playerId === participantId ? 1 : state.seats[1].playerId === participantId ? 2 : null;
-    const isResult: boolean = state.phase === MinRpsMatchPhase.Result;
-    const projectedSeats: MinRpsMatchUpdatedPayload['seats'] = [
-      this.projectSeat(state.seats[0], ownSeat === 1 || isResult),
-      this.projectSeat(state.seats[1], ownSeat === 2 || isResult),
-    ];
-
-    return {
-      matchId: state.matchId,
-      ownSeat,
-      seats: projectedSeats,
-      spectatorCount: state.observers.length,
-      phase: state.phase,
-      encounterId: state.phase === MinRpsMatchPhase.Waiting ? null : state.encounterId,
-      roundNumber: state.phase === MinRpsMatchPhase.Waiting ? null : state.roundNumber,
-      result: isResult ? this.toSnapshotResult(state.result) : null,
-      history: state.history.map((result: MinRpsResult) => this.toSnapshotResult(result)!),
-    };
+    return MinRpsMatchStateMapper.toUpdatedPayload(state, participantId);
   }
 
   private getJoinedGameId(client: MinRpsSocket): string {
@@ -282,33 +263,6 @@ export class MinRpsMultiplayerService {
       throw new ForbiddenException(MinRpsErrorCode.Match.NotJoined);
     }
     return client.data.playerId;
-  }
-
-  private projectSeat(
-    seat: MinRpsMatchState['seats'][number],
-    revealMove: boolean,
-  ): MinRpsMatchUpdatedPayload['seats'][number] {
-    const projected: MinRpsMatchUpdatedPayload['seats'][number] = {
-      occupied: seat.occupied,
-      confirmed: seat.confirmed,
-    };
-    if (revealMove && seat.move !== MinRpsMove.None) {
-      projected.move = seat.move;
-    }
-    return projected;
-  }
-
-  private toSnapshotResult(result: MinRpsResult): 1 | 2 | 'draw' | null {
-    switch (result) {
-      case MinRpsResult.Player1:
-        return 1;
-      case MinRpsResult.Player2:
-        return 2;
-      case MinRpsResult.Draw:
-        return 'draw';
-      case MinRpsResult.None:
-        return null;
-    }
   }
 
   private scheduleResultTimer(matchId: string, encounterId: string, roundNumber: number): void {

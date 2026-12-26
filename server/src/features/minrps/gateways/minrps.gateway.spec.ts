@@ -29,6 +29,7 @@ import { MinRpsGateway } from './minrps.gateway.js';
 
 const TEST_CORRELATION_ID: string = '00000000-0000-4000-8000-000000000001';
 const MATCH_ID: string = '00000000-0000-4000-8000-000000000002';
+const OTHER_MATCH_ID: string = '00000000-0000-4000-8000-000000000003';
 const MATCH_STATE: MinRpsMatchState = new MinRpsMatchState({
   matchId: MATCH_ID,
   encounterId: '11111111-1111-4111-8111-111111111111',
@@ -42,6 +43,8 @@ const MATCH_STATE: MinRpsMatchState = new MinRpsMatchState({
   result: MinRpsResult.None,
   history: [],
 });
+const createMatchState = (matchId: string, phase: MinRpsMatchPhase): MinRpsMatchState =>
+  new MinRpsMatchState({ ...MATCH_STATE, matchId, phase });
 const MATCH_SNAPSHOT: MinRpsMatchUpdatedPayload = {
   matchId: MATCH_ID,
   ownSeat: 1,
@@ -84,6 +87,7 @@ describe('MinRpsGateway', () => {
 
     gateway = module.get<MinRpsGateway>(MinRpsGateway);
     mockSocket = MINRPS_SOCKET_MOCK as unknown as MinRpsSocket;
+    mockSocket.data = {};
     mockServer = MINRPS_SERVER_MOCK as unknown as Server;
     gateway.server = mockServer;
   });
@@ -150,6 +154,130 @@ describe('MinRpsGateway', () => {
       MINRPS_REMOTE_SOCKET_MOCK,
       UserRole.Guest,
     );
+  });
+
+  it('serializes mutation acknowledgements with later updates for the same match', async () => {
+    const waitingState: MinRpsMatchState = createMatchState(MATCH_ID, MinRpsMatchPhase.Waiting);
+    const playingState: MinRpsMatchState = createMatchState(MATCH_ID, MinRpsMatchPhase.Playing);
+    const secondClient = {
+      ...MINRPS_SOCKET_MOCK,
+      id: 'second-socket',
+      data: { matchId: MATCH_ID, playerId: 'player-2' },
+    } as unknown as MinRpsSocket;
+    let releaseFirstAckAuth!: () => void;
+    const firstAckAuth = new Promise<void>((resolve) => {
+      releaseFirstAckAuth = resolve;
+    });
+    let signalFirstAckAuthStarted!: () => void;
+    const firstAckAuthStarted = new Promise<void>((resolve) => {
+      signalFirstAckAuthStarted = resolve;
+    });
+    const order: string[] = [];
+    mockSocket.data = { matchId: MATCH_ID, playerId: 'player-1' };
+    MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket.mockImplementation((socket) => {
+      if (socket === mockSocket) {
+        signalFirstAckAuthStarted();
+        return firstAckAuth;
+      }
+      return Promise.resolve(null);
+    });
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.projectMatchUpdatedPayload.mockImplementation((state, participantId) => {
+      if (participantId === 'player-1' || participantId === 'player-2') {
+        order.push(`ack:${state.phase}`);
+      }
+      return { ...MATCH_SNAPSHOT, phase: state.phase };
+    });
+    MINRPS_REMOTE_SOCKET_EMIT_MOCK.mockImplementation((_event, payload) => {
+      order.push(`event:${payload.phase}`);
+    });
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer
+      .mockImplementationOnce((_client, command) => {
+        MINRPS_MATCH_UPDATES_SUBJECT.next(new MinRpsMatchUpdate(waitingState, command.correlationId));
+        return Promise.resolve(waitingState);
+      })
+      .mockImplementationOnce((_client, command) => {
+        MINRPS_MATCH_UPDATES_SUBJECT.next(new MinRpsMatchUpdate(playingState, command.correlationId));
+        return Promise.resolve(playingState);
+      });
+
+    const firstCommand = gateway.handleSeatCommand(mockSocket, {
+      correlationId: TEST_CORRELATION_ID,
+      seat: 1,
+    });
+    await firstAckAuthStarted;
+    const secondCommand = gateway.handleSeatCommand(secondClient, {
+      correlationId: '00000000-0000-4000-8000-000000000004',
+      seat: 2,
+    });
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer).toHaveBeenCalledTimes(1);
+
+      releaseFirstAckAuth();
+      await Promise.all([firstCommand, secondCommand]);
+    } finally {
+      releaseFirstAckAuth();
+    }
+
+    expect(order).toEqual([
+      `event:${MinRpsMatchPhase.Waiting}`,
+      `ack:${MinRpsMatchPhase.Waiting}`,
+      `event:${MinRpsMatchPhase.Playing}`,
+      `ack:${MinRpsMatchPhase.Playing}`,
+    ]);
+  });
+
+  it('keeps delivery for independent matches from waiting on authorization in another match', async () => {
+    const otherState: MinRpsMatchState = createMatchState(OTHER_MATCH_ID, MinRpsMatchPhase.Playing);
+    const otherClient = {
+      ...MINRPS_SOCKET_MOCK,
+      id: 'other-socket',
+      data: { matchId: OTHER_MATCH_ID, playerId: 'other-player' },
+    } as unknown as MinRpsSocket;
+    let releaseEventAuth!: () => void;
+    const eventAuth = new Promise<void>((resolve) => {
+      releaseEventAuth = resolve;
+    });
+    let signalEventAuthStarted!: () => void;
+    const eventAuthStarted = new Promise<void>((resolve) => {
+      signalEventAuthStarted = resolve;
+    });
+    mockSocket.data = { matchId: MATCH_ID, playerId: 'player-1' };
+    MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket.mockImplementation((socket) => {
+      if (socket === MINRPS_REMOTE_SOCKET_MOCK) {
+        signalEventAuthStarted();
+        return eventAuth;
+      }
+      return Promise.resolve(null);
+    });
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.playMatch.mockImplementation(() => {
+      MINRPS_MATCH_UPDATES_SUBJECT.next(new MinRpsMatchUpdate(MATCH_STATE, TEST_CORRELATION_ID));
+      return Promise.resolve(MATCH_STATE);
+    });
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.syncMatch.mockResolvedValue(otherState);
+
+    const firstMatchCommand = gateway.handlePlayCommand(mockSocket, {
+      correlationId: TEST_CORRELATION_ID,
+      matchId: MATCH_ID,
+      playerMove: MinRpsMove.Paper,
+      encounterId: MATCH_STATE.encounterId,
+      roundNumber: 1,
+    });
+    await eventAuthStarted;
+    const otherMatchCommand = gateway.handleSyncCommand(otherClient, {
+      correlationId: '00000000-0000-4000-8000-000000000005',
+    });
+
+    try {
+      await expect(otherMatchCommand).resolves.toEqual({
+        success: true,
+        data: MATCH_SNAPSHOT,
+      });
+    } finally {
+      releaseEventAuth();
+    }
+    await firstMatchCommand;
   });
 
   it('does not send a protected update to a participant whose access was revoked', async () => {

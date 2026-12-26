@@ -41,9 +41,9 @@ import { MinRpsMultiplayerService } from '../services/minrps-multiplayer.service
 @UseGuards(SocketAuthenticationGuard)
 export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, OnModuleDestroy {
   private readonly logger: LoggerService = new LoggerService(MinRpsGateway.name);
-  private pendingMatchUpdates: Promise<void> = Promise.resolve();
-  private hasMatchUpdateFailure: boolean = false;
-  private matchUpdateFailure: unknown;
+  private readonly pendingMatchUpdates: Map<string, Promise<void>> = new Map<string, Promise<void>>();
+  private readonly activeMatchOperations: Map<string, { correlationId: string; updates: MinRpsMatchUpdate[] }> =
+    new Map<string, { correlationId: string; updates: MinRpsMatchUpdate[] }>();
   private readonly matchUpdatesSubscription: Subscription;
 
   @WebSocketServer()
@@ -53,18 +53,9 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     private readonly multiplayerService: MinRpsMultiplayerService,
     private readonly socketAuthenticationService: MinFactorySocketAuthenticationService,
   ) {
-    this.matchUpdatesSubscription = this.multiplayerService.matchUpdates$.subscribe((update: MinRpsMatchUpdate) => {
-      this.pendingMatchUpdates = this.pendingMatchUpdates
-        .then(
-          async () => await this.sendMatchUpdatedEvent(update),
-          async () => await this.sendMatchUpdatedEvent(update),
-        )
-        .catch((error: unknown) => {
-          this.hasMatchUpdateFailure = true;
-          this.matchUpdateFailure = error;
-          this.logger.error('Failed to deliver minRPS match update', update.correlationId);
-        });
-    });
+    this.matchUpdatesSubscription = this.multiplayerService.matchUpdates$.subscribe((update: MinRpsMatchUpdate) =>
+      this.handleMatchUpdate(update),
+    );
   }
 
   @SubscribeMessage(SocketAuthenticationCommand.Update)
@@ -85,12 +76,13 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
   ): Promise<SocketAck<MinRpsMatchUpdatedPayload>> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Join}`, command.correlationId);
     try {
-      const snapshot: MinRpsMatchState = await this.multiplayerService.joinMatch(client, command);
-      await this.flushPendingMatchUpdates();
-      return {
-        success: true,
-        data: await this.toAuthorizedSnapshot(client, snapshot, command.correlationId, true),
-      };
+      return await this.runMatchOperation(
+        command.matchId.toLowerCase(),
+        command.correlationId,
+        async () => await this.multiplayerService.joinMatch(client, command),
+        async (snapshot: MinRpsMatchState) =>
+          await this.toAuthorizedAcknowledgement(client, snapshot, command.correlationId, true),
+      );
     } catch (error: unknown) {
       setTimeout(() => {
         client.disconnect(true);
@@ -105,12 +97,13 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     @MessageBody() command: MinRpsMatchPlayPayload,
   ): Promise<SocketAck<MinRpsMatchUpdatedPayload>> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Play}`, command.correlationId);
-    const snapshot: MinRpsMatchState = await this.multiplayerService.playMatch(client, command);
-    await this.flushPendingMatchUpdates();
-    return {
-      success: true,
-      data: await this.toAuthorizedSnapshot(client, snapshot, command.correlationId, true),
-    };
+    return await this.runMatchOperation(
+      command.matchId.toLowerCase(),
+      command.correlationId,
+      async () => await this.multiplayerService.playMatch(client, command),
+      async (snapshot: MinRpsMatchState) =>
+        await this.toAuthorizedAcknowledgement(client, snapshot, command.correlationId, true),
+    );
   }
 
   @SubscribeMessage(MinRpsMatchCommand.Seat)
@@ -119,12 +112,13 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     @MessageBody() command: MinRpsMatchSeatPayload,
   ): Promise<SocketAck<MinRpsMatchUpdatedPayload>> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Seat}`, command.correlationId);
-    const snapshot: MinRpsMatchState = await this.multiplayerService.seatPlayer(client, command);
-    await this.flushPendingMatchUpdates();
-    return {
-      success: true,
-      data: await this.toAuthorizedSnapshot(client, snapshot, command.correlationId, true),
-    };
+    return await this.runMatchOperation(
+      client.data.matchId,
+      command.correlationId,
+      async () => await this.multiplayerService.seatPlayer(client, command),
+      async (snapshot: MinRpsMatchState) =>
+        await this.toAuthorizedAcknowledgement(client, snapshot, command.correlationId, true),
+    );
   }
 
   @SubscribeMessage(MinRpsMatchCommand.Release)
@@ -133,12 +127,13 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     @MessageBody() command: MinRpsMatchReleasePayload,
   ): Promise<SocketAck<MinRpsMatchUpdatedPayload>> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Release}`, command.correlationId);
-    const snapshot: MinRpsMatchState = await this.multiplayerService.releasePlayer(client, command);
-    await this.flushPendingMatchUpdates();
-    return {
-      success: true,
-      data: await this.toAuthorizedSnapshot(client, snapshot, command.correlationId, true),
-    };
+    return await this.runMatchOperation(
+      client.data.matchId,
+      command.correlationId,
+      async () => await this.multiplayerService.releasePlayer(client, command),
+      async (snapshot: MinRpsMatchState) =>
+        await this.toAuthorizedAcknowledgement(client, snapshot, command.correlationId, true),
+    );
   }
 
   @SubscribeMessage(MinRpsMatchCommand.Sync)
@@ -147,12 +142,13 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     @MessageBody() command: MinRpsMatchSyncPayload,
   ): Promise<SocketAck<MinRpsMatchUpdatedPayload>> {
     this.logger.debug(`Incoming Command: ${MinRpsMatchCommand.Sync}`, command.correlationId);
-    const snapshot: MinRpsMatchState = await this.multiplayerService.syncMatch(client, command);
-    await this.flushPendingMatchUpdates();
-    return {
-      success: true,
-      data: await this.toAuthorizedSnapshot(client, snapshot, command.correlationId, false),
-    };
+    return await this.runMatchOperation(
+      client.data.matchId,
+      command.correlationId,
+      async () => await this.multiplayerService.syncMatch(client, command),
+      async (snapshot: MinRpsMatchState) =>
+        await this.toAuthorizedAcknowledgement(client, snapshot, command.correlationId, false),
+    );
   }
 
   public async handleConnection(client: MinRpsSocket): Promise<void> {
@@ -178,8 +174,18 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
 
   public async handleDisconnect(client: MinRpsSocket): Promise<void> {
     this.logger.debug('Incoming Command: Disconnect');
-    await this.multiplayerService.handleDisconnect(client);
-    await this.flushPendingMatchUpdates();
+    client.data.disconnecting = true;
+    const matchId: string | undefined = client.data.matchId ?? client.data.joiningMatchId;
+    if (matchId) {
+      await this.runMatchOperation(
+        matchId,
+        '',
+        async () => await this.multiplayerService.handleDisconnect(client),
+        () => undefined,
+      );
+    } else {
+      await this.multiplayerService.handleDisconnect(client);
+    }
     this.logger.debug('Processed minRPS disconnect');
   }
 
@@ -210,6 +216,89 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     this.logger.debug(`Outgoing Event: ${MinRpsMatchEvent.Updated}`, update.correlationId);
   }
 
+  private handleMatchUpdate(update: MinRpsMatchUpdate): void {
+    const activeOperation = this.activeMatchOperations.get(update.state.matchId);
+    if (activeOperation?.correlationId === update.correlationId) {
+      activeOperation.updates.push(update);
+      return;
+    }
+
+    void this.enqueueMatchOperation(update.state.matchId, async () => await this.sendMatchUpdatedEvent(update)).catch(
+      () => {
+        this.logger.error('Failed to deliver minRPS match update', update.correlationId);
+      },
+    );
+  }
+
+  private async runMatchOperation<TState, TResult>(
+    matchId: string | undefined,
+    correlationId: string,
+    operation: () => Promise<TState>,
+    respond: (state: TState) => Promise<TResult> | TResult,
+  ): Promise<TResult> {
+    const execute = async (): Promise<TResult> => {
+      const activeOperation: { correlationId: string; updates: MinRpsMatchUpdate[] } = {
+        correlationId,
+        updates: [],
+      };
+      if (matchId) {
+        this.activeMatchOperations.set(matchId, activeOperation);
+      }
+
+      let outcome: { success: true; state: TState } | { success: false; error: unknown };
+      try {
+        outcome = { success: true, state: await operation() };
+      } catch (error: unknown) {
+        outcome = { success: false, error };
+      } finally {
+        if (matchId && this.activeMatchOperations.get(matchId) === activeOperation) {
+          this.activeMatchOperations.delete(matchId);
+        }
+      }
+
+      for (const update of activeOperation.updates) {
+        await this.sendMatchUpdatedEvent(update);
+      }
+      if (!outcome.success) {
+        throw outcome.error;
+      }
+      return await respond(outcome.state);
+    };
+
+    if (!matchId) {
+      return await execute();
+    }
+    return await this.enqueueMatchOperation(matchId, execute);
+  }
+
+  private enqueueMatchOperation<TResult>(matchId: string, operation: () => Promise<TResult>): Promise<TResult> {
+    const previous: Promise<void> = this.pendingMatchUpdates.get(matchId) ?? Promise.resolve();
+    const current: Promise<TResult> = previous.then(operation, operation);
+    const pending: Promise<void> = current.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.pendingMatchUpdates.set(matchId, pending);
+    void pending.then(() => {
+      if (this.pendingMatchUpdates.get(matchId) === pending) {
+        this.pendingMatchUpdates.delete(matchId);
+      }
+    });
+    return current;
+  }
+
+  private async toAuthorizedAcknowledgement(
+    client: MinRpsSocket,
+    state: MinRpsMatchState,
+    correlationId: string,
+    mutationCommitted: boolean,
+  ): Promise<SocketAck<MinRpsMatchUpdatedPayload>> {
+    return {
+      success: true,
+      data: await this.toAuthorizedSnapshot(client, state, correlationId, mutationCommitted),
+    };
+  }
+
   private async toAuthorizedSnapshot(
     client: MinRpsSocket,
     state: MinRpsMatchState,
@@ -226,15 +315,5 @@ export class MinRpsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
       throw error;
     }
     return this.multiplayerService.projectMatchUpdatedPayload(state, client.data.playerId);
-  }
-
-  private async flushPendingMatchUpdates(): Promise<void> {
-    await this.pendingMatchUpdates;
-    if (this.hasMatchUpdateFailure) {
-      const error: unknown = this.matchUpdateFailure;
-      this.hasMatchUpdateFailure = false;
-      this.matchUpdateFailure = undefined;
-      throw error;
-    }
   }
 }
