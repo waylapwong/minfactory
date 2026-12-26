@@ -11,6 +11,10 @@ const createInitialViewModel = (): MinRpsMultiplayerViewModel => {
 const gameSignal = signal(createInitialViewModel());
 const connectionStateSignal = signal(MinRpsMultiplayerConnectionState.Joined);
 const connectionErrorSignal = signal<string | null>(null);
+const mutationPendingSignal = signal(false);
+const syncRequiredSignal = signal(false);
+const syncPendingSignal = signal(false);
+const commandErrorSignal = signal<string | null>(null);
 
 export const MINRPS_MULTIPLAYER_SERVICE_MOCK = {
   joinGame: vi.fn().mockName('joinGame'),
@@ -19,7 +23,12 @@ export const MINRPS_MULTIPLAYER_SERVICE_MOCK = {
   selectMove: vi.fn().mockName('selectMove'),
   setGameId: vi.fn().mockName('setGameId'),
   playGame: vi.fn().mockName('playGame'),
+  syncGame: vi.fn().mockName('syncGame'),
   game: gameSignal,
   connectionState: connectionStateSignal,
   connectionError: connectionErrorSignal,
+  mutationPending: mutationPendingSignal,
+  syncRequired: syncRequiredSignal,
+  syncPending: syncPendingSignal,
+  commandError: commandErrorSignal,
 };

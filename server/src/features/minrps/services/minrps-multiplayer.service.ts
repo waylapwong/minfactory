@@ -2,7 +2,6 @@ import { ConflictException, ForbiddenException, Injectable, NotFoundException } 
 import { GameRuleException } from '../../../shared/exceptions/game-rule.exception.js';
 import { MinRpsDomainMapper } from '../mapper/minrps-domain.mapper.js';
 import { MinRpsGame } from '../models/domains/minrps-game.js';
-import { MinRpsPlayer } from '../models/domains/minrps-player.js';
 import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
 import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
@@ -13,6 +12,7 @@ import type { MinRpsSocket } from '../models/minrps-socket-data.js';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository.js';
 import { MinRpsMatchRepository } from '../repositories/minrps-match.repository.js';
 import { MinRpsGameOperationLock } from '../systems/minrps-game-operation-lock.js';
+import { MinRpsErrorCode } from '../errors/error-codes/minrps-error-codes.js';
 
 @Injectable()
 export class MinRpsMultiplayerService {
@@ -175,19 +175,27 @@ export class MinRpsMultiplayerService {
   }
 
   public async seatPlayer(client: MinRpsSocket, command: MinRpsMatchSeatPayload): Promise<MinRpsMatchUpdatedPayload> {
-    const gameId: string = command.matchId.toLowerCase();
+    const gameId: string = this.getJoinedGameId(client);
     return await this.gameOperationLock.runExclusive(gameId, async () => {
       const playerId: string = this.getJoinedPlayerId(client, gameId);
       const game = await this.gameRepository.findOne(gameId, command.correlationId);
       if (!game) {
-        throw new NotFoundException('MINRPS.GAME.NOT_FOUND');
+        throw new NotFoundException(MinRpsErrorCode.Match.MatchNotFound);
       }
 
-      const match: MinRpsGame = this.matchRepository.findOrCreate(gameId);
-      const player: MinRpsPlayer = new MinRpsPlayer();
-      player.id = playerId;
-      player.name = command.playerName;
-      match.seatPlayer(player, command.seat);
+      const match: MinRpsGame | null = this.matchRepository.findOne(gameId);
+      if (!match) {
+        throw new NotFoundException(MinRpsErrorCode.Match.MatchNotFound);
+      }
+
+      try {
+        match.seatPlayer(playerId, command.seat);
+      } catch (error: unknown) {
+        if (error instanceof GameRuleException) {
+          throw new ConflictException(error.message);
+        }
+        throw error;
+      }
       const updatedMatch: MinRpsGame = this.matchRepository.save(match);
       return MinRpsDomainMapper.toMatchUpdatedPayload(updatedMatch);
     });
@@ -243,7 +251,7 @@ export class MinRpsMultiplayerService {
 
   private getJoinedGameId(client: MinRpsSocket): string {
     if (!client.data.matchId || client.data.disconnecting) {
-      throw new ForbiddenException('Socket is not a participant in a minRPS game');
+      throw new ForbiddenException(MinRpsErrorCode.Match.NotJoined);
     }
     return client.data.matchId;
   }
@@ -251,7 +259,7 @@ export class MinRpsMultiplayerService {
   private getJoinedPlayerId(client: MinRpsSocket, gameId: string): string {
     const matchId: string = this.getJoinedGameId(client);
     if (matchId !== gameId || !client.data.playerId) {
-      throw new ForbiddenException('Socket is not a participant in this minRPS game');
+      throw new ForbiddenException(MinRpsErrorCode.Match.NotJoined);
     }
     return client.data.playerId;
   }

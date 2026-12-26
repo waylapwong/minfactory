@@ -5,4 +5,10 @@ export const MinRpsErrorCode = {
     NotEmpty: 'MINRPS.GAME.NOT_EMPTY',
     SaveFailed: 'MINRPS.GAME.SAVE_FAILED',
   },
+  Match: {
+    MatchNotFound: 'MINRPS_MATCH_NOT_FOUND',
+    NotJoined: 'MINRPS_NOT_JOINED',
+    InvalidRole: 'MINRPS_INVALID_ROLE',
+    SeatOccupied: 'MINRPS_SEAT_OCCUPIED',
+  },
 };

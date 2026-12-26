@@ -2,6 +2,7 @@ import { GameRuleException } from '../../../../shared/exceptions/game-rule.excep
 import { MinRpsResult } from '../enums/minrps-game-result.enum.js';
 import { MinRpsMove } from '../enums/minrps-move.enum.js';
 import { MinRpsPlayer } from './minrps-player.js';
+import { MinRpsErrorCode } from '../../errors/error-codes/minrps-error-codes.js';
 
 export class MinRpsGame {
   private readonly RESULT_HISTORY_LIMIT = 10;
@@ -103,22 +104,27 @@ export class MinRpsGame {
     this.resetPlayer2Move();
   }
 
-  public seatPlayer(player: MinRpsPlayer, seat: 1 | 2): void {
+  public seatPlayer(playerId: string, seat: 1 | 2): void {
     if (seat === 1 && this.player1.id !== '') {
-      throw new GameRuleException('Player 1 seat is already occupied');
+      throw new GameRuleException(MinRpsErrorCode.Match.SeatOccupied);
     }
     if (seat === 2 && this.player2.id !== '') {
-      throw new GameRuleException('Player 2 seat is already occupied');
+      throw new GameRuleException(MinRpsErrorCode.Match.SeatOccupied);
+    }
+    if (!this.isObserver(playerId)) {
+      throw new GameRuleException(MinRpsErrorCode.Match.InvalidRole);
     }
 
+    const player: MinRpsPlayer = new MinRpsPlayer();
+    player.id = playerId;
+    player.name = `Spieler ${seat}`;
     if (seat === 1) {
       this.setPlayer1(player);
-      this.removeObserver(player.id);
     }
     if (seat === 2) {
       this.setPlayer2(player);
-      this.removeObserver(player.id);
     }
+    this.removeObserver(playerId);
   }
 
   public setPlayer1(player: MinRpsPlayer): void {

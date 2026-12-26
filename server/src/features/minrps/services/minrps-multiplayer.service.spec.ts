@@ -44,11 +44,9 @@ describe('MinRpsMultiplayerService', () => {
     await service.joinMatch(socket, createJoinCommand(matchId));
   };
 
-  const seatSocket = async (socket: MinRpsSocket, seat: 1 | 2, name: string): Promise<void> => {
+  const seatSocket = async (socket: MinRpsSocket, seat: 1 | 2): Promise<void> => {
     const command: MinRpsMatchSeatPayload = {
       correlationId: CORRELATION_ID,
-      matchId: GAME_ID,
-      playerName: name,
       seat,
     };
     await service.seatPlayer(socket, command);
@@ -198,8 +196,8 @@ describe('MinRpsMultiplayerService', () => {
     const player2 = createSocket('socket-2');
     await joinSocket(player1);
     await joinSocket(player2);
-    await seatSocket(player1, 1, 'Alice');
-    await seatSocket(player2, 2, 'Bob');
+    await seatSocket(player1, 1);
+    await seatSocket(player2, 2);
 
     const firstMove: MinRpsMatchPlayPayload = {
       correlationId: CORRELATION_ID,
@@ -217,6 +215,36 @@ describe('MinRpsMultiplayerService', () => {
     expect(resolvedSnapshot.player1Move).toBe(MinRpsMove.Rock);
     expect(resolvedSnapshot.player2Move).toBe(MinRpsMove.Paper);
     expect(resolvedSnapshot.resultHistory).toEqual([MinRpsResult.Player2]);
+  });
+
+  it('serializes competing seat requests so only one observer takes a free seat', async () => {
+    const firstSocket = createSocket('socket-1');
+    const secondSocket = createSocket('socket-2');
+    await joinSocket(firstSocket);
+    await joinSocket(secondSocket);
+
+    const results = await Promise.allSettled([
+      service.seatPlayer(firstSocket, { correlationId: CORRELATION_ID, seat: 1 }),
+      service.seatPlayer(secondSocket, { correlationId: CORRELATION_ID, seat: 1 }),
+    ]);
+
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
+    expect(matchRepository.findOne(GAME_ID)?.player1.id).toMatch(
+      new RegExp(`^(${firstSocket.data.playerId}|${secondSocket.data.playerId})$`),
+    );
+    expect(matchRepository.findOne(GAME_ID)?.observers.size).toBe(1);
+    const rejection = results.find((result) => result.status === 'rejected');
+    expect(rejection).toMatchObject({ reason: expect.objectContaining({ message: 'MINRPS_SEAT_OCCUPIED' }) });
+  });
+
+  it('rejects a participant already seated from claiming another free seat', async () => {
+    const socket = createSocket('socket-1');
+    await joinSocket(socket);
+    await seatSocket(socket, 1);
+
+    await expect(seatSocket(socket, 2)).rejects.toMatchObject({ message: 'MINRPS_INVALID_ROLE' });
+    expect(matchRepository.findOne(GAME_ID)?.player2.id).toBe('');
   });
 
   it('uses socket.data for sync authorization and returns only the participant projection', async () => {

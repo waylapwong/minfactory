@@ -143,14 +143,14 @@ describe('MinRpsGame', () => {
 
   describe('seatPlayer', () => {
     it('should seat player in player1 slot if empty', () => {
-      const player = new MinRpsPlayer();
-      player.id = 'new-player-id';
-      player.name = 'New Player';
+      game.addObserver('new-player-id');
 
-      game.seatPlayer(player, 1);
+      game.seatPlayer('new-player-id', 1);
 
-      expect(game.player1).toBe(player);
+      expect(game.player1.id).toBe('new-player-id');
+      expect(game.player1.name).toBe('Spieler 1');
       expect(game.player2.id).toBe('');
+      expect(game.isObserver('new-player-id')).toBe(false);
     });
 
     it('should seat player in player2 slot if player1 is occupied', () => {
@@ -162,10 +162,12 @@ describe('MinRpsGame', () => {
       player2.id = 'player-2-id';
       player2.name = 'Player 2';
 
-      game.seatPlayer(player2, 2);
+      game.addObserver(player2.id);
+      game.seatPlayer(player2.id, 2);
 
       expect(game.player1.id).toBe('player-1-id');
-      expect(game.player2).toBe(player2);
+      expect(game.player2.id).toBe('player-2-id');
+      expect(game.player2.name).toBe('Spieler 2');
     });
 
     it('should throw GameRuleException if seat 1 is already occupied', () => {
@@ -177,11 +179,10 @@ describe('MinRpsGame', () => {
       player2.id = 'player-2-id';
       game.setPlayer2(player2);
 
-      const player3 = new MinRpsPlayer();
-      player3.id = 'player-3-id';
+      game.addObserver('player-3-id');
 
-      expect(() => game.seatPlayer(player3, 1)).toThrow(GameRuleException);
-      expect(() => game.seatPlayer(player3, 1)).toThrow('Player 1 seat is already occupied');
+      expect(() => game.seatPlayer('player-3-id', 1)).toThrow(GameRuleException);
+      expect(() => game.seatPlayer('player-3-id', 1)).toThrow('MINRPS_SEAT_OCCUPIED');
     });
 
     it('should throw GameRuleException if seat 2 is already occupied', () => {
@@ -189,11 +190,15 @@ describe('MinRpsGame', () => {
       player2.id = 'player-2-id';
       game.setPlayer2(player2);
 
-      const player3 = new MinRpsPlayer();
-      player3.id = 'player-3-id';
+      game.addObserver('player-3-id');
 
-      expect(() => game.seatPlayer(player3, 2)).toThrow(GameRuleException);
-      expect(() => game.seatPlayer(player3, 2)).toThrow('Player 2 seat is already occupied');
+      expect(() => game.seatPlayer('player-3-id', 2)).toThrow(GameRuleException);
+      expect(() => game.seatPlayer('player-3-id', 2)).toThrow('MINRPS_SEAT_OCCUPIED');
+    });
+
+    it('should reject participants who are not observers', () => {
+      expect(() => game.seatPlayer('player-1-id', 1)).toThrow(GameRuleException);
+      expect(() => game.seatPlayer('player-1-id', 1)).toThrow('MINRPS_INVALID_ROLE');
     });
   });
 

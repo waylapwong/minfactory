@@ -213,8 +213,6 @@ describe('MinRpsGateway', () => {
     it('should handle seat command and broadcast match updated event', async () => {
       const seatPayload: MinRpsMatchSeatPayload = {
         correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerName: 'Alice',
         seat: 1,
       };
       const mockEvent = { matchId: 'match-1' };
@@ -229,8 +227,6 @@ describe('MinRpsGateway', () => {
     it('masks incomplete round gestures in other state-update events', async () => {
       const seatPayload: MinRpsMatchSeatPayload = {
         correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerName: 'Alice',
         seat: 1,
       };
       MINRPS_MULTIPLAYER_SERVICE_MOCK.seatPlayer.mockResolvedValue({

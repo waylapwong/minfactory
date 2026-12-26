@@ -44,6 +44,13 @@ export class SocketAckExceptionFilter implements ExceptionFilter {
   }
 
   private toSocketError(exception: unknown): { code: string; execution: 'not-executed' | 'unknown' } {
+    const minRpsErrorCode: string | null = this.getMinRpsErrorCode(exception);
+    if (minRpsErrorCode) {
+      return {
+        code: minRpsErrorCode,
+        execution: 'not-executed',
+      };
+    }
     if (exception instanceof UnauthorizedException) {
       return { code: 'UNAUTHENTICATED', execution: 'not-executed' };
     }
@@ -71,5 +78,19 @@ export class SocketAckExceptionFilter implements ExceptionFilter {
     return (
       typeof response === 'object' && response !== null && 'message' in response && Array.isArray(response.message)
     );
+  }
+
+  private getMinRpsErrorCode(exception: unknown): string | null {
+    if (!(exception instanceof HttpException)) {
+      return null;
+    }
+
+    const response: string | object = exception.getResponse();
+    if (typeof response !== 'object' || response === null || !('message' in response)) {
+      return null;
+    }
+
+    const message: unknown = response.message;
+    return typeof message === 'string' && /^MINRPS_[A-Z0-9_]+$/.test(message) ? message : null;
   }
 }
