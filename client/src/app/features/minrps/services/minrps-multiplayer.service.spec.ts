@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MinRpsMove, MinRpsResult } from '../../../core/generated';
+import { MinRpsMove } from '../../../core/generated';
 import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
 import { SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../../core/socket/mocks/socket-authentication.service.mock';
 import { SOCKET_ACK_TIMEOUT_MS } from '../../../core/socket/socket-ack';
@@ -18,22 +18,17 @@ describe('MinRpsMultiplayerService', () => {
 
   const snapshot: MinRpsMatchUpdatedPayload = {
     matchId: '00000000-0000-4000-8000-000000000001',
-    encounterId: '',
+    ownSeat: null,
+    seats: [
+      { occupied: false, confirmed: false },
+      { occupied: false, confirmed: false },
+    ],
+    spectatorCount: 1,
     phase: MinRpsMatchPhase.Waiting,
-    roundNumber: 0,
-    observers: ['participant-1'],
-    player1HasSelectedMove: false,
-    player1Id: '',
-    player1IsSeated: false,
-    player1Move: MinRpsMove.None,
-    player1Name: '',
-    player2HasSelectedMove: false,
-    player2Id: '',
-    player2IsSeated: false,
-    player2Move: MinRpsMove.None,
-    player2Name: '',
-    resultHistory: [],
-    result: MinRpsResult.None,
+    encounterId: null,
+    roundNumber: null,
+    result: null,
+    history: [],
   };
 
   const getSocketHandler = (event: string): ((...args: unknown[]) => void) => {
@@ -85,7 +80,7 @@ describe('MinRpsMultiplayerService', () => {
     await vi.waitFor(() => {
       expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
     });
-    expect(service.playerId()).toBe('participant-1');
+    expect(service.playerId()).toBe('self');
     expect(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledWith(
       MinRpsMatchCommand.Join,
       expect.objectContaining({ matchId: snapshot.matchId }),
@@ -110,6 +105,40 @@ describe('MinRpsMultiplayerService', () => {
     });
     expect(service.connectionError()).toBe('Dieses Spiel existiert nicht mehr.');
     expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.disconnect).toHaveBeenCalledWith(MINRPS_SOCKET_REPOSITORY_MOCK);
+  });
+
+  it('ignores malformed snapshots containing opponent gestures or participant identifiers', async () => {
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValueOnce({
+      status: 'success',
+      correlationId: 'join-id',
+      data: snapshot,
+    });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+
+    getSocketHandler(MinRpsMatchEvent.Updated)({
+      ...snapshot,
+      ownSeat: 1,
+      seats: [
+        { occupied: true, confirmed: true, move: 'rock' },
+        { occupied: true, confirmed: true, move: 'paper' },
+      ],
+      spectatorCount: 0,
+      phase: MinRpsMatchPhase.Playing,
+      encounterId: '11111111-1111-4111-8111-111111111111',
+      roundNumber: 1,
+    });
+    getSocketHandler(MinRpsMatchEvent.Updated)({
+      ...snapshot,
+      player2Id: 'foreign-participant',
+    });
+
+    expect(service.game().phase).toBe(MinRpsMatchPhase.Waiting);
+    expect(service.game().isObserver).toBe(true);
   });
 
   it('ends a connection attempt after the configured ten-second timeout', async () => {
@@ -212,10 +241,12 @@ describe('MinRpsMultiplayerService', () => {
 
     getSocketHandler(MinRpsMatchEvent.Updated)({
       ...snapshot,
-      observers: [],
-      player1Id: 'participant-1',
-      player1IsSeated: true,
-      player1Name: 'Spieler 1',
+      ownSeat: 1,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: false, confirmed: false },
+      ],
+      spectatorCount: 0,
     });
     resolveSeat({ status: 'success', correlationId: 'seat-id' });
     await seatRequest;
@@ -261,22 +292,21 @@ describe('MinRpsMultiplayerService', () => {
     const encounterId: string = '11111111-1111-4111-8111-111111111111';
     const playingSnapshot: MinRpsMatchUpdatedPayload = {
       ...snapshot,
-      observers: [],
+      ownSeat: 1,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: true, confirmed: false },
+      ],
       encounterId,
       phase: MinRpsMatchPhase.Playing,
       roundNumber: 1,
-      player1HasSelectedMove: false,
-      player1Id: 'participant-1',
-      player1IsSeated: true,
-      player1Name: 'Spieler 1',
-      player2Id: 'participant-2',
-      player2IsSeated: true,
-      player2Name: 'Spieler 2',
     };
     const submittedSnapshot: MinRpsMatchUpdatedPayload = {
       ...playingSnapshot,
-      player1HasSelectedMove: true,
-      player1Move: MinRpsMove.Rock,
+      seats: [
+        { occupied: true, confirmed: true, move: 'rock' },
+        { occupied: true, confirmed: false },
+      ],
     };
     MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand
       .mockResolvedValueOnce({ status: 'success', correlationId: 'join-id', data: snapshot })
@@ -307,10 +337,10 @@ describe('MinRpsMultiplayerService', () => {
     getSocketHandler(MinRpsMatchEvent.Updated)({
       ...submittedSnapshot,
       roundNumber: 2,
-      player1HasSelectedMove: false,
-      player1Move: MinRpsMove.None,
-      player2HasSelectedMove: false,
-      player2Move: MinRpsMove.None,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: true, confirmed: false },
+      ],
     });
     expect(service.selectedMove()).toBe(MinRpsMove.None);
     expect(service.game().roundNumber).toBe(2);
@@ -320,21 +350,21 @@ describe('MinRpsMultiplayerService', () => {
     const encounterId: string = '11111111-1111-4111-8111-111111111111';
     const playingSnapshot: MinRpsMatchUpdatedPayload = {
       ...snapshot,
-      observers: [],
+      ownSeat: 2,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: true, confirmed: false },
+      ],
       encounterId,
       phase: MinRpsMatchPhase.Playing,
       roundNumber: 1,
-      player1Id: 'player-1',
-      player1IsSeated: true,
-      player1Name: 'Spieler 1',
-      player2Id: 'participant-1',
-      player2IsSeated: true,
-      player2Name: 'Spieler 2',
     };
     const submittedSnapshot: MinRpsMatchUpdatedPayload = {
       ...playingSnapshot,
-      player2HasSelectedMove: true,
-      player2Move: MinRpsMove.Rock,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: true, confirmed: true, move: 'rock' },
+      ],
     };
     MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand
       .mockResolvedValueOnce({ status: 'success', correlationId: 'join-id', data: snapshot })
@@ -363,28 +393,26 @@ describe('MinRpsMultiplayerService', () => {
     const nextEncounterId: string = '22222222-2222-4222-8222-222222222222';
     const playingSnapshot: MinRpsMatchUpdatedPayload = {
       ...snapshot,
-      observers: [],
+      ownSeat: 1,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: true, confirmed: false },
+      ],
       encounterId,
       phase: MinRpsMatchPhase.Playing,
       roundNumber: 1,
-      player1Id: 'player-1',
-      player1IsSeated: true,
-      player1Name: 'Spieler 1',
-      player2Id: 'participant-2',
-      player2IsSeated: true,
-      player2Name: 'Spieler 2',
     };
     const waitingSnapshot: MinRpsMatchUpdatedPayload = {
       ...playingSnapshot,
-      encounterId: '',
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: false, confirmed: false },
+      ],
+      encounterId: null,
       phase: MinRpsMatchPhase.Waiting,
-      roundNumber: 0,
-      player1Id: '',
-      player1IsSeated: false,
-      player1Move: MinRpsMove.None,
-      player2Move: MinRpsMove.None,
-      resultHistory: [],
-      result: MinRpsResult.None,
+      roundNumber: null,
+      result: null,
+      history: [],
     };
     const nextEncounterSnapshot: MinRpsMatchUpdatedPayload = {
       ...playingSnapshot,

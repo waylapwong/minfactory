@@ -1,12 +1,13 @@
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { MinRpsResult } from '../models/enums/minrps-game-result.enum.js';
 import { MinRpsMove } from '../models/enums/minrps-move.enum.js';
 import { MinRpsGameEntity } from '../models/entities/minrps-game.entity.js';
 import { MinRpsMatchJoinPayload } from '../models/payloads/minrps-match-join.payload.js';
 import { MinRpsMatchPlayPayload } from '../models/payloads/minrps-match-play.payload.js';
 import { MinRpsMatchSeatPayload } from '../models/payloads/minrps-match-seat.payload.js';
 import { MinRpsMatchSyncPayload } from '../models/payloads/minrps-match-sync.payload.js';
+import { MinRpsMatchState } from '../models/payloads/minrps-match-state.js';
+import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum.js';
 import type { MinRpsSocket } from '../models/minrps-socket-data.js';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository.js';
 import { MINRPS_GAME_REPOSITORY_MOCK } from '../mocks/minrps-game.repository.mock.js';
@@ -88,10 +89,8 @@ describe('MinRpsMultiplayerService', () => {
 
     expect(snapshot.matchId).toBe(GAME_ID);
     expect(snapshot.observers).toEqual([participantId]);
-    expect(snapshot.player1Id).toBe('');
-    expect(snapshot.player2Id).toBe('');
-    expect(snapshot.player1IsSeated).toBe(false);
-    expect(snapshot.player2IsSeated).toBe(false);
+    expect(snapshot.seats[0].playerId).toBe('');
+    expect(snapshot.seats[1].playerId).toBe('');
     expect(socket.data.matchId).toBe(GAME_ID);
     expect(socket.join).toHaveBeenCalledExactlyOnceWith(GAME_ID);
     expect(matchRepository.findOne(GAME_ID)?.observers.size).toBe(1);
@@ -106,6 +105,22 @@ describe('MinRpsMultiplayerService', () => {
     expect(snapshot.observers).toEqual([socket.data.playerId]);
     expect(socket.join).toHaveBeenCalledOnce();
     expect(matchRepository.findOne(GAME_ID)?.observers.size).toBe(1);
+  });
+
+  it('publishes detached mutation snapshots in operation order', async () => {
+    const socket = createSocket('socket-1');
+    const updates: MinRpsMatchState[] = [];
+    const subscription = service.matchUpdates$.subscribe((update) => updates.push(update.state));
+
+    await joinSocket(socket);
+    await seatSocket(socket, 1);
+
+    expect(updates).toHaveLength(2);
+    expect(updates[0].seats[0].occupied).toBe(false);
+    expect(updates[1].seats[0]).toMatchObject({ occupied: true, playerId: socket.data.playerId });
+    expect(updates[0].observers).toEqual([socket.data.playerId]);
+
+    subscription.unsubscribe();
   });
 
   it('rejects a concurrent second join from the same socket', async () => {
@@ -211,20 +226,20 @@ describe('MinRpsMultiplayerService', () => {
       roundNumber: match.roundNumber,
     };
     const pendingSnapshot = await service.playMatch(player1, firstMove);
-    expect(service.projectMatchUpdatedPayload(pendingSnapshot, player1.data.playerId).player1Move).toBe(
-      MinRpsMove.Rock,
-    );
-    expect(service.projectMatchUpdatedPayload(pendingSnapshot, player1.data.playerId).player2Move).toBe(
-      MinRpsMove.None,
-    );
+    const playerView = service.projectMatchUpdatedPayload(pendingSnapshot, player1.data.playerId);
+    expect(playerView.ownSeat).toBe(1);
+    expect(playerView.seats[0].move).toBe(MinRpsMove.Rock);
+    expect(playerView.seats[1]).not.toHaveProperty('move');
 
     const resolvedSnapshot = await service.playMatch(player2, {
       ...firstMove,
       playerMove: MinRpsMove.Paper,
     });
-    expect(resolvedSnapshot.player1Move).toBe(MinRpsMove.Rock);
-    expect(resolvedSnapshot.player2Move).toBe(MinRpsMove.Paper);
-    expect(resolvedSnapshot.resultHistory).toEqual([MinRpsResult.Player2]);
+    const resolvedView = service.projectMatchUpdatedPayload(resolvedSnapshot, player2.data.playerId);
+    expect(resolvedView.seats[0].move).toBe(MinRpsMove.Rock);
+    expect(resolvedView.seats[1].move).toBe(MinRpsMove.Paper);
+    expect(resolvedView.result).toBe(2);
+    expect(resolvedView.history).toEqual([2]);
   });
 
   it('advances to a fresh round only after the server-owned result timer expires', async () => {
@@ -255,8 +270,8 @@ describe('MinRpsMultiplayerService', () => {
         ...firstPlay,
         playerMove: MinRpsMove.Paper,
       });
-      expect(resultSnapshot.phase).toBe('RESULT');
-      expect(resultSnapshot.resultHistory).toHaveLength(1);
+      expect(resultSnapshot.phase).toBe(MinRpsMatchPhase.Result);
+      expect(resultSnapshot.history).toHaveLength(1);
 
       await vi.advanceTimersByTimeAsync(2999);
       expect(matchRepository.findOne(GAME_ID)?.roundNumber).toBe(1);
@@ -334,51 +349,14 @@ describe('MinRpsMultiplayerService', () => {
     expect(matchRepository.findOne(GAME_ID)?.player2.id).toBe('');
   });
 
-  it('uses socket.data for sync authorization and returns only the participant projection', async () => {
+  it('uses socket.data to identify the recipient of a sync snapshot', async () => {
     const socket = createSocket('socket-1');
     await joinSocket(socket);
 
     const snapshot = await service.syncMatch(socket, createSyncCommand());
 
     expect(snapshot.observers).toEqual([socket.data.playerId]);
-    expect(snapshot.player1Id).toBe('');
-    expect(snapshot.player2Id).toBe('');
-  });
-
-  it('projects only the recipient identity and hides pending opponent moves', () => {
-    const pendingSnapshot = {
-      matchId: GAME_ID,
-      observers: ['observer-1', 'observer-2'],
-      player1HasSelectedMove: true,
-      player1Id: 'player-1',
-      player1IsSeated: true,
-      player1Move: MinRpsMove.Rock,
-      player1Name: 'Alice',
-      player2HasSelectedMove: false,
-      player2Id: 'player-2',
-      player2IsSeated: true,
-      player2Move: MinRpsMove.None,
-      player2Name: 'Bob',
-      resultHistory: [],
-      result: MinRpsResult.None,
-    };
-
-    const playerView = service.projectMatchUpdatedPayload(pendingSnapshot, 'player-1');
-    const observerView = service.projectMatchUpdatedPayload(pendingSnapshot, 'observer-1');
-
-    expect(playerView.player1Id).toBe('player-1');
-    expect(playerView.player2Id).toBe('');
-    expect(playerView.player1IsSeated).toBe(true);
-    expect(playerView.player2IsSeated).toBe(true);
-    expect(playerView.observers).toEqual([]);
-    expect(playerView.player1Move).toBe(MinRpsMove.Rock);
-    expect(playerView.player2Move).toBe(MinRpsMove.None);
-    expect(observerView.player1Id).toBe('');
-    expect(observerView.player2Id).toBe('');
-    expect(observerView.player1IsSeated).toBe(true);
-    expect(observerView.player2IsSeated).toBe(true);
-    expect(observerView.observers).toEqual(['observer-1']);
-    expect(observerView.player1Move).toBe(MinRpsMove.None);
+    expect(service.projectMatchUpdatedPayload(snapshot, socket.data.playerId).ownSeat).toBeNull();
   });
 
   it('rejects sync from a socket that has not joined a game', async () => {

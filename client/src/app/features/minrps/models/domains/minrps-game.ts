@@ -10,6 +10,7 @@ export class MinRpsGame {
   public roundNumber: number = 0;
   public name: string = '';
   public observers: Map<string, MinRpsPlayer> = new Map<string, MinRpsPlayer>();
+  public spectatorCount: number = 0;
   public player1: MinRpsPlayer = new MinRpsPlayer();
   public player2: MinRpsPlayer = new MinRpsPlayer();
   public playerCount: number = 0;
@@ -23,6 +24,6 @@ export class MinRpsGame {
   }
 
   public get observerCount(): number {
-    return this.observers.size;
+    return Math.max(this.observers.size, this.spectatorCount);
   }
 }

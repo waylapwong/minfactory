@@ -1,105 +1,91 @@
 import { MinRpsMove, MinRpsResult } from '../../../core/generated';
-import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
 import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum';
+import { MinRpsMatchUpdatedPayload } from '../models/payloads/minrps-match-updated.payload';
 import { MinRpsPayloadMapper } from './minrps-payload.mapper';
 
 describe('MinRpsPayloadMapper', () => {
   describe('matchUpdatedPayloadToDomain()', () => {
-    it('should map payload to domain', () => {
+    it('maps a recipient snapshot without participant identifiers', () => {
       const payload: MinRpsMatchUpdatedPayload = {
-        matchId: 'game-123',
-        encounterId: 'encounter-1',
+        matchId: '00000000-0000-4000-8000-000000000001',
+        ownSeat: 2,
+        seats: [
+          { occupied: true, confirmed: true },
+          { occupied: true, confirmed: true, move: 'paper' },
+        ],
+        spectatorCount: 2,
         phase: MinRpsMatchPhase.Result,
+        encounterId: '11111111-1111-4111-8111-111111111111',
         roundNumber: 1,
-        observers: ['observer-1', 'observer-2'],
-        player1HasSelectedMove: true,
-        player1Id: 'player-1',
-        player1IsSeated: true,
-        player1Move: MinRpsMove.Rock,
-        player1Name: 'Alice',
-        player2HasSelectedMove: false,
-        player2Id: 'player-2',
-        player2IsSeated: true,
-        player2Move: MinRpsMove.None,
-        player2Name: 'Bob',
-        result: MinRpsResult.Player1,
-        resultHistory: [MinRpsResult.Player1, MinRpsResult.Draw],
+        result: 1,
+        history: [1, 'draw'],
       };
 
       const domain = MinRpsPayloadMapper.matchUpdatedPayloadToDomain(payload);
 
-      expect(domain.id).toBe('game-123');
+      expect(domain.id).toBe(payload.matchId);
       expect(domain.observerCount).toBe(2);
-      expect(domain.observers.get('observer-1')?.id).toBe('observer-1');
-      expect(domain.observers.get('observer-2')?.id).toBe('observer-2');
-      expect(domain.player1.id).toBe('player-1');
-      expect(domain.player1.name).toBe('Alice');
+      expect(domain.player1.id).toBe('opponent');
+      expect(domain.player1.name).toBe('Spieler 1');
       expect(domain.player1.isSeated).toBe(true);
-      expect(domain.player1.move).toBe(MinRpsMove.Rock);
+      expect(domain.player1.move).toBe(MinRpsMove.None);
       expect(domain.player1.hasSelectedMove).toBe(true);
-      expect(domain.player2.id).toBe('player-2');
-      expect(domain.player2.name).toBe('Bob');
+      expect(domain.player2.id).toBe('self');
+      expect(domain.player2.name).toBe('Spieler 2');
       expect(domain.player2.isSeated).toBe(true);
-      expect(domain.player2.move).toBe(MinRpsMove.None);
-      expect(domain.player2.hasSelectedMove).toBe(false);
+      expect(domain.player2.move).toBe(MinRpsMove.Paper);
+      expect(domain.player2.hasSelectedMove).toBe(true);
       expect(domain.result).toBe(MinRpsResult.Player1);
       expect(domain.resultHistory).toEqual([MinRpsResult.Player1, MinRpsResult.Draw]);
     });
 
-    it('should create a new result history array', () => {
+    it('copies result history into the domain state', () => {
       const payload: MinRpsMatchUpdatedPayload = {
-        matchId: 'game-123',
-        encounterId: 'encounter-1',
+        matchId: '00000000-0000-4000-8000-000000000001',
+        ownSeat: 1,
+        seats: [
+          { occupied: true, confirmed: true, move: 'paper' },
+          { occupied: true, confirmed: true, move: 'scissors' },
+        ],
+        spectatorCount: 0,
         phase: MinRpsMatchPhase.Result,
+        encounterId: '11111111-1111-4111-8111-111111111111',
         roundNumber: 2,
-        observers: [],
-        player1HasSelectedMove: false,
-        player1Id: 'player-1',
-        player1IsSeated: true,
-        player1Move: MinRpsMove.Paper,
-        player1Name: 'Alice',
-        player2HasSelectedMove: true,
-        player2Id: 'player-2',
-        player2IsSeated: true,
-        player2Move: MinRpsMove.Scissors,
-        player2Name: 'Bob',
-        result: MinRpsResult.Player2,
-        resultHistory: [MinRpsResult.Draw],
+        result: 2,
+        history: ['draw'],
       };
 
       const domain = MinRpsPayloadMapper.matchUpdatedPayloadToDomain(payload);
 
-      expect(domain.resultHistory).not.toBe(payload.resultHistory);
-
-      payload.resultHistory.push(MinRpsResult.Player1);
-
+      expect(domain.resultHistory).not.toBe(payload.history);
+      payload.history.push(1);
       expect(domain.resultHistory).toEqual([MinRpsResult.Draw]);
     });
 
-    it('should fallback to empty result history when payload history is missing', () => {
+    it('maps a spectator waiting snapshot without exposing participant ids', () => {
       const payload: MinRpsMatchUpdatedPayload = {
-        matchId: 'game-123',
-        encounterId: '',
+        matchId: '00000000-0000-4000-8000-000000000001',
+        ownSeat: null,
+        seats: [
+          { occupied: true, confirmed: false },
+          { occupied: false, confirmed: false },
+        ],
+        spectatorCount: 1,
         phase: MinRpsMatchPhase.Waiting,
-        roundNumber: 0,
-        observers: [],
-        player1HasSelectedMove: false,
-        player1Id: 'player-1',
-        player1IsSeated: true,
-        player1Move: MinRpsMove.None,
-        player1Name: 'Alice',
-        player2HasSelectedMove: false,
-        player2Id: 'player-2',
-        player2IsSeated: true,
-        player2Move: MinRpsMove.None,
-        player2Name: 'Bob',
-        result: MinRpsResult.None,
-        resultHistory: undefined as unknown as MinRpsResult[],
+        encounterId: null,
+        roundNumber: null,
+        result: null,
+        history: [],
       };
 
       const domain = MinRpsPayloadMapper.matchUpdatedPayloadToDomain(payload);
 
+      expect(domain.observers.has('self')).toBe(true);
+      expect(domain.observerCount).toBe(1);
+      expect(domain.player1.id).toBe('opponent');
+      expect(domain.player2.id).toBe('');
       expect(domain.resultHistory).toEqual([]);
+      expect(domain.result).toBe(MinRpsResult.None);
     });
   });
 });

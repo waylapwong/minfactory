@@ -15,8 +15,8 @@ interface MinFactorySocketAuthenticationContext {
 @Injectable()
 export class MinFactorySocketAuthenticationService {
   private readonly logger: LoggerService = new LoggerService(MinFactorySocketAuthenticationService.name);
-  private readonly pendingContextUpdates: WeakMap<Socket, Promise<MinFactoryUser | null>> = new WeakMap<
-    Socket,
+  private readonly pendingContextUpdates: Map<string, Promise<MinFactoryUser | null>> = new Map<
+    string,
     Promise<MinFactoryUser | null>
   >();
 
@@ -42,7 +42,7 @@ export class MinFactorySocketAuthenticationService {
     expectedUserId?: string,
   ): Promise<MinFactoryUser | null> {
     const previousUpdate: Promise<MinFactoryUser | null> =
-      this.pendingContextUpdates.get(socket) ?? Promise.resolve(null);
+      this.pendingContextUpdates.get(socket.id) ?? Promise.resolve(null);
     const update: Promise<MinFactoryUser | null> = previousUpdate.then(async () => {
       const user: MinFactoryUser | null = await this.resolveUser(idToken);
       this.assertAccess(user, requiredRole);
@@ -52,7 +52,7 @@ export class MinFactorySocketAuthenticationService {
       socket.data.minFactoryAuthentication = { idToken } satisfies MinFactorySocketAuthenticationContext;
       return user;
     });
-    this.pendingContextUpdates.set(socket, update);
+    this.pendingContextUpdates.set(socket.id, update);
 
     try {
       return await update;
@@ -64,14 +64,17 @@ export class MinFactorySocketAuthenticationService {
       this.disconnectAfterAcknowledgement(socket);
       throw error;
     } finally {
-      if (this.pendingContextUpdates.get(socket) === update) {
-        this.pendingContextUpdates.delete(socket);
+      if (this.pendingContextUpdates.get(socket.id) === update) {
+        this.pendingContextUpdates.delete(socket.id);
       }
     }
   }
 
-  public async authorizeSocket(socket: Socket, requiredRole: UserRole): Promise<MinFactoryUser | null> {
-    const pendingUpdate: Promise<MinFactoryUser | null> | undefined = this.pendingContextUpdates.get(socket);
+  public async authorizeSocket(
+    socket: Pick<Socket, 'id' | 'data'>,
+    requiredRole: UserRole,
+  ): Promise<MinFactoryUser | null> {
+    const pendingUpdate: Promise<MinFactoryUser | null> | undefined = this.pendingContextUpdates.get(socket.id);
     if (pendingUpdate) {
       await pendingUpdate;
     }

@@ -1,5 +1,5 @@
 import { Injectable, Signal, WritableSignal, computed, signal } from '@angular/core';
-import { MinRpsMove, MinRpsResult } from '../../../core/generated';
+import { MinRpsMove } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
 import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
 import { SOCKET_ACK_TIMEOUT_MS, SocketCommandOutcome } from '../../../core/socket/socket-ack';
@@ -353,13 +353,7 @@ export class MinRpsMultiplayerService {
       this.isMatchUpdatedPayload(outcome.data) &&
       outcome.data.matchId.toLowerCase() === command.matchId.toLowerCase()
     ) {
-      const ownParticipantId: string = outcome.data.observers[0] || outcome.data.player1Id || outcome.data.player2Id;
-      if (!ownParticipantId) {
-        this.failJoin(attempt, false, 'Der Server hat keine gültige Spielteilnahme bestätigt.');
-        return;
-      }
-
-      this.cachedPlayerId.set(ownParticipantId);
+      this.cachedPlayerId.set('self');
       this.cachedGame.set(MinRpsPayloadMapper.matchUpdatedPayloadToDomain(outcome.data));
       this.connectionErrorState.set(null);
       this.connectionStateState.set(MinRpsMultiplayerConnectionState.Joined);
@@ -410,8 +404,7 @@ export class MinRpsMultiplayerService {
   }
 
   private ownsSeat(payload: MinRpsMatchUpdatedPayload, seat: 1 | 2): boolean {
-    const playerId: string = this.cachedPlayerId();
-    return seat === 1 ? payload.player1Id === playerId : payload.player2Id === playerId;
+    return payload.ownSeat === seat;
   }
 
   private clearPendingMutation(): void {
@@ -489,61 +482,119 @@ export class MinRpsMultiplayerService {
     if (typeof value !== 'object' || value === null) {
       return false;
     }
-    const phase: MinRpsMatchPhase | undefined =
-      'phase' in value && Object.values(MinRpsMatchPhase).includes(value.phase as MinRpsMatchPhase)
-        ? (value.phase as MinRpsMatchPhase)
+    const payload: Record<string, unknown> = value as Record<string, unknown>;
+    const phase: MinRpsMatchPhase | undefined = Object.values(MinRpsMatchPhase).find(
+      (candidate: MinRpsMatchPhase) => candidate === payload['phase'],
+    );
+    const ownSeat: 1 | 2 | null | undefined =
+      payload['ownSeat'] === 1 || payload['ownSeat'] === 2 || payload['ownSeat'] === null
+        ? payload['ownSeat']
         : undefined;
-    const hasValidRound: boolean =
-      phase === MinRpsMatchPhase.Waiting
-        ? 'encounterId' in value && value.encounterId === '' && 'roundNumber' in value && value.roundNumber === 0
-        : phase !== undefined &&
-          'encounterId' in value &&
-          typeof value.encounterId === 'string' &&
-          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.encounterId) &&
-          'roundNumber' in value &&
-          typeof value.roundNumber === 'number' &&
-          Number.isSafeInteger(value.roundNumber) &&
-          value.roundNumber > 0;
+    const seats: unknown[] | undefined = Array.isArray(payload['seats']) ? payload['seats'] : undefined;
+    const allowedFields: string[] = [
+      'matchId',
+      'ownSeat',
+      'seats',
+      'spectatorCount',
+      'phase',
+      'encounterId',
+      'roundNumber',
+      'result',
+      'history',
+    ];
+    const validSeat = (seat: unknown, index: 1 | 2): boolean => {
+      if (typeof seat !== 'object' || seat === null) {
+        return false;
+      }
+      const seatData: Record<string, unknown> = seat as Record<string, unknown>;
+      const occupied: unknown = seatData['occupied'];
+      const confirmed: unknown = seatData['confirmed'];
+      if (typeof occupied !== 'boolean' || typeof confirmed !== 'boolean') {
+        return false;
+      }
+      const hasMove: boolean = 'move' in seatData;
+      const move: unknown = seatData['move'];
+      const moveIsValid: boolean =
+        !hasMove || move === MinRpsMove.Rock || move === MinRpsMove.Paper || move === MinRpsMove.Scissors;
+      const moveIsVisible: boolean = phase === MinRpsMatchPhase.Result || ownSeat === index;
+      return (
+        moveIsValid && (!hasMove || (occupied && confirmed && moveIsVisible)) && (occupied || (!confirmed && !hasMove))
+      );
+    };
+    const history: unknown[] | undefined = Array.isArray(payload['history']) ? payload['history'] : undefined;
+    const result: unknown = payload['result'];
+    const validResult: boolean = result === null || result === 1 || result === 2 || result === 'draw';
+
+    if (
+      typeof payload['matchId'] !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload['matchId']) ||
+      phase === undefined ||
+      ownSeat === undefined ||
+      Object.keys(payload).some((key: string) => !allowedFields.includes(key)) ||
+      seats === undefined ||
+      seats.length !== 2 ||
+      !validSeat(seats[0], 1) ||
+      !validSeat(seats[1], 2) ||
+      typeof payload['spectatorCount'] !== 'number' ||
+      !Number.isSafeInteger(payload['spectatorCount']) ||
+      payload['spectatorCount'] < 0 ||
+      !('encounterId' in payload) ||
+      !('roundNumber' in payload) ||
+      !validResult ||
+      history === undefined ||
+      history.length > 10 ||
+      !history.every((item: unknown) => item === 1 || item === 2 || item === 'draw')
+    ) {
+      return false;
+    }
+
+    const ownSeatOccupied: boolean =
+      ownSeat === null || (seats[ownSeat - 1] as Record<string, unknown>)['occupied'] === true;
+    if (!ownSeatOccupied) {
+      return false;
+    }
+    if (phase === MinRpsMatchPhase.Waiting) {
+      return (
+        payload['encounterId'] === null &&
+        payload['roundNumber'] === null &&
+        result === null &&
+        history.length === 0 &&
+        seats.every((seat: unknown) => {
+          const seatData: Record<string, unknown> = seat as Record<string, unknown>;
+          return seatData['confirmed'] === false && !('move' in seatData);
+        })
+      );
+    }
+    if (
+      typeof payload['encounterId'] !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload['encounterId']) ||
+      typeof payload['roundNumber'] !== 'number' ||
+      !Number.isSafeInteger(payload['roundNumber']) ||
+      payload['roundNumber'] < 1
+    ) {
+      return false;
+    }
+    if (phase === MinRpsMatchPhase.Playing) {
+      return (
+        result === null &&
+        !seats.every((seat: unknown) => (seat as Record<string, unknown>)['confirmed'] === true) &&
+        seats.every((seat: unknown) => {
+          const seatData: Record<string, unknown> = seat as Record<string, unknown>;
+          return seatData['occupied'] === true && typeof seatData['confirmed'] === 'boolean';
+        })
+      );
+    }
     return (
-      'matchId' in value &&
-      typeof value.matchId === 'string' &&
-      hasValidRound &&
-      'encounterId' in value &&
-      typeof value.encounterId === 'string' &&
-      'phase' in value &&
-      phase !== undefined &&
-      'roundNumber' in value &&
-      typeof value.roundNumber === 'number' &&
-      Number.isSafeInteger(value.roundNumber) &&
-      value.roundNumber >= 0 &&
-      'observers' in value &&
-      Array.isArray(value.observers) &&
-      value.observers.every((observer: unknown) => typeof observer === 'string') &&
-      'player1HasSelectedMove' in value &&
-      typeof value.player1HasSelectedMove === 'boolean' &&
-      'player1Id' in value &&
-      typeof value.player1Id === 'string' &&
-      'player1IsSeated' in value &&
-      typeof value.player1IsSeated === 'boolean' &&
-      'player1Move' in value &&
-      Object.values(MinRpsMove).includes(value.player1Move as MinRpsMove) &&
-      'player1Name' in value &&
-      typeof value.player1Name === 'string' &&
-      'player2HasSelectedMove' in value &&
-      typeof value.player2HasSelectedMove === 'boolean' &&
-      'player2Id' in value &&
-      typeof value.player2Id === 'string' &&
-      'player2IsSeated' in value &&
-      typeof value.player2IsSeated === 'boolean' &&
-      'player2Move' in value &&
-      Object.values(MinRpsMove).includes(value.player2Move as MinRpsMove) &&
-      'player2Name' in value &&
-      typeof value.player2Name === 'string' &&
-      'result' in value &&
-      Object.values(MinRpsResult).includes(value.result as MinRpsResult) &&
-      'resultHistory' in value &&
-      Array.isArray(value.resultHistory) &&
-      value.resultHistory.every((result: unknown) => Object.values(MinRpsResult).includes(result as MinRpsResult))
+      result !== null &&
+      seats.every((seat: unknown) => {
+        const seatData: Record<string, unknown> = seat as Record<string, unknown>;
+        return (
+          seatData['occupied'] === true &&
+          seatData['confirmed'] === true &&
+          'move' in seatData &&
+          [MinRpsMove.Rock, MinRpsMove.Paper, MinRpsMove.Scissors].includes(seatData['move'] as MinRpsMove)
+        );
+      })
     );
   }
 }

@@ -4,6 +4,7 @@ export const MINRPS_SOCKET_MOCK = {
   data: {},
   rooms: new Set(['test-socket']),
   emit: vi.fn(),
+  disconnect: vi.fn(),
   join: vi.fn(),
   leave: vi.fn(),
 };

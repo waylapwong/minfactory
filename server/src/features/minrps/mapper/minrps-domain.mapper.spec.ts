@@ -79,8 +79,8 @@ describe('MinRpsDomainMapper', () => {
     });
   });
 
-  describe('toMatchUpdatedPayload()', () => {
-    it('should map domain to match updated payload', () => {
+  describe('toMatchState()', () => {
+    it('captures a detached match state for recipient projection', () => {
       const domain = new MinRpsMatch();
       domain.id = 'match-1';
       domain.encounterId = '11111111-1111-4111-8111-111111111111';
@@ -101,43 +101,43 @@ describe('MinRpsDomainMapper', () => {
       domain.setPlayer2(player2);
       domain.resultHistory = [MinRpsResult.Player2];
 
-      const payload = MinRpsDomainMapper.toMatchUpdatedPayload(domain);
+      const state = MinRpsDomainMapper.toMatchState(domain);
 
-      expect(payload.matchId).toBe('match-1');
-      expect(payload.encounterId).toBe(domain.encounterId);
-      expect(payload.phase).toBe(MinRpsMatchPhase.Result);
-      expect(payload.roundNumber).toBe(1);
-      expect(payload.player1Id).toBe('player-1');
-      expect(payload.player1IsSeated).toBe(true);
-      expect(payload.player1Name).toBe('Spieler 1');
-      expect(payload.player1Move).toBe(MinRpsMove.Rock);
-      expect(payload.player2Id).toBe('player-2');
-      expect(payload.player2IsSeated).toBe(true);
-      expect(payload.player2Name).toBe('Spieler 2');
-      expect(payload.player2Move).toBe(MinRpsMove.Paper);
-      expect(payload.resultHistory).toEqual([MinRpsResult.Player2]);
-      expect(payload.result).toBe(MinRpsResult.Player2);
+      expect(state.matchId).toBe('match-1');
+      expect(state.encounterId).toBe(domain.encounterId);
+      expect(state.phase).toBe(MinRpsMatchPhase.Result);
+      expect(state.roundNumber).toBe(1);
+      expect(state.seats).toEqual([
+        { playerId: 'player-1', occupied: true, confirmed: true, move: MinRpsMove.Rock },
+        { playerId: 'player-2', occupied: true, confirmed: true, move: MinRpsMove.Paper },
+      ]);
+      expect(state.history).toEqual([MinRpsResult.Player2]);
+      expect(state.result).toBe(MinRpsResult.Player2);
+      expect(Object.isFrozen(state)).toBe(true);
+      expect(Object.isFrozen(state.seats)).toBe(true);
+      expect(Object.isFrozen(state.history)).toBe(true);
     });
 
-    it('should set result to None when game is not ready', () => {
+    it('captures a state without active round data before both seats are occupied', () => {
       const domain = new MinRpsMatch();
       domain.id = 'match-1';
 
-      const payload = MinRpsDomainMapper.toMatchUpdatedPayload(domain);
+      const state = MinRpsDomainMapper.toMatchState(domain);
 
-      expect(payload.player1IsSeated).toBe(false);
-      expect(payload.player2IsSeated).toBe(false);
-      expect(payload.resultHistory).toEqual([]);
-      expect(payload.result).toBe(MinRpsResult.None);
+      expect(state.seats[0].occupied).toBe(false);
+      expect(state.seats[1].occupied).toBe(false);
+      expect(state.history).toEqual([]);
+      expect(state.result).toBe(MinRpsResult.None);
     });
 
-    it('should map result history to payload', () => {
+    it('copies result history so subsequent mutations cannot change a captured state', () => {
       const domain = new MinRpsMatch();
       domain.resultHistory = [MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2];
 
-      const payload = MinRpsDomainMapper.toMatchUpdatedPayload(domain);
+      const state = MinRpsDomainMapper.toMatchState(domain);
+      domain.resultHistory.push(MinRpsResult.Player1);
 
-      expect(payload.resultHistory).toEqual([MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2]);
+      expect(state.history).toEqual([MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2]);
     });
   });
 });

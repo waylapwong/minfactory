@@ -1,22 +1,25 @@
-import { MinRpsMove, MinRpsResult } from '../../../../core/generated';
+import { MinRpsMove } from '../../../../core/generated';
 import { MinRpsMatchPhase } from '../enums/minrps-match-phase.enum';
 
 export class MinRpsMatchUpdatedPayload {
   public matchId!: string;
-  public encounterId!: string;
+  public ownSeat!: 1 | 2 | null;
+  public seats!: [
+    {
+      occupied: boolean;
+      confirmed: boolean;
+      move?: Exclude<MinRpsMove, 'none'>;
+    },
+    {
+      occupied: boolean;
+      confirmed: boolean;
+      move?: Exclude<MinRpsMove, 'none'>;
+    },
+  ];
+  public spectatorCount!: number;
   public phase!: MinRpsMatchPhase;
-  public roundNumber!: number;
-  public observers!: string[];
-  public player1HasSelectedMove!: boolean;
-  public player1Id!: string;
-  public player1IsSeated!: boolean;
-  public player1Move!: MinRpsMove;
-  public player1Name!: string;
-  public player2HasSelectedMove!: boolean;
-  public player2Id!: string;
-  public player2IsSeated!: boolean;
-  public player2Move!: MinRpsMove;
-  public player2Name!: string;
-  public result!: MinRpsResult;
-  public resultHistory!: MinRpsResult[];
+  public encounterId!: string | null;
+  public roundNumber!: number | null;
+  public result!: 1 | 2 | 'draw' | null;
+  public history!: (1 | 2 | 'draw')[];
 }
