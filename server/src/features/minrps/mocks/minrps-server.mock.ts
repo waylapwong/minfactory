@@ -1,10 +1,13 @@
-export const MINRPS_SERVER_TO_EMIT_MOCK = vi.fn();
-export const MINRPS_SERVER_TO_EXCEPT_EMIT_MOCK = vi.fn();
-export const MINRPS_SERVER_TO_EXCEPT_MOCK = vi.fn().mockReturnValue({ emit: MINRPS_SERVER_TO_EXCEPT_EMIT_MOCK });
+export const MINRPS_REMOTE_SOCKET_EMIT_MOCK = vi.fn();
+export const MINRPS_REMOTE_SOCKET_MOCK = {
+  id: 'remote-socket',
+  data: { playerId: 'remote-player' },
+  emit: MINRPS_REMOTE_SOCKET_EMIT_MOCK,
+};
+export const MINRPS_SERVER_FETCH_SOCKETS_MOCK = vi.fn().mockResolvedValue([MINRPS_REMOTE_SOCKET_MOCK]);
 
 export const MINRPS_SERVER_MOCK = {
-  to: vi.fn().mockReturnValue({
-    emit: MINRPS_SERVER_TO_EMIT_MOCK,
-    except: MINRPS_SERVER_TO_EXCEPT_MOCK,
+  in: vi.fn().mockReturnValue({
+    fetchSockets: MINRPS_SERVER_FETCH_SOCKETS_MOCK,
   }),
 };

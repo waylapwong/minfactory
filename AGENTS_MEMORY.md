@@ -22,7 +22,7 @@ Verbindliche Entwicklungsregeln stehen in `AGENTS.md`.
 
 - `MinPokerModule` registriert Controller, Gateway, Services, Repositories, Policy und Room-System als Feature-Provider.
 - `MinPokerGamePolicy` kapselt die Autorisierung für das Löschen eines Spiels.
-- `MinRpsRoomSystem` und `MinPokerRoomSystem` kapseln die Verwaltung von Socket-Rooms.
+- minRPS verwendet native Socket.IO-Rooms und typisiertes `socket.data` für Teilnahme und Spielzuordnung; minPoker nutzt weiterhin `MinPokerRoomSystem`.
 - `MinRpsGameRepository` kapselt TypeORM-Zugriffe und verwendet den zentralen `LoggerService`.
 - `MinFactoryUserService` berücksichtigt doppelte Benutzerregistrierungen und unterscheidet bestehende Firebase-Identitäten von E-Mail-Konflikten.
 - NestJS-Controller mit `AuthenticationGuard` benötigen in Unit-Tests die Registrierung des Guards und des AuthenticationService mit `AUTHENTICATION_GUARD_MOCK` und `AUTHENTICATION_SERVICE_MOCK`.

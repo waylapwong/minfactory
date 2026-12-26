@@ -1,13 +1,8 @@
 import { IsIn, IsNotEmpty, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class MinRpsMatchSeatPayload {
-  @IsString()
-  @IsNotEmpty()
+  @IsUUID()
   public matchId: string;
-
-  @IsString()
-  @IsNotEmpty()
-  public playerId: string;
 
   @IsString()
   @IsNotEmpty()

@@ -7,10 +7,9 @@ import { MinRpsMove, MinRpsResult } from '../../../../core/generated';
 import { ROUTING_SERVICE_MOCK } from '../../../../core/routing/mocks/routing.service.mock';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { Color } from '../../../../shared/enums/color.enum';
-import { MINRPS_GAME_SERVICE_MOCK } from '../../mocks/minrps-game.service.mock';
+import { MinRpsMultiplayerConnectionState } from '../../models/enums/minrps-multiplayer-connection-state.enum';
 import { MINRPS_MULTIPLAYER_SERVICE_MOCK } from '../../mocks/minrps-multiplayer.service.mock';
 import { MinRpsMultiplayerViewModel } from '../../models/viewmodels/minrps-multiplayer.viewmodel';
-import { MinRpsGameService } from '../../services/minrps-game.service';
 import { MinRpsMultiplayerService } from '../../services/minrps-multiplayer.service';
 import { MinRpsMultiplayerComponent } from './minrps-multiplayer.component';
 
@@ -44,13 +43,12 @@ describe('MinRpsMultiplayerComponent', () => {
       },
     });
 
-    MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockClear();
     ROUTING_SERVICE_MOCK.navigateToMinRpsOverview.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel());
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.connect.mockClear();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.disconnect.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionState.set(MinRpsMultiplayerConnectionState.Joined);
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionError.set(null);
     MINRPS_MULTIPLAYER_SERVICE_MOCK.joinGame.mockClear();
-    MINRPS_MULTIPLAYER_SERVICE_MOCK.leaveGame.mockClear();
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.disconnect.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.seatGame.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.selectMove.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.setGameId.mockClear();
@@ -63,13 +61,10 @@ describe('MinRpsMultiplayerComponent', () => {
       queryParams: of({ id: 'test-id' }),
     };
 
-    MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockResolvedValue(true);
-
     await TestBed.configureTestingModule({
       imports: [MinRpsMultiplayerComponent],
       providers: [
         provideZonelessChangeDetection(),
-        { provide: MinRpsGameService, useValue: MINRPS_GAME_SERVICE_MOCK },
         { provide: RoutingService, useValue: ROUTING_SERVICE_MOCK },
         { provide: MinRpsMultiplayerService, useValue: MINRPS_MULTIPLAYER_SERVICE_MOCK },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -102,34 +97,13 @@ describe('MinRpsMultiplayerComponent', () => {
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.setGameId).toHaveBeenCalledWith('test-id');
     });
 
-    it('should connect to multiplayer service', () => {
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.connect).toHaveBeenCalled();
-    });
-
-    it('should check if game exists', () => {
-      expect(MINRPS_GAME_SERVICE_MOCK.gameExistByID).toHaveBeenCalledWith('test-id');
-    });
-
-    it('should navigate away if game does not exist', async () => {
-      MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockResolvedValue(false);
-      await component['checkGameExists']('non-existent-id');
-      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsOverview).toHaveBeenCalled();
-    });
-
-    it('should not navigate away if game exists', async () => {
-      MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockResolvedValue(true);
-      await component['checkGameExists']('test-id');
-      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsOverview).not.toHaveBeenCalled();
+    it('should request a join through the multiplayer service', () => {
+      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.joinGame).toHaveBeenCalled();
     });
   });
 
   describe('ngOnDestroy()', () => {
-    it('should call leaveGame on destroy', () => {
-      component.ngOnDestroy();
-      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.leaveGame).toHaveBeenCalled();
-    });
-
-    it('should disconnect from multiplayer service', () => {
+    it('should disconnect the socket on destroy without sending a leave command', () => {
       component.ngOnDestroy();
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.disconnect).toHaveBeenCalled();
     });
@@ -198,15 +172,25 @@ describe('MinRpsMultiplayerComponent', () => {
   });
 
   describe('shareGameUrl()', () => {
-    it('should copy the current browser url to the clipboard', () => {
-      component.shareGameUrl();
+    it('should copy the current browser url to the clipboard before reporting success', async () => {
+      await component.shareGameUrl();
 
       expect(clipboardWriteTextSpy).toHaveBeenCalledWith(globalThis.location.href);
+      expect(component.shareNotificationMessage).toBe('Link kopiert');
     });
 
-    it('should open the share snackbar', () => {
-      component.shareGameUrl();
+    it('should open the share snackbar after copying', async () => {
+      await component.shareGameUrl();
 
+      expect(component.isShareSnackbarOpen()).toBe(true);
+    });
+
+    it('should report a copy failure without showing a success message', async () => {
+      clipboardWriteTextSpy.mockRejectedValueOnce(new Error('Clipboard unavailable'));
+
+      await component.shareGameUrl();
+
+      expect(component.shareNotificationMessage).toBe('Link konnte nicht kopiert werden');
       expect(component.isShareSnackbarOpen()).toBe(true);
     });
   });
@@ -321,9 +305,8 @@ describe('MinRpsMultiplayerComponent', () => {
       await expect(firstPromise).resolves.toEqual(false);
     });
 
-    it('should resolve immediately with true when game is non-existent', async () => {
-      MINRPS_GAME_SERVICE_MOCK.gameExistByID.mockResolvedValue(false);
-      await component['checkGameExists']('non-existent-id');
+    it('should allow returning without confirmation when the game is not found', async () => {
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionState.set(MinRpsMultiplayerConnectionState.NotFound);
       const result = component.canDeactivate();
       await expect(result).resolves.toEqual(true);
       expect(component.isLeaveDialogOpen()).toBe(false);

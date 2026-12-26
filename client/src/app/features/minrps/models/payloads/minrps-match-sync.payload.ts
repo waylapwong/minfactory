@@ -1,3 +1,1 @@
-export class MinRpsMatchSyncPayload {
-  public matchId!: string;
-}
+export class MinRpsMatchSyncPayload {}

@@ -1,7 +1,7 @@
 import { ApplicationRef, Injectable } from '@angular/core';
 import { Socket, SocketIoConfig } from 'ngx-socket-io';
 import { ENVIRONMENT } from '../../../../environments/environment';
-import { sendSocketCommand, SocketCommandOutcome } from '../../../core/socket/socket-ack';
+import { sendSocketCommand, SOCKET_ACK_TIMEOUT_MS, SocketCommandOutcome } from '../../../core/socket/socket-ack';
 
 @Injectable({
   providedIn: 'root',
@@ -21,5 +21,6 @@ const MINRPS_SOCKET_CONFIG: SocketIoConfig = {
   options: {
     autoConnect: false,
     reconnection: false,
+    timeout: SOCKET_ACK_TIMEOUT_MS,
   },
 };

@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { MinRpsMultiplayerConnectionState } from '../models/enums/minrps-multiplayer-connection-state.enum';
 import { MinRpsMultiplayerViewModel } from '../models/viewmodels/minrps-multiplayer.viewmodel';
 
 const createInitialViewModel = (): MinRpsMultiplayerViewModel => {
@@ -8,15 +9,17 @@ const createInitialViewModel = (): MinRpsMultiplayerViewModel => {
 };
 
 const gameSignal = signal(createInitialViewModel());
+const connectionStateSignal = signal(MinRpsMultiplayerConnectionState.Joined);
+const connectionErrorSignal = signal<string | null>(null);
 
 export const MINRPS_MULTIPLAYER_SERVICE_MOCK = {
-  connect: vi.fn().mockName('connect'),
-  disconnect: vi.fn().mockName('disconnect'),
   joinGame: vi.fn().mockName('joinGame'),
-  leaveGame: vi.fn().mockName('leaveGame'),
+  disconnect: vi.fn().mockName('disconnect'),
   seatGame: vi.fn().mockName('seatGame'),
   selectMove: vi.fn().mockName('selectMove'),
   setGameId: vi.fn().mockName('setGameId'),
   playGame: vi.fn().mockName('playGame'),
   game: gameSignal,
+  connectionState: connectionStateSignal,
+  connectionError: connectionErrorSignal,
 };
