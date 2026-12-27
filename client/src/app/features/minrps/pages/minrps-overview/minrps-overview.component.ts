@@ -9,6 +9,7 @@ import { DialogComponent } from '../../../../shared/components/dialog/dialog.com
 import { H1Component } from '../../../../shared/components/h1/h1.component';
 import { H2Component } from '../../../../shared/components/h2/h2.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
+import { SnackbarComponent } from '../../../../shared/components/snackbar/snackbar.component';
 import { Color } from '../../../../shared/enums/color.enum';
 import { MinRpsOverviewFilter } from '../../models/enums/minrps-overview-filter.enum';
 import { MinRpsOverviewViewModel } from '../../models/viewmodels/minrps-overview.viewmodel';
@@ -25,6 +26,7 @@ import { MinRpsGameService } from '../../services/minrps-game.service';
     ButtonComponent,
     DialogComponent,
     InputComponent,
+    SnackbarComponent,
     FormField,
     ReactiveFormsModule,
     DatePipe,
@@ -51,6 +53,8 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
   public isDeleteDialogOpen: WritableSignal<boolean> = signal(false);
   public isNewGameDialogOpen: WritableSignal<boolean> = signal(false);
   public isNameConflict: WritableSignal<boolean> = signal(false);
+  public readonly isNoticeOpen: WritableSignal<boolean> = signal(false);
+  public readonly noticeMessage: WritableSignal<string> = signal('');
   public newGameFormGroup: FormGroup<{ name: FormControl<string> }> = this.createFormGroup();
 
   private gameIdToDelete: string | null = null;
@@ -69,6 +73,7 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit(): void {
+    this.readNavigationNotice();
     void this.gameService.refreshGames();
   }
 
@@ -156,6 +161,11 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
     this.isNameConflict.set(false);
   }
 
+  public closeNotice(): void {
+    this.isNoticeOpen.set(false);
+    this.noticeMessage.set('');
+  }
+
   private createFormGroup(): FormGroup<{ name: FormControl<string> }> {
     return new FormGroup({
       name: new FormControl('', {
@@ -163,5 +173,21 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
         validators: [Validators.required, Validators.minLength(2), Validators.maxLength(64)],
       }),
     });
+  }
+
+  private readNavigationNotice(): void {
+    const navigationState: unknown = globalThis.history.state;
+    if (
+      typeof navigationState !== 'object' ||
+      navigationState === null ||
+      !('minRpsNotice' in navigationState) ||
+      typeof navigationState['minRpsNotice'] !== 'string'
+    ) {
+      return;
+    }
+
+    this.noticeMessage.set(navigationState['minRpsNotice']);
+    this.isNoticeOpen.set(true);
+    globalThis.history.replaceState({ ...navigationState, minRpsNotice: null }, '', globalThis.location.href);
   }
 }

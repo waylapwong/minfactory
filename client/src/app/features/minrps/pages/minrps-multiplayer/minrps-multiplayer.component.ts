@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MinRpsMove, MinRpsResult } from '../../../../core/generated';
 import { LoggerService } from '../../../../core/logging/services/logger.service';
@@ -67,7 +67,24 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
   });
 
   private leaveConfirmationResolver: ((value: boolean) => void) | null = null;
+  private wasJoined: boolean = false;
   private readonly logger: LoggerService = new LoggerService(MinRpsMultiplayerComponent.name);
+  private readonly disconnectNavigationEffect = effect(() => {
+    const state: MinRpsMultiplayerConnectionState = this.connectionState();
+    if (state === MinRpsMultiplayerConnectionState.Joined) {
+      this.wasJoined = true;
+      return;
+    }
+    if (this.wasJoined && state === MinRpsMultiplayerConnectionState.JoinError) {
+      this.wasJoined = false;
+      this.isLeaveDialogOpen.set(false);
+      this.isReleaseSeatDialogOpen.set(false);
+      this.leaveConfirmationResolver?.(false);
+      this.leaveConfirmationResolver = null;
+      this.multiplayerService.disconnect();
+      this.routingService.navigateToMinRpsOverview('Die Verbindung zum Spiel wurde unterbrochen.');
+    }
+  });
 
   constructor(
     private readonly activatedRoute: ActivatedRoute,

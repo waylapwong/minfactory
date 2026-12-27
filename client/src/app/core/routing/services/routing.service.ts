@@ -59,8 +59,13 @@ export class RoutingService {
     void this.router.navigate([AppPath.MinRps, MinRpsPath.Multiplayer, id]);
   }
 
-  public navigateToMinRpsOverview(): void {
-    void this.router.navigate([AppPath.MinRps, MinRpsPath.Overview]);
+  public navigateToMinRpsOverview(notice?: string): void {
+    const commands: string[] = [AppPath.MinRps, MinRpsPath.Overview];
+    if (notice) {
+      void this.router.navigate(commands, { state: { minRpsNotice: notice } });
+      return;
+    }
+    void this.router.navigate(commands);
   }
 
   public navigateToMinRpsSingleplayer(): void {

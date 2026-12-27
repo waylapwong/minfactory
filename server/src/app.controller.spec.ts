@@ -15,4 +15,8 @@ describe('AppController', () => {
   it('should be defined', () => {
     expect(appController).toBeDefined();
   });
+
+  it('exposes a health check without returning application details', () => {
+    expect(appController.getHealth()).toBeUndefined();
+  });
 });

@@ -28,6 +28,8 @@
     </div>
   </div>
 
+  <min-snackbar [isOpen]="isNoticeOpen()" [message]="noticeMessage()" (closed)="closeNotice()"></min-snackbar>
+
   <div class="my-3 flex flex-col gap-3 sm:flex-row sm:items-end">
     <div class="grow">
       <label class="font-bold" for="minrps-game-search">Spiel suchen:</label>

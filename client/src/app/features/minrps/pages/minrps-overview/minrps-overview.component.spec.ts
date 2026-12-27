@@ -23,6 +23,7 @@ describe('MinRpsOverviewComponent', () => {
     MINRPS_GAME_SERVICE_MOCK.setFilter.mockClear();
     MINRPS_GAME_SERVICE_MOCK.invalidatePendingOverviewRequests.mockClear();
     ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer.mockClear();
+    globalThis.history.replaceState(null, '', globalThis.location.href);
 
     await TestBed.configureTestingModule({
       imports: [MinRpsOverviewComponent],
@@ -40,6 +41,20 @@ describe('MinRpsOverviewComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('shows and consumes a navigation notice', () => {
+    globalThis.history.replaceState(
+      { minRpsNotice: 'Die Verbindung zum Spiel wurde unterbrochen.' },
+      '',
+      globalThis.location.href,
+    );
+
+    component.ngOnInit();
+
+    expect(component.isNoticeOpen()).toBe(true);
+    expect(component.noticeMessage()).toBe('Die Verbindung zum Spiel wurde unterbrochen.');
+    expect(globalThis.history.state.minRpsNotice).toBeNull();
   });
 
   it('should have Color enum available', () => {

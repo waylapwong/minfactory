@@ -1,6 +1,9 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MinRpsMove, MinRpsPlayResultDto, MinRpsResult } from '../../../core/generated';
+import { MINFACTORY_HEALTH_REPOSITORY_MOCK } from '../../minfactory/mocks/minfactory-health.repository.mock';
+import { MinFactoryHealthRepository } from '../../minfactory/repositories/minfactory-health.repository';
 import { MinRpsPlayRepository } from '../repositories/minrps-play.repository';
 import { MINRPS_PLAY_REPOSITORY_MOCK } from '../mocks/minrps-play.repository.mock';
 import { MinRpsSingleplayerService } from './minrps-singleplayer.service';
@@ -11,12 +14,14 @@ describe('MinRpsSingleplayerService', () => {
 
   beforeEach(() => {
     MINRPS_PLAY_REPOSITORY_MOCK.play.mockClear();
+    MINFACTORY_HEALTH_REPOSITORY_MOCK.check.mockReset().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         MinRpsSingleplayerService,
         { provide: MinRpsPlayRepository, useValue: MINRPS_PLAY_REPOSITORY_MOCK },
+        { provide: MinFactoryHealthRepository, useValue: MINFACTORY_HEALTH_REPOSITORY_MOCK },
       ],
     });
     service = TestBed.inject(MinRpsSingleplayerService);
@@ -318,6 +323,74 @@ describe('MinRpsSingleplayerService', () => {
       await service.playGame(MinRpsMove.Rock);
 
       expect(service.game().resultHistory).toEqual([]);
+      expect(service.isCompatibilityError()).toBe(true);
+    });
+
+    it('keeps a rejected move and blocks another play until a successful manual health check', async () => {
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockRejectedValueOnce(new HttpErrorResponse({ status: 400 }));
+
+      await service.playGame(MinRpsMove.Rock);
+
+      expect(service.isUnavailable()).toBe(true);
+      expect(service.selectedMove()).toBe(MinRpsMove.Rock);
+      expect(service.game().player1Move).toBe(MinRpsMove.None);
+
+      await service.playGame(MinRpsMove.Rock);
+      expect(MINRPS_PLAY_REPOSITORY_MOCK.play).toHaveBeenCalledOnce();
+
+      await service.checkAvailability();
+      expect(MINFACTORY_HEALTH_REPOSITORY_MOCK.check).toHaveBeenCalledOnce();
+      expect(service.isUnavailable()).toBe(false);
+      expect(service.selectedMove()).toBe(MinRpsMove.Rock);
+    });
+
+    it('discards an unknown round but preserves known history until manual health succeeds', async () => {
+      MINRPS_PLAY_REPOSITORY_MOCK.play
+        .mockResolvedValueOnce({
+          player1Move: MinRpsMove.Rock,
+          player2Move: MinRpsMove.Scissors,
+          result: MinRpsResult.Player1,
+        })
+        .mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
+
+      await service.playGame(MinRpsMove.Rock);
+      await vi.advanceTimersByTimeAsync(PUFFER_TIME);
+      service.selectMove(MinRpsMove.Paper);
+      await service.playGame(MinRpsMove.Paper);
+
+      expect(service.isUnavailable()).toBe(true);
+      expect(service.selectedMove()).toBe(MinRpsMove.None);
+      expect(service.game().player1Move).toBe(MinRpsMove.None);
+      expect(service.game().resultHistory).toEqual([MinRpsResult.Player1]);
+
+      await service.checkAvailability();
+
+      expect(service.isUnavailable()).toBe(false);
+      expect(service.game().resultHistory).toEqual([MinRpsResult.Player1]);
+      expect(service.selectedMove()).toBe(MinRpsMove.None);
+    });
+
+    it('does not unlock an incompatible play endpoint after a health check', async () => {
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockRejectedValueOnce(new HttpErrorResponse({ status: 404 }));
+
+      await service.playGame(MinRpsMove.Rock);
+      await service.checkAvailability();
+
+      expect(service.isCompatibilityError()).toBe(true);
+      expect(service.isUnavailable()).toBe(true);
+      expect(MINFACTORY_HEALTH_REPOSITORY_MOCK.check).not.toHaveBeenCalled();
+    });
+
+    it('keeps actions blocked when the manual health check fails', async () => {
+      MINRPS_PLAY_REPOSITORY_MOCK.play.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
+      MINFACTORY_HEALTH_REPOSITORY_MOCK.check.mockRejectedValueOnce(new Error('offline'));
+
+      await service.playGame(MinRpsMove.Rock);
+      await service.checkAvailability();
+
+      expect(service.isUnavailable()).toBe(true);
+      expect(service.isAvailabilityCheckPending()).toBe(false);
+      expect(MINRPS_PLAY_REPOSITORY_MOCK.play).toHaveBeenCalledOnce();
     });
   });
 
