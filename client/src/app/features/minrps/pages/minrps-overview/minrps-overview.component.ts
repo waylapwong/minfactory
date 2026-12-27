@@ -13,7 +13,7 @@ import { SnackbarComponent } from '../../../../shared/components/snackbar/snackb
 import { Color } from '../../../../shared/enums/color.enum';
 import { MinRpsOverviewFilter } from '../../models/enums/minrps-overview-filter.enum';
 import { MinRpsOverviewViewModel } from '../../models/viewmodels/minrps-overview.viewmodel';
-import { MinRpsGameService } from '../../services/minrps-game.service';
+import { MinRpsCreateGameResult, MinRpsGameService } from '../../services/minrps-game.service';
 
 @Component({
   selector: 'min-minrps-overview',
@@ -106,12 +106,18 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
     if (this.newGameFormGroup.valid) {
       this.isNameConflict.set(false);
       try {
-        const created: boolean = await this.gameService.createGame(this.newGameName.value);
-        if (created) {
-          this.keepNewGameName = false;
-          this.isNewGameDialogOpen.set(false);
-        } else {
-          this.isNameConflict.set(true);
+        const result: MinRpsCreateGameResult = await this.gameService.createGame(this.newGameName.value);
+        switch (result.kind) {
+          case 'created':
+            this.keepNewGameName = false;
+            this.isNewGameDialogOpen.set(false);
+            this.navigateToMultiplayerPage(result.gameId);
+            break;
+          case 'name-conflict':
+            this.isNameConflict.set(true);
+            break;
+          case 'stale':
+            break;
         }
       } catch (error: unknown) {
         if (this.gameService.mutationError() === null) {

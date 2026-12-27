@@ -5,7 +5,7 @@ import { MinRpsGameDto } from '../../../core/generated';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository';
 import { MINRPS_GAME_REPOSITORY_MOCK } from '../mocks/minrps-game.repository.mock';
 import { MinRpsOverviewFilter } from '../models/enums/minrps-overview-filter.enum';
-import { MinRpsGameService } from './minrps-game.service';
+import { MinRpsCreateGameResult, MinRpsGameService } from './minrps-game.service';
 
 describe('MinRpsGameService', () => {
   let service: MinRpsGameService;
@@ -61,13 +61,13 @@ describe('MinRpsGameService', () => {
       };
       MINRPS_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
 
-      await expect(service.createGame('Test Game')).resolves.toBe(true);
+      await expect(service.createGame('Test Game')).resolves.toEqual({ kind: 'created', gameId: 'test-id' });
 
       expect(MINRPS_GAME_REPOSITORY_MOCK.create).toHaveBeenCalledWith('Test Game');
       expect(service.games().length).toBe(1);
     });
 
-    it('should return false for the name conflict response without changing cached games', async () => {
+    it('should return a name conflict without changing cached games', async () => {
       MINRPS_GAME_REPOSITORY_MOCK.create.mockRejectedValue(
         new HttpErrorResponse({
           status: HttpStatusCode.Conflict,
@@ -75,7 +75,7 @@ describe('MinRpsGameService', () => {
         }),
       );
 
-      await expect(service.createGame('Test Game')).resolves.toBe(false);
+      await expect(service.createGame('Test Game')).resolves.toEqual({ kind: 'name-conflict' });
       expect(service.games()).toEqual([]);
     });
 
@@ -87,6 +87,48 @@ describe('MinRpsGameService', () => {
       MINRPS_GAME_REPOSITORY_MOCK.create.mockRejectedValue(error);
 
       await expect(service.createGame('Test Game')).rejects.toBe(error);
+    });
+
+    it('should ignore a successful response after the service is reset', async () => {
+      let resolveCreate!: (game: MinRpsGameDto) => void;
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockImplementation(
+        () =>
+          new Promise<MinRpsGameDto>((resolve) => {
+            resolveCreate = resolve;
+          }),
+      );
+
+      const createPromise: Promise<MinRpsCreateGameResult> = service.createGame('Test Game');
+      service.reset();
+      resolveCreate({
+        id: 'test-id',
+        name: 'Test Game',
+        createdAt: new Date().toISOString(),
+        observerCount: 0,
+        playerCount: 0,
+      });
+
+      await expect(createPromise).resolves.toEqual({ kind: 'stale' });
+      expect(service.games()).toEqual([]);
+      expect(service.isWriteLocked()).toBe(false);
+    });
+
+    it('should ignore a failed response after the service is reset', async () => {
+      let rejectCreate!: (error: Error) => void;
+      MINRPS_GAME_REPOSITORY_MOCK.create.mockImplementation(
+        () =>
+          new Promise<MinRpsGameDto>((_resolve, reject) => {
+            rejectCreate = reject;
+          }),
+      );
+
+      const createPromise: Promise<MinRpsCreateGameResult> = service.createGame('Test Game');
+      service.reset();
+      rejectCreate(new Error('Request failed'));
+
+      await expect(createPromise).resolves.toEqual({ kind: 'stale' });
+      expect(service.games()).toEqual([]);
+      expect(service.isWriteLocked()).toBe(false);
     });
 
     it('should sort games by creation date descending when adding multiple games', async () => {
@@ -349,7 +391,7 @@ describe('MinRpsGameService', () => {
           }),
       );
 
-      const createPromise: Promise<boolean> = service.createGame('Test Game');
+      const createPromise: Promise<MinRpsCreateGameResult> = service.createGame('Test Game');
 
       expect(service.isRestOperationInProgress()).toBe(true);
       await expect(service.deleteGame('test-id')).rejects.toThrow('already in progress');

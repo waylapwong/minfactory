@@ -9,6 +9,11 @@ import { MinRpsOverviewFilter } from '../models/enums/minrps-overview-filter.enu
 import { MinRpsOverviewViewModel } from '../models/viewmodels/minrps-overview.viewmodel';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository';
 
+export type MinRpsCreateGameResult =
+  | { kind: 'created'; gameId: string }
+  | { kind: 'name-conflict' }
+  | { kind: 'stale' };
+
 @Injectable({
   providedIn: 'root',
 })
@@ -73,7 +78,7 @@ export class MinRpsGameService {
     this.filterState.set(value);
   }
 
-  public async createGame(name: string): Promise<boolean> {
+  public async createGame(name: string): Promise<MinRpsCreateGameResult> {
     this.assertCanMutate();
     const requestContextVersion: number = this.contextVersion;
 
@@ -81,13 +86,17 @@ export class MinRpsGameService {
       const { contextVersion, result }: { contextVersion: number; result: MinRpsGameDto } = await this.runRestOperation(
         () => this.gameRepository.create(name),
       );
-      if (contextVersion === this.contextVersion) {
-        this.cachedGames.update((games: MinRpsGame[]) => [...games, MinRpsDtoMapper.gameDtoToDomain(result)]);
+      if (contextVersion !== this.contextVersion) {
+        return { kind: 'stale' };
       }
-      return true;
+      this.cachedGames.update((games: MinRpsGame[]) => [...games, MinRpsDtoMapper.gameDtoToDomain(result)]);
+      return { kind: 'created', gameId: result.id };
     } catch (error: unknown) {
+      if (requestContextVersion !== this.contextVersion) {
+        return { kind: 'stale' };
+      }
       if (this.isMinRpsNameConflict(error)) {
-        return false;
+        return { kind: 'name-conflict' };
       }
       this.lockWritesAfterFailure(
         requestContextVersion,
