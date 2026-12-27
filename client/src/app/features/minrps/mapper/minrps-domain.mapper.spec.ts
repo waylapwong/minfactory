@@ -33,10 +33,12 @@ describe('MinRpsDomainMapper', () => {
       const domain = new MinRpsGame();
       domain.player1.id = 'hero';
       domain.player2.id = 'villain';
+      domain.result = MinRpsResult.Player1;
       domain.resultHistory = [MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2];
 
       const viewModel = MinRpsDomainMapper.domainToMultiplayerViewModel(domain, 'hero');
 
+      expect(viewModel.result).toBe(MinRpsResult.Player1);
       expect(viewModel.resultHistory).toEqual([MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2]);
     });
 
@@ -44,11 +46,30 @@ describe('MinRpsDomainMapper', () => {
       const domain = new MinRpsGame();
       domain.player1.id = 'villain';
       domain.player2.id = 'hero';
+      domain.result = MinRpsResult.Player1;
       domain.resultHistory = [MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2];
 
       const viewModel = MinRpsDomainMapper.domainToMultiplayerViewModel(domain, 'hero');
 
+      expect(viewModel.result).toBe(MinRpsResult.Player2);
       expect(viewModel.resultHistory).toEqual([MinRpsResult.Player2, MinRpsResult.Draw, MinRpsResult.Player1]);
+    });
+
+    it('keeps player order and neutral results for observers', () => {
+      const domain = new MinRpsGame();
+      domain.player1 = new MinRpsPlayer({ id: 'opponent', name: 'Spieler 1', isSeated: true });
+      domain.player2 = new MinRpsPlayer({ id: '', name: 'Spieler 2' });
+      domain.observers.set('observer', new MinRpsPlayer({ id: 'observer' }));
+      domain.result = MinRpsResult.Player2;
+      domain.resultHistory = [MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2];
+
+      const viewModel = MinRpsDomainMapper.domainToMultiplayerViewModel(domain, 'observer');
+
+      expect(viewModel.isObserver).toBe(true);
+      expect(viewModel.heroName).toBe('Spieler 1');
+      expect(viewModel.villainName).toBe('Spieler 2');
+      expect(viewModel.result).toBe(MinRpsResult.Player2);
+      expect(viewModel.resultHistory).toEqual([MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2]);
     });
   });
 
@@ -149,6 +170,16 @@ describe('MinRpsDomainMapper', () => {
       const viewModel = MinRpsDomainMapper.domainToSingleplayerViewModel(domain);
 
       expect(viewModel.result).toBe(MinRpsResult.Player2);
+    });
+
+    it('should copy neutral result history in chronological order', () => {
+      const domain = new MinRpsGame();
+      domain.resultHistory = [MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2];
+
+      const viewModel = MinRpsDomainMapper.domainToSingleplayerViewModel(domain);
+
+      expect(viewModel.resultHistory).toEqual([MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2]);
+      expect(viewModel.resultHistory).not.toBe(domain.resultHistory);
     });
   });
 });

@@ -9,10 +9,10 @@ export class MinRpsDomainMapper {
   public static domainToMultiplayerViewModel(domain: MinRpsGame, heroId: string): MinRpsMultiplayerViewModel {
     const viewModel: MinRpsMultiplayerViewModel = new MinRpsMultiplayerViewModel();
 
-    const hero: MinRpsPlayer = heroId === domain.player2.id ? domain.player2 : domain.player1;
-    const villain: MinRpsPlayer = heroId === domain.player2.id ? domain.player1 : domain.player2;
-
-    const heroIsPlayer1 = hero.id === domain.player1.id;
+    viewModel.isObserver = heroId !== domain.player1.id && heroId !== domain.player2.id && domain.observers.has(heroId);
+    const heroIsPlayer1: boolean = viewModel.isObserver || heroId !== domain.player2.id;
+    const hero: MinRpsPlayer = heroIsPlayer1 ? domain.player1 : domain.player2;
+    const villain: MinRpsPlayer = heroIsPlayer1 ? domain.player2 : domain.player1;
 
     viewModel.gameId = domain.id;
     viewModel.encounterId = domain.encounterId;
@@ -25,9 +25,11 @@ export class MinRpsDomainMapper {
       (domain.result === MinRpsResult.Player1 && heroIsPlayer1) ||
       (domain.result === MinRpsResult.Player2 && !heroIsPlayer1);
     viewModel.resultHistory = domain.resultHistory.map((result: MinRpsResult) =>
-      this.mapResultToHeroPerspective(result, heroIsPlayer1),
+      viewModel.isObserver ? result : this.mapResultToHeroPerspective(result, heroIsPlayer1),
     );
-    viewModel.result = domain.result;
+    viewModel.result = viewModel.isObserver
+      ? domain.result
+      : this.mapResultToHeroPerspective(domain.result, heroIsPlayer1);
     viewModel.villainHasSelectedMove = villain.hasSelectedMove;
     viewModel.villainMove = villain.move;
     viewModel.villainName = villain.name;
@@ -35,7 +37,6 @@ export class MinRpsDomainMapper {
       (domain.result === MinRpsResult.Player1 && !heroIsPlayer1) ||
       (domain.result === MinRpsResult.Player2 && heroIsPlayer1);
 
-    viewModel.isObserver = heroId !== domain.player1.id && heroId !== domain.player2.id && domain.observers.has(heroId);
     viewModel.canReleaseSeat = !viewModel.isObserver;
     viewModel.canTakeHeroSeat = viewModel.isObserver && !domain.player1.isSeated;
     viewModel.canTakeVillainSeat = viewModel.isObserver && !domain.player2.isSeated;
@@ -72,6 +73,7 @@ export class MinRpsDomainMapper {
     viewModel.player2Move = domain.player2.move;
     viewModel.player2IsWinning = domain.result === MinRpsResult.Player2;
     viewModel.result = domain.result;
+    viewModel.resultHistory = [...domain.resultHistory];
 
     return viewModel;
   }

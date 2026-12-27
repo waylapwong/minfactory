@@ -72,7 +72,7 @@
 
 - **MINRPS-REQ-019:** Beim Aufruf muss unmittelbar eine neue Begegnung gegen minRobo beginnen, ohne Namenseingabe, Konfiguration oder separate Startbestätigung.
 - **MINRPS-REQ-020:** minRobo wählt pro Runde unabhängig und gleichverteilt zufällig Schere, Stein oder Papier (je ein Drittel Wahrscheinlichkeit). Weder die aktuelle noch frühere Gestenauswahlen des menschlichen Spielers beeinflussen die Wahl. Es gibt keine Schwierigkeitsgrade.
-- **MINRPS-REQ-022:** Der eigene Spieler wird links, minRobo rechts dargestellt. Die Ergebnisperspektive folgt MINRPS-REQ-086.
+- **MINRPS-REQ-022:** Der eigene Spieler wird unter minRobo dargestellt. Die Ergebnisperspektive folgt MINRPS-REQ-086.
 - **MINRPS-REQ-023:** Bei jedem erneuten Aufruf oder Neuladen der Spielansicht beginnt eine neue Begegnung mit leerer Historie. Frühere Gesten und Ergebnisse werden nicht wiederhergestellt.
 - **MINRPS-REQ-024:** Bei Verbindungsunterbrechung bleibt die Singleplayer-Ansicht mit Historie und noch nicht bestätigter Geste erhalten. Eine laufende Ergebnisanzeige endet regulär. Weitere Bestätigungen sind bis zur erfolgreichen ausdrücklich ausgelösten Verfügbarkeitsprüfung gesperrt.
 - **MINRPS-REQ-025:** Ist nach einem Verbindungsfehler unklar, ob ein bestätigter Spielzug verarbeitet wurde, wird diese ungeklärte Runde verworfen. Der Nutzer erhält einen Hinweis. Bereits erhaltene Ergebnisse bleiben erhalten; ein unbekanntes Ergebnis wird nicht gewertet. Nach Wiederherstellung der Verbindung beginnt eine neue Runde ohne Vorauswahl. Verspätete Ergebnisse der verworfenen Runde werden ignoriert. Eindeutig nicht angenommene Spielzüge folgen der allgemeinen Fehlerregel.
@@ -183,7 +183,7 @@
 
 - **MINRPS-REQ-076:** Alle Teilnehmer erhalten innerhalb des Spiels automatisch in Echtzeit den für ihre Rolle zulässigen aktuellen Zustand: Spielerbelegung, Zuschaueranzahl, Spielbereitschaft, Bestätigungsstatus, aufgedeckte Gesten, Ergebnis, Historie und Rundenübergänge. Im regulären Betrieb ist kein manueller Aktualisierungsschritt erforderlich; bei Fehlern mit erforderlicher manueller Klärung gilt MINRPS-REQ-017.
 
-- **MINRPS-REQ-077:** Zuschauer sehen Spieler 1 links und Spieler 2 rechts. Spieler sehen sich selbst links und ihren Gegner rechts, jeweils mit unveränderter nummerierter Spielerbezeichnung; der eigene Platz wird eindeutig gekennzeichnet (z. B. Spieler 2 (Du)). Die Ergebnisperspektive folgt MINRPS-REQ-086.
+- **MINRPS-REQ-077:** Zuschauer sehen Spieler 2 oben und Spieler 1 unten. Spieler sehen ihren Gegner oben und sich selbst unten, jeweils mit unveränderter nummerierter Spielerbezeichnung; die eigene Seite bleibt unabhängig vom belegten Spielerplatz unten und wird eindeutig gekennzeichnet (z. B. Spieler 2 (Du)). Die Ergebnisperspektive folgt MINRPS-REQ-086.
 
 - **MINRPS-REQ-078:** Die Zuschaueranzahl ist für alle sichtbar und wird in Echtzeit aktualisiert. Jeder Zuschauer zählt selbst mit; eine individuelle Zuschauerliste wird nicht angezeigt.
 

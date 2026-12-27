@@ -1,5 +1,5 @@
 @if (connectionState() === MinRpsMultiplayerConnectionState.Joined) {
-  <div class="relative flex h-full flex-col px-4 text-center">
+  <div class="relative grid h-full grid-cols-1 grid-rows-[1fr_auto_1fr] px-4 text-center">
     <div class="absolute left-0 right-0 top-0 flex flex-row justify-between">
       <!-- SHARE BUTTON -->
       <min-button
@@ -38,54 +38,8 @@
     }
 
     @if (game().isObserver) {
-      <!-- PLAYER 1 SIDE (SPECTATOR) -->
-      <div class="flex basis-1/2 flex-col justify-evenly">
-        <div class="flex w-full flex-row justify-center">
-          <minrps-card>
-            <div class="flex flex-col items-center gap-2">
-              <img src="assets/svgs/minrps/player.svg" alt="Spieler" class="h-16 w-16" />
-              <div class="text-sm font-bold">{{ game().heroName }}</div>
-              @if (game().canTakeHeroSeat) {
-                <min-button
-                  [color]="Color.Blue"
-                  [isDisabled]="mutationPending() || syncRequired() || syncPending()"
-                  (clicked)="seatGame(1)"
-                >
-                  Platz nehmen
-                </min-button>
-              }
-            </div>
-          </minrps-card>
-        </div>
-
-        <div class="flex w-full flex-row justify-evenly gap-2">
-          @if (game().heroMove !== MinRpsMove.None) {
-            <minrps-card
-              [hasResult]="game().result !== MinRpsResult.None"
-              [isWinning]="game().heroIsWinning"
-              [isDraw]="game().result === MinRpsResult.Draw"
-            >
-              <img class="h-16 w-16" [alt]="game().heroMove" [src]="`assets/svgs/minrps/${game().heroMove}.svg`" />
-            </minrps-card>
-          } @else if (selectedMove() !== MinRpsMove.None) {
-            <minrps-card>
-              <img src="assets/svgs/minrps/lock.svg" alt="Schloss" class="h-16 w-16" />
-            </minrps-card>
-          } @else {
-            <minrps-card>
-              <img src="assets/svgs/minrps/uncertainty.svg" alt="Ungewiss" class="h-16 w-16" />
-            </minrps-card>
-          }
-        </div>
-      </div>
-
-      <!-- DIVIDER -->
-      <div class="flex flex-row justify-center">
-        <min-divider class="basis-3/4"></min-divider>
-      </div>
-
       <!-- PLAYER 2 SIDE (SPECTATOR) -->
-      <div class="flex basis-1/2 flex-col justify-evenly">
+      <div class="flex flex-col justify-evenly" data-testid="spectator-player-2-side">
         <div class="flex w-full flex-row justify-center">
           <minrps-card>
             <div class="flex flex-col items-center gap-2">
@@ -124,9 +78,64 @@
           }
         </div>
       </div>
+
+      <!-- DIVIDER -->
+      <div class="flex flex-row justify-center">
+        <min-divider class="basis-3/4"></min-divider>
+      </div>
+
+      <!-- PLAYER 1 SIDE (SPECTATOR) -->
+      <div class="flex flex-col justify-evenly" data-testid="spectator-player-1-side">
+        <div class="flex w-full flex-row justify-center">
+          <minrps-card>
+            <div class="flex flex-col items-center gap-2">
+              <img src="assets/svgs/minrps/player.svg" alt="Spieler" class="h-16 w-16" />
+              <div class="text-sm font-bold">{{ game().heroName }}</div>
+              @if (game().canTakeHeroSeat) {
+                <min-button
+                  [color]="Color.Blue"
+                  [isDisabled]="mutationPending() || syncRequired() || syncPending()"
+                  (clicked)="seatGame(1)"
+                >
+                  Platz nehmen
+                </min-button>
+              }
+            </div>
+          </minrps-card>
+        </div>
+
+        <div class="flex w-full flex-row justify-evenly gap-2">
+          @if (game().heroMove !== MinRpsMove.None) {
+            <minrps-card
+              [hasResult]="game().result !== MinRpsResult.None"
+              [isWinning]="game().heroIsWinning"
+              [isDraw]="game().result === MinRpsResult.Draw"
+            >
+              <img class="h-16 w-16" [alt]="game().heroMove" [src]="`assets/svgs/minrps/${game().heroMove}.svg`" />
+            </minrps-card>
+          } @else if (selectedMove() !== MinRpsMove.None) {
+            <minrps-card>
+              <img src="assets/svgs/minrps/lock.svg" alt="Schloss" class="h-16 w-16" />
+            </minrps-card>
+          } @else {
+            <minrps-card>
+              <img src="assets/svgs/minrps/uncertainty.svg" alt="Ungewiss" class="h-16 w-16" />
+            </minrps-card>
+          }
+        </div>
+
+        <div class="flex w-full flex-row justify-center">
+          <div class="w-full max-w-sm">
+            <minrps-result-history
+              [isObserver]="game().isObserver"
+              [resultHistory]="game().resultHistory"
+            ></minrps-result-history>
+          </div>
+        </div>
+      </div>
     } @else {
       <!-- OPPONENT SIDE -->
-      <div class="flex basis-1/2 flex-col justify-evenly">
+      <div class="flex flex-col justify-evenly" data-testid="opponent-side">
         <div class="flex w-full flex-row justify-center">
           <minrps-card>
             <div class="flex flex-col items-center gap-2">
@@ -167,7 +176,7 @@
       </div>
 
       <!-- PLAYER SIDE -->
-      <div class="flex basis-1/2 flex-col justify-evenly gap-4">
+      <div class="flex flex-col justify-evenly gap-4" data-testid="player-side">
         <div class="flex w-full flex-row justify-center">
           <!-- PLAYER AVATAR -->
           <minrps-card>
@@ -187,7 +196,10 @@
         </div>
         <div class="flex w-full flex-row justify-center">
           <div class="w-full max-w-sm">
-            <minrps-result-history [resultHistory]="game().resultHistory"></minrps-result-history>
+            <minrps-result-history
+              [isObserver]="game().isObserver"
+              [resultHistory]="game().resultHistory"
+            ></minrps-result-history>
           </div>
         </div>
         <!-- PLAYER MOVES -->

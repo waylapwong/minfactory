@@ -222,6 +222,49 @@ describe('MinRpsMultiplayerComponent', () => {
 
       expect(historyItems).toHaveLength(2);
     });
+
+    describe('layout', () => {
+      it('should render player 2 above player 1 for observers', () => {
+        MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(
+          createViewModel({ isObserver: true, heroName: 'Spieler 1', villainName: 'Spieler 2' }),
+        );
+        fixture.detectChanges();
+        const player2Side: HTMLElement = fixture.nativeElement.querySelector('[data-testid="spectator-player-2-side"]');
+        const player1Side: HTMLElement = fixture.nativeElement.querySelector('[data-testid="spectator-player-1-side"]');
+
+        expect(player2Side.compareDocumentPosition(player1Side) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      });
+
+      it('should render the participant below the opponent after taking either seat', () => {
+        MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(
+          createViewModel({ isObserver: false, heroName: 'Spieler 2', villainName: 'Spieler 1' }),
+        );
+        fixture.detectChanges();
+        const opponentSide: HTMLElement = fixture.nativeElement.querySelector('[data-testid="opponent-side"]');
+        const playerSide: HTMLElement = fixture.nativeElement.querySelector('[data-testid="player-side"]');
+
+        expect(opponentSide.compareDocumentPosition(playerSide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      });
+    });
+
+    it('should render neutral history entries for observers', () => {
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(
+        createViewModel({
+          isObserver: true,
+          resultHistory: [MinRpsResult.Player1, MinRpsResult.Player2],
+        }),
+      );
+      fixture.detectChanges();
+
+      const historyItems: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll(
+        '[data-testid="result-history-item"]',
+      );
+
+      expect(Array.from(historyItems).map((item: HTMLElement) => item.getAttribute('aria-label'))).toEqual([
+        'Ergebnis 1: Sieg Spieler 1',
+        'Ergebnis 2: Sieg Spieler 2',
+      ]);
+    });
   });
 
   describe('shareGameUrl()', () => {

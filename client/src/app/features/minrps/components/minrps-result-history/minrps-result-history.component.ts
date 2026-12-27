@@ -9,26 +9,44 @@ import { MinRpsResult } from '../../../../core/generated';
 })
 export class MinRpsResultHistoryComponent {
   public resultHistory: InputSignal<MinRpsResult[]> = input<MinRpsResult[]>([]);
+  public isObserver: InputSignal<boolean> = input(false);
 
   public getAriaLabel(state: MinRpsResult, index: number): string {
     const resultNumber: number = index + 1;
 
     switch (state) {
       case MinRpsResult.Player1:
-        return `Ergebnis ${resultNumber}: Sieg`;
+        return `Ergebnis ${resultNumber}: ${this.isObserver() ? 'Sieg Spieler 1' : 'Sieg'}`;
       case MinRpsResult.Draw:
         return `Ergebnis ${resultNumber}: Unentschieden`;
       case MinRpsResult.Player2:
-        return `Ergebnis ${resultNumber}: Niederlage`;
+        return `Ergebnis ${resultNumber}: ${this.isObserver() ? 'Sieg Spieler 2' : 'Niederlage'}`;
       default:
         return `Ergebnis ${resultNumber}: Unbekannt`;
+    }
+  }
+
+  public getResultText(state: MinRpsResult): string {
+    if (!this.isObserver()) {
+      return '';
+    }
+
+    switch (state) {
+      case MinRpsResult.Player1:
+        return '1';
+      case MinRpsResult.Draw:
+        return '-';
+      case MinRpsResult.Player2:
+        return '2';
+      default:
+        return '';
     }
   }
 
   public getStateCssClass(state: MinRpsResult): string {
     switch (state) {
       case MinRpsResult.Player1:
-        return 'bg-green-300';
+        return this.isObserver() ? 'bg-blue-300' : 'bg-green-300';
       case MinRpsResult.Draw:
         return 'bg-yellow-300';
       case MinRpsResult.Player2:
