@@ -6,7 +6,7 @@ import { Color } from '../../../../shared/enums/color.enum';
 import { MinRpsOverviewFilter } from '../../models/enums/minrps-overview-filter.enum';
 import { MinRpsOverviewViewModel } from '../../models/viewmodels/minrps-overview.viewmodel';
 import { MINRPS_GAME_SERVICE_MOCK } from '../../mocks/minrps-game.service.mock';
-import { MinRpsGameService } from '../../services/minrps-game.service';
+import { MinRpsCreateGameResult, MinRpsGameService } from '../../services/minrps-game.service';
 import { MinRpsOverviewComponent } from './minrps-overview.component';
 
 describe('MinRpsOverviewComponent', () => {
@@ -151,6 +151,23 @@ describe('MinRpsOverviewComponent', () => {
       expect(component.isNewGameDialogOpen()).toBe(true);
       expect(component.newGameName.value).toBe('Test Game');
       expect(component.isNameConflict()).toBe(false);
+      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer).not.toHaveBeenCalled();
+    });
+
+    it('should not navigate when creation completes after the overview is destroyed', async () => {
+      let resolveCreate!: (result: MinRpsCreateGameResult) => void;
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockReturnValueOnce(
+        new Promise<MinRpsCreateGameResult>((resolve) => {
+          resolveCreate = resolve;
+        }),
+      );
+      component.newGameFormGroup.patchValue({ name: 'Test Game' });
+
+      const createPromise: Promise<void> = component.createGame();
+      fixture.destroy();
+      resolveCreate({ kind: 'created', gameId: 'created-game-id' });
+      await createPromise;
+
       expect(ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer).not.toHaveBeenCalled();
     });
 

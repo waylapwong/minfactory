@@ -59,6 +59,7 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
 
   private gameIdToDelete: string | null = null;
   private keepNewGameName: boolean = false;
+  private isDestroyed: boolean = false;
 
   constructor(public readonly routingService: RoutingService) {
     effect(() => {
@@ -78,6 +79,7 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
+    this.isDestroyed = true;
     this.gameService.invalidatePendingOverviewRequests();
   }
 
@@ -107,6 +109,9 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
       this.isNameConflict.set(false);
       try {
         const result: MinRpsCreateGameResult = await this.gameService.createGame(this.newGameName.value);
+        if (this.isDestroyed) {
+          return;
+        }
         switch (result.kind) {
           case 'created':
             this.keepNewGameName = false;
@@ -120,6 +125,9 @@ export class MinRpsOverviewComponent implements OnInit, OnDestroy {
             break;
         }
       } catch (error: unknown) {
+        if (this.isDestroyed) {
+          return;
+        }
         if (this.gameService.mutationError() === null) {
           throw error;
         }
