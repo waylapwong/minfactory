@@ -1,17 +1,9 @@
-import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Route, Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { CanLeaveGame, leaveGameGuard } from '../../shared/guards/leave-game.guard';
+import { leaveGameGuard } from '../../shared/guards/leave-game.guard';
+import { GuardedGameComponent } from './mocks/minrps-guarded-game.component.mock';
 import { MINRPS_ROUTES, MinRpsPath } from './minrps.routes';
-
-@Component({
-  standalone: true,
-  template: '',
-})
-class GuardedGameComponent implements CanLeaveGame {
-  public canDeactivate = vi.fn().mockReturnValue(false);
-}
 
 describe('MINRPS_ROUTES', () => {
   it('should run the leave guard when a multiplayer game ID changes', async () => {
