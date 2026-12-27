@@ -1,4 +1,14 @@
-import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  Signal,
+  WritableSignal,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { AppPath } from '../../../../app.routes';
 import { MinRpsMove, MinRpsResult } from '../../../../core/generated';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
@@ -69,6 +79,12 @@ export class MinRpsSingleplayerComponent implements OnInit, OnDestroy, CanLeaveG
     this.leaveConfirmationResolver?.(false);
     this.leaveConfirmationResolver = null;
     this.singleplayerService.setupNewGame(true);
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  public warnBeforeUnload(event: BeforeUnloadEvent): void {
+    event.preventDefault();
+    event.returnValue = '';
   }
 
   public canDeactivate(): Promise<boolean> {

@@ -134,6 +134,36 @@ describe('MinRpsMultiplayerComponent', () => {
       component.ngOnDestroy();
       await expect(promise).resolves.toEqual(false);
     });
+
+    it('should remove the beforeunload listener on destroy', () => {
+      fixture.destroy();
+      const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+
+      window.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(false);
+    });
+  });
+
+  describe('beforeunload', () => {
+    it('should request confirmation while joined', () => {
+      const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+
+      window.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('should not request confirmation after an unexpected disconnect', async () => {
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionState.set(MinRpsMultiplayerConnectionState.JoinError);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+
+      window.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(false);
+    });
   });
 
   describe('submitText computed signal', () => {
