@@ -120,7 +120,7 @@
 
 ### 3.5.2 Suche und Filter
 
-- **MINRPS-REQ-048:** Die Namenssuche unterstützt case-insensitive Teilübereinstimmungen; diese Suchregel ist unabhängig von der Standardvergleichssemantik für Namensgleichheit gemäß MINRPS-REQ-030. Es kann höchstens einer der folgenden Filter aktiv sein:
+- **MINRPS-REQ-048:** Die Namenssuche unterstützt Teilübereinstimmungen ohne Unterscheidung der Groß- und Kleinschreibung. Kanonisch äquivalente Unicode-Schreibweisen stimmen überein; Akzente bleiben unterscheidbar. Diese Suchregel ist unabhängig von der Standardvergleichssemantik für Namensgleichheit gemäß MINRPS-REQ-030. Es kann höchstens einer der folgenden Filter aktiv sein:
 
 - **MINRPS-REQ-049:** Die Filterbedingungen müssen der folgenden Tabelle entsprechen.
 

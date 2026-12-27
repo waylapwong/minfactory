@@ -32,6 +32,7 @@ export const MINRPS_GAME_SERVICE_MOCK = {
   setSearchTerm: vi.fn((value: string) => searchTermSignal.set(value)),
   setFilter: vi.fn((value: MinRpsOverviewFilter) => filterSignal.set(value)),
   setGames: (games: MinRpsOverviewViewModel[]) => gamesSignal.set(games),
+  setIsRestOperationInProgress: (value: boolean) => isRestOperationInProgressSignal.set(value),
   setMutationError: (value: string | null) => mutationErrorSignal.set(value),
   invalidatePendingOverviewRequests: vi.fn(() => isLoadingSignal.set(false)),
   reset: vi.fn(() => {

@@ -1,3 +1,3 @@
 export function nameIncludes(name: string, searchTerm: string): boolean {
-  return name.toLowerCase().includes(searchTerm.toLowerCase());
+  return name.normalize('NFC').toLowerCase().includes(searchTerm.normalize('NFC').toLowerCase());
 }

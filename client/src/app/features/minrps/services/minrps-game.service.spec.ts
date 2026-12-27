@@ -487,6 +487,57 @@ describe('MinRpsGameService', () => {
       expect(service.filteredGames().map((game) => game.id)).toEqual(['empty']);
     });
 
+    it('should use the shared Unicode search semantics', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue([
+        {
+          id: 'canonical-name',
+          name: 'Élodie',
+          createdAt: new Date('2024-01-01').toISOString(),
+          observerCount: 0,
+          playerCount: 1,
+        },
+        {
+          id: 'different-accent',
+          name: 'Elodie',
+          createdAt: new Date('2024-01-02').toISOString(),
+          observerCount: 0,
+          playerCount: 1,
+        },
+      ]);
+      await service.refreshGames();
+
+      service.setSearchTerm('E\u0301LO');
+
+      expect(service.filteredGames().map((game) => game.id)).toEqual(['canonical-name']);
+    });
+
+    it('should preserve search and filter across a manual refresh', async () => {
+      MINRPS_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue([
+        {
+          id: 'available',
+          name: 'Rock Match',
+          createdAt: new Date('2024-01-01').toISOString(),
+          observerCount: 0,
+          playerCount: 1,
+        },
+        {
+          id: 'full',
+          name: 'Rock Match',
+          createdAt: new Date('2024-01-02').toISOString(),
+          observerCount: 0,
+          playerCount: 2,
+        },
+      ]);
+      service.setSearchTerm('ROCK');
+      service.setFilter(MinRpsOverviewFilter.AvailableSeats);
+
+      await service.refreshGames();
+
+      expect(service.searchTerm()).toBe('ROCK');
+      expect(service.filter()).toBe(MinRpsOverviewFilter.AvailableSeats);
+      expect(service.filteredGames().map((game) => game.id)).toEqual(['available']);
+    });
+
     it('should clear search and filter state on reset', () => {
       service.setSearchTerm('match');
       service.setFilter(MinRpsOverviewFilter.Full);

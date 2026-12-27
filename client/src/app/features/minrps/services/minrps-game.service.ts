@@ -8,6 +8,7 @@ import { MinRpsGame } from '../models/domains/minrps-game';
 import { MinRpsOverviewFilter } from '../models/enums/minrps-overview-filter.enum';
 import { MinRpsOverviewViewModel } from '../models/viewmodels/minrps-overview.viewmodel';
 import { MinRpsGameRepository } from '../repositories/minrps-game.repository';
+import { nameIncludes } from '../../../shared/utils/name-utils';
 
 export type MinRpsCreateGameResult =
   | { kind: 'created'; gameId: string }
@@ -43,11 +44,11 @@ export class MinRpsGameService {
       .map(MinRpsDomainMapper.domainToOverviewViewModel),
   );
   public readonly filteredGames: Signal<MinRpsOverviewViewModel[]> = computed(() => {
-    const searchTerm: string = this.searchTermState().trim().toLowerCase();
+    const searchTerm: string = this.searchTermState().trim();
     const filter: MinRpsOverviewFilter = this.filterState();
 
     return this.games().filter((game: MinRpsOverviewViewModel) => {
-      const matchesSearch: boolean = game.name.toLowerCase().includes(searchTerm);
+      const matchesSearch: boolean = nameIncludes(game.name, searchTerm);
       const matchesFilter: boolean =
         filter === MinRpsOverviewFilter.All ||
         (filter === MinRpsOverviewFilter.AvailableSeats && game.playerCount < 2) ||
