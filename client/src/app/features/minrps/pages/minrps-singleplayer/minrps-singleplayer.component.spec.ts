@@ -49,6 +49,13 @@ describe('MinRpsSingleplayerComponent', () => {
     expect(component.game).toBe(MINRPS_SINGLEPLAYER_SERVICE_MOCK.game);
   });
 
+  it('should render minRobo above the player', () => {
+    const opponentSide: HTMLElement = fixture.nativeElement.querySelector('[data-testid="opponent-side"]');
+    const playerSide: HTMLElement = fixture.nativeElement.querySelector('[data-testid="player-side"]');
+
+    expect(opponentSide.compareDocumentPosition(playerSide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('should have selectable moves array', () => {
     expect(component.selectableMoves).toEqual([MinRpsMove.Rock, MinRpsMove.Paper, MinRpsMove.Scissors]);
   });
