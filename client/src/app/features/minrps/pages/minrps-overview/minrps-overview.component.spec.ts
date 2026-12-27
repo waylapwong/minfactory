@@ -105,6 +105,17 @@ describe('MinRpsOverviewComponent', () => {
       expect(MINRPS_GAME_SERVICE_MOCK.setSearchTerm).toHaveBeenLastCalledWith('test');
       expect(MINRPS_GAME_SERVICE_MOCK.setFilter).toHaveBeenLastCalledWith(MinRpsOverviewFilter.Full);
     });
+
+    it('should keep search and filter enabled while a REST operation is in progress', () => {
+      MINRPS_GAME_SERVICE_MOCK.setIsRestOperationInProgress(true);
+      fixture.detectChanges();
+
+      const searchInput: HTMLInputElement = fixture.nativeElement.querySelector('#minrps-game-search');
+      const filterSelect: HTMLSelectElement = fixture.nativeElement.querySelector('#minrps-game-filter');
+
+      expect(searchInput.disabled).toBe(false);
+      expect(filterSelect.disabled).toBe(false);
+    });
   });
 
   describe('newGameName getter', () => {
