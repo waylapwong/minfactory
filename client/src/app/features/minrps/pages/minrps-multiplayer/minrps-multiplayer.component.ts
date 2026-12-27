@@ -60,7 +60,8 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
   public commandError: Signal<string | null> = inject(MinRpsMultiplayerService).commandError;
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
   public isReleaseSeatDialogOpen: WritableSignal<boolean> = signal(false);
-  public isShareSnackbarOpen: WritableSignal<boolean> = signal(false);
+  public isSnackbarOpen: WritableSignal<boolean> = signal(false);
+  public snackbarMessage: WritableSignal<string> = signal('');
   public selectedMove: Signal<MinRpsMove> = inject(MinRpsMultiplayerService).selectedMove;
   public submitText: Signal<string> = computed(() => {
     switch (this.selectedMove()) {
@@ -95,6 +96,16 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
       this.multiplayerService.disconnect();
       this.routingService.navigateToMinRpsOverview('Die Verbindung zum Spiel wurde unterbrochen.');
     }
+  });
+  private readonly participantChangeEffect = effect(() => {
+    const change = this.multiplayerService.participantChange();
+    if (change === null) {
+      return;
+    }
+    this.snackbarMessage.set(
+      change.type === 'player-joined' ? 'Ein Mitspieler ist beigetreten.' : 'Ein Mitspieler hat das Spiel verlassen.',
+    );
+    this.isSnackbarOpen.set(true);
   });
 
   constructor(
@@ -139,8 +150,9 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
     this.leaveConfirmationResolver = null;
   }
 
-  public closeShareSnackbar(): void {
-    this.isShareSnackbarOpen.set(false);
+  public closeSnackbar(): void {
+    this.isSnackbarOpen.set(false);
+    this.snackbarMessage.set('');
   }
 
   public closeReleaseSeatDialog(): void {
@@ -188,14 +200,14 @@ export class MinRpsMultiplayerComponent implements OnInit, OnDestroy, CanLeaveGa
   public async shareGameUrl(): Promise<void> {
     try {
       await navigator.clipboard.writeText(globalThis.location.href);
-      this.shareNotificationMessage = 'Link kopiert';
+      this.snackbarMessage.set('Link kopiert');
     } catch (error: unknown) {
       this.logger.error(
         `Unable to copy the minRPS game link: ${error instanceof Error ? error.message : String(error)}`,
       );
-      this.shareNotificationMessage = 'Link konnte nicht kopiert werden';
+      this.snackbarMessage.set('Link konnte nicht kopiert werden');
     }
-    this.isShareSnackbarOpen.set(true);
+    this.isSnackbarOpen.set(true);
   }
 
   public retryJoin(): void {

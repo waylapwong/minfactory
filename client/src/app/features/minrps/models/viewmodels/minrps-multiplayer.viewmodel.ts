@@ -12,6 +12,7 @@ export class MinRpsMultiplayerViewModel {
   public heroMove!: MinRpsMove;
   public heroName!: string;
   public isObserver!: boolean;
+  public observerCount!: number;
   public phase!: MinRpsMatchPhase;
   public roundNumber!: number;
   public result!: MinRpsResult;

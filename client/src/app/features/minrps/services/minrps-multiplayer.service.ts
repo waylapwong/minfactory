@@ -19,6 +19,10 @@ import { MinRpsMultiplayerViewModel } from '../models/viewmodels/minrps-multipla
 import { MinRpsMatchPhase } from '../models/enums/minrps-match-phase.enum';
 import { MinRpsSocketRepository } from '../repositories/minrps-socket.repository';
 
+interface MinRpsParticipantChange {
+  type: 'player-joined' | 'player-left';
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -32,10 +36,12 @@ export class MinRpsMultiplayerService {
   private readonly syncPendingState: WritableSignal<boolean> = signal(false);
   private readonly commandErrorState: WritableSignal<string | null> = signal(null);
   private readonly selectedMoveState: WritableSignal<MinRpsMove> = signal(MinRpsMove.None);
+  private readonly participantChangeState: WritableSignal<MinRpsParticipantChange | null> = signal(null);
 
   public readonly game: Signal<MinRpsMultiplayerViewModel> = computed(() =>
     MinRpsDomainMapper.domainToMultiplayerViewModel(this.cachedGame(), this.cachedPlayerId()),
   );
+  public readonly participantChange: Signal<MinRpsParticipantChange | null> = this.participantChangeState.asReadonly();
   public readonly playerId: Signal<string> = computed(() => this.cachedPlayerId());
   public readonly connectionState: Signal<MinRpsMultiplayerConnectionState> = this.connectionStateState.asReadonly();
   public readonly connectionError: Signal<string | null> = this.connectionErrorState.asReadonly();
@@ -54,6 +60,7 @@ export class MinRpsMultiplayerService {
   private isSubscribed: boolean = false;
   private pendingSeat: 1 | 2 | null = null;
   private pendingSeatSnapshotReceived: boolean = false;
+  private hasAcceptedSnapshot: boolean = false;
 
   constructor(
     private readonly socketRepository: MinRpsSocketRepository,
@@ -64,6 +71,8 @@ export class MinRpsMultiplayerService {
     this.attemptVersion++;
     const attempt: number = this.attemptVersion;
     this.stopSocket();
+    this.hasAcceptedSnapshot = false;
+    this.participantChangeState.set(null);
     this.cachedPlayerId.set('');
     this.clearMutationState();
     this.connectionErrorState.set(null);
@@ -81,6 +90,8 @@ export class MinRpsMultiplayerService {
   public disconnect(): void {
     this.attemptVersion++;
     this.stopSocket();
+    this.hasAcceptedSnapshot = false;
+    this.participantChangeState.set(null);
     this.cachedPlayerId.set('');
     this.clearMutationState();
     this.connectionStateState.set(MinRpsMultiplayerConnectionState.Idle);
@@ -300,6 +311,8 @@ export class MinRpsMultiplayerService {
 
   public setGameId(id: string): void {
     this.attemptVersion++;
+    this.hasAcceptedSnapshot = false;
+    this.participantChangeState.set(null);
     const newGame: MinRpsGame = new MinRpsGame(this.cachedGame());
     newGame.id = id;
     this.cachedGame.set(newGame);
@@ -363,7 +376,7 @@ export class MinRpsMultiplayerService {
       outcome.data.matchId.toLowerCase() === command.matchId.toLowerCase()
     ) {
       this.cachedPlayerId.set('self');
-      this.cachedGame.set(MinRpsPayloadMapper.matchUpdatedPayloadToDomain(outcome.data));
+      this.acceptSnapshot(outcome.data);
       this.connectionErrorState.set(null);
       this.connectionStateState.set(MinRpsMultiplayerConnectionState.Joined);
       return;
@@ -386,6 +399,15 @@ export class MinRpsMultiplayerService {
     const wasPlayer: boolean =
       previous.player1.id === this.cachedPlayerId() || previous.player2.id === this.cachedPlayerId();
     const isPlayer: boolean = next.player1.id === this.cachedPlayerId() || next.player2.id === this.cachedPlayerId();
+    if (this.hasAcceptedSnapshot && wasPlayer && isPlayer) {
+      const previousPlayerCount: number = Number(previous.player1.isSeated) + Number(previous.player2.isSeated);
+      const nextPlayerCount: number = Number(next.player1.isSeated) + Number(next.player2.isSeated);
+      if (previousPlayerCount === 1 && nextPlayerCount === 2) {
+        this.participantChangeState.set({ type: 'player-joined' });
+      } else if (previousPlayerCount === 2 && nextPlayerCount === 1) {
+        this.participantChangeState.set({ type: 'player-left' });
+      }
+    }
     if (
       previous.encounterId !== next.encounterId ||
       previous.roundNumber !== next.roundNumber ||
@@ -394,6 +416,7 @@ export class MinRpsMultiplayerService {
     ) {
       this.selectedMoveState.set(MinRpsMove.None);
     }
+    this.hasAcceptedSnapshot = true;
     this.cachedGame.set(next);
   }
 
