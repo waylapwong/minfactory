@@ -62,6 +62,14 @@ describe('MinRpsResultHistoryComponent', () => {
       'Ergebnis 2: Unentschieden',
       'Ergebnis 3: Sieg Spieler 2',
     ]);
+    expect(Array.from(resultElements).map((element: HTMLElement) => element.textContent?.trim())).toEqual([
+      '1',
+      '-',
+      '2',
+    ]);
+    expect(resultElements[0].className).toContain('bg-blue-300');
+    expect(resultElements[1].className).toContain('bg-yellow-300');
+    expect(resultElements[2].className).toContain('bg-red-300');
   });
 
   describe('getAriaLabel()', () => {

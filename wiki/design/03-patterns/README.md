@@ -1,6 +1,8 @@
 # Patterns – Interaktionsmuster
 
-Hier werden wiederkehrende Abläufe und Interaktionen der Benutzeroberfläche vorbereitet. Die Themendateien sind Platzhalter für spätere Festlegungen.
+Hier werden wiederkehrende Abläufe und Interaktionen der Benutzeroberfläche dokumentiert. Noch nicht ausgearbeitete Themendateien bleiben Platzhalter für spätere Festlegungen.
+
+Die [Ergebnishistorie](result-history.md) dokumentiert die abgestimmte Darstellung der minRPS-Zuschauerhistorie.
 
 ## Themen
 

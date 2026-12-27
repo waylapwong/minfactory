@@ -26,10 +26,27 @@ export class MinRpsResultHistoryComponent {
     }
   }
 
+  public getResultText(state: MinRpsResult): string {
+    if (!this.isObserver()) {
+      return '';
+    }
+
+    switch (state) {
+      case MinRpsResult.Player1:
+        return '1';
+      case MinRpsResult.Draw:
+        return '-';
+      case MinRpsResult.Player2:
+        return '2';
+      default:
+        return '';
+    }
+  }
+
   public getStateCssClass(state: MinRpsResult): string {
     switch (state) {
       case MinRpsResult.Player1:
-        return 'bg-green-300';
+        return this.isObserver() ? 'bg-blue-300' : 'bg-green-300';
       case MinRpsResult.Draw:
         return 'bg-yellow-300';
       case MinRpsResult.Player2:
