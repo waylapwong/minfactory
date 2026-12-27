@@ -11,5 +11,6 @@ const defaultUserDto: MinFactoryUserDto = {
 export const MINFACTORY_API_SERVICE_MOCK = {
   createMinFactoryUser: vi.fn().mockName('createMinFactoryUser').mockReturnValue(of(defaultUserDto)),
   deleteMinFactoryUserMe: vi.fn().mockName('deleteMinFactoryUserMe').mockReturnValue(of(undefined)),
+  getHealth: vi.fn().mockName('getHealth').mockReturnValue(of(undefined)),
   getMinFactoryUserMe: vi.fn().mockName('getMinFactoryUserMe').mockReturnValue(of(defaultUserDto)),
 };
