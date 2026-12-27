@@ -138,7 +138,11 @@ export class MinRpsMultiplayerService {
 
     const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
     this.logger.warn(`Command ${MinRpsMatchCommand.Play} ended with ${outcome.status}${code}`);
-    this.requireSync('Der Spielzug konnte nicht sicher bestätigt werden. Aktualisiere den Spielstand.');
+    this.requireSync(
+      outcome.status === 'rejected'
+        ? 'Der Spielzug wurde abgelehnt. Aktualisiere den Spielstand, bevor du es erneut versuchst.'
+        : 'Der Ausgang des Spielzugs ist unklar. Aktualisiere den Spielstand, bevor du es erneut versuchst.',
+    );
   }
 
   public selectMove(playerMove: MinRpsMove): void {
@@ -190,7 +194,11 @@ export class MinRpsMultiplayerService {
 
     const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
     this.logger.warn(`Command ${MinRpsMatchCommand.Release} ended with ${outcome.status}${code}`);
-    this.requireSync('Der Spielerplatz konnte nicht sicher freigegeben werden. Aktualisiere den Spielstand.');
+    this.requireSync(
+      outcome.status === 'rejected'
+        ? 'Die Freigabe des Spielerplatzes wurde abgelehnt. Aktualisiere den Spielstand.'
+        : 'Der Ausgang der Platzfreigabe ist unklar. Aktualisiere den Spielstand.',
+    );
   }
 
   public async seatGame(seat: 1 | 2): Promise<void> {
@@ -244,7 +252,9 @@ export class MinRpsMultiplayerService {
       `Command ${MinRpsMatchCommand.Seat} ended with ${outcome.status}${code} [${outcome.correlationId}]`,
     );
     this.requireSync(
-      'Die Platzwahl konnte nicht sicher bestätigt werden. Aktualisiere den Spielstand vor weiteren Aktionen.',
+      outcome.status === 'rejected'
+        ? 'Die Platzwahl wurde abgelehnt. Aktualisiere den Spielstand vor weiteren Aktionen.'
+        : 'Die Platzwahl konnte nicht sicher bestätigt werden. Aktualisiere den Spielstand vor weiteren Aktionen.',
     );
   }
 
@@ -283,11 +293,7 @@ export class MinRpsMultiplayerService {
       return;
     }
 
-    if (!this.acceptSnapshot(outcome.data)) {
-      this.syncRequiredState.set(true);
-      this.commandErrorState.set('Der Spielstand hat sich während der Aktualisierung geändert. Aktualisiere erneut.');
-      return;
-    }
+    this.acceptSnapshot(outcome.data);
     this.syncRequiredState.set(false);
     this.commandErrorState.set(null);
   }
@@ -373,23 +379,9 @@ export class MinRpsMultiplayerService {
     this.failJoin(attempt, false, `Der Beitritt ist fehlgeschlagen${code}${reason}. Du kannst es erneut versuchen.`);
   }
 
-  private acceptSnapshot(payload: MinRpsMatchUpdatedPayload): boolean {
+  private acceptSnapshot(payload: MinRpsMatchUpdatedPayload): void {
     const previous: MinRpsGame = this.cachedGame();
     const next: MinRpsGame = MinRpsPayloadMapper.matchUpdatedPayloadToDomain(payload);
-    const isOlderInCurrentEncounter: boolean =
-      previous.encounterId === next.encounterId &&
-      (next.roundNumber < previous.roundNumber ||
-        (next.roundNumber === previous.roundNumber &&
-          previous.phase === MinRpsMatchPhase.Result &&
-          next.phase !== MinRpsMatchPhase.Result));
-    const isStaleEncounter: boolean =
-      previous.encounterId !== '' &&
-      next.encounterId !== previous.encounterId &&
-      previous.phase !== MinRpsMatchPhase.Waiting &&
-      next.phase !== MinRpsMatchPhase.Waiting;
-    if (isOlderInCurrentEncounter || isStaleEncounter) {
-      return false;
-    }
 
     const wasPlayer: boolean =
       previous.player1.id === this.cachedPlayerId() || previous.player2.id === this.cachedPlayerId();
@@ -403,7 +395,6 @@ export class MinRpsMultiplayerService {
       this.selectedMoveState.set(MinRpsMove.None);
     }
     this.cachedGame.set(next);
-    return true;
   }
 
   private ownsSeat(payload: MinRpsMatchUpdatedPayload, seat: 1 | 2): boolean {
@@ -471,6 +462,8 @@ export class MinRpsMultiplayerService {
     this.connectionStateState.set(
       notFound ? MinRpsMultiplayerConnectionState.NotFound : MinRpsMultiplayerConnectionState.JoinError,
     );
+    this.cachedPlayerId.set('');
+    this.clearMutationState();
     this.stopSocket();
   }
 

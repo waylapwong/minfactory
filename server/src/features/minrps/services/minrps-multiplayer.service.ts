@@ -45,6 +45,8 @@ export class MinRpsMultiplayerService {
     client.data.disconnecting = true;
     const playerId: string | undefined = client.data.playerId;
     const matchId: string | undefined = client.data.matchId ?? client.data.joiningMatchId;
+    delete client.data.matchId;
+    delete client.data.joiningMatchId;
     if (!matchId || !playerId) {
       return null;
     }
@@ -90,6 +92,7 @@ export class MinRpsMultiplayerService {
         if (!game) {
           throw new NotFoundException('MINRPS.GAME.NOT_FOUND');
         }
+        this.getJoinedPlayerId(client, gameId);
         const match: MinRpsMatch | null = this.matchRepository.findOne(gameId);
         if (!match) {
           throw new NotFoundException('MINRPS.MATCH.NOT_FOUND');
@@ -203,6 +206,7 @@ export class MinRpsMultiplayerService {
       if (!game) {
         throw new NotFoundException(MinRpsErrorCode.Match.MatchNotFound);
       }
+      this.getJoinedPlayerId(client, gameId);
 
       const match: MinRpsMatch | null = this.matchRepository.findOne(gameId);
       if (!match) {
@@ -227,12 +231,13 @@ export class MinRpsMultiplayerService {
   public async syncMatch(client: MinRpsSocket, command: MinRpsMatchSyncPayload): Promise<MinRpsMatchState> {
     const gameId: string = this.getJoinedGameId(client);
     return await this.gameOperationLock.runExclusive(gameId, async () => {
-      const playerId: string = this.getJoinedPlayerId(client, gameId);
+      this.getJoinedPlayerId(client, gameId);
 
       const game = await this.gameRepository.findOne(gameId, command.correlationId);
       if (!game) {
         throw new NotFoundException('MINRPS.GAME.NOT_FOUND');
       }
+      this.getJoinedPlayerId(client, gameId);
 
       const match: MinRpsMatch | null = this.matchRepository.findOne(gameId);
       if (!match) {

@@ -206,6 +206,81 @@ describe('MinRpsMultiplayerService', () => {
     expect(matchRepository.findOne(GAME_ID)).toBeNull();
   });
 
+  it('removes a disconnected participant once and clears its socket context', async () => {
+    const socket = createSocket('socket-1');
+    await joinSocket(socket);
+    const updates: MinRpsMatchState[] = [];
+    const subscription = service.matchUpdates$.subscribe((update) => updates.push(update.state));
+
+    await service.handleDisconnect(socket);
+    await service.handleDisconnect(socket);
+
+    expect(matchRepository.findOne(GAME_ID)).toBeNull();
+    expect(socket.data.matchId).toBeUndefined();
+    expect(socket.data.joiningMatchId).toBeUndefined();
+    expect(updates).toHaveLength(1);
+    subscription.unsubscribe();
+  });
+
+  it.each(['seat', 'sync'] as const)(
+    'rejects a waiting %s operation when the socket disconnects during game lookup',
+    async (action) => {
+      const socket = createSocket('socket-1');
+      await joinSocket(socket);
+      let releaseLookup: (game: MinRpsGameEntity) => void = () => undefined;
+      MINRPS_GAME_REPOSITORY_MOCK.findOne.mockReturnValueOnce(
+        new Promise((resolve) => {
+          releaseLookup = resolve;
+        }),
+      );
+
+      const operation: Promise<MinRpsMatchState> =
+        action === 'seat'
+          ? service.seatPlayer(socket, { correlationId: CORRELATION_ID, seat: 1 })
+          : service.syncMatch(socket, createSyncCommand());
+      await vi.waitFor(() => {
+        expect(MINRPS_GAME_REPOSITORY_MOCK.findOne).toHaveBeenCalledTimes(2);
+      });
+      const disconnect = service.handleDisconnect(socket);
+
+      releaseLookup(new MinRpsGameEntity());
+      await expect(operation).rejects.toBeInstanceOf(ForbiddenException);
+      await disconnect;
+
+      expect(matchRepository.findOne(GAME_ID)).toBeNull();
+      expect(socket.data.matchId).toBeUndefined();
+    },
+  );
+
+  it('starts a new match without restoring volatile participation after a server restart', async () => {
+    const firstSocket = createSocket('socket-1');
+    await joinSocket(firstSocket);
+    await seatSocket(firstSocket, 1);
+
+    const restartedModule: TestingModule = await Test.createTestingModule({
+      providers: [
+        MinRpsMultiplayerService,
+        MinRpsMatchRepository,
+        MinRpsGameOperationLock,
+        {
+          provide: MinRpsGameRepository,
+          useValue: MINRPS_GAME_REPOSITORY_MOCK,
+        },
+      ],
+    }).compile();
+    const restartedService = restartedModule.get<MinRpsMultiplayerService>(MinRpsMultiplayerService);
+    const restartedSocket = createSocket('socket-2');
+    restartedService.handleConnection(restartedSocket);
+
+    const snapshot = await restartedService.joinMatch(restartedSocket, createJoinCommand());
+
+    expect(snapshot.seats).toEqual([
+      { playerId: '', occupied: false, confirmed: false, move: MinRpsMove.None },
+      { playerId: '', occupied: false, confirmed: false, move: MinRpsMove.None },
+    ]);
+    expect(snapshot.observers).toEqual([restartedSocket.data.playerId]);
+  });
+
   it('derives player identity from socket.data for seating and play', async () => {
     const player1 = createSocket('socket-1');
     const player2 = createSocket('socket-2');

@@ -107,6 +107,20 @@ describe('MinRpsMultiplayerComponent', () => {
     it('should request a join through the multiplayer service', () => {
       expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.joinGame).toHaveBeenCalled();
     });
+
+    it('navigates to the overview after a disconnect and closes the leave dialog', async () => {
+      const leavePromise = component.canDeactivate();
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionState.set(MinRpsMultiplayerConnectionState.JoinError);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      await expect(leavePromise).resolves.toBe(false);
+      expect(component.isLeaveDialogOpen()).toBe(false);
+      expect(MINRPS_MULTIPLAYER_SERVICE_MOCK.disconnect).toHaveBeenCalled();
+      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsOverview).toHaveBeenCalledWith(
+        'Die Verbindung zum Spiel wurde unterbrochen.',
+      );
+    });
   });
 
   describe('ngOnDestroy()', () => {

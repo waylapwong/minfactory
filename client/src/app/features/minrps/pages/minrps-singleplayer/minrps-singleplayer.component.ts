@@ -36,6 +36,10 @@ export class MinRpsSingleplayerComponent implements OnInit, OnDestroy, CanLeaveG
   private readonly singleplayerService: MinRpsSingleplayerService = inject(MinRpsSingleplayerService);
   public game: Signal<MinRpsSingleplayerViewModel> = this.singleplayerService.game;
   public selectedMove: Signal<MinRpsMove> = this.singleplayerService.selectedMove;
+  public isUnavailable: Signal<boolean> = this.singleplayerService.isUnavailable;
+  public isAvailabilityCheckPending: Signal<boolean> = this.singleplayerService.isAvailabilityCheckPending;
+  public availabilityError: Signal<string | null> = this.singleplayerService.availabilityError;
+  public isCompatibilityError: Signal<boolean> = this.singleplayerService.isCompatibilityError;
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
   public selectableMoves: MinRpsMove[] = [MinRpsMove.Rock, MinRpsMove.Paper, MinRpsMove.Scissors];
   public submitText = computed(() => {
@@ -93,5 +97,9 @@ export class MinRpsSingleplayerComponent implements OnInit, OnDestroy, CanLeaveG
 
   public selectMove(move: MinRpsMove): void {
     this.singleplayerService.selectMove(move);
+  }
+
+  public checkAvailability(): void {
+    void this.singleplayerService.checkAvailability();
   }
 }

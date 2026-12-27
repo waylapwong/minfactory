@@ -98,6 +98,13 @@ describe('RoutingService', () => {
       service.navigateToMinRpsOverview();
       expect(ROUTER_MOCK.navigate).toHaveBeenCalledWith([AppPath.MinRps, MinRpsPath.Overview]);
     });
+
+    it('passes a one-time notice to the overview', () => {
+      service.navigateToMinRpsOverview('Connection lost.');
+      expect(ROUTER_MOCK.navigate).toHaveBeenCalledWith([AppPath.MinRps, MinRpsPath.Overview], {
+        state: { minRpsNotice: 'Connection lost.' },
+      });
+    });
   });
 
   describe('navigateToMinRpsMultiplayer()', () => {

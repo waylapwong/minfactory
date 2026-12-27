@@ -64,12 +64,27 @@
       <min-button
         class="basis-3xs"
         [color]="Color.Blue"
-        [isDisabled]="selectedMove() === MinRpsMove.None || game().player1Move !== MinRpsMove.None"
+        [isDisabled]="
+          selectedMove() === MinRpsMove.None ||
+          game().player1Move !== MinRpsMove.None ||
+          isUnavailable() ||
+          isAvailabilityCheckPending()
+        "
         (clicked)="playGame()"
       >
         {{ submitText() }}
       </min-button>
     </div>
+    @if (isUnavailable() && availabilityError()) {
+      <div class="flex flex-col items-center gap-2" role="alert">
+        <p>{{ availabilityError() }}</p>
+        @if (!isCompatibilityError()) {
+          <min-button [color]="Color.Gray" [isDisabled]="isAvailabilityCheckPending()" (clicked)="checkAvailability()">
+            {{ isAvailabilityCheckPending() ? 'Verbindung wird geprüft …' : 'Verbindung prüfen' }}
+          </min-button>
+        }
+      </div>
+    }
   </div>
 </div>
 

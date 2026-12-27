@@ -14,6 +14,7 @@ describe('MinRpsSingleplayerComponent', () => {
 
   beforeEach(async () => {
     MINRPS_SINGLEPLAYER_SERVICE_MOCK.playGame.mockClear();
+    MINRPS_SINGLEPLAYER_SERVICE_MOCK.checkAvailability.mockClear();
     MINRPS_SINGLEPLAYER_SERVICE_MOCK.selectMove.mockClear();
     MINRPS_SINGLEPLAYER_SERVICE_MOCK.setupNewGame.mockClear();
     ROUTING_SERVICE_MOCK.navigateToMinRps.mockClear();
@@ -99,6 +100,13 @@ describe('MinRpsSingleplayerComponent', () => {
       MINRPS_SINGLEPLAYER_SERVICE_MOCK.playGame.mockResolvedValue(undefined);
       await component.playGame();
       expect(MINRPS_SINGLEPLAYER_SERVICE_MOCK.playGame).toHaveBeenCalled();
+    });
+  });
+
+  describe('checkAvailability()', () => {
+    it('should request a manual availability check', () => {
+      component.checkAvailability();
+      expect(MINRPS_SINGLEPLAYER_SERVICE_MOCK.checkAvailability).toHaveBeenCalled();
     });
   });
 
