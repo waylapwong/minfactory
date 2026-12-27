@@ -16,6 +16,7 @@ export const MINRPS_ROUTES: Routes = [
   {
     path: `${MinRpsPath.Multiplayer}/:id`,
     canDeactivate: [leaveGameGuard],
+    runGuardsAndResolvers: 'paramsChange',
     loadComponent: () =>
       import('./pages/minrps-multiplayer/minrps-multiplayer.component').then((m) => m.MinRpsMultiplayerComponent),
   },

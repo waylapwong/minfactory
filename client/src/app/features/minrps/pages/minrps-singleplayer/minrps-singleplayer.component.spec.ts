@@ -93,6 +93,33 @@ describe('MinRpsSingleplayerComponent', () => {
       component.ngOnDestroy();
       await expect(promise).resolves.toEqual(false);
     });
+
+    it('should reset the game service on destroy', () => {
+      MINRPS_SINGLEPLAYER_SERVICE_MOCK.setupNewGame.mockClear();
+
+      fixture.destroy();
+
+      expect(MINRPS_SINGLEPLAYER_SERVICE_MOCK.setupNewGame).toHaveBeenCalledWith(true);
+    });
+
+    it('should remove the beforeunload listener on destroy', () => {
+      fixture.destroy();
+      const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+
+      window.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(false);
+    });
+  });
+
+  describe('beforeunload', () => {
+    it('should request confirmation while the game view is active', () => {
+      const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+
+      window.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(true);
+    });
   });
 
   describe('playGame()', () => {
