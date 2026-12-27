@@ -6,7 +6,7 @@ import { Color } from '../../../../shared/enums/color.enum';
 import { MinRpsOverviewFilter } from '../../models/enums/minrps-overview-filter.enum';
 import { MinRpsOverviewViewModel } from '../../models/viewmodels/minrps-overview.viewmodel';
 import { MINRPS_GAME_SERVICE_MOCK } from '../../mocks/minrps-game.service.mock';
-import { MinRpsGameService } from '../../services/minrps-game.service';
+import { MinRpsCreateGameResult, MinRpsGameService } from '../../services/minrps-game.service';
 import { MinRpsOverviewComponent } from './minrps-overview.component';
 
 describe('MinRpsOverviewComponent', () => {
@@ -117,7 +117,7 @@ describe('MinRpsOverviewComponent', () => {
 
   describe('createGame()', () => {
     it('should create game and close dialog when form is valid', async () => {
-      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(true);
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue({ kind: 'created', gameId: 'created-game-id' });
       component.newGameFormGroup.patchValue({ name: 'Test Game' });
       component.isNewGameDialogOpen.set(true);
 
@@ -125,10 +125,11 @@ describe('MinRpsOverviewComponent', () => {
 
       expect(MINRPS_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Test Game');
       expect(component.isNewGameDialogOpen()).toBe(false);
+      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer).toHaveBeenCalledExactlyOnceWith('created-game-id');
     });
 
     it('should keep the dialog open and show a name conflict when the server rejects the name', async () => {
-      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue(false);
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue({ kind: 'name-conflict' });
       component.newGameFormGroup.patchValue({ name: 'Existing Game' });
       component.isNewGameDialogOpen.set(true);
 
@@ -136,6 +137,53 @@ describe('MinRpsOverviewComponent', () => {
 
       expect(component.isNewGameDialogOpen()).toBe(true);
       expect(component.isNameConflict()).toBe(true);
+      expect(component.newGameName.value).toBe('Existing Game');
+      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer).not.toHaveBeenCalled();
+    });
+
+    it('should ignore a stale create result without navigating or reporting a name conflict', async () => {
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockResolvedValue({ kind: 'stale' });
+      component.newGameFormGroup.patchValue({ name: 'Test Game' });
+      component.isNewGameDialogOpen.set(true);
+
+      await component.createGame();
+
+      expect(component.isNewGameDialogOpen()).toBe(true);
+      expect(component.newGameName.value).toBe('Test Game');
+      expect(component.isNameConflict()).toBe(false);
+      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer).not.toHaveBeenCalled();
+    });
+
+    it('should not navigate when creation completes after the overview is destroyed', async () => {
+      let resolveCreate!: (result: MinRpsCreateGameResult) => void;
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockReturnValueOnce(
+        new Promise<MinRpsCreateGameResult>((resolve) => {
+          resolveCreate = resolve;
+        }),
+      );
+      component.newGameFormGroup.patchValue({ name: 'Test Game' });
+
+      const createPromise: Promise<void> = component.createGame();
+      fixture.destroy();
+      resolveCreate({ kind: 'created', gameId: 'created-game-id' });
+      await createPromise;
+
+      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer).not.toHaveBeenCalled();
+    });
+
+    it('should retain the name after an unconfirmed create outcome', async () => {
+      MINRPS_GAME_SERVICE_MOCK.createGame.mockRejectedValue(new Error('Request failed'));
+      MINRPS_GAME_SERVICE_MOCK.setMutationError(
+        'Die Erstellung konnte nicht bestätigt werden. Aktualisiere die Übersicht manuell.',
+      );
+      component.newGameFormGroup.patchValue({ name: 'Test Game' });
+      component.isNewGameDialogOpen.set(true);
+
+      await component.createGame();
+
+      expect(component.isNewGameDialogOpen()).toBe(true);
+      expect(component.newGameName.value).toBe('Test Game');
+      expect(ROUTING_SERVICE_MOCK.navigateToMinRpsMultiplayer).not.toHaveBeenCalled();
     });
 
     it('should trim leading and trailing whitespace when creating the game', async () => {

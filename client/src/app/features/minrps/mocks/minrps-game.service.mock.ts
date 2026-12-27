@@ -16,7 +16,7 @@ export const MINRPS_GAME_SERVICE_MOCK = {
   setupNewGame: vi.fn().mockName('setupNewGame'),
   startGame: vi.fn().mockName('startGame').mockResolvedValue(undefined),
   gameExistByID: vi.fn().mockName('gameExistByID').mockResolvedValue(true),
-  createGame: vi.fn().mockName('createGame').mockResolvedValue(true),
+  createGame: vi.fn().mockName('createGame').mockResolvedValue({ kind: 'created', gameId: 'test-id' }),
   deleteGame: vi.fn().mockName('deleteGame').mockResolvedValue(undefined),
   refreshGames: vi.fn().mockName('refreshGames').mockResolvedValue(undefined),
   games: gamesSignal.asReadonly(),
@@ -32,6 +32,7 @@ export const MINRPS_GAME_SERVICE_MOCK = {
   setSearchTerm: vi.fn((value: string) => searchTermSignal.set(value)),
   setFilter: vi.fn((value: MinRpsOverviewFilter) => filterSignal.set(value)),
   setGames: (games: MinRpsOverviewViewModel[]) => gamesSignal.set(games),
+  setMutationError: (value: string | null) => mutationErrorSignal.set(value),
   invalidatePendingOverviewRequests: vi.fn(() => isLoadingSignal.set(false)),
   reset: vi.fn(() => {
     gamesSignal.set([]);
