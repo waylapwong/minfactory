@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MinRpsMove } from '../../../core/generated';
+import { MinRpsMove, MinRpsResult } from '../../../core/generated';
 import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
 import { SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../../core/socket/mocks/socket-authentication.service.mock';
 import { SOCKET_ACK_TIMEOUT_MS } from '../../../core/socket/socket-ack';
@@ -101,6 +101,29 @@ describe('MinRpsMultiplayerService', () => {
     );
     const joinCommand = vi.mocked(MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand).mock.calls[0][1];
     expect(joinCommand).not.toHaveProperty('playerId');
+  });
+
+  it('shows the existing result and neutral chronological history to a late-joining spectator', async () => {
+    const resultSnapshot: MinRpsMatchUpdatedPayload = {
+      ...snapshot,
+      seats: [
+        { occupied: true, confirmed: true, move: 'rock' },
+        { occupied: true, confirmed: true, move: 'paper' },
+      ],
+      phase: MinRpsMatchPhase.Result,
+      encounterId: '11111111-1111-4111-8111-111111111111',
+      roundNumber: 3,
+      result: 2,
+      history: [1, 'draw', 2],
+    };
+
+    await joinWithSnapshot(resultSnapshot);
+
+    expect(service.game().isObserver).toBe(true);
+    expect(service.game().result).toBe(MinRpsResult.Player2);
+    expect(service.game().resultHistory).toEqual([MinRpsResult.Player1, MinRpsResult.Draw, MinRpsResult.Player2]);
+    expect(service.game().heroName).toBe('Spieler 1');
+    expect(service.game().villainName).toBe('Spieler 2');
   });
 
   it('shows a not-found state without redirecting when the join is rejected as missing', async () => {

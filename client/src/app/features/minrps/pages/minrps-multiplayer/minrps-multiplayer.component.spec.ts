@@ -222,6 +222,25 @@ describe('MinRpsMultiplayerComponent', () => {
 
       expect(historyItems).toHaveLength(2);
     });
+
+    it('should render neutral history entries for observers', () => {
+      MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(
+        createViewModel({
+          isObserver: true,
+          resultHistory: [MinRpsResult.Player1, MinRpsResult.Player2],
+        }),
+      );
+      fixture.detectChanges();
+
+      const historyItems: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll(
+        '[data-testid="result-history-item"]',
+      );
+
+      expect(Array.from(historyItems).map((item: HTMLElement) => item.getAttribute('aria-label'))).toEqual([
+        'Ergebnis 1: Sieg Spieler 1',
+        'Ergebnis 2: Sieg Spieler 2',
+      ]);
+    });
   });
 
   describe('shareGameUrl()', () => {

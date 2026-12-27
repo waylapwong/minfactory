@@ -1,4 +1,6 @@
-<div class="relative flex h-full flex-col px-4 text-center">
+<div
+  class="relative grid h-full grid-cols-1 grid-rows-[1fr_auto_1fr] px-4 text-center md:grid-cols-2 md:grid-rows-1 md:gap-x-4"
+>
   <!-- LEAVE BUTTON -->
   <div class="absolute right-0 top-0">
     <min-button (clicked)="routingService.navigateToMinRps()" [color]="Color.Red" title="Spiel verlassen">
@@ -6,7 +8,7 @@
     </min-button>
   </div>
   <!-- OPPONENT SIDE -->
-  <div class="flex basis-1/2 flex-col justify-evenly">
+  <div class="order-3 flex flex-col justify-evenly md:order-2">
     <!-- OPPONENT AVATAR -->
     <div class="flex w-full flex-row justify-center">
       <minrps-card>
@@ -32,12 +34,12 @@
   </div>
 
   <!-- DIVIDER -->
-  <div class="flex flex-row justify-center">
+  <div class="order-2 flex flex-row justify-center md:hidden">
     <min-divider class="basis-3/4"></min-divider>
   </div>
 
   <!-- HERO SIDE -->
-  <div class="flex basis-1/2 flex-col justify-evenly gap-4">
+  <div class="order-1 flex flex-col justify-evenly gap-4 md:order-1">
     <div class="flex w-full flex-row justify-center">
       <div class="w-full max-w-sm">
         <minrps-result-history [resultHistory]="game().resultHistory"></minrps-result-history>

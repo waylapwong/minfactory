@@ -9,17 +9,18 @@ import { MinRpsResult } from '../../../../core/generated';
 })
 export class MinRpsResultHistoryComponent {
   public resultHistory: InputSignal<MinRpsResult[]> = input<MinRpsResult[]>([]);
+  public isObserver: InputSignal<boolean> = input(false);
 
   public getAriaLabel(state: MinRpsResult, index: number): string {
     const resultNumber: number = index + 1;
 
     switch (state) {
       case MinRpsResult.Player1:
-        return `Ergebnis ${resultNumber}: Sieg`;
+        return `Ergebnis ${resultNumber}: ${this.isObserver() ? 'Sieg Spieler 1' : 'Sieg'}`;
       case MinRpsResult.Draw:
         return `Ergebnis ${resultNumber}: Unentschieden`;
       case MinRpsResult.Player2:
-        return `Ergebnis ${resultNumber}: Niederlage`;
+        return `Ergebnis ${resultNumber}: ${this.isObserver() ? 'Sieg Spieler 2' : 'Niederlage'}`;
       default:
         return `Ergebnis ${resultNumber}: Unbekannt`;
     }
