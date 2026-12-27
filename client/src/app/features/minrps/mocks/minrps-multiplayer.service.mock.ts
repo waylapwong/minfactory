@@ -17,6 +17,7 @@ const syncRequiredSignal = signal(false);
 const syncPendingSignal = signal(false);
 const commandErrorSignal = signal<string | null>(null);
 const selectedMoveSignal = signal(MinRpsMove.None);
+const participantChangeSignal = signal<{ type: 'player-joined' | 'player-left' } | null>(null);
 
 export const MINRPS_MULTIPLAYER_SERVICE_MOCK = {
   joinGame: vi.fn().mockName('joinGame'),
@@ -34,5 +35,6 @@ export const MINRPS_MULTIPLAYER_SERVICE_MOCK = {
   syncRequired: syncRequiredSignal,
   syncPending: syncPendingSignal,
   commandError: commandErrorSignal,
+  participantChange: participantChangeSignal,
   selectedMove: selectedMoveSignal.asReadonly(),
 };

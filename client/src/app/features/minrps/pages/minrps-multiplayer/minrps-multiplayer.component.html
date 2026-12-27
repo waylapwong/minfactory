@@ -10,6 +10,13 @@
       >
         <img src="assets/svgs/minrps/share.svg" alt="Link kopieren" class="h-4 w-4" />
       </min-button>
+      <div
+        class="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded bg-gray-100 px-2 py-1 text-sm"
+        aria-live="polite"
+      >
+        <img src="assets/svgs/minrps/observer.svg" alt="" aria-hidden="true" class="h-4 w-4" />
+        <span>{{ game().observerCount }} Zuschauer</span>
+      </div>
       <!-- LEAVE BUTTON -->
       <min-button
         (clicked)="routingService.navigateToMinRpsOverview()"
@@ -222,11 +229,7 @@
     }
 
     <!-- SNACKBAR -->
-    <min-snackbar
-      [isOpen]="isShareSnackbarOpen()"
-      [message]="shareNotificationMessage"
-      (closed)="closeShareSnackbar()"
-    ></min-snackbar>
+    <min-snackbar [isOpen]="isSnackbarOpen()" [message]="snackbarMessage()" (closed)="closeSnackbar()"></min-snackbar>
   </div>
 } @else {
   <div class="flex h-full flex-col items-center justify-center gap-4 px-4 text-center" role="status" aria-live="polite">

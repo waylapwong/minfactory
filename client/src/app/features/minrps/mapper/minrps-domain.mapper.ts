@@ -39,6 +39,7 @@ export class MinRpsDomainMapper {
     viewModel.canReleaseSeat = !viewModel.isObserver;
     viewModel.canTakeHeroSeat = viewModel.isObserver && !domain.player1.isSeated;
     viewModel.canTakeVillainSeat = viewModel.isObserver && !domain.player2.isSeated;
+    viewModel.observerCount = domain.observerCount;
 
     return viewModel;
   }

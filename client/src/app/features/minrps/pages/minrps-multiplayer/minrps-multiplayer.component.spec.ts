@@ -24,6 +24,7 @@ describe('MinRpsMultiplayerComponent', () => {
     vm.heroMove = MinRpsMove.None;
     vm.heroName = '';
     vm.isObserver = false;
+    vm.observerCount = 0;
     vm.canTakeHeroSeat = false;
     vm.canTakeVillainSeat = false;
     vm.resultHistory = [];
@@ -45,6 +46,7 @@ describe('MinRpsMultiplayerComponent', () => {
 
     ROUTING_SERVICE_MOCK.navigateToMinRpsOverview.mockClear();
     MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel());
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.participantChange.set(null);
     MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionState.set(MinRpsMultiplayerConnectionState.Joined);
     MINRPS_MULTIPLAYER_SERVICE_MOCK.connectionError.set(null);
     MINRPS_MULTIPLAYER_SERVICE_MOCK.mutationPending.set(false);
@@ -227,13 +229,13 @@ describe('MinRpsMultiplayerComponent', () => {
       await component.shareGameUrl();
 
       expect(clipboardWriteTextSpy).toHaveBeenCalledWith(globalThis.location.href);
-      expect(component.shareNotificationMessage).toBe('Link kopiert');
+      expect(component.snackbarMessage()).toBe('Link kopiert');
     });
 
     it('should open the share snackbar after copying', async () => {
       await component.shareGameUrl();
 
-      expect(component.isShareSnackbarOpen()).toBe(true);
+      expect(component.isSnackbarOpen()).toBe(true);
     });
 
     it('should report a copy failure without showing a success message', async () => {
@@ -241,19 +243,30 @@ describe('MinRpsMultiplayerComponent', () => {
 
       await component.shareGameUrl();
 
-      expect(component.shareNotificationMessage).toBe('Link konnte nicht kopiert werden');
-      expect(component.isShareSnackbarOpen()).toBe(true);
+      expect(component.snackbarMessage()).toBe('Link konnte nicht kopiert werden');
+      expect(component.isSnackbarOpen()).toBe(true);
     });
   });
 
-  describe('closeShareSnackbar()', () => {
-    it('should close the share snackbar', () => {
-      component.isShareSnackbarOpen.set(true);
+  describe('closeSnackbar()', () => {
+    it('should close the snackbar and clear its message', () => {
+      component.isSnackbarOpen.set(true);
+      component.snackbarMessage.set('Hinweis');
 
-      component.closeShareSnackbar();
+      component.closeSnackbar();
 
-      expect(component.isShareSnackbarOpen()).toBe(false);
+      expect(component.isSnackbarOpen()).toBe(false);
+      expect(component.snackbarMessage()).toBe('');
     });
+  });
+
+  it('shows a temporary notice when a participant changes', async () => {
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.participantChange.set({ type: 'player-joined' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.isSnackbarOpen()).toBe(true);
+    expect(component.snackbarMessage()).toBe('Ein Mitspieler ist beigetreten.');
   });
 
   describe('selectMove()', () => {
@@ -331,6 +344,16 @@ describe('MinRpsMultiplayerComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Du');
+  });
+
+  it('shows the current spectator count for players and spectators', () => {
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel({ isObserver: true, observerCount: 1 }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('1 Zuschauer');
+
+    MINRPS_MULTIPLAYER_SERVICE_MOCK.game.set(createViewModel({ isObserver: false, observerCount: 0 }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('0 Zuschauer');
   });
 
   describe('canDeactivate()', () => {

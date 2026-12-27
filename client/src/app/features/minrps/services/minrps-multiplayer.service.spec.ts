@@ -42,6 +42,20 @@ describe('MinRpsMultiplayerService', () => {
     return handler as (...args: unknown[]) => void;
   };
 
+  const joinWithSnapshot = async (joinSnapshot: MinRpsMatchUpdatedPayload): Promise<void> => {
+    MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValueOnce({
+      status: 'success',
+      correlationId: 'join-id',
+      data: joinSnapshot,
+    });
+
+    await service.joinGame();
+    getSocketHandler('connect')();
+    await vi.waitFor(() => {
+      expect(service.connectionState()).toBe(MinRpsMultiplayerConnectionState.Joined);
+    });
+  };
+
   beforeEach(() => {
     vi.clearAllMocks();
     MINRPS_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValue({
@@ -139,6 +153,89 @@ describe('MinRpsMultiplayerService', () => {
 
     expect(service.game().phase).toBe(MinRpsMatchPhase.Waiting);
     expect(service.game().isObserver).toBe(true);
+  });
+
+  it('does not treat the initial snapshot as a transition and notifies the waiting player when a second player joins', async () => {
+    const waitingPlayerSnapshot: MinRpsMatchUpdatedPayload = {
+      ...snapshot,
+      ownSeat: 1,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: false, confirmed: false },
+      ],
+      spectatorCount: 0,
+    };
+    const fullMatchSnapshot: MinRpsMatchUpdatedPayload = {
+      ...waitingPlayerSnapshot,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: true, confirmed: false },
+      ],
+      phase: MinRpsMatchPhase.Playing,
+      encounterId: '11111111-1111-4111-8111-111111111111',
+      roundNumber: 1,
+    };
+
+    await joinWithSnapshot(waitingPlayerSnapshot);
+
+    expect(service.participantChange()).toBeNull();
+    expect(service.game().observerCount).toBe(0);
+    getSocketHandler(MinRpsMatchEvent.Updated)(fullMatchSnapshot);
+
+    expect(service.participantChange()).toEqual({ type: 'player-joined' });
+  });
+
+  it('notifies the remaining player when the other seat is released or lost on disconnect', async () => {
+    const fullMatchSnapshot: MinRpsMatchUpdatedPayload = {
+      ...snapshot,
+      ownSeat: 1,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: true, confirmed: false },
+      ],
+      spectatorCount: 0,
+      phase: MinRpsMatchPhase.Playing,
+      encounterId: '11111111-1111-4111-8111-111111111111',
+      roundNumber: 1,
+    };
+    const onePlayerSnapshot: MinRpsMatchUpdatedPayload = {
+      ...fullMatchSnapshot,
+      seats: [
+        { occupied: true, confirmed: false },
+        { occupied: false, confirmed: false },
+      ],
+      phase: MinRpsMatchPhase.Waiting,
+      encounterId: null,
+      roundNumber: null,
+    };
+
+    await joinWithSnapshot(fullMatchSnapshot);
+    getSocketHandler(MinRpsMatchEvent.Updated)(onePlayerSnapshot);
+
+    expect(service.participantChange()).toEqual({ type: 'player-left' });
+  });
+
+  it('updates the spectator count without notifying about spectator-only changes', async () => {
+    await joinWithSnapshot(snapshot);
+    const initialChange = service.participantChange();
+
+    expect(service.game().observerCount).toBe(1);
+
+    getSocketHandler(MinRpsMatchEvent.Updated)({
+      ...snapshot,
+      spectatorCount: 2,
+    });
+
+    expect(service.game().observerCount).toBe(2);
+    expect(service.participantChange()).toBe(initialChange);
+
+    getSocketHandler(MinRpsMatchEvent.Updated)({
+      ...snapshot,
+      spectatorCount: 1,
+    });
+
+    expect(service.game().observerCount).toBe(1);
+    expect(service.participantChange()).toBe(initialChange);
   });
 
   it('ends a connection attempt after the configured ten-second timeout', async () => {
