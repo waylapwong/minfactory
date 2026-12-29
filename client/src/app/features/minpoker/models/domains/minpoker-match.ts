@@ -4,8 +4,22 @@ import { MinPokerMatchPlayer } from './minpoker-match-player';
 
 export class MinPokerMatch {
   public bigBlind: number = 0;
+  public activeTimeMs: number = 0;
   public bannedParticipants: { id: string; name: string }[] = [];
+  public board: string[] = [];
+  public bigBlindSeat: number | null = null;
+  public blindLevel: number = 1;
+  public blindLevelRemainingMs: number = 600000;
+  public dealerDraw: {
+    participantId: string;
+    seat: number;
+    card: string;
+    round: number;
+    isDealer: boolean;
+  }[] = [];
+  public dealerSeat: number | null = null;
   public hand: string[] = [];
+  public handId: string | null = null;
   public id: string = '';
   public isOwner: boolean = false;
   public name: string = '';
@@ -14,7 +28,9 @@ export class MinPokerMatch {
   public ownParticipantId: string | null = null;
   public players: (MinPokerMatchPlayer | null)[] = [];
   public smallBlind: number = 0;
+  public smallBlindSeat: number | null = null;
   public status: MinPokerGameStatus = MinPokerGameStatus.Waiting;
+  public updatedAtMs: number = 0;
   public tableSize: number = 0;
 
   constructor(init?: Partial<MinPokerMatch>) {

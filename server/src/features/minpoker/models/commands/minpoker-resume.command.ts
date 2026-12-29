@@ -5,10 +5,6 @@ export class MinPokerResumeCommand {
   @IsNotEmpty()
   public matchId!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  public playerId!: string;
-
   @IsUUID()
   public correlationId!: string;
 }

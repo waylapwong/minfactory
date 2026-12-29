@@ -33,9 +33,14 @@ export class MinPokerRoomSystem {
     return clientSocket.data.matchId ?? null;
   }
 
-  public hasActiveConnection(principalKey: string): boolean {
+  public hasActiveConnection(principalKey: string, roomName?: string): boolean {
     for (const socket of this.getNamespace().sockets.values()) {
-      if ((socket as MinPokerSocket).connected && (socket as MinPokerSocket).data.principalKey === principalKey) {
+      const clientSocket: MinPokerSocket = socket as MinPokerSocket;
+      if (
+        clientSocket.connected &&
+        clientSocket.data.principalKey === principalKey &&
+        (!roomName || clientSocket.rooms.has(roomName))
+      ) {
         return true;
       }
     }

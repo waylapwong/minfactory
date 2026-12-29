@@ -12,7 +12,7 @@ import { CanLeaveGame } from '../../../../shared/guards/leave-game.guard';
 import { MinFactoryNameValidator } from '../../../../shared/validators/minfactory-name.validator';
 import { MinPokerGameStatus } from '../../models/enums/minpoker-game-status.enum';
 import { MinPokerParticipantAction } from '../../models/enums/minpoker-participant-action.enum';
-import { MinPokerGameSeatVm } from '../../models/viewmodels/minpoker-game.vm';
+import { MinPokerGameSeatVm, MinPokerGameVm } from '../../models/viewmodels/minpoker-game.vm';
 import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.service';
 
 @Component({
@@ -31,6 +31,25 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly isObserver: Signal<boolean> = computed(() => this.multiplayerService.game().isObserver);
   public readonly isOwner: Signal<boolean> = computed(() => this.multiplayerService.game().isOwner);
   public readonly gameStatus: Signal<MinPokerGameStatus> = computed(() => this.multiplayerService.game().status);
+  private readonly currentTimeMs: WritableSignal<number> = signal(Date.now());
+  public readonly timerText: Signal<string> = computed(() => {
+    const game: MinPokerGameVm = this.game();
+    if (!game.handId) {
+      return '';
+    }
+
+    const elapsedSinceUpdate: number =
+      game.status === MinPokerGameStatus.Active ? Math.max(0, this.currentTimeMs() - game.updatedAtMs) : 0;
+    return `Level ${game.blindLevel} · ${this.formatDuration(game.blindLevelRemainingMs - elapsedSinceUpdate)} bis zum Levelwechsel · Turnierzeit ${this.formatDuration(game.activeTimeMs + elapsedSinceUpdate)}`;
+  });
+  public readonly canStart: Signal<boolean> = computed(() => {
+    const game = this.multiplayerService.game();
+    return (
+      game.isOwner &&
+      game.status === MinPokerGameStatus.Waiting &&
+      game.seats.filter((seat) => seat?.connected).length >= 2
+    );
+  });
   public readonly gameName: Signal<string> = computed(
     () => this.multiplayerService.game().gameName || 'Partie wird geladen …',
   );
@@ -43,6 +62,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly observers = computed(() => this.multiplayerService.game().observers);
   public readonly bannedParticipants = computed(() => this.multiplayerService.game().bannedParticipants);
   public readonly playerId: Signal<string>;
+  public readonly game: Signal<MinPokerGameVm>;
 
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
   public isSeatDialogOpen: WritableSignal<boolean> = signal(false);
@@ -50,6 +70,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public joinFormGroup: FormGroup = new FormGroup({});
   public selectedSeatIndex: WritableSignal<number> = signal(-1);
   private connectionStarted: boolean = false;
+  private displayTimerId: ReturnType<typeof setInterval> | null = null;
 
   private leaveConfirmationResolver: ((value: boolean) => void) | null = null;
 
@@ -62,6 +83,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.errorMessage = this.multiplayerService.errorMessage;
     this.playerId = this.multiplayerService.playerId;
     this.statusMessage = this.multiplayerService.statusMessage;
+    this.game = this.multiplayerService.game;
     this.joinFormGroup = this.createJoinFormGroup();
   }
 
@@ -78,12 +100,17 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.logger.debug(`START ngOnInit()`);
     const id: string = this.activatedRoute.snapshot.paramMap.get('id') ?? '';
     this.multiplayerService.setGameId(id);
+    this.displayTimerId = setInterval(() => this.currentTimeMs.set(Date.now()), 1000);
     this.logger.debug(`END ngOnInit(...)`);
   }
 
   public ngOnDestroy(): void {
     this.logger.debug(`START ngOnDestroy()`);
     this.multiplayerService.disconnect();
+    if (this.displayTimerId !== null) {
+      clearInterval(this.displayTimerId);
+      this.displayTimerId = null;
+    }
     this.leaveConfirmationResolver?.(false);
     this.leaveConfirmationResolver = null;
     this.logger.debug(`END ngOnDestroy(...)`);
@@ -164,6 +191,20 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.multiplayerService.manageParticipant(participantId, action);
   }
 
+  public startGame(): void {
+    if (this.canStart()) {
+      this.multiplayerService.startGame();
+    }
+  }
+
+  public pauseGame(): void {
+    this.multiplayerService.pauseGame();
+  }
+
+  public resumeGame(): void {
+    this.multiplayerService.resumeGame();
+  }
+
   public manageLobby(): void {
     this.connectionStarted = true;
     this.isJoinDialogOpen.set(false);
@@ -198,5 +239,12 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     } finally {
       this.logger.debug(`END createJoinFormGroup(...)`);
     }
+  }
+
+  private formatDuration(durationMs: number): string {
+    const totalSeconds: number = Math.floor(Math.max(0, durationMs) / 1000);
+    const minutes: number = Math.floor(totalSeconds / 60);
+    const seconds: number = totalSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   }
 }

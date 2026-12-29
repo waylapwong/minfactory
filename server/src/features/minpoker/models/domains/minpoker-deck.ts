@@ -4,18 +4,23 @@ const SUITS: readonly string[] = ['s', 'h', 'd', 'c'];
 export class MinPokerDeck {
   private cards: string[];
 
-  constructor() {
-    this.cards = [];
-    for (const suit of SUITS) {
-      for (const rank of RANKS) {
-        this.cards.push(`${rank}${suit}`);
+  constructor(cards?: string[]) {
+    this.cards = cards ? [...cards] : [];
+    if (!cards) {
+      for (const suit of SUITS) {
+        for (const rank of RANKS) {
+          this.cards.push(`${rank}${suit}`);
+        }
       }
     }
   }
 
-  public shuffle(): void {
+  public shuffle(randomInt: (maxExclusive: number) => number): void {
     for (let i = this.cards.length - 1; i > 0; i--) {
-      const j: number = Math.floor(Math.random() * (i + 1));
+      const j: number = randomInt(i + 1);
+      if (!Number.isInteger(j) || j < 0 || j > i) {
+        throw new RangeError('Random index is outside the expected range');
+      }
       [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
     }
   }

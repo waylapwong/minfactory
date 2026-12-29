@@ -38,7 +38,7 @@ describe('MinPokerDeck', () => {
     it('should keep all 52 cards after shuffle', () => {
       const deck = new MinPokerDeck();
 
-      deck.shuffle();
+      deck.shuffle(() => 0);
 
       expect(deck.getCardCount()).toBe(52);
     });
@@ -46,12 +46,18 @@ describe('MinPokerDeck', () => {
     it('should produce a shuffled order different from sorted order', () => {
       const sorted = new MinPokerDeck();
       const shuffled = new MinPokerDeck();
-      shuffled.shuffle();
+      shuffled.shuffle(() => 0);
 
       const sortedCards = sorted.deal(52);
       const shuffledCards = shuffled.deal(52);
 
       expect(shuffledCards).not.toEqual(sortedCards);
+    });
+
+    it('should reject a random source that returns an invalid index', () => {
+      const deck = new MinPokerDeck();
+
+      expect(() => deck.shuffle(() => -1)).toThrow('Random index is outside the expected range');
     });
   });
 

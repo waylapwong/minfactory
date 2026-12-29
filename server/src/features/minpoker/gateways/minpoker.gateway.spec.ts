@@ -195,19 +195,17 @@ describe('MinpokerGateway', () => {
   });
 
   describe('handleStartCommand()', () => {
-    it('rejects tournament start in v0.2.0 without broadcasting game events', async () => {
+    it('starts the tournament and broadcasts the personalized game update', async () => {
       const command: MinPokerStartCommand = {
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
-        playerId: 'user-1',
       };
-      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleStartCommand.mockRejectedValueOnce(
-        new ForbiddenException('Tournament start is not available in v0.2.0'),
-      );
+      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleStartCommand.mockResolvedValueOnce({ matchId: 'match-1' });
 
-      await expect(gateway.handleStartCommand(command)).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(gateway.handleStartCommand(mockSocket as any, command)).resolves.toEqual({ success: true });
 
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).not.toHaveBeenCalled();
+      expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleStartCommand).toHaveBeenCalledWith(mockSocket, command);
+      expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
     });
   });
 

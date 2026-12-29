@@ -7,7 +7,10 @@ import { MinPokerEventMapper } from '../mapper/minpoker-event.mapper';
 import { MinPokerMatchJoinCommand } from '../models/commands/minpoker-match-join.command';
 import { MinPokerMatchLeaveCommand } from '../models/commands/minpoker-match-leave.command';
 import { MinPokerMatchManageParticipantCommand } from '../models/commands/minpoker-match-manage-participant.command';
+import { MinPokerMatchPauseCommand } from '../models/commands/minpoker-match-pause.command';
+import { MinPokerMatchResumeCommand } from '../models/commands/minpoker-match-resume.command';
 import { MinPokerMatchSeatCommand } from '../models/commands/minpoker-match-seat.command';
+import { MinPokerMatchStartCommand } from '../models/commands/minpoker-match-start.command';
 import { MinPokerMatchSyncCommand } from '../models/commands/minpoker-match-sync.command';
 import { MinPokerMatch } from '../models/domains/minpoker-match';
 import { MinPokerMatchCommand } from '../models/enums/minpoker-match-command.enum';
@@ -135,6 +138,36 @@ export class MinPokerMultiplayerService {
     this.sendCommand(MinPokerMatchCommand.Sync, command);
   }
 
+  public startGame(): void {
+    if (!this.cachedMatch().id || !this.game().isOwner) {
+      return;
+    }
+
+    const command: MinPokerMatchStartCommand = new MinPokerMatchStartCommand();
+    command.matchId = this.cachedMatch().id;
+    this.sendCommand(MinPokerMatchCommand.Start, command);
+  }
+
+  public pauseGame(): void {
+    if (!this.cachedMatch().id || !this.game().isOwner) {
+      return;
+    }
+
+    const command: MinPokerMatchPauseCommand = new MinPokerMatchPauseCommand();
+    command.matchId = this.cachedMatch().id;
+    this.sendCommand(MinPokerMatchCommand.Pause, command);
+  }
+
+  public resumeGame(): void {
+    if (!this.cachedMatch().id || !this.game().isOwner) {
+      return;
+    }
+
+    const command: MinPokerMatchResumeCommand = new MinPokerMatchResumeCommand();
+    command.matchId = this.cachedMatch().id;
+    this.sendCommand(MinPokerMatchCommand.Resume, command);
+  }
+
   public setGameId(id: string): void {
     this.logger.debug(`START setGameId(id: ${id})`);
     this.cachedErrorMessage.set('');
@@ -172,7 +205,7 @@ export class MinPokerMultiplayerService {
   };
 
   private readonly onMatchHandDealtEvent = (event: MinPokerMatchHandDealtEvent): void => {
-    this.logger.debug(`START onMatchHandDealtEvent(event: ${JSON.stringify(event)})`);
+    this.logger.debug('START onMatchHandDealtEvent()');
     this.logger.debug('Incoming Event: HandDealt');
     const newMatch: MinPokerMatch = new MinPokerMatch(this.cachedMatch());
     newMatch.hand = [...event.hand];
@@ -191,11 +224,10 @@ export class MinPokerMultiplayerService {
   };
 
   private readonly onMatchUpdatedEvent = (event: MinPokerMatchUpdatedEvent): void => {
-    this.logger.debug(`START onMatchUpdatedEvent(event: ${JSON.stringify(event)})`);
+    this.logger.debug('START onMatchUpdatedEvent()');
     this.logger.debug('Incoming Event: Updated');
     const updatedMatch: MinPokerMatch = MinPokerEventMapper.toDomain(event);
     if (event.matchId === this.cachedMatch().id) {
-      updatedMatch.hand = this.cachedMatch().hand;
       this.cachedPlayerId.set(event.ownParticipantId ?? '');
       this.cachedErrorMessage.set('');
     }
@@ -233,9 +265,23 @@ export class MinPokerMultiplayerService {
               ? 'Nur der Ersteller kann diese Lobby verwalten.'
               : 'Die Lobby konnte nicht sicher geladen werden. Bitte prüfe die Verbindung.',
           );
+        } else if (event === MinPokerMatchCommand.Start) {
+          this.cachedStatusMessage.set(
+            outcome.status === 'rejected'
+              ? 'Der Turnierstart wurde abgelehnt. Prüfe Startberechtigung und verbundene Sitzplätze.'
+              : 'Der Turnierstart wurde nicht bestätigt. Bitte synchronisiere den Zustand.',
+          );
+        } else if (event === MinPokerMatchCommand.Pause || event === MinPokerMatchCommand.Resume) {
+          this.cachedStatusMessage.set(
+            outcome.status === 'rejected'
+              ? 'Die Turniersteuerung wurde abgelehnt.'
+              : 'Die Turniersteuerung wurde nicht bestätigt. Bitte synchronisiere den Zustand.',
+          );
         }
       } else if (event === MinPokerMatchCommand.Seat) {
         this.cachedStatusMessage.set('Der Sitzplatz wurde verbindlich belegt.');
+      } else if (event === MinPokerMatchCommand.Start) {
+        this.cachedStatusMessage.set('');
       }
     });
   }

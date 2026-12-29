@@ -1,8 +1,17 @@
 import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception.js';
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
+import { MinPokerConfirmedState } from './minpoker-confirmed-state.js';
 import { MinPokerDeck } from './minpoker-deck.js';
 import { MinPokerGame } from './minpoker-game.js';
 import { MinPokerPlayer } from './minpoker-player.js';
+
+const createSeatedGame = (seats: number[]): MinPokerGame => {
+  const game = new MinPokerGame();
+  seats.forEach((seat: number, index: number) => {
+    game.seatPlayer(new MinPokerPlayer({ id: `player-${index + 1}`, name: `Player ${index + 1}` }), seat);
+  });
+  return game;
+};
 
 describe('MinPokerGame', () => {
   afterEach(() => vi.clearAllMocks());
@@ -11,8 +20,8 @@ describe('MinPokerGame', () => {
     it('should have default values', () => {
       const domain = new MinPokerGame();
 
-      expect(domain.bigBlind).toBe(2);
-      expect(domain.smallBlind).toBe(1);
+      expect(domain.bigBlind).toBe(10);
+      expect(domain.smallBlind).toBe(5);
       expect(domain.tableSize).toBe(6);
       expect(domain.players).toBeInstanceOf(Array);
       expect(domain.observers).toBeInstanceOf(Map);
@@ -167,77 +176,124 @@ describe('MinPokerGame', () => {
     });
   });
 
-  describe('dealHands()', () => {
-    it('should deal 2 cards to each seated player', () => {
-      const domain = new MinPokerGame();
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-2', name: 'Bob' }), 1);
-      const deck = new MinPokerDeck();
-      deck.shuffle();
-
-      domain.dealHands(deck);
-
-      expect(domain.players[0]?.hand).toHaveLength(2);
-      expect(domain.players[1]?.hand).toHaveLength(2);
-    });
-
-    it('should deal unique cards to each player', () => {
-      const domain = new MinPokerGame();
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-2', name: 'Bob' }), 1);
-      const deck = new MinPokerDeck();
-      deck.shuffle();
-
-      domain.dealHands(deck);
-
-      const allCards = [...(domain.players[0]?.hand ?? []), ...(domain.players[1]?.hand ?? [])];
-      expect(new Set(allCards).size).toBe(4);
-    });
-
-    it('should not deal cards to empty seats', () => {
-      const domain = new MinPokerGame();
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
-      const deck = new MinPokerDeck();
-
-      domain.dealHands(deck);
-
-      expect(domain.players[0]?.hand).toHaveLength(2);
-      expect(domain.players[1]).toBeNull();
-    });
-  });
-
   describe('start()', () => {
-    it('should set status to Active when game is Waiting and has 2+ players', () => {
-      const domain = new MinPokerGame();
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-2', name: 'Bob' }), 1);
+    it('should resolve a tied dealer draw and deal an initial hand with blinds', () => {
+      const domain = createSeatedGame([0, 2, 5]);
+      const dealerDrawDeck = new MinPokerDeck(['Ah', 'As', 'Kc', 'Qs', 'Qh', 'Js', 'Tc']);
+      const handDeck = new MinPokerDeck(['2c', '3c', '4c', '5c', '6c', '7c']);
 
-      domain.start();
+      domain.start(dealerDrawDeck, handDeck);
 
       expect(domain.status).toBe(MinPokerGameStatus.Active);
+      expect(domain.dealerSeat).toBe(0);
+      expect(domain.dealerDraw).toHaveLength(7);
+      expect(domain.dealerDraw.filter((draw) => draw.isDealer)).toEqual([
+        expect.objectContaining({ participantId: 'player-1', seat: 0, card: 'Js', round: 3 }),
+      ]);
+      expect(domain.smallBlindSeat).toBe(2);
+      expect(domain.bigBlindSeat).toBe(5);
+      expect(domain.smallBlind).toBe(5);
+      expect(domain.bigBlind).toBe(10);
+      expect(domain.players.map((player) => player?.stack)).toEqual([1000, undefined, 995, undefined, undefined, 990]);
+      expect(domain.players[2]?.bet).toBe(5);
+      expect(domain.players[5]?.bet).toBe(10);
+      expect(domain.players[0]?.hand).toHaveLength(2);
+      expect(domain.players[2]?.hand).toHaveLength(2);
+      expect(domain.players[5]?.hand).toHaveLength(2);
+      const handCards: string[] = domain.players.flatMap((player) => player?.hand ?? []);
+      expect(new Set(handCards).size).toBe(6);
+      expect(handDeck.getCardCount()).toBe(0);
     });
 
-    it('should throw when fewer than 2 players are seated', () => {
-      const domain = new MinPokerGame();
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
+    it('should use the dealer as small blind heads-up and the other player as big blind', () => {
+      const domain = createSeatedGame([1, 4]);
+      const dealerDrawDeck = new MinPokerDeck(['As', 'Kh']);
+      const handDeck = new MinPokerDeck(['2c', '3c', '4c', '5c']);
 
-      expect(() => domain.start()).toThrow(GameRuleException);
+      domain.start(dealerDrawDeck, handDeck);
+
+      expect(domain.dealerSeat).toBe(1);
+      expect(domain.smallBlindSeat).toBe(1);
+      expect(domain.bigBlindSeat).toBe(4);
     });
 
-    it('should throw when game is already Active', () => {
-      const domain = new MinPokerGame({ status: MinPokerGameStatus.Active });
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-2', name: 'Bob' }), 1);
+    it('should post short stacks all-in up to their remaining chips', () => {
+      const domain = new MinPokerGame({
+        confirmedState: new MinPokerConfirmedState({ dealerSeat: 1 }),
+        dealerSeat: 1,
+        players: [
+          null,
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', seat: 1, stack: 3 }),
+          null,
+          null,
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', seat: 4, stack: 7 }),
+          null,
+        ],
+        status: MinPokerGameStatus.Paused,
+      });
 
-      expect(() => domain.start()).toThrow(GameRuleException);
+      domain.startRecoveredFirstHand(new MinPokerDeck(['2c', '3c', '4c', '5c']));
+
+      expect(domain.players[1]).toEqual(expect.objectContaining({ allIn: true, bet: 3, stack: 0 }));
+      expect(domain.players[4]).toEqual(expect.objectContaining({ allIn: true, bet: 7, stack: 0 }));
     });
 
-    it('should throw when game is Paused', () => {
-      const domain = new MinPokerGame({ status: MinPokerGameStatus.Paused });
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
-      domain.seatPlayer(new MinPokerPlayer({ id: 'player-2', name: 'Bob' }), 1);
+    it('should reject a second start without mutating the existing hand', () => {
+      const domain = createSeatedGame([0, 1]);
+      domain.start(new MinPokerDeck(['As', 'Kh']), new MinPokerDeck(['2c', '3c', '4c', '5c']));
+      const handId: string | null = domain.handId;
+      const playerHand: string[] = [...(domain.players[0]?.hand ?? [])];
 
-      expect(() => domain.start()).toThrow(GameRuleException);
+      expect(() => domain.start(new MinPokerDeck(['As']), new MinPokerDeck(['2c', '3c', '4c', '5c']))).toThrow(
+        GameRuleException,
+      );
+      expect(domain.handId).toBe(handId);
+      expect(domain.players[0]?.hand).toEqual(playerHand);
+    });
+
+    it('should freeze and resume active and level time', () => {
+      const domain = createSeatedGame([0, 1]);
+      domain.start(new MinPokerDeck(['As', 'Kh']), new MinPokerDeck(['2c', '3c', '4c', '5c']), 1000);
+
+      expect(domain.getActiveTimeMs(3000)).toBe(2000);
+      expect(domain.getBlindLevelRemainingMs(3000)).toBe(598000);
+
+      domain.pause(3000);
+      expect(domain.getActiveTimeMs(9000)).toBe(2000);
+      expect(domain.getBlindLevelRemainingMs(9000)).toBe(598000);
+
+      domain.resume(10000);
+      expect(domain.getActiveTimeMs(11000)).toBe(3000);
+      expect(domain.getBlindLevelRemainingMs(11000)).toBe(597000);
+    });
+
+    it('should deal a fresh first hand from the confirmed dealer after recovery', () => {
+      const domain = new MinPokerGame({
+        confirmedState: new MinPokerConfirmedState({
+          activeTimeMs: 12000,
+          blindLevel: 1,
+          completedHands: 0,
+          dealerSeat: 4,
+        }),
+        dealerSeat: 4,
+        players: [
+          null,
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', seat: 1, stack: 1000 }),
+          null,
+          null,
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', seat: 4, stack: 1000 }),
+          null,
+        ],
+        status: MinPokerGameStatus.Paused,
+      });
+
+      domain.startRecoveredFirstHand(new MinPokerDeck(['2c', '3c', '4c', '5c']), 20000);
+
+      expect(domain.status).toBe(MinPokerGameStatus.Active);
+      expect(domain.dealerSeat).toBe(4);
+      expect(domain.players[1]?.hand).toHaveLength(2);
+      expect(domain.players[4]?.hand).toHaveLength(2);
+      expect(domain.getActiveTimeMs(22000)).toBe(14000);
     });
   });
 

@@ -383,11 +383,13 @@ describe('MinPokerMultiplayerService', () => {
       expect(service.game().seats[1]).toBeNull();
     });
 
-    it('should preserve hand when match updated event fires', async () => {
+    it('should use the recipient-specific hand from a matching game update', async () => {
       const handDealtEvent: MinPokerMatchHandDealtEvent = { hand: ['Ah', 'Ks'] };
       const updatedEvent: MinPokerMatchUpdatedEvent = {
         bigBlind: 20,
         bannedParticipants: [],
+        hand: ['Ah', 'Ks'],
+        handId: 'hand-1',
         isOwner: false,
         matchId: 'game-1',
         name: 'Test Table',

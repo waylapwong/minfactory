@@ -33,6 +33,7 @@ describe('MinPokerGameComponent', () => {
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.leaveGame.mockClear();
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame.mockClear();
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.setGameId.mockClear();
+    MINPOKER_MULTIPLAYER_SERVICE_MOCK.startGame.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinPokerGameComponent],
@@ -72,7 +73,7 @@ describe('MinPokerGameComponent', () => {
   it('displays the seated participants as text and no avatar or poker controls', () => {
     const game = new MinPokerGameVm();
     game.seats = [
-      { id: 'player-1', name: 'Alice', seat: 0, stack: 200, connected: true },
+      { id: 'player-1', name: 'Alice', seat: 0, stack: 200, connected: true, allIn: false, bet: 0 },
       null,
       null,
       null,
@@ -92,7 +93,7 @@ describe('MinPokerGameComponent', () => {
     const game = new MinPokerGameVm();
     game.isOwner = true;
     game.seats = [
-      { id: 'participant-1', name: 'Alice', seat: 0, stack: 200, connected: true },
+      { id: 'participant-1', name: 'Alice', seat: 0, stack: 200, connected: true, allIn: false, bet: 0 },
       null,
       null,
       null,
@@ -115,14 +116,35 @@ describe('MinPokerGameComponent', () => {
     expect(fixture.nativeElement.textContent).not.toMatch(/Entfernen|Sperren|Sperre aufheben/);
   });
 
-  it('shows a clear message instead of playable controls for non-waiting games', () => {
+  it('does not expose start controls for non-waiting games', () => {
     const game = new MinPokerGameVm();
     game.status = MinPokerGameStatus.Active;
     MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Turnierstart ist in Version 0.2.0 nicht verfügbar');
+    expect(fixture.nativeElement.textContent).toContain('Turnier aktiv');
+    expect(fixture.nativeElement.textContent).not.toContain('Turnier starten');
     expect(fixture.nativeElement.textContent).not.toMatch(/Fold|Call|Raise|Pause|Fortsetzen/);
+  });
+
+  it('offers start only to an owner when two seated players are connected', () => {
+    const game = new MinPokerGameVm();
+    game.isOwner = true;
+    game.seats = [
+      { id: 'p1', name: 'Alice', seat: 0, stack: 0, connected: true, allIn: false, bet: 0 },
+      { id: 'p2', name: 'Bob', seat: 1, stack: 0, connected: true, allIn: false, bet: 0 },
+    ];
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Turnier starten');
+    component.startGame();
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.startGame).toHaveBeenCalledOnce();
+
+    game.seats[1]!.connected = false;
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set({ ...game });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Turnier starten');
   });
 
   it('opens the seat dialog only for an available seat while observing', () => {
