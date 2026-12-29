@@ -1,9 +1,14 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { MinFactoryUserEntity } from '../../../minfactory/models/entities/minfactory-user.entity.js';
+import { MinPokerConfirmedState } from '../domains/minpoker-confirmed-state.js';
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
 
 @Entity({ name: 'minpoker_games' })
 export class MinPokerGameEntity {
+  @Column({ name: 'confirmed_state', type: 'simple-json', nullable: true })
+  public confirmedState!: MinPokerConfirmedState | null;
+  @Column({ name: 'confirmed_state_version', type: 'int', default: 0 })
+  public confirmedStateVersion!: number;
   @Column({ type: 'int', default: 2 })
   public bigBlind!: number;
   @Column({ length: 64 })

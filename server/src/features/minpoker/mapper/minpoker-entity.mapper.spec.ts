@@ -1,4 +1,5 @@
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerConfirmedState } from '../models/domains/minpoker-confirmed-state.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactory-user.entity.js';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
@@ -17,6 +18,15 @@ describe('MinPokerEntityMapper', () => {
       entity.smallBlind = 10;
       entity.tableSize = 9;
       entity.status = MinPokerGameStatus.Paused;
+      entity.confirmedStateVersion = 2;
+      entity.confirmedState = new MinPokerConfirmedState({
+        activeTimeMs: 120000,
+        blindLevel: 3,
+        completedHands: 4,
+        dealerSeat: 2,
+        players: [{ participantId: 'player-1', seat: 2, stack: 1200, placement: null, exitReason: null }],
+        removedChips: 100,
+      });
 
       const domain: MinPokerGame = MinPokerEntityMapper.toDomain(entity);
 
@@ -28,6 +38,9 @@ describe('MinPokerEntityMapper', () => {
       expect(domain.smallBlind).toBe(10);
       expect(domain.tableSize).toBe(9);
       expect(domain.status).toBe(MinPokerGameStatus.Paused);
+      expect(domain.confirmedState).toEqual(entity.confirmedState);
+      expect(domain.confirmedState).toBeInstanceOf(MinPokerConfirmedState);
+      expect(domain.confirmedStateVersion).toBe(2);
     });
   });
 });

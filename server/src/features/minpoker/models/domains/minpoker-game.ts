@@ -1,10 +1,13 @@
 import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception.js';
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
+import { MinPokerConfirmedState } from './minpoker-confirmed-state.js';
 import { MinPokerDeck } from './minpoker-deck.js';
 import { MinPokerPlayer } from './minpoker-player.js';
 
 export class MinPokerGame {
   public bigBlind: number = 2;
+  public confirmedState: MinPokerConfirmedState | null = null;
+  public confirmedStateVersion: number = 0;
   public createdAt: Date = new Date();
   public creatorId: string = '';
   public id: string = crypto.randomUUID();
