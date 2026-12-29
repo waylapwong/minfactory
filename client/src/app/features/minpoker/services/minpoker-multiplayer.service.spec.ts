@@ -11,6 +11,7 @@ import { MinPokerMatchLeaveCommand } from '../models/commands/minpoker-match-lea
 import { MinPokerMatchSeatCommand } from '../models/commands/minpoker-match-seat.command';
 import { MinPokerMatchManageParticipantCommand } from '../models/commands/minpoker-match-manage-participant.command';
 import { MinPokerMatchSyncCommand } from '../models/commands/minpoker-match-sync.command';
+import { MinPokerBetAction } from '../models/enums/minpoker-bet-action.enum';
 import { MinPokerMatchCommand } from '../models/enums/minpoker-match-command.enum';
 import { MinPokerParticipantAction } from '../models/enums/minpoker-participant-action.enum';
 import { MinPokerMatchEvent } from '../models/enums/minpoker-match-event.enum';
@@ -26,7 +27,11 @@ import { MinPokerMultiplayerService } from './minpoker-multiplayer.service';
 describe('MinPokerMultiplayerService', () => {
   let service: MinPokerMultiplayerService;
 
-  const emitUpdatedEvent = (matchId: string, ownParticipantId: string | null): void => {
+  const emitUpdatedEvent = (
+    matchId: string,
+    ownParticipantId: string | null,
+    overrides: Partial<MinPokerMatchUpdatedEvent> = {},
+  ): void => {
     const updatedCb = vi
       .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
       .mock.calls.find((call) => call[0] === MinPokerMatchEvent.Updated)![1] as (
@@ -44,6 +49,7 @@ describe('MinPokerMultiplayerService', () => {
       smallBlind: 0,
       status: MinPokerGameStatus.Waiting,
       tableSize: 6,
+      ...overrides,
     });
   };
 
@@ -75,6 +81,48 @@ describe('MinPokerMultiplayerService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('sends a typed action bound to the current hand and turn, then blocks after an unknown outcome', async () => {
+    service.setGameId('match-1');
+    await service.connect('Alice');
+    emitUpdatedEvent('match-1', 'player-1', {
+      handId: 'hand-1',
+      legalActions: [MinPokerBetAction.Raise],
+      status: MinPokerGameStatus.Active,
+      turnId: 7,
+    });
+
+    service.betAction(MinPokerBetAction.Raise, 250);
+    expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledWith(
+      MinPokerMatchCommand.BetAction,
+      expect.objectContaining({
+        action: MinPokerBetAction.Raise,
+        handId: 'hand-1',
+        matchId: 'match-1',
+        totalBet: 250,
+        turnId: 7,
+      }),
+    );
+    await vi.waitFor(() => expect(service.actionPending()).toBe(false));
+
+    MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValue({
+      status: 'unknown',
+      correlationId: 'uncertain-action',
+      reason: 'timeout',
+    });
+    service.betAction(MinPokerBetAction.Raise, 300);
+    await vi.waitFor(() => expect(service.needsActionSync()).toBe(true));
+    const callsBeforeBlockedAttempt: number = MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mock.calls.length;
+    service.betAction(MinPokerBetAction.Raise, 350);
+    expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledTimes(callsBeforeBlockedAttempt);
+
+    MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValue({
+      status: 'success',
+      correlationId: 'manual-sync',
+    });
+    service.syncGame();
+    await vi.waitFor(() => expect(service.needsActionSync()).toBe(false));
+  });
+
   describe('connect()', () => {
     it('should connect through the shared socket authentication service', async () => {
       await service.connect('Chris');
@@ -96,6 +144,24 @@ describe('MinPokerMultiplayerService', () => {
         MinPokerMatchCommand.Join,
         expect.objectContaining({ matchId: 'match-42', playerName: 'Chris' }),
       );
+    });
+
+    it('joins after an owner switches from management to player participation', async () => {
+      service.setGameId('match-42');
+      await service.connect('', true);
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
+      connectedCb({});
+      MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
+
+      await service.connect('Chris');
+
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledWith(
+        MinPokerMatchCommand.Join,
+        expect.objectContaining({ matchId: 'match-42', playerName: 'Chris' }),
+      );
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.connect).toHaveBeenCalledOnce();
     });
 
     it('should subscribe to Connected, HandDealt and Updated events', async () => {
@@ -573,6 +639,26 @@ describe('MinPokerMultiplayerService', () => {
       service.setGameId('deleted-game');
 
       expect(service.errorMessage()).toBe('');
+    });
+
+    it('explains a join conflict without hiding creator management', async () => {
+      MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValue({
+        status: 'unknown',
+        correlationId: 'test-id',
+        reason: 'server',
+        code: 'CONFLICT',
+      });
+      service.setGameId('game-99');
+      await service.connect('Chris');
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
+
+      connectedCb({});
+      await vi.waitFor(() => expect(service.statusMessage()).toContain('Erstellerverwaltung bleibt verfügbar'));
+
+      expect(service.errorMessage()).toBe('');
+      expect(service.statusMessage()).toContain('bereits an einer anderen Partie teilnimmst');
     });
   });
 

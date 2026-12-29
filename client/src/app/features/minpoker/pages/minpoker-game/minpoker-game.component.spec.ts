@@ -1,14 +1,20 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ROUTER_MOCK } from '../../../../core/routing/mocks/router.mock';
 import { ROUTING_SERVICE_MOCK } from '../../../../core/routing/mocks/routing.service.mock';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
+import { PlayingCardComponent } from '../../../../shared/components/playing-card/playing-card.component';
 import {
   MINPOKER_MULTIPLAYER_ERROR_MESSAGE_SIGNAL,
   MINPOKER_MULTIPLAYER_GAME_SIGNAL,
   MINPOKER_MULTIPLAYER_PLAYER_ID_SIGNAL,
+  MINPOKER_MULTIPLAYER_ACTION_PENDING_SIGNAL,
+  MINPOKER_MULTIPLAYER_NEEDS_ACTION_SYNC_SIGNAL,
   MINPOKER_MULTIPLAYER_SERVICE_MOCK,
 } from '../../mocks/minpoker-multiplayer.service.mock';
+import { MinPokerBetAction } from '../../models/enums/minpoker-bet-action.enum';
 import { MinPokerGameStatus } from '../../models/enums/minpoker-game-status.enum';
 import { MinPokerGameVm } from '../../models/viewmodels/minpoker-game.vm';
 import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.service';
@@ -23,23 +29,30 @@ describe('MinPokerGameComponent', () => {
   let fixture: ComponentFixture<MinPokerGameComponent>;
 
   beforeEach(async () => {
+    ROUTER_MOCK.getCurrentNavigation.mockReset().mockReturnValue(null);
+    globalThis.history.replaceState({}, '');
     ACTIVATED_ROUTE_MOCK.snapshot.paramMap.get.mockClear();
     ACTIVATED_ROUTE_MOCK.snapshot.paramMap.get.mockReturnValue('game-id-1');
     MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(new MinPokerGameVm());
     MINPOKER_MULTIPLAYER_PLAYER_ID_SIGNAL.set('');
     MINPOKER_MULTIPLAYER_ERROR_MESSAGE_SIGNAL.set('');
+    MINPOKER_MULTIPLAYER_ACTION_PENDING_SIGNAL.set(false);
+    MINPOKER_MULTIPLAYER_NEEDS_ACTION_SYNC_SIGNAL.set(false);
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect.mockClear();
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.disconnect.mockClear();
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.leaveGame.mockClear();
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame.mockClear();
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.setGameId.mockClear();
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.startGame.mockClear();
+    MINPOKER_MULTIPLAYER_SERVICE_MOCK.betAction.mockClear();
+    MINPOKER_MULTIPLAYER_SERVICE_MOCK.syncGame.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MinPokerGameComponent],
       providers: [
         provideZonelessChangeDetection(),
         { provide: ActivatedRoute, useValue: ACTIVATED_ROUTE_MOCK },
+        { provide: Router, useValue: ROUTER_MOCK },
         { provide: MinPokerMultiplayerService, useValue: MINPOKER_MULTIPLAYER_SERVICE_MOCK },
         { provide: RoutingService, useValue: ROUTING_SERVICE_MOCK },
       ],
@@ -55,6 +68,30 @@ describe('MinPokerGameComponent', () => {
     expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect).not.toHaveBeenCalled();
   });
 
+  it('opens games selected from my games directly in creator management mode', () => {
+    fixture.destroy();
+    ROUTER_MOCK.getCurrentNavigation.mockReturnValue({
+      extras: { state: { minPokerManagerOnly: true } },
+    });
+    fixture = TestBed.createComponent(MinPokerGameComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect).toHaveBeenCalledWith('', true);
+    expect(component.isJoinDialogOpen()).toBe(false);
+  });
+
+  it('uses the persisted router state when the current navigation is no longer available', () => {
+    fixture.destroy();
+    globalThis.history.replaceState({ minPokerManagerOnly: true }, '');
+    fixture = TestBed.createComponent(MinPokerGameComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect).toHaveBeenCalledWith('', true);
+    expect(component.isJoinDialogOpen()).toBe(false);
+  });
+
   it('connects after the participant submits a valid name', () => {
     component.joinName.setValue('Alice');
 
@@ -64,16 +101,61 @@ describe('MinPokerGameComponent', () => {
     expect(component.isJoinDialogOpen()).toBe(false);
   });
 
+  it('lets an owner open the participant join dialog from management mode', () => {
+    const game = new MinPokerGameVm();
+    game.isOwner = true;
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    const joinButton = fixture.debugElement
+      .queryAll(By.css('button'))
+      .find((button) => button.nativeElement.textContent.includes('Als Spieler teilnehmen'));
+    expect(joinButton).toBeTruthy();
+
+    joinButton?.triggerEventHandler('click');
+
+    expect(component.isJoinDialogOpen()).toBe(true);
+  });
+
   it('always exposes exactly six seats, including when the game snapshot is empty', () => {
     expect(component.opponents()).toHaveLength(6);
     expect(component.opponents()).toEqual([null, null, null, null, null, null]);
     expect(fixture.nativeElement.querySelectorAll('[aria-label^="Freien Platz"]').length).toBe(6);
   });
 
+  it('renders hole, community, and dealer-draw cards with the shared playing-card component', () => {
+    const game = new MinPokerGameVm();
+    game.dealerDraw = [{ participantId: 'player-1', seat: 0, card: 'Qs', round: 1, isDealer: true }];
+    game.hand = ['Ah', 'Ks'];
+    game.handId = 'hand-id-1';
+    game.board = ['2c', '3d', '4h'];
+    game.isObserver = false;
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    const cards: string[] = fixture.debugElement
+      .queryAll(By.directive(PlayingCardComponent))
+      .map((card) => card.componentInstance.card());
+
+    expect(cards).toEqual(['Qs', 'Ah', 'Ks', '2c', '3d', '4h']);
+    expect(fixture.nativeElement.textContent).not.toContain('Ah Ks');
+    expect(fixture.nativeElement.textContent).not.toContain('2c 3d 4h');
+  });
+
   it('displays the seated participants as text and no avatar or poker controls', () => {
     const game = new MinPokerGameVm();
     game.seats = [
-      { id: 'player-1', name: 'Alice', seat: 0, stack: 200, connected: true, allIn: false, bet: 0 },
+      {
+        id: 'player-1',
+        name: 'Alice',
+        seat: 0,
+        stack: 200,
+        connected: true,
+        allIn: false,
+        bet: 0,
+        folded: false,
+        handContribution: 0,
+      },
       null,
       null,
       null,
@@ -89,11 +171,59 @@ describe('MinPokerGameComponent', () => {
     expect(fixture.nativeElement.querySelector('[src*="avatars"]')).toBeNull();
   });
 
+  it('shows only server-authorized poker actions and submits the entered total bet', () => {
+    const game = new MinPokerGameVm();
+    game.status = MinPokerGameStatus.Active;
+    game.gameId = 'game-id-1';
+    game.handId = 'hand-id-1';
+    game.turnId = 4;
+    game.currentBet = 100;
+    game.callAmount = 60;
+    game.minRaiseTo = 200;
+    game.maxBet = 500;
+    game.legalActions = [MinPokerBetAction.Fold, MinPokerBetAction.Call, MinPokerBetAction.Raise];
+    MINPOKER_MULTIPLAYER_PLAYER_ID_SIGNAL.set('player-1');
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Call 60');
+    expect(fixture.nativeElement.textContent).toContain('Raise');
+    expect(fixture.nativeElement.textContent).toContain('Fold');
+    expect(fixture.nativeElement.textContent).not.toContain('Check');
+    expect(component.isBetAmountAllowed(MinPokerBetAction.Raise)).toBe(false);
+
+    component.betAmountInput.setValue(250);
+    expect(component.isBetAmountAllowed(MinPokerBetAction.Raise)).toBe(true);
+    component.submitBetAction(MinPokerBetAction.Raise);
+
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.betAction).toHaveBeenCalledWith(MinPokerBetAction.Raise, 250);
+  });
+
+  it('requires manual state synchronization after an action with an unknown outcome', () => {
+    MINPOKER_MULTIPLAYER_NEEDS_ACTION_SYNC_SIGNAL.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Zustand manuell synchronisieren');
+    component.syncActionState();
+
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.syncGame).toHaveBeenCalledOnce();
+  });
+
   it('shows removal, ban, and unban actions only to the owner', () => {
     const game = new MinPokerGameVm();
     game.isOwner = true;
     game.seats = [
-      { id: 'participant-1', name: 'Alice', seat: 0, stack: 200, connected: true, allIn: false, bet: 0 },
+      {
+        id: 'participant-1',
+        name: 'Alice',
+        seat: 0,
+        stack: 200,
+        connected: true,
+        allIn: false,
+        bet: 0,
+        folded: false,
+        handContribution: 0,
+      },
       null,
       null,
       null,
@@ -131,8 +261,28 @@ describe('MinPokerGameComponent', () => {
     const game = new MinPokerGameVm();
     game.isOwner = true;
     game.seats = [
-      { id: 'p1', name: 'Alice', seat: 0, stack: 0, connected: true, allIn: false, bet: 0 },
-      { id: 'p2', name: 'Bob', seat: 1, stack: 0, connected: true, allIn: false, bet: 0 },
+      {
+        id: 'p1',
+        name: 'Alice',
+        seat: 0,
+        stack: 0,
+        connected: true,
+        allIn: false,
+        bet: 0,
+        folded: false,
+        handContribution: 0,
+      },
+      {
+        id: 'p2',
+        name: 'Bob',
+        seat: 1,
+        stack: 0,
+        connected: true,
+        allIn: false,
+        bet: 0,
+        folded: false,
+        handContribution: 0,
+      },
     ];
     MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
     fixture.detectChanges();

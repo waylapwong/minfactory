@@ -56,9 +56,13 @@ export class MinPokerDomainMapper {
     const event: MinPokerUpdatedEvent = new MinPokerUpdatedEvent();
 
     event.bigBlind = domain.bigBlind;
+    event.bettingStreet = domain.bettingStreet;
     event.bannedParticipants = [];
     event.activeTimeMs = domain.getActiveTimeMs();
     event.board = [...domain.board];
+    event.callAmount = 0;
+    event.currentBet = domain.currentBet;
+    event.currentTurnSeat = domain.currentTurnSeat;
     event.blindLevel = domain.blindLevel;
     event.blindLevelRemainingMs = domain.getBlindLevelRemainingMs();
     event.bigBlindSeat = domain.bigBlindSeat;
@@ -66,7 +70,13 @@ export class MinPokerDomainMapper {
     event.dealerSeat = domain.dealerSeat;
     event.hand = [];
     event.handId = domain.handId;
+    event.handWinnerId = domain.handWinnerId;
     event.isOwner = false;
+    event.legalActions = [];
+    event.lastFullRaise = domain.lastFullRaise;
+    event.maxBet = 0;
+    event.minBet = 0;
+    event.minRaiseTo = domain.currentBet + domain.lastFullRaise;
     event.matchId = domain.id;
     event.name = domain.name;
     event.ownParticipantId = null;
@@ -85,11 +95,15 @@ export class MinPokerDomainMapper {
         connected: connectedPlayerIds.has(player.principalKey),
         bet: player.bet,
         allIn: player.allIn,
+        folded: player.folded,
+        handContribution: player.handContribution,
       }));
     event.smallBlind = domain.smallBlind;
     event.smallBlindSeat = domain.smallBlindSeat;
     event.status = domain.status;
     event.tableSize = domain.tableSize;
+    event.pot = domain.getPot();
+    event.turnId = domain.turnId;
     event.serverTimeMs = Date.now();
 
     return event;

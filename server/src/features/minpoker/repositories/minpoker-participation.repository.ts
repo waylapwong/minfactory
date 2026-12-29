@@ -68,7 +68,7 @@ export class MinPokerParticipationRepository {
   public async ban(gameId: string, participantId: string): Promise<MinPokerBanEntity> {
     try {
       return await this.dataSource.transaction(async (manager: EntityManager) => {
-        await this.lockWaitingGame(manager, gameId);
+        await this.lockGame(manager, gameId);
         const participations: Repository<MinPokerParticipationEntity> =
           manager.getRepository(MinPokerParticipationEntity);
         const participation: MinPokerParticipationEntity | null = await participations.findOne({
@@ -98,7 +98,7 @@ export class MinPokerParticipationRepository {
 
   public async delete(gameId: string, participantId: string): Promise<MinPokerParticipationEntity | null> {
     return await this.dataSource.transaction(async (manager: EntityManager) => {
-      await this.lockWaitingGame(manager, gameId);
+      await this.lockGame(manager, gameId);
       const repository: Repository<MinPokerParticipationEntity> = manager.getRepository(MinPokerParticipationEntity);
       const participation: MinPokerParticipationEntity | null = await repository.findOne({
         where: { gameId, participantId },
@@ -183,7 +183,7 @@ export class MinPokerParticipationRepository {
 
   public async unban(gameId: string, participantId: string): Promise<void> {
     await this.dataSource.transaction(async (manager: EntityManager) => {
-      await this.lockWaitingGame(manager, gameId);
+      await this.lockGame(manager, gameId);
       const result = await manager.getRepository(MinPokerBanEntity).delete({ gameId, participantId });
       if (result.affected !== 1) {
         throw new NotFoundException('Blocked participant not found');

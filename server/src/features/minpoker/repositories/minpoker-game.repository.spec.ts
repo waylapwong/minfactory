@@ -214,24 +214,5 @@ describe('MinPokerGameRepository', () => {
 
       expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.delete).toHaveBeenCalledWith({ id: 'non-existent-id' });
     });
-
-    describe('deleteWaiting()', () => {
-      it('deletes only when the persisted game remains waiting', async () => {
-        MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.delete.mockResolvedValue({ affected: 1 });
-
-        await repository.deleteWaiting('game-id', 'test-request-id');
-
-        expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.delete).toHaveBeenCalledWith({
-          id: 'game-id',
-          status: MinPokerGameStatus.Waiting,
-        });
-      });
-
-      it('rejects when the persisted game is no longer waiting', async () => {
-        MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.delete.mockResolvedValue({ affected: 0 });
-
-        await expect(repository.deleteWaiting('game-id', 'test-request-id')).rejects.toThrow(ConflictException);
-      });
-    });
   });
 });

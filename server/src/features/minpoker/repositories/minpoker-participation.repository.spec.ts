@@ -68,5 +68,44 @@ describe('MinPokerParticipationRepository', () => {
       expect(participation).toBe(existing);
       expect(transaction.participationRepository.create).not.toHaveBeenCalled();
     });
+
+    describe('delete()', () => {
+      it.each([MinPokerGameStatus.Active, MinPokerGameStatus.Paused])(
+        'deletes a participant while the tournament is %s',
+        async (status: MinPokerGameStatus) => {
+          transaction.game.status = status;
+          const participation = Object.assign(new MinPokerParticipationEntity(), {
+            gameId: 'game-1',
+            participantId: 'participant-1',
+          });
+          transaction.participationRepository.findOne.mockResolvedValue(participation);
+
+          await expect(repository.delete('game-1', 'participant-1')).resolves.toBe(participation);
+
+          expect(transaction.participationRepository.remove).toHaveBeenCalledWith(participation);
+        },
+      );
+    });
+
+    describe('ban()', () => {
+      it.each([MinPokerGameStatus.Active, MinPokerGameStatus.Paused])(
+        'bans a participant while the tournament is %s',
+        async (status: MinPokerGameStatus) => {
+          transaction.game.status = status;
+          const participation = Object.assign(new MinPokerParticipationEntity(), {
+            gameId: 'game-1',
+            name: 'Alice',
+            participantId: 'participant-1',
+            principalKey: 'account:player-1',
+          });
+          transaction.participationRepository.findOne.mockResolvedValue(participation);
+
+          const ban = await repository.ban('game-1', 'participant-1');
+
+          expect(ban).toEqual(expect.objectContaining({ gameId: 'game-1', participantId: 'participant-1' }));
+          expect(transaction.participationRepository.remove).toHaveBeenCalledWith(participation);
+        },
+      );
+    });
   });
 });

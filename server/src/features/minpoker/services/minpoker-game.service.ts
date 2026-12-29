@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
@@ -15,6 +15,7 @@ import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
 import { MinPokerParticipationRepository } from '../repositories/minpoker-participation.repository.js';
 import { MinPokerMatchRepository } from '../repositories/minpoker-match.repository.js';
+import { MinPokerGameOperationLock } from '../systems/minpoker-game-operation-lock.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
 import { MinFactoryNameValidator } from '../../../shared/validators/minfactory-name.validator.js';
 
@@ -28,6 +29,7 @@ export class MinPokerGameService {
     private readonly matchRepository: MinPokerMatchRepository,
     private readonly participationRepository: MinPokerParticipationRepository,
     private readonly deckRepository: MinPokerDeckRepository,
+    private readonly gameOperationLock: MinPokerGameOperationLock,
     private readonly roomSystem: MinPokerRoomSystem,
   ) {}
 
@@ -50,17 +52,14 @@ export class MinPokerGameService {
 
   public async deleteGame(id: string, user: MinFactoryUser, requestId: string): Promise<void> {
     this.logger.debug(`START deleteGame(id: ${id}, userId: ${user.id})`, requestId);
-    const gameEntity: MinPokerGameEntity = await this.gameRepository.findOne(id, requestId);
-    await this.authorizationService.authorize(MinPokerGamePolicy, 'delete', user, gameEntity.creator.id);
-    const match = this.matchRepository.findOne(id);
-    if ((match?.status ?? gameEntity.status) !== MinPokerGameStatus.Waiting) {
-      throw new ConflictException('Only waiting games can be deleted');
-    }
-
-    await this.gameRepository.deleteWaiting(id, requestId);
-    this.matchRepository.delete(id);
-    this.deckRepository.delete(id);
-    this.roomSystem.removeRoom(id);
+    await this.gameOperationLock.runExclusive(id, async () => {
+      const gameEntity: MinPokerGameEntity = await this.gameRepository.findOne(id, requestId);
+      await this.authorizationService.authorize(MinPokerGamePolicy, 'delete', user, gameEntity.creator.id);
+      await this.gameRepository.delete(id, requestId);
+      this.matchRepository.delete(id);
+      this.deckRepository.delete(id);
+      this.roomSystem.removeRoom(id);
+    });
     this.logger.debug(`END deleteGame(...)`, requestId);
   }
 

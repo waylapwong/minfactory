@@ -5,7 +5,9 @@ export class MinPokerMatchPlayer {
   public stack: number = 0;
   public connected: boolean = false;
   public allIn: boolean = false;
+  public folded: boolean = false;
   public bet: number = 0;
+  public handContribution: number = 0;
 
   constructor(init?: Partial<MinPokerMatchPlayer>) {
     if (init) {

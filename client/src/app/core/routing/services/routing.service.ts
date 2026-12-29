@@ -39,8 +39,14 @@ export class RoutingService {
     void this.router.navigate([AppPath.MinAdvent, 'calendars', 'new']);
   }
 
-  public navigateToMinPokerGame(id: string): void {
-    void this.router.navigate([AppPath.MinPoker, MinPokerPath.Game, id]);
+  public navigateToMinPokerGame(id: string, managerOnly: boolean = false): void {
+    const commands: string[] = [AppPath.MinPoker, MinPokerPath.Game, id];
+    if (managerOnly) {
+      void this.router.navigate(commands, { state: { minPokerManagerOnly: true } });
+      return;
+    }
+
+    void this.router.navigate(commands);
   }
 
   public getMinPokerGameUrl(id: string): string {

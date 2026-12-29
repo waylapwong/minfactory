@@ -19,11 +19,13 @@ import { MinPokerMatchRepository } from '../repositories/minpoker-match.reposito
 import { MinPokerParticipationRepository } from '../repositories/minpoker-participation.repository.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
+import { MinPokerGameOperationLock } from '../systems/minpoker-game-operation-lock.js';
 import { MinPokerGamePolicy } from '../policies/minpoker-game.policy.js';
 import { MinPokerGameService } from './minpoker-game.service.js';
 
 describe('MinPokerGameService', () => {
   let service: MinPokerGameService;
+  let gameOperationLock: MinPokerGameOperationLock;
 
   beforeEach(async () => {
     AUTHORIZATION_SERVICE_MOCK.authorize.mockResolvedValue(undefined);
@@ -36,10 +38,12 @@ describe('MinPokerGameService', () => {
         { provide: MinPokerMatchRepository, useValue: MINPOKER_MATCH_REPOSITORY_MOCK },
         { provide: MinPokerParticipationRepository, useValue: MINPOKER_PARTICIPATION_REPOSITORY_MOCK },
         { provide: MinPokerDeckRepository, useValue: MINPOKER_DECK_REPOSITORY_MOCK },
+        MinPokerGameOperationLock,
         { provide: MinPokerRoomSystem, useValue: MINPOKER_ROOM_SYSTEM_MOCK },
       ],
     }).compile();
     service = module.get<MinPokerGameService>(MinPokerGameService);
+    gameOperationLock = module.get<MinPokerGameOperationLock>(MinPokerGameOperationLock);
   });
 
   afterEach(() => {
@@ -151,8 +155,7 @@ describe('MinPokerGameService', () => {
       });
 
       MINPOKER_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(gameEntity);
-      MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting.mockResolvedValue(undefined);
-      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(null);
+      MINPOKER_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
 
       await service.deleteGame('game-id', user, 'test-request-id');
 
@@ -163,25 +166,63 @@ describe('MinPokerGameService', () => {
         user,
         'creator-1',
       );
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting).toHaveBeenCalledWith('game-id', 'test-request-id');
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id', 'test-request-id');
       expect(MINPOKER_MATCH_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id');
       expect(MINPOKER_DECK_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id');
       expect(MINPOKER_ROOM_SYSTEM_MOCK.removeRoom).toHaveBeenCalledWith('game-id');
     });
 
-    it('rejects deletion of a live active game', async () => {
+    it.each([MinPokerGameStatus.Active, MinPokerGameStatus.Paused])(
+      'deletes a creator-owned %s game',
+      async (status: MinPokerGameStatus) => {
+        const user = Object.assign(new MinFactoryUser(), { id: 'creator-1', role: UserRole.User });
+        const gameEntity = Object.assign(new MinPokerGameEntity(), {
+          id: 'game-id',
+          name: 'Test Table',
+          status,
+          creator: user,
+        });
+        MINPOKER_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(gameEntity);
+        MINPOKER_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
+        MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(new MinPokerGame({ status }));
+
+        await service.deleteGame('game-id', user, 'test-request-id');
+
+        expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id', 'test-request-id');
+        expect(MINPOKER_MATCH_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id');
+        expect(MINPOKER_DECK_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id');
+        expect(MINPOKER_ROOM_SYSTEM_MOCK.removeRoom).toHaveBeenCalledWith('game-id');
+      },
+    );
+
+    it('waits for an in-progress game operation before deleting', async () => {
       const user = Object.assign(new MinFactoryUser(), { id: 'creator-1', role: UserRole.User });
       const gameEntity = Object.assign(new MinPokerGameEntity(), {
         id: 'game-id',
         name: 'Test Table',
-        status: MinPokerGameStatus.Waiting,
+        status: MinPokerGameStatus.Active,
         creator: user,
       });
       MINPOKER_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(gameEntity);
-      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(new MinPokerGame({ status: MinPokerGameStatus.Active }));
+      MINPOKER_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
+      let releaseCurrentOperation: () => void = () => undefined;
+      const currentOperationGate: Promise<void> = new Promise<void>((resolve) => {
+        releaseCurrentOperation = resolve;
+      });
+      const currentOperationStarted: ReturnType<typeof vi.fn> = vi.fn();
+      const currentOperation: Promise<void> = gameOperationLock.runExclusive('game-id', async () => {
+        currentOperationStarted();
+        await currentOperationGate;
+      });
+      await vi.waitFor(() => expect(currentOperationStarted).toHaveBeenCalledOnce());
 
-      await expect(service.deleteGame('game-id', user, 'test-request-id')).rejects.toThrow(ConflictException);
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting).not.toHaveBeenCalled();
+      const deletion: Promise<void> = service.deleteGame('game-id', user, 'test-request-id');
+      await Promise.resolve();
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
+
+      releaseCurrentOperation();
+      await Promise.all([currentOperation, deletion]);
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id', 'test-request-id');
     });
 
     it('should throw ForbiddenException when user is not the creator', async () => {
@@ -205,7 +246,7 @@ describe('MinPokerGameService', () => {
         user,
         'creator-1',
       );
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting).not.toHaveBeenCalled();
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
     });
 
     it('should deny an Admin from deleting another user’s game', async () => {
@@ -229,7 +270,7 @@ describe('MinPokerGameService', () => {
         admin,
         'creator-1',
       );
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting).not.toHaveBeenCalled();
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
     });
   });
 });

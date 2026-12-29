@@ -1,16 +1,18 @@
 import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LoggerService } from '../../../../core/logging/services/logger.service';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
 import { H2Component } from '../../../../shared/components/h2/h2.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
+import { PlayingCardComponent } from '../../../../shared/components/playing-card/playing-card.component';
 import { Color } from '../../../../shared/enums/color.enum';
 import { CanLeaveGame } from '../../../../shared/guards/leave-game.guard';
 import { MinFactoryNameValidator } from '../../../../shared/validators/minfactory-name.validator';
 import { MinPokerGameStatus } from '../../models/enums/minpoker-game-status.enum';
+import { MinPokerBetAction } from '../../models/enums/minpoker-bet-action.enum';
 import { MinPokerParticipantAction } from '../../models/enums/minpoker-participant-action.enum';
 import { MinPokerGameSeatVm, MinPokerGameVm } from '../../models/viewmodels/minpoker-game.vm';
 import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.service';
@@ -20,11 +22,12 @@ import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.
   templateUrl: './minpoker-game.component.html',
   styleUrls: ['./minpoker-game.component.scss'],
   host: { class: 'block h-full w-full' },
-  imports: [ButtonComponent, DialogComponent, H2Component, InputComponent, ReactiveFormsModule],
+  imports: [ButtonComponent, DialogComponent, H2Component, InputComponent, PlayingCardComponent, ReactiveFormsModule],
 })
 export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly Color: typeof Color = Color;
   public readonly MinPokerGameStatus: typeof MinPokerGameStatus = MinPokerGameStatus;
+  public readonly MinPokerBetAction: typeof MinPokerBetAction = MinPokerBetAction;
   public readonly MinPokerParticipantAction: typeof MinPokerParticipantAction = MinPokerParticipantAction;
   private readonly logger: LoggerService = new LoggerService(MinPokerGameComponent.name);
 
@@ -63,11 +66,15 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly bannedParticipants = computed(() => this.multiplayerService.game().bannedParticipants);
   public readonly playerId: Signal<string>;
   public readonly game: Signal<MinPokerGameVm>;
+  public readonly actionPending: Signal<boolean>;
+  public readonly needsActionSync: Signal<boolean>;
+  public readonly actionDisabled: Signal<boolean>;
 
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
   public isSeatDialogOpen: WritableSignal<boolean> = signal(false);
   public isJoinDialogOpen: WritableSignal<boolean> = signal(true);
   public joinFormGroup: FormGroup = new FormGroup({});
+  public readonly betAmountInput = new FormControl(0, { nonNullable: true });
   public selectedSeatIndex: WritableSignal<number> = signal(-1);
   private connectionStarted: boolean = false;
   private displayTimerId: ReturnType<typeof setInterval> | null = null;
@@ -78,12 +85,16 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     private readonly activatedRoute: ActivatedRoute,
     private readonly formBuilder: FormBuilder,
     private readonly multiplayerService: MinPokerMultiplayerService,
+    private readonly router: Router,
     public readonly routingService: RoutingService,
   ) {
     this.errorMessage = this.multiplayerService.errorMessage;
     this.playerId = this.multiplayerService.playerId;
     this.statusMessage = this.multiplayerService.statusMessage;
     this.game = this.multiplayerService.game;
+    this.actionPending = this.multiplayerService.actionPending;
+    this.needsActionSync = this.multiplayerService.needsActionSync;
+    this.actionDisabled = computed(() => this.actionPending() || this.needsActionSync());
     this.joinFormGroup = this.createJoinFormGroup();
   }
 
@@ -100,6 +111,10 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.logger.debug(`START ngOnInit()`);
     const id: string = this.activatedRoute.snapshot.paramMap.get('id') ?? '';
     this.multiplayerService.setGameId(id);
+    const navigationState = this.router.getCurrentNavigation()?.extras.state ?? globalThis.history.state;
+    if (navigationState?.['minPokerManagerOnly'] === true) {
+      this.manageLobby();
+    }
     this.displayTimerId = setInterval(() => this.currentTimeMs.set(Date.now()), 1000);
     this.logger.debug(`END ngOnInit(...)`);
   }
@@ -205,10 +220,48 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.multiplayerService.resumeGame();
   }
 
+  public submitBetAction(action: MinPokerBetAction): void {
+    if (this.actionDisabled() || !this.game().legalActions.includes(action)) {
+      return;
+    }
+
+    if (action === MinPokerBetAction.Bet || action === MinPokerBetAction.Raise) {
+      if (!this.isBetAmountAllowed(action)) {
+        return;
+      }
+      this.multiplayerService.betAction(action, this.betAmountInput.value);
+      return;
+    }
+
+    this.multiplayerService.betAction(action);
+  }
+
+  public isBetAmountAllowed(action: MinPokerBetAction.Bet | MinPokerBetAction.Raise): boolean {
+    const game: MinPokerGameVm = this.game();
+    const totalBet: number = this.betAmountInput.value;
+    const minBet: number = action === MinPokerBetAction.Bet ? game.minBet : game.minRaiseTo;
+    return (
+      Number.isInteger(totalBet) &&
+      totalBet > game.currentBet &&
+      totalBet <= game.maxBet &&
+      (totalBet >= minBet || totalBet === game.maxBet)
+    );
+  }
+
+  public syncActionState(): void {
+    if (this.needsActionSync()) {
+      this.multiplayerService.syncGame();
+    }
+  }
+
   public manageLobby(): void {
     this.connectionStarted = true;
     this.isJoinDialogOpen.set(false);
     void this.multiplayerService.connect('', true);
+  }
+
+  public openJoinDialog(): void {
+    this.isJoinDialogOpen.set(true);
   }
 
   public joinGame(): void {
