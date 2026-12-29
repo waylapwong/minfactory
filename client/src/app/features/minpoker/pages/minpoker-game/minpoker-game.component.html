@@ -63,7 +63,10 @@
             </span>
             @if (isOwner() && seat.id !== playerId()) {
               <div class="flex gap-2">
-                <min-button [color]="Color.Red" (clicked)="manageParticipant(seat.id, MinPokerParticipantAction.Remove)">
+                <min-button
+                  [color]="Color.Red"
+                  (clicked)="manageParticipant(seat.id, MinPokerParticipantAction.Remove)"
+                >
                   Entfernen
                 </min-button>
                 <min-button [color]="Color.Red" (clicked)="manageParticipant(seat.id, MinPokerParticipantAction.Ban)">

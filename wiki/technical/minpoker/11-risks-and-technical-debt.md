@@ -31,15 +31,15 @@ Die folgenden Risiken und Zielvorgaben sind nach technischer Priorität eingeord
 
 ## 11.2 Abgestimmte Architekturentscheidungen
 
-| ID | Entscheidung |
-| --- | --- |
-| MINPOKER-O-001 | Bei Neustart entfällt die aktive Zeit der verworfenen Hand. Wiederherstellung erfolgt mit der bestätigten Zeit der letzten Handgrenze. Ausfallzeit zählt nicht. |
-| MINPOKER-O-003 | Opaker Gastnachweis in einem sitzungsgebundenen Cookie. Ohne gültigen Nachweis keine Wiederverbindung oder Sitzübernahme. Browser können Sitzungen wiederherstellen, daher zusätzlich serverseitige Prüfung und Widerruf vorsehen. |
+| ID             | Entscheidung                                                                                                                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MINPOKER-O-001 | Bei Neustart entfällt die aktive Zeit der verworfenen Hand. Wiederherstellung erfolgt mit der bestätigten Zeit der letzten Handgrenze. Ausfallzeit zählt nicht.                                                                           |
+| MINPOKER-O-003 | Opaker Gastnachweis in einem sitzungsgebundenen Cookie. Ohne gültigen Nachweis keine Wiederverbindung oder Sitzübernahme. Browser können Sitzungen wiederherstellen, daher zusätzlich serverseitige Prüfung und Widerruf vorsehen.        |
 | MINPOKER-O-004 | Ausscheiden und Entfernen sind auch während einer Hand zulässig. Fold und Reststack-Entnahme erfolgen nach SRS; All-in bleibt bis Handabschluss gewinnberechtigt. Sperre bei Entfernung und Accountlöschung bleiben bei Recovery wirksam. |
-| MINPOKER-O-005 | Genau eine aktive Spiel-/Scheduler-Instanz, auch bei Deployment-Überlappung. Vor Übergabe alte Instanz stoppen oder Spielsteuerung sperren. Verteiltes Ownership erst bei belegtem Bedarf. |
-| MINPOKER-O-006 | Aktionsbutton nach erstem Klick bis zum ACK deaktivieren. Server verhindert doppelte Wirkung und lehnt veraltete Aktionen ab. Zustandsklärung erfolgt manuell. REST nutzt atomare Prüfungen und bei Bedarf Plattform-Versionierung. |
-| MINPOKER-O-007 | Turniersieg nach Ende der Ergebnisanzeige einschließlich möglicher freiwilliger Kartenaufdeckung veröffentlichen. Steht das Turnierende fest, keine weitere Hand und keine automatische Sit-out-Pause beginnen. |
-| MINPOKER-O-008 | Vor Account-Teilnahme muss eine bekannte Gastteilnahme derselben Browsersitzung ausdrücklich verlassen werden. Kein Sitztransfer; anonyme Identitäten auf verschiedenen Geräten sind nicht zuverlässig zuzuordnen. |
-| MINPOKER-O-009 | Keine feste Kapazitäts- oder Latenzgrenze vorgeben. Lasttests und Beobachtung liefern die Grundlage für spätere Zielwerte. |
+| MINPOKER-O-005 | Genau eine aktive Spiel-/Scheduler-Instanz, auch bei Deployment-Überlappung. Vor Übergabe alte Instanz stoppen oder Spielsteuerung sperren. Verteiltes Ownership erst bei belegtem Bedarf.                                                |
+| MINPOKER-O-006 | Aktionsbutton nach erstem Klick bis zum ACK deaktivieren. Server verhindert doppelte Wirkung und lehnt veraltete Aktionen ab. Zustandsklärung erfolgt manuell. REST nutzt atomare Prüfungen und bei Bedarf Plattform-Versionierung.       |
+| MINPOKER-O-007 | Turniersieg nach Ende der Ergebnisanzeige einschließlich möglicher freiwilliger Kartenaufdeckung veröffentlichen. Steht das Turnierende fest, keine weitere Hand und keine automatische Sit-out-Pause beginnen.                           |
+| MINPOKER-O-008 | Vor Account-Teilnahme muss eine bekannte Gastteilnahme derselben Browsersitzung ausdrücklich verlassen werden. Kein Sitztransfer; anonyme Identitäten auf verschiedenen Geräten sind nicht zuverlässig zuzuordnen.                        |
+| MINPOKER-O-009 | Keine feste Kapazitäts- oder Latenzgrenze vorgeben. Lasttests und Beobachtung liefern die Grundlage für spätere Zielwerte.                                                                                                                |
 
 Die Entscheidungen werden in den jeweiligen Kapiteln konkretisiert. Technische Details und Betriebsnachweise bleiben im Rahmen der Umsetzung zu prüfen.

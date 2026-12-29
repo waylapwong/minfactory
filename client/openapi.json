@@ -11,9 +11,7 @@
           }
         },
         "summary": "Check backend availability",
-        "tags": [
-          "minFactory"
-        ]
+        "tags": ["minFactory"]
       }
     },
     "/minpoker/games": {
@@ -53,9 +51,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minPoker"
-        ]
+        "tags": ["minPoker"]
       },
       "post": {
         "operationId": "createMinPokerGame",
@@ -106,9 +102,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minPoker"
-        ]
+        "tags": ["minPoker"]
       }
     },
     "/minpoker/games/mine": {
@@ -154,9 +148,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minPoker"
-        ]
+        "tags": ["minPoker"]
       }
     },
     "/minpoker/games/{id}": {
@@ -205,9 +197,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minPoker"
-        ]
+        "tags": ["minPoker"]
       }
     },
     "/minpoker/guest-session": {
@@ -240,9 +230,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minPoker"
-        ]
+        "tags": ["minPoker"]
       }
     },
     "/minfactory/users/me": {
@@ -278,9 +266,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minFactory"
-        ]
+        "tags": ["minFactory"]
       },
       "get": {
         "operationId": "getMinFactoryUserMe",
@@ -321,9 +307,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minFactory"
-        ]
+        "tags": ["minFactory"]
       }
     },
     "/minfactory/users": {
@@ -366,9 +350,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minFactory"
-        ]
+        "tags": ["minFactory"]
       }
     },
     "/minrps/games/{id}": {
@@ -428,9 +410,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minRPS"
-        ]
+        "tags": ["minRPS"]
       },
       "get": {
         "operationId": "getMinRpsGame",
@@ -483,9 +463,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minRPS"
-        ]
+        "tags": ["minRPS"]
       }
     },
     "/minrps/games": {
@@ -525,9 +503,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minRPS"
-        ]
+        "tags": ["minRPS"]
       },
       "post": {
         "operationId": "createMinRpsGame",
@@ -582,9 +558,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minRPS"
-        ]
+        "tags": ["minRPS"]
       }
     },
     "/minrps/play": {
@@ -634,9 +608,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minRPS"
-        ]
+        "tags": ["minRPS"]
       }
     },
     "/minadvent/calendars": {
@@ -668,9 +640,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       },
       "post": {
         "operationId": "createMinAdventCalendar",
@@ -707,9 +677,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/calendars/{id}": {
@@ -755,9 +723,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       },
       "put": {
         "operationId": "updateMinAdventCalendar",
@@ -814,9 +780,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       },
       "delete": {
         "operationId": "deleteMinAdventCalendar",
@@ -866,9 +830,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/calendars/{id}/status": {
@@ -927,9 +889,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/calendars/{id}/doors/{day}": {
@@ -996,9 +956,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/calendars/{id}/doors/{day}/status": {
@@ -1065,9 +1023,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/calendars/{id}/sharing": {
@@ -1113,9 +1069,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       },
       "put": {
         "operationId": "updateMinAdventSharing",
@@ -1172,9 +1126,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/calendars/{id}/sharing/token": {
@@ -1233,9 +1185,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/shared/{token}/doors/{day}": {
@@ -1295,10 +1245,7 @@
                       "example": "Zu viele Anfragen. Bitte versuche es später erneut."
                     }
                   },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
+                  "required": ["code", "message"],
                   "example": {
                     "code": "SHARED_RATE_LIMITED",
                     "message": "Zu viele Anfragen. Bitte versuche es später erneut."
@@ -1312,9 +1259,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       },
       "put": {
         "operationId": "openMinAdventSharedDoor",
@@ -1382,10 +1327,7 @@
                       "example": "Zu viele Anfragen. Bitte versuche es später erneut."
                     }
                   },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
+                  "required": ["code", "message"],
                   "example": {
                     "code": "SHARED_RATE_LIMITED",
                     "message": "Zu viele Anfragen. Bitte versuche es später erneut."
@@ -1399,9 +1341,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/shared/{token}": {
@@ -1447,10 +1387,7 @@
                       "example": "Zu viele Anfragen. Bitte versuche es später erneut."
                     }
                   },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
+                  "required": ["code", "message"],
                   "example": {
                     "code": "SHARED_RATE_LIMITED",
                     "message": "Zu viele Anfragen. Bitte versuche es später erneut."
@@ -1464,9 +1401,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     },
     "/minadvent/shared/{token}/doors/{day}/reaction": {
@@ -1536,10 +1471,7 @@
                       "example": "Zu viele Anfragen. Bitte versuche es später erneut."
                     }
                   },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
+                  "required": ["code", "message"],
                   "example": {
                     "code": "SHARED_RATE_LIMITED",
                     "message": "Zu viele Anfragen. Bitte versuche es später erneut."
@@ -1553,9 +1485,7 @@
           }
         },
         "summary": "",
-        "tags": [
-          "minAdvent"
-        ]
+        "tags": ["minAdvent"]
       }
     }
   },
@@ -1575,11 +1505,7 @@
     "schemas": {
       "MinPokerGameStatus": {
         "type": "string",
-        "enum": [
-          "waiting",
-          "active",
-          "paused"
-        ]
+        "enum": ["waiting", "active", "paused"]
       },
       "MinPokerGameDto": {
         "type": "object",
@@ -1660,9 +1586,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "MinFactoryUserDto": {
         "type": "object",
@@ -1682,20 +1606,11 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "admin",
-              "guest",
-              "user"
-            ],
+            "enum": ["admin", "guest", "user"],
             "example": "user"
           }
         },
-        "required": [
-          "id",
-          "createdAt",
-          "email",
-          "role"
-        ]
+        "required": ["id", "createdAt", "email", "role"]
       },
       "MinRpsErrorDto": {
         "type": "object",
@@ -1721,11 +1636,7 @@
             "additionalProperties": true
           }
         },
-        "required": [
-          "errorCode",
-          "requestId",
-          "statusCode"
-        ]
+        "required": ["errorCode", "requestId", "statusCode"]
       },
       "MinRpsGameDto": {
         "type": "object",
@@ -1757,13 +1668,7 @@
             "minimum": 0
           }
         },
-        "required": [
-          "createdAt",
-          "id",
-          "name",
-          "observerCount",
-          "playerCount"
-        ]
+        "required": ["createdAt", "id", "name", "observerCount", "playerCount"]
       },
       "MinRpsCreateGameDto": {
         "type": "object",
@@ -1775,18 +1680,11 @@
             "minLength": 2
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "MinRpsMove": {
         "type": "string",
-        "enum": [
-          "none",
-          "rock",
-          "paper",
-          "scissors"
-        ]
+        "enum": ["none", "rock", "paper", "scissors"]
       },
       "MinRpsPlayDto": {
         "type": "object",
@@ -1800,18 +1698,11 @@
             ]
           }
         },
-        "required": [
-          "player1Move"
-        ]
+        "required": ["player1Move"]
       },
       "MinRpsResult": {
         "type": "string",
-        "enum": [
-          "None",
-          "Player1",
-          "Player2",
-          "Draw"
-        ]
+        "enum": ["None", "Player1", "Player2", "Draw"]
       },
       "MinRpsPlayResultDto": {
         "type": "object",
@@ -1841,27 +1732,15 @@
             ]
           }
         },
-        "required": [
-          "player1Move",
-          "player2Move",
-          "result"
-        ]
+        "required": ["player1Move", "player2Move", "result"]
       },
       "MinAdventCalendarStatus": {
         "type": "string",
-        "enum": [
-          "DRAFT",
-          "PUBLISHED",
-          "ARCHIVED"
-        ]
+        "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
       },
       "MinAdventDoorStatus": {
         "type": "string",
-        "enum": [
-          "EMPTY",
-          "FILLED",
-          "OPENED"
-        ]
+        "enum": ["EMPTY", "FILLED", "OPENED"]
       },
       "MinAdventDoorDto": {
         "type": "object",
@@ -1893,13 +1772,7 @@
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           }
         },
-        "required": [
-          "day",
-          "status",
-          "text",
-          "openedAt",
-          "reaction"
-        ]
+        "required": ["day", "status", "text", "openedAt", "reaction"]
       },
       "MinAdventCalendarDto": {
         "type": "object",
@@ -1978,11 +1851,7 @@
             "maxLength": 50
           }
         },
-        "required": [
-          "year",
-          "recipientName",
-          "title"
-        ]
+        "required": ["year", "recipientName", "title"]
       },
       "MinAdventCalendarUpdateDto": {
         "type": "object",
@@ -2005,29 +1874,21 @@
             "nullable": true
           }
         },
-        "required": [
-          "expectedVersion"
-        ]
+        "required": ["expectedVersion"]
       },
       "MinAdventCalendarStatusUpdateDto": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "PUBLISHED",
-              "ARCHIVED"
-            ]
+            "enum": ["PUBLISHED", "ARCHIVED"]
           },
           "expectedVersion": {
             "type": "number",
             "minimum": 1
           }
         },
-        "required": [
-          "status",
-          "expectedVersion"
-        ]
+        "required": ["status", "expectedVersion"]
       },
       "MinAdventCalendarDeleteDto": {
         "type": "object",
@@ -2036,9 +1897,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "expectedVersion"
-        ]
+        "required": ["expectedVersion"]
       },
       "MinAdventDoorUpdateDto": {
         "type": "object",
@@ -2052,10 +1911,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "text",
-          "expectedVersion"
-        ]
+        "required": ["text", "expectedVersion"]
       },
       "MinAdventDoorUpdateResponseDto": {
         "type": "object",
@@ -2076,30 +1932,21 @@
             "type": "number"
           }
         },
-        "required": [
-          "day",
-          "status",
-          "version"
-        ]
+        "required": ["day", "status", "version"]
       },
       "MinAdventDoorStatusUpdateDto": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "FILLED"
-            ]
+            "enum": ["FILLED"]
           },
           "expectedVersion": {
             "type": "number",
             "minimum": 1
           }
         },
-        "required": [
-          "status",
-          "expectedVersion"
-        ]
+        "required": ["status", "expectedVersion"]
       },
       "MinAdventSharingResponseDto": {
         "type": "object",
@@ -2121,11 +1968,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "published",
-          "status",
-          "version"
-        ]
+        "required": ["published", "status", "version"]
       },
       "MinAdventSharingUpdateDto": {
         "type": "object",
@@ -2137,10 +1980,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "published",
-          "expectedVersion"
-        ]
+        "required": ["published", "expectedVersion"]
       },
       "MinAdventTokenRotationDto": {
         "type": "object",
@@ -2149,9 +1989,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "expectedVersion"
-        ]
+        "required": ["expectedVersion"]
       },
       "MinAdventSharedDoorContentDto": {
         "type": "object",
@@ -2178,12 +2016,7 @@
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           }
         },
-        "required": [
-          "day",
-          "status",
-          "text",
-          "reaction"
-        ]
+        "required": ["day", "status", "text", "reaction"]
       },
       "MinAdventSharedDoorDto": {
         "type": "object",
@@ -2205,11 +2038,7 @@
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           }
         },
-        "required": [
-          "day",
-          "status",
-          "reaction"
-        ]
+        "required": ["day", "status", "reaction"]
       },
       "MinAdventSharedCalendarDto": {
         "type": "object",
@@ -2245,15 +2074,7 @@
             }
           }
         },
-        "required": [
-          "title",
-          "recipientName",
-          "dedication",
-          "year",
-          "version",
-          "status",
-          "doors"
-        ]
+        "required": ["title", "recipientName", "dedication", "year", "version", "status", "doors"]
       },
       "MinAdventSharedDoorOpenDto": {
         "type": "object",
@@ -2263,9 +2084,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "expectedVersion"
-        ]
+        "required": ["expectedVersion"]
       },
       "MinAdventSharedDoorOpenResponseDto": {
         "type": "object",
@@ -2298,14 +2117,7 @@
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           }
         },
-        "required": [
-          "day",
-          "status",
-          "version",
-          "firstOpened",
-          "text",
-          "reaction"
-        ]
+        "required": ["day", "status", "version", "firstOpened", "text", "reaction"]
       },
       "MinAdventSharedDoorReactionUpdateDto": {
         "type": "object",
@@ -2321,10 +2133,7 @@
             "description": "One of ❤️, 😍, 😂, 🥹, 😭, or null to remove the reaction."
           }
         },
-        "required": [
-          "expectedVersion",
-          "reaction"
-        ]
+        "required": ["expectedVersion", "reaction"]
       },
       "MinAdventSharedDoorReactionUpdateResponseDto": {
         "type": "object",
@@ -2344,11 +2153,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "day",
-          "reaction",
-          "version"
-        ]
+        "required": ["day", "reaction", "version"]
       }
     }
   }
