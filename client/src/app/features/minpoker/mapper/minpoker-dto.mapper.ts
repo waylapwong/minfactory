@@ -1,6 +1,7 @@
 import { MinPokerGameDto } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
 import { MinPokerGame } from '../models/domains/minpoker-game';
+import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum';
 
 export class MinPokerDtoMapper {
   private static readonly logger: LoggerService = new LoggerService(MinPokerDtoMapper.name);
@@ -17,8 +18,15 @@ export class MinPokerDtoMapper {
       domain.observerCount = dto.observerCount;
       domain.playerCount = dto.playerCount;
       domain.smallBlind = dto.smallBlind;
+      if ('status' in dto) {
+        domain.status =
+          dto.status === MinPokerGameStatus.Active
+            ? MinPokerGameStatus.Active
+            : dto.status === MinPokerGameStatus.Paused
+              ? MinPokerGameStatus.Paused
+              : MinPokerGameStatus.Waiting;
+      }
       domain.tableSize = dto.tableSize;
-      domain.visibility = dto.visibility;
 
       return domain;
     } finally {

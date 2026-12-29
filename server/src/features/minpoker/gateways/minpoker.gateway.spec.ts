@@ -18,6 +18,7 @@ import { MINPOKER_TOURNAMENT_SERVICE_MOCK } from '../mocks/minpoker-tournament.s
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
+import { MinPokerStartCommand } from '../models/commands/minpoker-start.command.js';
 import { MinPokerEvent } from '../models/enums/minpoker-event.enum.js';
 import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.repository.js';
 import { MinPokerTournamentService } from '../services/minpoker-tournament.service.js';
@@ -203,6 +204,23 @@ describe('MinpokerGateway', () => {
 
       expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleLeaveCommand).toHaveBeenCalledWith(mockSocket, command);
       expect(mockServer.to).not.toHaveBeenCalled();
+      expect(MINPOKER_SERVER_TO_EMIT_MOCK).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('handleStartCommand()', () => {
+    it('rejects tournament start in v0.2.0 without broadcasting game events', async () => {
+      const command: MinPokerStartCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'user-1',
+      };
+      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleStartCommand.mockRejectedValueOnce(
+        new ForbiddenException('Tournament start is not available in v0.2.0'),
+      );
+
+      await expect(gateway.handleStartCommand(command)).rejects.toBeInstanceOf(ForbiddenException);
+
       expect(MINPOKER_SERVER_TO_EMIT_MOCK).not.toHaveBeenCalled();
     });
   });

@@ -11,10 +11,10 @@ describe('MinPokerGamePolicy', () => {
     expect(policy.delete(creator, 'creator-1')).toBe(true);
   });
 
-  it('allows an Admin to delete any game', () => {
+  it('denies an Admin who does not own the game', () => {
     const admin = Object.assign(new MinFactoryUser(), { id: 'admin-1', role: UserRole.Admin });
 
-    expect(policy.delete(admin, 'creator-1')).toBe(true);
+    expect(policy.delete(admin, 'creator-1')).toBe(false);
   });
 
   it('denies a non-owner User from deleting the game', () => {

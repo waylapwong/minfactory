@@ -5,7 +5,8 @@ const myGamesVmSignal = signal<MinPokerPublicGamesVm>(new MinPokerPublicGamesVm(
 const publicGamesVmSignal = signal<MinPokerPublicGamesVm>(new MinPokerPublicGamesVm());
 
 export const MINPOKER_GAME_SERVICE_MOCK = {
-  loadGames: vi.fn().mockName('loadGames').mockResolvedValue(undefined),
+  loadMyGames: vi.fn().mockName('loadMyGames').mockResolvedValue(undefined),
+  loadPublicGames: vi.fn().mockName('loadPublicGames').mockResolvedValue(undefined),
   myGamesVm: myGamesVmSignal.asReadonly(),
   publicGamesVm: publicGamesVmSignal.asReadonly(),
   createGame: vi.fn().mockName('createGame').mockResolvedValue(undefined),

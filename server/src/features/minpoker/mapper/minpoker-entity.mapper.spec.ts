@@ -1,7 +1,7 @@
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactory-user.entity.js';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerEntityMapper } from './minpoker-entity.mapper.js';
 
 describe('MinPokerEntityMapper', () => {
@@ -16,7 +16,7 @@ describe('MinPokerEntityMapper', () => {
       entity.bigBlind = 20;
       entity.smallBlind = 10;
       entity.tableSize = 9;
-      entity.visibility = MinPokerGameVisibility.Public;
+      entity.status = MinPokerGameStatus.Paused;
 
       const domain: MinPokerGame = MinPokerEntityMapper.toDomain(entity);
 
@@ -27,7 +27,7 @@ describe('MinPokerEntityMapper', () => {
       expect(domain.bigBlind).toBe(20);
       expect(domain.smallBlind).toBe(10);
       expect(domain.tableSize).toBe(9);
-      expect(domain.visibility).toBe(MinPokerGameVisibility.Public);
+      expect(domain.status).toBe(MinPokerGameStatus.Paused);
     });
   });
 });

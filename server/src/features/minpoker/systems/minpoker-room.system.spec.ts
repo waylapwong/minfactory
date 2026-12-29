@@ -1,13 +1,14 @@
-import type { Mock } from 'vitest';
+import { createMinPokerSocketMock } from '../mocks/minpoker-socket.mock.js';
+import { MinPokerEvent } from '../models/enums/minpoker-event.enum.js';
 import { MinPokerRoomSystem } from './minpoker-room.system.js';
 
 describe('MinPokerRoomSystem', () => {
   let system: MinPokerRoomSystem;
-  let socket: { id: string; join: Mock; leave: Mock };
+  let socket: ReturnType<typeof createMinPokerSocketMock>;
 
   beforeEach(() => {
     system = new MinPokerRoomSystem();
-    socket = { id: 'socket-1', join: vi.fn(), leave: vi.fn() };
+    socket = createMinPokerSocketMock('socket-1');
   });
 
   afterEach(() => vi.clearAllMocks());
@@ -21,7 +22,7 @@ describe('MinPokerRoomSystem', () => {
     });
 
     it('should not create a duplicate room entry when room already exists', () => {
-      const socket2 = { id: 'socket-2', join: vi.fn(), leave: vi.fn() };
+      const socket2 = createMinPokerSocketMock('socket-2');
 
       system.addPlayerToRoom(socket as any, 'room-1');
       system.addPlayerToRoom(socket2 as any, 'room-1');
@@ -71,7 +72,7 @@ describe('MinPokerRoomSystem', () => {
 
   describe('removePlayerFromAllRooms()', () => {
     it('should remove player from all rooms they are in', () => {
-      const socket2 = { id: 'socket-2', join: vi.fn(), leave: vi.fn() };
+      const socket2 = createMinPokerSocketMock('socket-2');
       system.addPlayerToRoom(socket as any, 'room-1');
       system.addPlayerToRoom(socket as any, 'room-2');
       system.addPlayerToRoom(socket2 as any, 'room-1');
@@ -83,7 +84,7 @@ describe('MinPokerRoomSystem', () => {
     });
 
     it('should skip rooms where the player is not present', () => {
-      const socket2 = { id: 'socket-2', join: vi.fn(), leave: vi.fn() };
+      const socket2 = createMinPokerSocketMock('socket-2');
       system.addPlayerToRoom(socket2 as any, 'room-1');
       system.addPlayerToRoom(socket as any, 'room-2');
 
@@ -95,6 +96,43 @@ describe('MinPokerRoomSystem', () => {
 
     it('should not throw when player is not in any room', () => {
       expect(() => system.removePlayerFromAllRooms(socket as any)).not.toThrow();
+    });
+  });
+
+  describe('removeRoom()', () => {
+    it('removes all sockets from a deleted game room', () => {
+      const socket2 = createMinPokerSocketMock('socket-2');
+      system.addPlayerToRoom(socket as any, 'room-1');
+      system.addPlayerToRoom(socket2 as any, 'room-1');
+
+      system.removeRoom('room-1');
+
+      expect(socket.emit).toHaveBeenCalledWith(
+        MinPokerEvent.MatchUnavailable,
+        expect.objectContaining({ matchId: 'room-1' }),
+      );
+      expect(socket.emit.mock.invocationCallOrder[0]).toBeLessThan(socket.leave.mock.invocationCallOrder[0]);
+      expect(socket.leave).toHaveBeenCalledWith('room-1');
+      expect(socket2.leave).toHaveBeenCalledWith('room-1');
+      expect(system.getPlayerRoomName(socket as any)).toBeNull();
+      expect(system.getPlayerRoomName(socket2 as any)).toBeNull();
+    });
+
+    describe('disconnectPlayerById()', () => {
+      it('disconnects only sockets bound to the deleted account', () => {
+        const otherSocket = createMinPokerSocketMock('socket-2');
+        otherSocket.data.playerId = 'other-user';
+        socket.data.playerId = 'deleted-user';
+        system.addPlayerToRoom(socket as any, 'room-1');
+        system.addPlayerToRoom(otherSocket as any, 'room-1');
+
+        system.disconnectPlayerById('deleted-user');
+
+        expect(socket.disconnect).toHaveBeenCalledWith(true);
+        expect(socket.leave).toHaveBeenCalledWith('room-1');
+        expect(otherSocket.disconnect).not.toHaveBeenCalled();
+        expect(system.getPlayerRoomName(otherSocket as any)).toBe('room-1');
+      });
     });
   });
 });

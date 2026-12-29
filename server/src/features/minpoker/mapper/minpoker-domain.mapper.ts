@@ -17,8 +17,8 @@ export class MinPokerDomainMapper {
     dto.observerCount = domain.observers?.size ?? 0;
     dto.playerCount = domain.getPlayerCount();
     dto.smallBlind = domain.smallBlind;
+    dto.status = domain.status;
     dto.tableSize = domain.tableSize;
-    dto.visibility = domain.visibility;
 
     return dto;
   }
@@ -34,7 +34,7 @@ export class MinPokerDomainMapper {
       entity.creator = creator;
     }
     entity.id = domain.id;
-    entity.visibility = domain.visibility;
+    entity.status = domain.status;
     entity.name = domain.name;
     entity.smallBlind = domain.smallBlind;
     entity.tableSize = domain.tableSize;

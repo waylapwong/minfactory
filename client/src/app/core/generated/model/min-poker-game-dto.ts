@@ -9,7 +9,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { MinPokerGameVisibility } from './min-poker-game-visibility';
+import { MinPokerGameStatus } from './min-poker-game-status';
 
 
 export interface MinPokerGameDto { 
@@ -21,8 +21,8 @@ export interface MinPokerGameDto {
     observerCount: number;
     playerCount: number;
     smallBlind: number;
+    status: MinPokerGameStatus;
     tableSize: number;
-    visibility: MinPokerGameVisibility;
 }
 export namespace MinPokerGameDto {
 }

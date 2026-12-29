@@ -11,8 +11,8 @@ export class MinPokerEntityMapper {
     domain.id = entity.id;
     domain.name = entity.name;
     domain.smallBlind = entity.smallBlind;
+    domain.status = entity.status;
     domain.tableSize = entity.tableSize;
-    domain.visibility = entity.visibility;
 
     return domain;
   }

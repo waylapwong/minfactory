@@ -3,21 +3,25 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AUTHENTICATION_SERVICE_MOCK } from '../../../core/authentication/mocks/authentication.service.mock.js';
 import { AuthenticationService } from '../../../core/authentication/services/authentication.service.js';
 import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
+import { MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK } from '../mocks/minfactory-account-deletion.service.mock.js';
 import { MINFACTORY_USER_REPOSITORY_MOCK } from '../mocks/minfactory-user.repository.mock.js';
 import { MinFactoryUser } from '../models/domains/minfactory-user.js';
 import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
 import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository.js';
+import { MinFactoryAccountDeletionService } from './minfactory-account-deletion.service.js';
 import { MinFactoryUserService } from './minfactory-user.service.js';
 
 describe('MinFactoryUserService', () => {
   let userService: MinFactoryUserService;
 
   beforeEach(async () => {
+    MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK.deleteUserResources.mockResolvedValue(undefined);
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MinFactoryUserService,
         { provide: MinFactoryUserRepository, useValue: MINFACTORY_USER_REPOSITORY_MOCK },
         { provide: AuthenticationService, useValue: AUTHENTICATION_SERVICE_MOCK },
+        { provide: MinFactoryAccountDeletionService, useValue: MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK },
       ],
     }).compile();
 
@@ -207,6 +211,10 @@ describe('MinFactoryUserService', () => {
 
       expect(MINFACTORY_USER_REPOSITORY_MOCK.findByFirebaseUid).not.toHaveBeenCalled();
       expect(AUTHENTICATION_SERVICE_MOCK.deleteUser).toHaveBeenCalledWith(user.firebaseUid);
+      expect(MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK.deleteUserResources).toHaveBeenCalledWith(
+        user.id,
+        'test-request-id',
+      );
       expect(MINFACTORY_USER_REPOSITORY_MOCK.deleteById).toHaveBeenCalledWith(user.id, 'test-request-id');
     });
 
@@ -215,13 +223,16 @@ describe('MinFactoryUserService', () => {
       AUTHENTICATION_SERVICE_MOCK.deleteUser.mockImplementation(() => {
         callOrder.push('firebase');
       });
+      MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK.deleteUserResources.mockImplementation(() => {
+        callOrder.push('resources');
+      });
       MINFACTORY_USER_REPOSITORY_MOCK.deleteById.mockImplementation(() => {
         callOrder.push('db');
       });
 
       await userService.deleteMe(user, 'test-request-id');
 
-      expect(callOrder).toEqual(['firebase', 'db']);
+      expect(callOrder).toEqual(['firebase', 'resources', 'db']);
     });
 
     it('should resume DB deletion when Firebase was deleted before a database failure', async () => {

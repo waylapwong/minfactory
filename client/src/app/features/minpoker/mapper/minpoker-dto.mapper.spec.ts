@@ -1,4 +1,4 @@
-import { MinPokerGameDto } from '../../../core/generated';
+import { MinPokerGameDto, MinPokerGameStatus } from '../../../core/generated';
 import { MinPokerDtoMapper } from './minpoker-dto.mapper';
 
 describe('MinPokerDtoMapper', () => {
@@ -14,7 +14,7 @@ describe('MinPokerDtoMapper', () => {
         observerCount: 2,
         playerCount: 4,
         smallBlind: 50,
-        visibility: 'private',
+        status: MinPokerGameStatus.Waiting,
       };
 
       const domain = MinPokerDtoMapper.toDomain(dto);
@@ -27,7 +27,7 @@ describe('MinPokerDtoMapper', () => {
       expect(domain.smallBlind).toBe(50);
       expect(domain.bigBlind).toBe(100);
       expect(domain.tableSize).toBe(6);
-      expect(domain.visibility).toBe('private');
+      expect(domain.status).toBe('waiting');
     });
   });
 });

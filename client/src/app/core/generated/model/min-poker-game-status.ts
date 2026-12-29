@@ -11,10 +11,11 @@
  */
 
 
-export type MinPokerGameVisibility = 'private' | 'public';
+export type MinPokerGameStatus = 'waiting' | 'active' | 'paused';
 
-export const MinPokerGameVisibility = {
-    Private: 'private' as MinPokerGameVisibility,
-    Public: 'public' as MinPokerGameVisibility
+export const MinPokerGameStatus = {
+    Waiting: 'waiting' as MinPokerGameStatus,
+    Active: 'active' as MinPokerGameStatus,
+    Paused: 'paused' as MinPokerGameStatus
 };
 

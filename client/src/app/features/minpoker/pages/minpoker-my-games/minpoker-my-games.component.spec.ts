@@ -13,11 +13,11 @@ describe('MinPokerMyGamesComponent', () => {
   let resolveLoadGames: (() => void) | null;
 
   beforeEach(async () => {
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockClear();
+    MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockClear();
     MINPOKER_GAME_SERVICE_MOCK.createGame.mockClear();
     MINPOKER_GAME_SERVICE_MOCK.createGame.mockResolvedValue(undefined);
     resolveLoadGames = null;
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockImplementation(
+    MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockImplementation(
       () =>
         new Promise<void>((resolve: () => void) => {
           resolveLoadGames = resolve;
@@ -51,7 +51,7 @@ describe('MinPokerMyGamesComponent', () => {
   });
 
   it('should call reloadGames on init', () => {
-    expect(MINPOKER_GAME_SERVICE_MOCK.loadGames).toHaveBeenCalled();
+    expect(MINPOKER_GAME_SERVICE_MOCK.loadMyGames).toHaveBeenCalled();
   });
 
   it('should expose loading state while games are loading', () => {
@@ -70,7 +70,7 @@ describe('MinPokerMyGamesComponent', () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue(new Error('Server down'));
+    MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockRejectedValue(new Error('Server down'));
 
     component.loadGames();
     await fixture.whenStable();
@@ -87,12 +87,12 @@ describe('MinPokerMyGamesComponent', () => {
 
       expect(component.isNewGameDialogOpen()).toBe(true);
 
-      component.newGameName.setValue('Ab');
+      component.newGameName.setValue('  Ab  ');
       expect(component.newGameFormGroup.valid).toBe(true);
 
       await component.createGame();
 
-      expect(MINPOKER_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Ab', 'private');
+      expect(MINPOKER_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Ab');
       expect(component.isNewGameDialogOpen()).toBe(false);
     });
 
@@ -100,7 +100,7 @@ describe('MinPokerMyGamesComponent', () => {
       component.openNewGameDialog();
       fixture.detectChanges();
 
-      component.newGameName.setValue('A'); // too short
+      component.newGameName.setValue('Name🙂');
       expect(component.newGameFormGroup.invalid).toBe(true);
 
       await component.createGame();
@@ -140,7 +140,7 @@ describe('MinPokerMyGamesComponent', () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue('unexpected');
+    MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockRejectedValue('unexpected');
 
     component.loadGames();
     await fixture.whenStable();
@@ -157,6 +157,43 @@ describe('MinPokerMyGamesComponent', () => {
       component.navigateToGame('some-game-id');
 
       expect(ROUTING_SERVICE_MOCK.navigateToMinPokerGame).toHaveBeenCalledWith('some-game-id');
+    });
+
+    describe('copyGameLink()', () => {
+      let clipboard: { writeText: ReturnType<typeof vi.fn> };
+      let clipboardDescriptor: PropertyDescriptor | undefined;
+
+      beforeEach(() => {
+        clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+        clipboard = { writeText: vi.fn().mockResolvedValue(undefined) };
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard });
+        ROUTING_SERVICE_MOCK.getMinPokerGameUrl.mockReturnValue('https://minfactory.com/minpoker/game-1');
+      });
+
+      afterEach(() => {
+        if (clipboardDescriptor) {
+          Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
+        } else {
+          Reflect.deleteProperty(navigator, 'clipboard');
+        }
+        ROUTING_SERVICE_MOCK.getMinPokerGameUrl.mockReset();
+      });
+
+      it('copies the stable game URL and reports success', async () => {
+        await component.copyGameLink('game-1', new MouseEvent('click'));
+
+        expect(ROUTING_SERVICE_MOCK.getMinPokerGameUrl).toHaveBeenCalledWith('game-1');
+        expect(clipboard.writeText).toHaveBeenCalledWith('https://minfactory.com/minpoker/game-1');
+        expect(component.shareMessage()).toBe('Partielink wurde in die Zwischenablage kopiert.');
+      });
+
+      it('reports a clipboard failure', async () => {
+        clipboard.writeText.mockRejectedValue(new Error('Clipboard unavailable'));
+
+        await component.copyGameLink('game-1', new MouseEvent('click'));
+
+        expect(component.shareMessage()).toBe('Clipboard unavailable');
+      });
     });
   });
 

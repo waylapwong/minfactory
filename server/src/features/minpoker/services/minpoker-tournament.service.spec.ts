@@ -6,6 +6,7 @@ import { MINPOKER_PLAYER_ID_REPOSITORY_MOCK } from '../mocks/minpoker-player-id.
 import { MINPOKER_ROOM_SYSTEM_MOCK } from '../mocks/minpoker-room.system.mock.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
+import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
@@ -14,6 +15,8 @@ import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactor
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
 import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-account-deletion.service.mock.js';
+import { MinFactoryAccountDeletionService } from '../../minfactory/services/minfactory-account-deletion.service.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
 import { MinPokerMatchRepository } from '../repositories/minpoker-match.repository.js';
@@ -34,6 +37,10 @@ describe('MinpokerTournamentService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MinPokerTournamentService,
+        {
+          provide: MinFactoryAccountDeletionService,
+          useValue: MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK,
+        },
         { provide: MinPokerDeckRepository, useValue: MINPOKER_DECK_REPOSITORY_MOCK },
         { provide: MinPokerGameRepository, useValue: MINPOKER_GAME_REPOSITORY_MOCK },
         { provide: MinPokerMatchRepository, useValue: MINPOKER_MATCH_REPOSITORY_MOCK },
@@ -44,10 +51,64 @@ describe('MinpokerTournamentService', () => {
 
     service = module.get<MinPokerTournamentService>(MinPokerTournamentService);
     MINPOKER_MATCH_REPOSITORY_MOCK.save.mockImplementation((match: MinPokerGame) => match);
+    MINPOKER_GAME_REPOSITORY_MOCK.findAllByCreator.mockResolvedValue([]);
+    MINPOKER_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
+    MINPOKER_MATCH_REPOSITORY_MOCK.findAll.mockReturnValue([]);
   });
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('handleStartCommand()', () => {
+    it('rejects tournament start in v0.2.0 without mutating runtime state', async () => {
+      await expect(service.handleStartCommand()).rejects.toThrow('Tournament start is not available in v0.2.0');
+
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteUserResources()', () => {
+    it('deletes owned games and their runtime resources, removes waiting participants, and anonymizes started ones', async () => {
+      const ownedGame = Object.assign(new MinPokerGameEntity(), { id: 'owned-game' });
+      const ownedMatch = new MinPokerGame({ creatorId: 'user-1', id: 'owned-game' });
+      const waitingMatch = new MinPokerGame({
+        creatorId: 'other-user',
+        id: 'waiting-game',
+        observers: new Map([['user-1', new MinPokerPlayer({ id: 'user-1', name: 'Waiting Player' })]]),
+      });
+      const activePlayer = new MinPokerPlayer({ id: 'user-1', name: 'Active Player', seat: 0 });
+      const activeMatch = new MinPokerGame({
+        creatorId: 'other-user',
+        id: 'active-game',
+        players: [activePlayer, null, null, null, null, null],
+        status: MinPokerGameStatus.Active,
+      });
+      MINPOKER_GAME_REPOSITORY_MOCK.findAllByCreator.mockResolvedValue([ownedGame]);
+      MINPOKER_MATCH_REPOSITORY_MOCK.findAll.mockReturnValue([ownedMatch, waitingMatch, activeMatch]);
+
+      await service.deleteUserResources('user-1', TEST_CORRELATION_ID);
+
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('owned-game', TEST_CORRELATION_ID);
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('owned-game');
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('owned-game');
+      expect(MINPOKER_ROOM_SYSTEM_MOCK.removeRoom).toHaveBeenCalledWith('owned-game');
+      expect(waitingMatch.isObserver('user-1')).toBe(false);
+      expect(activePlayer.id).not.toBe('user-1');
+      expect(activePlayer.name).toBe('');
+      expect(MINPOKER_PLAYER_ID_REPOSITORY_MOCK.deleteByPlayerId).toHaveBeenCalledWith('user-1');
+      expect(MINPOKER_ROOM_SYSTEM_MOCK.disconnectPlayerById).toHaveBeenCalledWith('user-1');
+    });
+
+    it('registers the cleanup with the platform account-deletion process', () => {
+      service.onModuleInit();
+
+      expect(MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK.registerCleanup).toHaveBeenCalledWith(
+        'minpoker',
+        expect.any(Function),
+      );
+    });
   });
 
   describe('handleConnectionCommand()', () => {
@@ -60,6 +121,54 @@ describe('MinpokerTournamentService', () => {
       expect(result.playerId).toBe('user-1');
       expect(socket.data.playerId).toBe('user-1');
       expect(MINPOKER_PLAYER_ID_REPOSITORY_MOCK.save).toHaveBeenCalledWith('socket-1', 'user-1');
+    });
+
+    describe('handlePauseCommand()', () => {
+      it('persists the status transition before returning the updated game', async () => {
+        const match = new MinPokerGame({
+          creatorId: 'creator-1',
+          id: 'game-1',
+          status: MinPokerGameStatus.Active,
+        });
+        const socket = { data: { playerId: 'creator-1' }, id: 'socket-1' } as any;
+        const command: MinPokerPauseCommand = {
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'game-1',
+          playerId: 'creator-1',
+        };
+        MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+
+        const result = await service.handlePauseCommand(socket, command);
+
+        expect(MINPOKER_GAME_REPOSITORY_MOCK.updateStatus).toHaveBeenCalledWith(
+          'game-1',
+          MinPokerGameStatus.Paused,
+          MinPokerGameStatus.Active,
+          TEST_CORRELATION_ID,
+        );
+        expect(result.status).toBe(MinPokerGameStatus.Paused);
+      });
+
+      it('restores the in-memory status if persistence fails', async () => {
+        const match = new MinPokerGame({
+          creatorId: 'creator-1',
+          id: 'game-1',
+          status: MinPokerGameStatus.Active,
+        });
+        const socket = { data: { playerId: 'creator-1' }, id: 'socket-1' } as any;
+        const command: MinPokerPauseCommand = {
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'game-1',
+          playerId: 'creator-1',
+        };
+        const failure = new Error('Database unavailable');
+        MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+        MINPOKER_GAME_REPOSITORY_MOCK.updateStatus.mockRejectedValue(failure);
+
+        await expect(service.handlePauseCommand(socket, command)).rejects.toThrow(failure);
+
+        expect(match.status).toBe(MinPokerGameStatus.Active);
+      });
     });
   });
 

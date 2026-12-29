@@ -1,9 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 
 @Injectable()
 export class MinPokerGameRepository {
@@ -18,6 +18,15 @@ export class MinPokerGameRepository {
     this.logger.debug(`START delete(id: ${id})`, requestId);
     await this.repository.delete({ id });
     this.logger.debug(`END delete(...)`, requestId);
+  }
+
+  public async deleteWaiting(id: string, requestId: string): Promise<void> {
+    this.logger.debug(`START deleteWaiting(id: ${id})`, requestId);
+    const result = await this.repository.delete({ id, status: MinPokerGameStatus.Waiting });
+    if (result.affected !== 1) {
+      throw new ConflictException('Only waiting games can be deleted');
+    }
+    this.logger.debug('END deleteWaiting(...)', requestId);
   }
 
   public async findAll(requestId: string): Promise<MinPokerGameEntity[]> {
@@ -44,7 +53,6 @@ export class MinPokerGameRepository {
   public async findAllPublic(requestId: string): Promise<MinPokerGameEntity[]> {
     this.logger.debug(`START findAllPublic()`, requestId);
     const entities: MinPokerGameEntity[] = await this.repository.find({
-      where: { visibility: MinPokerGameVisibility.Public },
       relations: ['creator'],
       order: { createdAt: 'DESC' },
     });
@@ -70,5 +78,19 @@ export class MinPokerGameRepository {
     const savedEntity: MinPokerGameEntity = await this.repository.save(entity);
     this.logger.debug(`END save(...)`, requestId);
     return savedEntity;
+  }
+
+  public async updateStatus(
+    id: string,
+    status: MinPokerGameStatus,
+    expectedStatus: MinPokerGameStatus,
+    requestId: string,
+  ): Promise<void> {
+    this.logger.debug(`START updateStatus(id: ${id}, status: ${status})`, requestId);
+    const result = await this.repository.update({ id, status: expectedStatus }, { status });
+    if (result.affected !== 1) {
+      throw new ConflictException('Game status changed before the update could be saved');
+    }
+    this.logger.debug('END updateStatus(...)', requestId);
   }
 }

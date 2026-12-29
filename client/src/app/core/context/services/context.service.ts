@@ -9,7 +9,7 @@ export class ContextService {
     [AppName.MinAdvent]: `${AppName.MinAdvent} v0.7.0`,
     [AppName.MinFactory]: `${AppName.MinFactory} v0.6.0`,
     [AppName.MinPoker]: `${AppName.MinPoker} v0.1.0`,
-    [AppName.MinRps]: `${AppName.MinRps} v0.2.1`,
+    [AppName.MinRps]: `${AppName.MinRps} v0.3.0`,
   };
 
   public app: WritableSignal<AppName> = signal(AppName.MinFactory);

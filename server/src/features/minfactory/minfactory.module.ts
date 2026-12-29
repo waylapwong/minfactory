@@ -8,17 +8,19 @@ import { UserRolePolicy } from '../../core/authorization/policies/user-role.poli
 import { MinFactoryUserRepository } from './repositories/minfactory-user.repository.js';
 import { MinFactoryUserService } from './services/minfactory-user.service.js';
 import { MinFactorySocketAuthenticationService } from './services/minfactory-socket-authentication.service.js';
+import { MinFactoryAccountDeletionService } from './services/minfactory-account-deletion.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([MinFactoryUserEntity])],
   controllers: [MinFactoryController, MinFactoryUserController],
   providers: [
     MinFactorySocketAuthenticationService,
+    MinFactoryAccountDeletionService,
     MinFactoryUserService,
     MinFactoryUserRepository,
     MinFactoryUserGuard,
     UserRolePolicy,
   ],
-  exports: [MinFactorySocketAuthenticationService, MinFactoryUserService],
+  exports: [MinFactoryAccountDeletionService, MinFactorySocketAuthenticationService, MinFactoryUserService],
 })
 export class MinFactoryModule {}

@@ -1,11 +1,6 @@
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import {
-  MinPokerApiService,
-  MinPokerCreateGameDto,
-  MinPokerGameDto,
-  MinPokerGameVisibility,
-} from '../../../core/generated';
+import { MinPokerApiService, MinPokerCreateGameDto, MinPokerGameDto } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
 
 @Injectable({
@@ -16,10 +11,10 @@ export class MinPokerGameRepository {
 
   constructor(private readonly apiService: MinPokerApiService) {}
 
-  public async create(name: string, visibility: MinPokerGameVisibility): Promise<MinPokerGameDto> {
-    this.logger.debug(`START create(name: ${name}, visibility: ${visibility})`);
+  public async create(name: string): Promise<MinPokerGameDto> {
+    this.logger.debug(`START create(name: ${name})`);
     try {
-      const dto: MinPokerCreateGameDto = { name, visibility };
+      const dto: MinPokerCreateGameDto = { name };
       return await firstValueFrom(this.apiService.createMinPokerGame('', dto));
     } finally {
       this.logger.debug(`END create(...)`);
@@ -35,12 +30,21 @@ export class MinPokerGameRepository {
     }
   }
 
-  public async getAll(visibility: MinPokerGameVisibility): Promise<MinPokerGameDto[]> {
-    this.logger.debug(`START getAll(visibility: ${visibility})`);
+  public async getPublic(): Promise<MinPokerGameDto[]> {
+    this.logger.debug('START getPublic()');
     try {
-      return await firstValueFrom(this.apiService.getAllMinPokerGames('', visibility));
+      return await firstValueFrom(this.apiService.getPublicMinPokerGames(''));
     } finally {
-      this.logger.debug(`END getAll(...)`);
+      this.logger.debug('END getPublic(...)');
+    }
+  }
+
+  public async getMine(): Promise<MinPokerGameDto[]> {
+    this.logger.debug('START getMine()');
+    try {
+      return await firstValueFrom(this.apiService.getMyMinPokerGames(''));
+    } finally {
+      this.logger.debug('END getMine(...)');
     }
   }
 }

@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MinPokerGameDto } from '../../../core/generated';
+import { MinPokerGameDto, MinPokerGameStatus } from '../../../core/generated';
 import { MINPOKER_GAME_REPOSITORY_MOCK } from '../mocks/minpoker-game.repository.mock';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository';
 import { MinPokerGameService } from './minpoker-game.service';
@@ -9,7 +9,8 @@ describe('MinPokerGameService', () => {
   let service: MinPokerGameService;
 
   beforeEach(() => {
-    MINPOKER_GAME_REPOSITORY_MOCK.getAll.mockClear();
+    MINPOKER_GAME_REPOSITORY_MOCK.getPublic.mockClear();
+    MINPOKER_GAME_REPOSITORY_MOCK.getMine.mockClear();
     MINPOKER_GAME_REPOSITORY_MOCK.create.mockClear();
     MINPOKER_GAME_REPOSITORY_MOCK.delete.mockClear();
 
@@ -28,7 +29,7 @@ describe('MinPokerGameService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('loadGames()', () => {
+  describe('loadPublicGames()', () => {
     it('should refresh and map games from repository', async () => {
       const mockDtos: MinPokerGameDto[] = [
         {
@@ -41,7 +42,7 @@ describe('MinPokerGameService', () => {
           observerCount: 0,
           playerCount: 2,
           smallBlind: 10,
-          visibility: 'private',
+          status: MinPokerGameStatus.Waiting,
         },
         {
           bigBlind: 50,
@@ -53,15 +54,15 @@ describe('MinPokerGameService', () => {
           observerCount: 1,
           playerCount: 4,
           smallBlind: 25,
-          visibility: 'public',
+          status: MinPokerGameStatus.Waiting,
         },
       ];
 
-      MINPOKER_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue(mockDtos);
+      MINPOKER_GAME_REPOSITORY_MOCK.getPublic.mockResolvedValue(mockDtos);
 
-      await service.loadGames('public');
+      await service.loadPublicGames();
 
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.getAll).toHaveBeenCalled();
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.getPublic).toHaveBeenCalled();
       expect(service.publicGamesVm().games.length).toBe(2);
       expect(service.publicGamesVm().games[0].id).toBe('id-2');
       expect(service.publicGamesVm().games[1].id).toBe('id-1');
@@ -82,20 +83,20 @@ describe('MinPokerGameService', () => {
         observerCount: 0,
         playerCount: 1,
         smallBlind: 25,
-        visibility: 'private',
+        status: MinPokerGameStatus.Waiting,
       };
 
       MINPOKER_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
 
-      await service.createGame('New Game', 'private');
+      await service.createGame('New Game');
 
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.create).toHaveBeenCalledWith('New Game', 'private');
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.create).toHaveBeenCalledWith('New Game');
       expect(service.myGamesVm().games.length).toBe(1);
       expect(service.myGamesVm().games[0].id).toBe('new-id');
     });
 
     it('should sort created game against already cached games', async () => {
-      MINPOKER_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue([
+      MINPOKER_GAME_REPOSITORY_MOCK.getMine.mockResolvedValue([
         {
           bigBlind: 20,
           createdAt: new Date('2026-01-01T18:00:00.000Z').toISOString(),
@@ -106,7 +107,7 @@ describe('MinPokerGameService', () => {
           observerCount: 0,
           playerCount: 2,
           smallBlind: 10,
-          visibility: 'private',
+          status: MinPokerGameStatus.Waiting,
         },
       ]);
       MINPOKER_GAME_REPOSITORY_MOCK.create.mockResolvedValue({
@@ -119,11 +120,11 @@ describe('MinPokerGameService', () => {
         observerCount: 0,
         playerCount: 1,
         smallBlind: 25,
-        visibility: 'private',
+        status: MinPokerGameStatus.Waiting,
       });
 
-      await service.loadGames('private');
-      await service.createGame('Newer Game', 'private');
+      await service.loadMyGames();
+      await service.createGame('Newer Game');
 
       expect(service.myGamesVm().games.map((game) => game.id)).toEqual(['newer-id', 'older-id']);
     });
@@ -142,7 +143,7 @@ describe('MinPokerGameService', () => {
           observerCount: 0,
           playerCount: 2,
           smallBlind: 10,
-          visibility: 'private',
+          status: MinPokerGameStatus.Waiting,
         },
         {
           bigBlind: 50,
@@ -154,14 +155,14 @@ describe('MinPokerGameService', () => {
           observerCount: 1,
           playerCount: 4,
           smallBlind: 25,
-          visibility: 'public',
+          status: MinPokerGameStatus.Waiting,
         },
       ];
 
-      MINPOKER_GAME_REPOSITORY_MOCK.getAll.mockResolvedValue(mockDtos);
+      MINPOKER_GAME_REPOSITORY_MOCK.getPublic.mockResolvedValue(mockDtos);
       MINPOKER_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
 
-      await service.loadGames('public');
+      await service.loadPublicGames();
       await service.deleteGame('id-1');
 
       expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('id-1');

@@ -43,6 +43,11 @@ export class RoutingService {
     void this.router.navigate([AppPath.MinPoker, MinPokerPath.Game, id]);
   }
 
+  public getMinPokerGameUrl(id: string): string {
+    const urlTree = this.router.createUrlTree([AppPath.MinPoker, MinPokerPath.Game, id]);
+    return `${window.location.origin}${this.router.serializeUrl(urlTree)}`;
+  }
+
   public navigateToMinPokerMyGames(): void {
     void this.router.navigate([AppPath.MinPoker, MinPokerPath.MyGames]);
   }

@@ -10,40 +10,9 @@
         "tags": ["minFactory"]
       }
     },
-    "/minpoker/games/{id}": {
-      "delete": {
-        "operationId": "deleteMinPokerGame",
-        "parameters": [
-          {
-            "name": "X-Request-Id",
-            "required": true,
-            "in": "header",
-            "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
-          }
-        ],
-        "responses": {
-          "204": { "description": "Deleted" },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "500": { "description": "Internal Server Error" }
-        },
-        "summary": "",
-        "tags": ["minPoker"]
-      }
-    },
     "/minpoker/games": {
       "get": {
-        "operationId": "getAllMinPokerGames",
+        "operationId": "getPublicMinPokerGames",
         "parameters": [
           {
             "name": "X-Request-Id",
@@ -51,13 +20,6 @@
             "in": "header",
             "description": "Unique request ID",
             "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
-          },
-          {
-            "name": "visibility",
-            "required": true,
-            "in": "query",
-            "description": "public = alle öffentlichen Spiele. private = alle selbst erstellten Spiele.",
-            "schema": { "example": "public", "allOf": [{ "$ref": "#/components/schemas/MinPokerGameVisibility" }] }
           }
         ],
         "responses": {
@@ -70,9 +32,6 @@
             }
           },
           "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
           "500": { "description": "Internal Server Error" }
         },
         "summary": "",
@@ -98,6 +57,66 @@
             "description": "Created",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinPokerGameDto" } } }
           },
+          "400": { "description": "Bad Request" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" }
+        },
+        "summary": "",
+        "tags": ["minPoker"]
+      }
+    },
+    "/minpoker/games/mine": {
+      "get": {
+        "operationId": "getMyMinPokerGames",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "required": true,
+            "in": "header",
+            "description": "Unique request ID",
+            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MinPokerGameDto" } }
+              }
+            }
+          },
+          "400": { "description": "Bad Request" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" }
+        },
+        "summary": "",
+        "tags": ["minPoker"]
+      }
+    },
+    "/minpoker/games/{id}": {
+      "delete": {
+        "operationId": "deleteMinPokerGame",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "required": true,
+            "in": "header",
+            "description": "Unique request ID",
+            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Unique ID of resource",
+            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
           "400": { "description": "Bad Request" },
           "401": { "description": "Unauthorized" },
           "403": { "description": "Forbidden" },
@@ -840,7 +859,7 @@
   "servers": [],
   "components": {
     "schemas": {
-      "MinPokerGameVisibility": { "type": "string", "enum": ["private", "public"] },
+      "MinPokerGameStatus": { "type": "string", "enum": ["waiting", "active", "paused"] },
       "MinPokerGameDto": {
         "type": "object",
         "properties": {
@@ -848,12 +867,12 @@
           "createdAt": { "format": "date-time", "type": "string", "example": "2026-03-24T18:45:30.000Z" },
           "creatorId": { "type": "string", "example": "550e8400-e29b-41d4-a716-446655440000", "format": "uuid" },
           "id": { "type": "string", "example": "0d82d524-adfe-4403-8872-0c3899c727be", "format": "uuid" },
-          "name": { "type": "string", "example": "Test Name", "maxLength": 32, "minLength": 2 },
+          "name": { "type": "string", "example": "Test Name", "maxLength": 64, "minLength": 1 },
           "observerCount": { "type": "number", "example": 10, "minimum": 0 },
           "playerCount": { "type": "number", "example": 3, "minimum": 0, "maximum": 6 },
           "smallBlind": { "type": "number", "example": 1, "minimum": 1, "maximum": 1 },
-          "tableSize": { "type": "number", "example": 6, "minimum": 6, "maximum": 6 },
-          "visibility": { "example": "public", "allOf": [{ "$ref": "#/components/schemas/MinPokerGameVisibility" }] }
+          "status": { "example": "waiting", "allOf": [{ "$ref": "#/components/schemas/MinPokerGameStatus" }] },
+          "tableSize": { "type": "number", "example": 6, "minimum": 6, "maximum": 6 }
         },
         "required": [
           "bigBlind",
@@ -864,17 +883,14 @@
           "observerCount",
           "playerCount",
           "smallBlind",
-          "tableSize",
-          "visibility"
+          "status",
+          "tableSize"
         ]
       },
       "MinPokerCreateGameDto": {
         "type": "object",
-        "properties": {
-          "visibility": { "example": "public", "allOf": [{ "$ref": "#/components/schemas/MinPokerGameVisibility" }] },
-          "name": { "type": "string", "example": "Test Name", "maxLength": 32, "minLength": 2 }
-        },
-        "required": ["visibility", "name"]
+        "properties": { "name": { "type": "string", "example": "Test Name", "maxLength": 64, "minLength": 1 } },
+        "required": ["name"]
       },
       "MinFactoryUserDto": {
         "type": "object",

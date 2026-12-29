@@ -16,6 +16,14 @@ export class MinPokerPlayerIdRepository {
     this.logger.debug(`END delete(...)`);
   }
 
+  public deleteByPlayerId(playerId: string): void {
+    for (const [socketId, id] of this.players) {
+      if (id === playerId) {
+        this.players.delete(socketId);
+      }
+    }
+  }
+
   public findByPlayerId(playerId: string): string | null {
     this.logger.debug(`START findByPlayerId(playerId: ${playerId})`);
     for (const [socketId, id] of this.players) {

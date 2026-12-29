@@ -3,4 +3,5 @@ export const MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK = {
   find: vi.fn(),
   findOne: vi.fn(),
   delete: vi.fn(),
+  update: vi.fn(),
 };

@@ -24,6 +24,10 @@ export class MinPokerMatchRepository {
     return result;
   }
 
+  public findAll(): MinPokerGame[] {
+    return [...this.matches.values()];
+  }
+
   public save(match: MinPokerGame): MinPokerGame {
     this.logger.debug(`START save(match: ${match.id})`);
     this.matches.set(match.id, match);

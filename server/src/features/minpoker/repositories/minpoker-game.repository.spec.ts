@@ -1,8 +1,9 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK } from '../mocks/minpoker-game.typeorm-repository.mock.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerGameRepository } from './minpoker-game.repository.js';
 
 describe('MinPokerGameRepository', () => {
@@ -38,6 +39,32 @@ describe('MinPokerGameRepository', () => {
 
       expect(result).toBe(entity);
       expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.save).toHaveBeenCalledWith(entity);
+    });
+
+    describe('updateStatus()', () => {
+      it('updates status only if the expected persisted status still matches', async () => {
+        MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update.mockResolvedValue({ affected: 1 });
+
+        await repository.updateStatus(
+          'game-id',
+          MinPokerGameStatus.Active,
+          MinPokerGameStatus.Waiting,
+          'test-request-id',
+        );
+
+        expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update).toHaveBeenCalledWith(
+          { id: 'game-id', status: MinPokerGameStatus.Waiting },
+          { status: MinPokerGameStatus.Active },
+        );
+      });
+
+      it('rejects a stale status transition', async () => {
+        MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update.mockResolvedValue({ affected: 0 });
+
+        await expect(
+          repository.updateStatus('game-id', MinPokerGameStatus.Active, MinPokerGameStatus.Waiting, 'test-request-id'),
+        ).rejects.toThrow('Game status changed before the update could be saved');
+      });
     });
   });
 
@@ -105,7 +132,7 @@ describe('MinPokerGameRepository', () => {
   });
 
   describe('findAllPublic()', () => {
-    it('should return all public entities ordered by createdAt DESC', async () => {
+    it('should return all entities ordered by createdAt DESC', async () => {
       const entities = [Object.assign(new MinPokerGameEntity(), { id: '1', name: 'Public Table', isPublic: true })];
 
       MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.find.mockResolvedValue(entities);
@@ -114,7 +141,6 @@ describe('MinPokerGameRepository', () => {
 
       expect(result).toBe(entities);
       expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.find).toHaveBeenCalledWith({
-        where: { visibility: 'public' },
         relations: ['creator'],
         order: { createdAt: 'DESC' },
       });
@@ -136,6 +162,25 @@ describe('MinPokerGameRepository', () => {
       await repository.delete('non-existent-id', 'test-request-id');
 
       expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.delete).toHaveBeenCalledWith({ id: 'non-existent-id' });
+    });
+
+    describe('deleteWaiting()', () => {
+      it('deletes only when the persisted game remains waiting', async () => {
+        MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.delete.mockResolvedValue({ affected: 1 });
+
+        await repository.deleteWaiting('game-id', 'test-request-id');
+
+        expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.delete).toHaveBeenCalledWith({
+          id: 'game-id',
+          status: MinPokerGameStatus.Waiting,
+        });
+      });
+
+      it('rejects when the persisted game is no longer waiting', async () => {
+        MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.delete.mockResolvedValue({ affected: 0 });
+
+        await expect(repository.deleteWaiting('game-id', 'test-request-id')).rejects.toThrow(ConflictException);
+      });
     });
   });
 });

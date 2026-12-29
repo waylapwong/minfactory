@@ -1,6 +1,7 @@
 import { Injectable, Signal, WritableSignal, computed, signal } from '@angular/core';
-import { MinPokerGameDto, MinPokerGameVisibility } from '../../../core/generated';
+import { MinPokerGameDto } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
+import { MinFactoryNameValidator } from '../../../shared/validators/minfactory-name.validator';
 import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper';
 import { MinPokerDtoMapper } from '../mapper/minpoker-dto.mapper';
 import { MinPokerGame } from '../models/domains/minpoker-game';
@@ -24,19 +25,17 @@ export class MinPokerGameService {
 
   constructor(private readonly gameRepository: MinPokerGameRepository) {}
 
-  public async createGame(name: string, visibility: MinPokerGameVisibility): Promise<void> {
-    this.logger.debug(`START createGame(name: ${name}, visibility: ${visibility})`);
+  public async createGame(name: string): Promise<void> {
+    this.logger.debug(`START createGame(name: ${name})`);
     try {
-      const dto: MinPokerGameDto = await this.gameRepository.create(name, visibility);
+      const dto: MinPokerGameDto = await this.gameRepository.create(MinFactoryNameValidator.normalize(name));
       const domain: MinPokerGame = MinPokerDtoMapper.toDomain(dto);
       this.cachedMyGames.update((games: MinPokerGame[]) =>
         [domain, ...games].sort((a: MinPokerGame, b: MinPokerGame) => b.createdAt.getTime() - a.createdAt.getTime()),
       );
-      if (visibility === MinPokerGameVisibility.Public) {
-        this.cachedPublicGames.update((games: MinPokerGame[]) =>
-          [domain, ...games].sort((a: MinPokerGame, b: MinPokerGame) => b.createdAt.getTime() - a.createdAt.getTime()),
-        );
-      }
+      this.cachedPublicGames.update((games: MinPokerGame[]) =>
+        [domain, ...games].sort((a: MinPokerGame, b: MinPokerGame) => b.createdAt.getTime() - a.createdAt.getTime()),
+      );
     } finally {
       this.logger.debug(`END createGame(...)`);
     }
@@ -58,20 +57,30 @@ export class MinPokerGameService {
     }
   }
 
-  public async loadGames(visibility: MinPokerGameVisibility): Promise<void> {
-    this.logger.debug(`START loadGames(visibility: ${visibility})`);
+  public async loadPublicGames(): Promise<void> {
+    await this.loadGames(true);
+  }
+
+  public async loadMyGames(): Promise<void> {
+    await this.loadGames(false);
+  }
+
+  private async loadGames(isPublic: boolean): Promise<void> {
+    this.logger.debug(`START loadGames(isPublic: ${isPublic})`);
     try {
-      const dtos: MinPokerGameDto[] = await this.gameRepository.getAll(visibility);
+      const dtos: MinPokerGameDto[] = isPublic
+        ? await this.gameRepository.getPublic()
+        : await this.gameRepository.getMine();
       const domains: MinPokerGame[] = dtos
         .map(MinPokerDtoMapper.toDomain)
         .sort((a: MinPokerGame, b: MinPokerGame) => b.createdAt.getTime() - a.createdAt.getTime());
-      if (visibility === MinPokerGameVisibility.Public) {
+      if (isPublic) {
         this.cachedPublicGames.set(domains);
       } else {
         this.cachedMyGames.set(domains);
       }
     } finally {
-      this.logger.debug(`END loadGames(...)`);
+      this.logger.debug('END loadGames(...)');
     }
   }
 }

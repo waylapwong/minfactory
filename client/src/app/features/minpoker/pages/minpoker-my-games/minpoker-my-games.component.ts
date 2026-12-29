@@ -1,17 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, Signal, WritableSignal, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MinPokerGameVisibility } from '../../../../core/generated';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { LoggerService } from '../../../../core/logging/services/logger.service';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
-import { ToggleComponent } from '../../../../shared/components/toggle/toggle.component';
 import { CardButtonComponent } from '../../../../shared/components/card-button/card-button.component';
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
 import { H2Component } from '../../../../shared/components/h2/h2.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { Color } from '../../../../shared/enums/color.enum';
+import { MinFactoryNameValidator } from '../../../../shared/validators/minfactory-name.validator';
 import { MinPokerPublicGamesVm } from '../../models/viewmodels/minpoker-public-games.vm';
 import { MinPokerGameService } from '../../services/minpoker-game.service';
 
@@ -27,7 +26,6 @@ import { MinPokerGameService } from '../../services/minpoker-game.service';
     ButtonComponent,
     DialogComponent,
     InputComponent,
-    ToggleComponent,
     ReactiveFormsModule,
     DatePipe,
   ],
@@ -37,6 +35,7 @@ export class MinPokerMyGamesComponent implements OnInit {
   public readonly errorMessage: WritableSignal<string> = signal('');
   public readonly isError: WritableSignal<boolean> = signal(false);
   public readonly isLoading: WritableSignal<boolean> = signal(true);
+  public readonly shareMessage: WritableSignal<string> = signal('');
 
   private readonly logger: LoggerService = new LoggerService(MinPokerMyGamesComponent.name);
 
@@ -54,12 +53,20 @@ export class MinPokerMyGamesComponent implements OnInit {
     this.viewModel = this.gameService.myGamesVm;
   }
 
-  public get newGameName(): FormControl {
-    return this.newGameFormGroup.get('name') as FormControl;
+  public async copyGameLink(id: string, event: MouseEvent): Promise<void> {
+    this.logger.debug(`START copyGameLink(id: ${id})`);
+    event.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(this.routingService.getMinPokerGameUrl(id));
+      this.shareMessage.set('Partielink wurde in die Zwischenablage kopiert.');
+    } catch (error: unknown) {
+      this.shareMessage.set(error instanceof Error ? error.message : 'Der Partielink konnte nicht kopiert werden.');
+    }
+    this.logger.debug('END copyGameLink(...)');
   }
 
-  public get newGameVisibility(): FormControl {
-    return this.newGameFormGroup.get('visibility') as FormControl;
+  public get newGameName(): FormControl {
+    return this.newGameFormGroup.get('name') as FormControl;
   }
 
   public ngOnInit(): void {
@@ -94,10 +101,7 @@ export class MinPokerMyGamesComponent implements OnInit {
     this.logger.debug(`START createGame()`);
     if (this.newGameFormGroup.valid) {
       try {
-        const visibility: MinPokerGameVisibility = this.newGameVisibility.value
-          ? MinPokerGameVisibility.Public
-          : MinPokerGameVisibility.Private;
-        await this.gameService.createGame(this.newGameName.value, visibility);
+        await this.gameService.createGame(MinFactoryNameValidator.normalize(this.newGameName.value));
         this.isNewGameDialogOpen.set(false);
       } catch (error: unknown) {
         this.isError.set(true);
@@ -114,7 +118,7 @@ export class MinPokerMyGamesComponent implements OnInit {
     this.errorMessage.set('');
 
     try {
-      await this.gameService.loadGames(MinPokerGameVisibility.Private);
+      await this.gameService.loadMyGames();
     } catch (error) {
       this.isError.set(true);
       this.errorMessage.set(
@@ -153,11 +157,7 @@ export class MinPokerMyGamesComponent implements OnInit {
       return new FormGroup({
         name: new FormControl('', {
           nonNullable: true,
-          validators: [Validators.maxLength(32), Validators.minLength(2), Validators.required],
-        }),
-        visibility: new FormControl(false, {
-          nonNullable: true,
-          validators: [Validators.required],
+          validators: [MinFactoryNameValidator.validator],
         }),
       });
     } finally {
