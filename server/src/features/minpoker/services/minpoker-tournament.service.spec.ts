@@ -589,7 +589,8 @@ describe('MinPokerTournamentService', () => {
       await service.handleLeaveCommand(socket, { correlationId: TEST_CORRELATION_ID, matchId: 'game-1' });
 
       const updatedMatch: MinPokerGame = MINPOKER_MATCH_REPOSITORY_MOCK.save.mock.calls[0][0];
-      expect(updatedMatch.players[0]).toEqual(expect.objectContaining({ allIn: true, folded: false }));
+      expect(updatedMatch.players[0]).toBeNull();
+      expect(updatedMatch.departedPlayers[0]).toEqual(expect.objectContaining({ allIn: true, folded: false }));
       expect(updatedMatch.confirmedState?.players[0].exitReason).toBe('voluntary_pending');
       expect(MINPOKER_PARTICIPATION_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
       expect(MINPOKER_GAME_REPOSITORY_MOCK.saveConfirmedState).toHaveBeenCalledOnce();
@@ -967,6 +968,165 @@ describe('MinPokerTournamentService', () => {
       expect(event.observers).toEqual([]);
       expect(MINPOKER_PARTICIPATION_REPOSITORY_MOCK.ban).toHaveBeenCalledWith('game-1', 'participant-1');
       expect(MINPOKER_ROOM_SYSTEM_MOCK.disconnectPlayerById).toHaveBeenCalledWith('account:user-1');
+    });
+
+    it('advances and settles the hand when the owner removes the player whose turn it is', async () => {
+      const confirmedState = new MinPokerConfirmedState({
+        players: [
+          { participantId: 'participant-1', seat: 0, stack: 990, placement: null, exitReason: null },
+          { participantId: 'player-2', seat: 1, stack: 990, placement: null, exitReason: null },
+        ],
+      });
+      const match = new MinPokerGame({
+        bettingStreet: MinPokerBettingStreet.Preflop,
+        confirmedState,
+        confirmedStateVersion: 1,
+        creatorId: 'owner-1',
+        currentBet: 10,
+        currentTurnSeat: 0,
+        handId: 'hand-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({
+            bet: 10,
+            handContribution: 10,
+            id: 'participant-1',
+            name: 'Alice',
+            principalKey: 'account:user-1',
+            seat: 0,
+            stack: 990,
+          }),
+          new MinPokerPlayer({
+            bet: 10,
+            handContribution: 10,
+            id: 'player-2',
+            name: 'Bob',
+            principalKey: 'account:user-2',
+            seat: 1,
+            stack: 990,
+          }),
+          null,
+          null,
+          null,
+          null,
+        ],
+        status: MinPokerGameStatus.Active,
+      });
+      const socket = {
+        data: { accountId: 'owner-1', principalKey: 'account:owner-1' },
+        id: 'owner-socket',
+      } as any;
+      MINPOKER_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(
+        Object.assign(new MinPokerGameEntity(), { creator: { id: 'owner-1' }, id: 'game-1' }),
+      );
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_PARTICIPATION_REPOSITORY_MOCK.delete.mockResolvedValue(
+        Object.assign(new MinPokerParticipationEntity(), {
+          gameId: 'game-1',
+          participantId: 'participant-1',
+          principalKey: 'account:user-1',
+        }),
+      );
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue(new MinPokerDeck());
+
+      const event = await service.handleManageParticipantCommand(socket, {
+        action: MinPokerParticipantAction.Remove,
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'game-1',
+        participantId: 'participant-1',
+      });
+
+      const updatedMatch: MinPokerGame = MINPOKER_MATCH_REPOSITORY_MOCK.save.mock.calls[0][0];
+      expect(updatedMatch.handWinnerId).toBe('player-2');
+      expect(updatedMatch.players[0]).toBeNull();
+      expect(updatedMatch.players[1]?.stack).toBe(1010);
+      expect(updatedMatch.currentTurnSeat).toBeNull();
+      expect(updatedMatch.confirmedState?.players).toContainEqual(
+        expect.objectContaining({ exitReason: 'removed', participantId: 'participant-1', placement: 2 }),
+      );
+      expect(event.handWinnerId).toBe('player-2');
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.saveConfirmedState).toHaveBeenCalledOnce();
+    });
+
+    it('keeps a folded removed player contribution in the pot until the hand resolves', async () => {
+      const match = new MinPokerGame({
+        bettingStreet: MinPokerBettingStreet.Flop,
+        confirmedState: new MinPokerConfirmedState({
+          players: [
+            { participantId: 'participant-1', seat: 0, stack: 995, placement: null, exitReason: null },
+            { participantId: 'player-2', seat: 1, stack: 990, placement: null, exitReason: null },
+            { participantId: 'player-3', seat: 2, stack: 990, placement: null, exitReason: null },
+          ],
+        }),
+        confirmedStateVersion: 1,
+        creatorId: 'owner-1',
+        currentBet: 10,
+        currentTurnSeat: 1,
+        handId: 'hand-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({
+            bet: 5,
+            folded: true,
+            handContribution: 5,
+            id: 'participant-1',
+            name: 'Alice',
+            principalKey: 'account:user-1',
+            seat: 0,
+            stack: 995,
+          }),
+          new MinPokerPlayer({
+            bet: 10,
+            handContribution: 10,
+            id: 'player-2',
+            name: 'Bob',
+            principalKey: 'account:user-2',
+            seat: 1,
+            stack: 990,
+          }),
+          new MinPokerPlayer({
+            bet: 10,
+            handContribution: 10,
+            id: 'player-3',
+            name: 'Carol',
+            principalKey: 'account:user-3',
+            seat: 2,
+            stack: 990,
+          }),
+          null,
+          null,
+          null,
+        ],
+        status: MinPokerGameStatus.Active,
+      });
+      MINPOKER_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(
+        Object.assign(new MinPokerGameEntity(), { creator: { id: 'owner-1' }, id: 'game-1' }),
+      );
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_PARTICIPATION_REPOSITORY_MOCK.delete.mockResolvedValue(
+        Object.assign(new MinPokerParticipationEntity(), {
+          gameId: 'game-1',
+          participantId: 'participant-1',
+          principalKey: 'account:user-1',
+        }),
+      );
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue(new MinPokerDeck());
+
+      await service.handleManageParticipantCommand(
+        { data: { accountId: 'owner-1', principalKey: 'account:owner-1' }, id: 'owner-socket' } as any,
+        {
+          action: MinPokerParticipantAction.Remove,
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'game-1',
+          participantId: 'participant-1',
+        },
+      );
+
+      const updatedMatch: MinPokerGame = MINPOKER_MATCH_REPOSITORY_MOCK.save.mock.calls[0][0];
+      expect(updatedMatch.players[0]).toBeNull();
+      expect(updatedMatch.departedPlayers[0]).toEqual(expect.objectContaining({ exitReason: 'removed_pending' }));
+      expect(updatedMatch.getPot()).toBe(25);
+      expect(updatedMatch.confirmedState?.players[0].exitReason).toBe('removed_pending');
     });
 
     it('keeps owner management rights independent from a participant seat', async () => {

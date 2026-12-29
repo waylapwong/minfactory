@@ -86,5 +86,26 @@ describe('MinPokerParticipationRepository', () => {
         },
       );
     });
+
+    describe('ban()', () => {
+      it.each([MinPokerGameStatus.Active, MinPokerGameStatus.Paused])(
+        'bans a participant while the tournament is %s',
+        async (status: MinPokerGameStatus) => {
+          transaction.game.status = status;
+          const participation = Object.assign(new MinPokerParticipationEntity(), {
+            gameId: 'game-1',
+            name: 'Alice',
+            participantId: 'participant-1',
+            principalKey: 'account:player-1',
+          });
+          transaction.participationRepository.findOne.mockResolvedValue(participation);
+
+          const ban = await repository.ban('game-1', 'participant-1');
+
+          expect(ban).toEqual(expect.objectContaining({ gameId: 'game-1', participantId: 'participant-1' }));
+          expect(transaction.participationRepository.remove).toHaveBeenCalledWith(participation);
+        },
+      );
+    });
   });
 });

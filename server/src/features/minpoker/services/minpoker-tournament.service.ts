@@ -193,7 +193,7 @@ export class MinPokerTournamentService {
 
     const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
     const player: MinPokerPlayer | null = match.findParticipantByPrincipalKey(principalKey);
-    if (!player || player.seat < 0) {
+    if (!player || !match.isPlayer(player.id)) {
       throw new ForbiddenException('Only a seated participant can act');
     }
     const updatedMatch: MinPokerGame = this.copyMatch(match);
@@ -301,7 +301,7 @@ export class MinPokerTournamentService {
         throw new ConflictException('The active hand deck is unavailable');
       }
       const deck: MinPokerDeck = storedDeck.clone();
-      const handCompleted: boolean = updatedMatch.requestVoluntaryExit(participant.id, deck);
+      const handCompleted: boolean = updatedMatch.requestPlayerExit(participant.id, deck, 'voluntary');
       this.deckRepository.save(command.matchId, deck);
       if (handCompleted) {
         exitedParticipations = this.finalizePendingExits(updatedMatch);
@@ -317,12 +317,13 @@ export class MinPokerTournamentService {
           await this.participationRepository.delete(updatedMatch.id, exitedPlayer.id);
         }
       } else {
-        await this.persistPendingExit(updatedMatch, participant.id, command.correlationId);
+        await this.persistPendingExit(updatedMatch, participant.id, command.correlationId, 'voluntary');
       }
     } else {
       if (participant && participant.seat >= 0) {
         exitedParticipations = [participant];
-        this.recordVoluntaryExits(updatedMatch, exitedParticipations);
+        participant.exitReason = 'voluntary';
+        this.recordPlayerExits(updatedMatch, exitedParticipations);
         if (updatedMatch.confirmedState) {
           updatedMatch.confirmedStateVersion = await this.gameRepository.saveConfirmedState(
             updatedMatch.id,
@@ -364,9 +365,10 @@ export class MinPokerTournamentService {
     }
 
     const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
+    const updatedMatch: MinPokerGame = this.copyMatch(match);
     const target: MinPokerPlayer | null =
-      match.players
-        .concat([...match.observers.values()])
+      updatedMatch.players
+        .concat(updatedMatch.departedPlayers, [...updatedMatch.observers.values()])
         .find((player: MinPokerPlayer | null) => player?.id === command.participantId) ?? null;
     if (
       target &&
@@ -380,7 +382,7 @@ export class MinPokerTournamentService {
       await this.participationRepository.unban(command.matchId, command.participantId);
     } else if (command.action === MinPokerParticipantAction.Ban) {
       const ban: MinPokerBanEntity = await this.participationRepository.ban(command.matchId, command.participantId);
-      match.removePlayer(ban.participantId);
+      await this.applyManagedExit(updatedMatch, target, ban.participantId, command.correlationId);
       this.roomSystem.disconnectPlayerById(ban.principalKey);
     } else {
       const participation: MinPokerParticipationEntity | null = await this.participationRepository.delete(
@@ -390,12 +392,12 @@ export class MinPokerTournamentService {
       if (!participation) {
         throw new NotFoundException('Participant not found');
       }
-      match.removePlayer(participation.participantId);
+      await this.applyManagedExit(updatedMatch, target, participation.participantId, command.correlationId);
       this.roomSystem.disconnectPlayerById(participation.principalKey);
     }
 
-    this.matchRepository.save(match);
-    return this.toUpdatedEvent(match);
+    this.matchRepository.save(updatedMatch);
+    return this.toUpdatedEvent(updatedMatch);
   }
 
   public async handleSyncCommand(
@@ -669,8 +671,8 @@ export class MinPokerTournamentService {
       match.activeTimeMs = match.confirmedState.activeTimeMs;
       match.blindLevel = match.confirmedState.blindLevel;
       for (const playerState of match.confirmedState.players) {
-        if (playerState.exitReason === 'voluntary_pending') {
-          playerState.exitReason = 'voluntary';
+        if (playerState.exitReason?.endsWith('_pending')) {
+          playerState.exitReason = this.getFinalExitReason(playerState.exitReason);
         }
       }
     }
@@ -705,7 +707,7 @@ export class MinPokerTournamentService {
         .filter((player) => !currentPlayerIds.has(player.participantId) && typeof player.exitReason === 'string')
         .map((player) => ({
           ...player,
-          exitReason: player.exitReason === 'voluntary_pending' ? 'voluntary' : player.exitReason,
+          exitReason: this.getFinalExitReason(player.exitReason),
         })) ?? [];
     return new MinPokerConfirmedState({
       activeTimeMs: match.getActiveTimeMs(),
@@ -733,14 +735,19 @@ export class MinPokerTournamentService {
     });
   }
 
-  private async persistPendingExit(match: MinPokerGame, participantId: string, correlationId: string): Promise<void> {
+  private async persistPendingExit(
+    match: MinPokerGame,
+    participantId: string,
+    correlationId: string,
+    exitReason: 'voluntary' | 'removed',
+  ): Promise<void> {
     if (!match.confirmedState) {
       throw new ConflictException('The active tournament has no confirmed state');
     }
     const confirmedState: MinPokerConfirmedState = new MinPokerConfirmedState({
       ...match.confirmedState,
       players: match.confirmedState.players.map((player) =>
-        player.participantId === participantId ? { ...player, exitReason: 'voluntary_pending' } : player,
+        player.participantId === participantId ? { ...player, exitReason: `${exitReason}_pending` } : player,
       ),
     });
     match.confirmedStateVersion = await this.gameRepository.saveConfirmedState(
@@ -753,14 +760,17 @@ export class MinPokerTournamentService {
   }
 
   private finalizePendingExits(match: MinPokerGame): MinPokerPlayer[] {
-    const exitingPlayers: MinPokerPlayer[] = match.players.filter(
-      (player): player is MinPokerPlayer => player !== null && player.exitReason === 'voluntary_pending',
-    );
-    this.recordVoluntaryExits(match, exitingPlayers);
+    const exitingPlayers: MinPokerPlayer[] = [
+      ...match.players.filter(
+        (player): player is MinPokerPlayer => player !== null && player.exitReason?.endsWith('_pending') === true,
+      ),
+      ...match.departedPlayers.filter((player) => player.exitReason?.endsWith('_pending') === true),
+    ];
+    this.recordPlayerExits(match, exitingPlayers);
     return exitingPlayers;
   }
 
-  private recordVoluntaryExits(match: MinPokerGame, exitingPlayers: MinPokerPlayer[]): void {
+  private recordPlayerExits(match: MinPokerGame, exitingPlayers: MinPokerPlayer[]): void {
     const exitingIds: Set<string> = new Set(exitingPlayers.map((player) => player.id));
     const remainingPlayerCount: number = match.players.filter(
       (player): player is MinPokerPlayer => player !== null && !exitingIds.has(player.id),
@@ -772,7 +782,7 @@ export class MinPokerTournamentService {
         if (savedPlayer) {
           savedPlayer.stack = exitingPlayer.stack;
           savedPlayer.placement = remainingPlayerCount > 0 ? remainingPlayerCount + 1 : null;
-          savedPlayer.exitReason = 'voluntary';
+          savedPlayer.exitReason = this.getFinalExitReason(exitingPlayer.exitReason);
         }
       }
       match.confirmedState = new MinPokerConfirmedState({
@@ -784,6 +794,65 @@ export class MinPokerTournamentService {
     }
     for (const exitingPlayer of exitingPlayers) {
       match.removePlayer(exitingPlayer.id);
+    }
+  }
+
+  private getFinalExitReason(exitReason: string | null): string | null {
+    if (!exitReason) {
+      return null;
+    }
+
+    return exitReason.endsWith('_pending') ? exitReason.slice(0, -'_pending'.length) : exitReason;
+  }
+
+  private async applyManagedExit(
+    match: MinPokerGame,
+    participant: MinPokerPlayer | null,
+    participantId: string,
+    correlationId: string,
+  ): Promise<void> {
+    if (!participant || participant.seat < 0) {
+      match.removePlayer(participantId);
+      return;
+    }
+
+    if (match.bettingStreet !== MinPokerBettingStreet.Complete) {
+      const storedDeck: MinPokerDeck | null = this.deckRepository.findOne(match.id);
+      if (!storedDeck) {
+        throw new ConflictException('The active hand deck is unavailable');
+      }
+
+      const deck: MinPokerDeck = storedDeck.clone();
+      const handCompleted: boolean = match.requestPlayerExit(participant.id, deck, 'removed');
+      this.deckRepository.save(match.id, deck);
+      if (handCompleted) {
+        const exitedPlayers: MinPokerPlayer[] = this.finalizePendingExits(match);
+        const confirmedState: MinPokerConfirmedState = this.toConfirmedState(match);
+        match.confirmedStateVersion = await this.gameRepository.saveConfirmedState(
+          match.id,
+          confirmedState,
+          match.confirmedStateVersion,
+          correlationId,
+        );
+        match.confirmedState = confirmedState;
+        for (const exitedPlayer of exitedPlayers) {
+          await this.participationRepository.delete(match.id, exitedPlayer.id);
+        }
+      } else {
+        await this.persistPendingExit(match, participant.id, correlationId, 'removed');
+      }
+      return;
+    }
+
+    participant.exitReason = 'removed';
+    this.recordPlayerExits(match, [participant]);
+    if (match.confirmedState) {
+      match.confirmedStateVersion = await this.gameRepository.saveConfirmedState(
+        match.id,
+        match.confirmedState,
+        match.confirmedStateVersion,
+        correlationId,
+      );
     }
   }
 
@@ -806,6 +875,7 @@ export class MinPokerTournamentService {
     return new MinPokerGame({
       ...match,
       players: match.players.map((player) => (player ? new MinPokerPlayer(player) : null)),
+      departedPlayers: match.departedPlayers.map((player) => new MinPokerPlayer(player)),
       observers: new Map([...match.observers].map(([id, player]) => [id, new MinPokerPlayer(player)])),
       dealerDraw: match.dealerDraw.map((draw) => ({ ...draw })),
       board: [...match.board],

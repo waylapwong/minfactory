@@ -22,7 +22,10 @@ export class MinPokerParticipationTransactionMock {
     save: vi.fn((participation: MinPokerParticipationEntity) => Promise.resolve(participation)),
   };
   public readonly banRepository = {
+    create: vi.fn((init: Partial<MinPokerBanEntity>) => Object.assign(new MinPokerBanEntity(), init)),
+    delete: vi.fn().mockResolvedValue({ affected: 1 }),
     findOne: vi.fn().mockResolvedValue(null),
+    save: vi.fn((ban: MinPokerBanEntity) => Promise.resolve(ban)),
   };
   public readonly manager = {
     getRepository: vi.fn(

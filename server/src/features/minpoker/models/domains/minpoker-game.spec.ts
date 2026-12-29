@@ -139,9 +139,19 @@ describe('MinPokerGame', () => {
 
       expect(domain.isObserver('observer-1')).toBe(false);
     });
+
+    it('does not remove a seated player while a hand is active', () => {
+      const { game } = createStartedGame(2);
+      const potBeforeExit: number = game.getPot();
+
+      expect(() => game.removePlayer('player-1')).toThrow('active hand flow');
+
+      expect(game.players[0]?.id).toBe('player-1');
+      expect(game.getPot()).toBe(potBeforeExit);
+    });
   });
 
-  describe('requestVoluntaryExit()', () => {
+  describe('requestPlayerExit()', () => {
     it('folds a non-all-in player and keeps their committed chips in the pot', () => {
       const { deck, game } = createStartedGame(2);
       const leavingPlayer: MinPokerPlayer = game.players[game.currentTurnSeat!]!;
@@ -152,7 +162,7 @@ describe('MinPokerGame', () => {
       const remainingStack: number = remainingPlayer.stack;
       const committedChips: number = game.getPot();
 
-      const handCompleted: boolean = game.requestVoluntaryExit(leavingPlayer.id, deck);
+      const handCompleted: boolean = game.requestPlayerExit(leavingPlayer.id, deck, 'voluntary');
 
       expect(handCompleted).toBe(true);
       expect(leavingPlayer.folded).toBe(true);
@@ -160,6 +170,8 @@ describe('MinPokerGame', () => {
       expect(game.bettingStreet).toBe(MinPokerBettingStreet.Complete);
       expect(remainingPlayer.stack).toBe(remainingStack + committedChips);
       expect(leavingPlayer.stack).toBe(leavingStack);
+      expect(game.players[leavingPlayer.seat]).toBeNull();
+      expect(game.departedPlayers).toContain(leavingPlayer);
     });
 
     it('preserves an all-in player’s eligibility until the hand completes', () => {
@@ -168,12 +180,36 @@ describe('MinPokerGame', () => {
       player.allIn = true;
       player.stack = 0;
 
-      const handCompleted: boolean = game.requestVoluntaryExit(player.id, deck);
+      const handCompleted: boolean = game.requestPlayerExit(player.id, deck, 'voluntary');
 
       expect(handCompleted).toBe(false);
       expect(player.folded).toBe(false);
       expect(player.exitReason).toBe('voluntary_pending');
       expect(game.bettingStreet).not.toBe(MinPokerBettingStreet.Complete);
+      expect(game.players[player.seat]).toBeNull();
+      expect(game.departedPlayers).toContain(player);
+    });
+
+    it('awards the pot to a departed all-in player who remains eligible', () => {
+      const { deck, game } = createStartedGame(2);
+      const allInPlayer: MinPokerPlayer = game.players[0]!;
+      const remainingPlayer: MinPokerPlayer = game.players[1]!;
+      allInPlayer.allIn = true;
+      allInPlayer.bet = 100;
+      allInPlayer.handContribution = 100;
+      allInPlayer.stack = 0;
+      remainingPlayer.bet = 100;
+      remainingPlayer.handContribution = 100;
+      remainingPlayer.stack = 900;
+      game.currentBet = 100;
+      game.currentTurnSeat = remainingPlayer.seat;
+
+      game.requestPlayerExit(allInPlayer.id, deck, 'voluntary');
+      game.act(remainingPlayer.id, game.handId!, game.turnId, MinPokerBetAction.Fold, 0, deck);
+
+      expect(game.handWinnerId).toBe(allInPlayer.id);
+      expect(allInPlayer.stack).toBe(200);
+      expect(game.getPot()).toBe(0);
     });
   });
 
@@ -457,6 +493,34 @@ describe('MinPokerGame', () => {
 
       expect(game.players[1]?.allIn).toBe(true);
       expect(game.players[1]?.bet).toBe(5);
+    });
+
+    it('allows a player who checked to raise a short opening all-in bet', () => {
+      const { deck, game } = createStartedGame(3);
+      game.bettingStreet = MinPokerBettingStreet.Flop;
+      game.currentBet = 0;
+      game.currentTurnSeat = 0;
+      game.lastFullRaise = 10;
+      for (const player of game.players) {
+        if (player) {
+          player.acted = false;
+          player.allIn = false;
+          player.bet = 0;
+          player.folded = false;
+          player.handContribution = 0;
+          player.hasChecked = false;
+          player.lastActedBet = 0;
+        }
+      }
+      game.players[1]!.stack = 5;
+
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Bet, 5, deck);
+      game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+
+      expect(game.getActionOptions('player-1').legalActions).toContain(MinPokerBetAction.Raise);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Raise, 15, deck);
+      expect(game.currentBet).toBe(15);
     });
 
     it('reopens raising after cumulative short all-ins reach a full raise', () => {

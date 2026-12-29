@@ -2,6 +2,7 @@ export class MinPokerPlayer {
   public allIn: boolean = false;
   public acted: boolean = false;
   public bet: number = 0;
+  public hasChecked: boolean = false;
   public folded: boolean = false;
   public handContribution: number = 0;
   public hand: string[] = [];
