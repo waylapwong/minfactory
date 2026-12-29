@@ -3,10 +3,6 @@ import { IsInt, IsNotEmpty, IsString, IsUUID } from 'class-validator';
 export class MinPokerSeatCommand {
   @IsString()
   @IsNotEmpty()
-  public avatar!: string;
-
-  @IsString()
-  @IsNotEmpty()
   public matchId!: string;
 
   @IsString()

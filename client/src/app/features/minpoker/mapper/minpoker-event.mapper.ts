@@ -26,7 +26,6 @@ export class MinPokerEventMapper {
       domain.players = new Array(event.tableSize).fill(null);
       event.players.forEach((player: MinPokerMatchUpdatedPlayerEvent) => {
         domain.players[player.seat] = new MinPokerMatchPlayer({
-          avatar: player.avatar,
           id: player.id,
           name: player.name,
           seat: player.seat,

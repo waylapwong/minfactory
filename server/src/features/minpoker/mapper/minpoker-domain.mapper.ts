@@ -59,7 +59,6 @@ export class MinPokerDomainMapper {
     event.players = domain.players
       .filter((player): player is NonNullable<typeof player> => player !== null)
       .map((player) => ({
-        avatar: player.avatar,
         id: player.id,
         name: player.name,
         seat: player.seat,

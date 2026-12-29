@@ -5,8 +5,6 @@ import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper';
 import { MinPokerEventMapper } from '../mapper/minpoker-event.mapper';
 import { MinPokerMatchJoinCommand } from '../models/commands/minpoker-match-join.command';
 import { MinPokerMatchLeaveCommand } from '../models/commands/minpoker-match-leave.command';
-import { MinPokerMatchPauseCommand } from '../models/commands/minpoker-match-pause.command';
-import { MinPokerMatchResumeCommand } from '../models/commands/minpoker-match-resume.command';
 import { MinPokerMatchSeatCommand } from '../models/commands/minpoker-match-seat.command';
 import { MinPokerMatch } from '../models/domains/minpoker-match';
 import { MinPokerMatchCommand } from '../models/enums/minpoker-match-command.enum';
@@ -67,28 +65,8 @@ export class MinPokerMultiplayerService {
     this.logger.debug(`END leaveGame(...)`);
   }
 
-  public pauseGame(): void {
-    this.logger.debug(`START pauseGame()`);
-    const command: MinPokerMatchPauseCommand = new MinPokerMatchPauseCommand();
-    command.matchId = this.cachedMatch().id;
-    command.playerId = this.cachedPlayerId();
-    this.sendCommand(MinPokerMatchCommand.Pause, command);
-    this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Pause}`);
-    this.logger.debug(`END pauseGame(...)`);
-  }
-
-  public resumeGame(): void {
-    this.logger.debug(`START resumeGame()`);
-    const command: MinPokerMatchResumeCommand = new MinPokerMatchResumeCommand();
-    command.matchId = this.cachedMatch().id;
-    command.playerId = this.cachedPlayerId();
-    this.sendCommand(MinPokerMatchCommand.Resume, command);
-    this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Resume}`);
-    this.logger.debug(`END resumeGame(...)`);
-  }
-
-  public seatGame(playerName: string, avatar: string, seat: number): void {
-    this.logger.debug(`START seatGame(playerName: ${playerName}, avatar: ${avatar}, seat: ${seat})`);
+  public seatGame(playerName: string, seat: number): void {
+    this.logger.debug(`START seatGame(playerName: ${playerName}, seat: ${seat})`);
     if (!this.cachedMatch().id || !this.cachedPlayerId()) {
       this.logger.debug(`END seatGame(...)`);
       return;
@@ -98,7 +76,6 @@ export class MinPokerMultiplayerService {
     command.matchId = this.cachedMatch().id;
     command.playerId = this.cachedPlayerId();
     command.playerName = playerName;
-    command.avatar = avatar;
     command.seat = seat;
     this.sendCommand(MinPokerMatchCommand.Seat, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Seat}`);

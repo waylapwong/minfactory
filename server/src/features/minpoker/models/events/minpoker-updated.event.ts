@@ -7,7 +7,6 @@ export class MinPokerUpdatedEvent {
   public name!: string;
   public observerIds!: string[];
   public players!: Array<{
-    avatar: string;
     id: string;
     name: string;
     seat: number;

@@ -10,9 +10,8 @@
     </min-button>
   </section>
 } @else {
-  <div class="flex h-full flex-col text-center font-bold">
-    <div class="flex flex-row justify-between">
-      <!-- SHARE BUTTON -->
+  <div class="flex h-full flex-col gap-4 text-center font-bold">
+    <header class="flex flex-row items-center justify-between">
       <min-button
         (clicked)="shareGameUrl()"
         [color]="Color.White"
@@ -21,9 +20,7 @@
       >
         <img src="assets/svgs/minrps/share.svg" alt="Link kopieren" class="h-4 w-4" />
       </min-button>
-      <!-- TITLE -->
       <min-h2>{{ gameName() }}</min-h2>
-      <!-- LEAVE BUTTON -->
       <min-button
         (clicked)="routingService.navigateToMinPoker()"
         [color]="Color.Red"
@@ -32,229 +29,72 @@
       >
         <img src="assets/svgs/minrps/exit.svg" alt="Spiel verlassen" class="h-4 w-4" />
       </min-button>
-    </div>
+    </header>
 
-    <!-- OWNER CONTROLS / STATUS STRIP -->
-    <div class="flex min-h-9 flex-row items-center justify-center">
-      @if (isOwner()) {
-        <div aria-label="Spielsteuerung" class="flex flex-row gap-2">
-          @if (gameStatus() === MinPokerGameStatus.Active) {
-            <div class="w-36">
-              <min-button
-                [color]="Color.Yellow"
-                (clicked)="onPauseGame()"
-                ariaLabel="Spiel pausieren – wirkt nach der laufenden Hand"
-              >
-                <span class="flex items-center justify-center gap-1.5">
-                  <img src="assets/svgs/minpoker/pause.svg" alt="" class="h-4 w-4" aria-hidden="true" />
-                  Pause
-                </span>
-              </min-button>
-            </div>
-          }
-
-          @if (gameStatus() === MinPokerGameStatus.Paused) {
-            <div class="w-36">
-              <min-button [color]="Color.Green" (clicked)="onResumeGame()" ariaLabel="Spiel fortsetzen">
-                <span class="flex items-center justify-center gap-1.5">
-                  <img src="assets/svgs/minpoker/play.svg" alt="" class="h-4 w-4" aria-hidden="true" />
-                  Fortsetzen
-                </span>
-              </min-button>
-            </div>
-          }
-        </div>
+    <section aria-label="Turnierstatus" class="flex justify-center">
+      @if (gameStatus() === MinPokerGameStatus.Waiting) {
+        <output
+          class="rounded-lg border-2 border-amber-500 bg-amber-900/40 px-3 py-1 text-sm text-amber-300"
+          aria-live="polite"
+        >
+          Wartet auf Turnierstart
+        </output>
       } @else {
-        @if (gameStatus() === MinPokerGameStatus.Waiting) {
-          <output
-            class="flex items-center gap-1.5 rounded-lg border-2 border-amber-500 bg-amber-900/40 px-3 py-1 text-sm font-bold text-amber-300"
-            aria-live="polite"
-            aria-label="Spielstatus: Warte auf Host"
-          >
-            <img src="assets/svgs/minpoker/clock.svg" alt="" class="h-4 w-4" aria-hidden="true" />
-            Warte auf Host
-          </output>
-        }
-
-        @if (gameStatus() === MinPokerGameStatus.Paused) {
-          <output
-            class="flex animate-pulse items-center gap-1.5 rounded-lg border-2 border-yellow-500 bg-yellow-900/40 px-3 py-1 text-sm font-bold text-yellow-300"
-            aria-live="polite"
-            aria-label="Spielstatus: Spiel pausiert"
-          >
-            <img src="assets/svgs/minpoker/pause.svg" alt="" class="h-4 w-4" aria-hidden="true" />
-            Spiel pausiert
-          </output>
-        }
+        <output
+          class="rounded-lg border-2 border-gray-500 bg-gray-900/40 px-3 py-1 text-sm text-gray-300"
+          aria-live="polite"
+        >
+          Turnierstart ist in Version 0.2.0 nicht verfügbar
+        </output>
       }
-    </div>
+    </section>
 
-    <!-- TOP SIDE -->
-    <div class="grid gap-2" [class.grid-cols-3]="isObserver()" [class.grid-cols-5]="!isObserver()">
-      @for (seat of topSeats(); track seat.player?.id ?? seat.seatIndex) {
-        @if (seat.player) {
-          <!-- VILLAIN CARD -->
-          <div
-            class="flex flex-col items-center justify-center rounded-lg border-2 border-black bg-white p-1 shadow-2xl transition-colors"
-          >
-            @if (isRoundActive()) {
-              <div class="flex flex-row justify-center gap-0.5">
-                <span class="block h-5 w-3.5 rounded border-2 border-black bg-gray-300"></span>
-                <span class="block h-5 w-3.5 rounded border-2 border-black bg-gray-300"></span>
-              </div>
-            }
-            <img [src]="getAvatarPath(seat.player.avatar)" [alt]="seat.player.name" />
-            <span class="w-full truncate">{{ seat.player.name }}</span>
-            <span class="w-full truncate text-xs text-gray-500">{{ seat.player.stack | number }}</span>
-          </div>
-        } @else {
-          @if (isObserver()) {
-            <!-- EMPTY SEAT -->
+    <section aria-label="Sechs feste Sitzplätze" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      @for (seat of opponents(); track $index) {
+        <div class="flex min-h-20 flex-col items-center justify-center gap-1 rounded-lg border-2 border-gray-700 p-2">
+          <span class="text-xs text-gray-400">Platz {{ $index + 1 }}</span>
+          @if (seat) {
+            <span class="max-w-full truncate">{{ seat.name }}</span>
+            <span class="text-xs text-gray-400">{{ seat.stack | number }}</span>
+          } @else if (isObserver()) {
             <button
               type="button"
-              class="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-500 bg-white text-gray-500 transition-colors hover:bg-gray-300"
-              (click)="openSeatDialog(seat.seatIndex)"
-              aria-label="Platz nehmen"
+              class="rounded-md border-2 border-dashed border-gray-500 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800"
+              (click)="openSeatDialog($index)"
+              [attr.aria-label]="'Freien Platz ' + ($index + 1) + ' belegen'"
             >
-              <img src="assets/svgs/minpoker/add-gray.svg" alt="" class="h-8 w-8" />
+              Platz belegen
             </button>
           } @else {
-            <div
-              class="flex min-h-16 items-center justify-center rounded-lg border-2 border-dashed border-gray-500 bg-white text-gray-500"
-            >
-              Empty
-            </div>
+            <span class="text-sm text-gray-500">Frei</span>
           }
-        }
+        </div>
       }
-    </div>
-
-    <!-- BOARD -->
-    <div class="rounded-4xl my-4 flex flex-col items-center border-8 bg-green-700 p-2">
-      <!-- VILLAIN BET SIZES -->
-      <div class="grid w-full gap-2 text-sm" [class.grid-cols-3]="isObserver()" [class.grid-cols-5]="!isObserver()">
-        @for (seat of topSeats(); track seat.player?.id ?? seat.seatIndex) {
-          <div></div>
-        }
-      </div>
-      <!-- VILLAIN DEALER BUTTON  -->
-      <div class="grid w-full gap-2 text-sm" [class.grid-cols-3]="isObserver()" [class.grid-cols-5]="!isObserver()">
-        @for (seat of topSeats(); track seat.player?.id ?? seat.seatIndex) {
-          <div></div>
-        }
-      </div>
-      <!-- COMMUNITY CARDS -->
-      <div class="my-1 flex w-full flex-row justify-center gap-1">
-        @for (card of communityCards; track $index) {
-          <min-playing-card card="?" />
-        }
-      </div>
-      <!-- POT -->
-      <div class="grid w-full grid-cols-5 gap-2 text-sm">
-        <!-- POT -->
-        <div class="col-start-3 col-end-4">
-          Pot: <span class="tabular-nums">{{ potAmount() | number }}</span>
-        </div>
-      </div>
-    </div>
-
-    @if (isObserver()) {
-      <!-- OBSERVER BOTTOM SIDE -->
-      <div class="grid grid-cols-3 gap-2">
-        @for (seat of bottomObserverSeats(); track seat.player?.id ?? seat.seatIndex) {
-          @if (seat.player) {
-            <div
-              class="flex flex-col items-center justify-center rounded-lg border-2 border-black bg-white p-1 shadow-2xl transition-colors"
-            >
-              <img [src]="getAvatarPath(seat.player.avatar)" [alt]="seat.player.name" />
-              <span class="w-full truncate">{{ seat.player.name }}</span>
-              <span class="w-full truncate text-xs text-gray-500">{{ seat.player.stack | number }}</span>
-            </div>
-          } @else {
-            <button
-              type="button"
-              class="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-500 bg-white text-gray-500 transition-colors hover:bg-gray-300"
-              (click)="openSeatDialog(seat.seatIndex)"
-              aria-label="Platz nehmen"
-            >
-              <img src="assets/svgs/minpoker/add-gray.svg" alt="" class="h-8 w-8" />
-            </button>
+    </section>
+    <section aria-label="Teilnehmer" class="text-left">
+      <h3 class="mb-2 text-lg">Sitzende Teilnehmer</h3>
+      <ul class="flex flex-col gap-1">
+        @for (seat of opponents(); track $index) {
+          @if (seat) {
+            <li>Platz {{ $index + 1 }}: {{ seat.name }}</li>
           }
         }
-      </div>
-    } @else {
-      <!-- HERO SIDE -->
-      <div class="flex grow flex-col gap-2">
-        <div class="grid grid-cols-5 items-center justify-center gap-2">
-          <!-- HERO HAND -->
-          <div class="col-start-2 col-end-5 flex flex-row justify-center gap-1">
-            @if (hand().length > 0) {
-              @for (card of hand(); track $index) {
-                <min-playing-card [card]="card" />
-              }
-            } @else {
-              <min-playing-card card="?" />
-              <min-playing-card card="?" />
-            }
-          </div>
-          <!-- HERO CARD -->
-          <div
-            class="col-start-5 col-end-6 flex flex-col items-center justify-center rounded-lg border-2 border-black bg-white p-1 shadow-2xl transition-colors"
-            [class.bg-blue-300]="false"
-          >
-            @if (heroSeat()) {
-              <img [src]="getAvatarPath(heroSeat()!.avatar)" [alt]="heroSeat()!.name" />
-              <span class="w-full truncate">{{ heroSeat()!.name }}</span>
-              <span class="w-full truncate text-xs text-gray-500">{{ heroSeat()!.stack | number }}</span>
-            } @else {
-              <img src="assets/svgs/minpoker/add-gray.svg" alt="" class="h-8 w-8" />
-              <span class="w-full truncate">Dein Platz</span>
-            }
-          </div>
-        </div>
-        <!-- ACTION BUTTONS -->
-        <div class="grid grid-cols-3 gap-2">
-          <min-button [color]="Color.Red" (clicked)="onFold()">Fold</min-button>
-          <min-button [color]="Color.Blue" (clicked)="onCall()">Call {{ callAmount() | number }}</min-button>
-          <min-button [color]="Color.Yellow" (clicked)="onRaise()">Raise {{ betAmount() | number }}</min-button>
-        </div>
-        <!-- BET SLIDER -->
-        <min-slider
-          [min]="2"
-          [max]="200"
-          [step]="1"
-          [value]="betAmount()"
-          minLabel="Min"
-          maxLabel="All-In"
-          (valueChange)="onBetChange($event)"
-        />
-      </div>
-    }
+      </ul>
+    </section>
   </div>
 
-  <!-- SEAT DIALOG -->
-  <min-dialog title="Platz nehmen" [isOpen]="isSeatDialogOpen()" (closed)="closeSeatDialog()">
-    <div class="mb-4 flex flex-col gap-2">
-      <min-input id="seat-name-input" label="Spielername" placeholder="Namen eingeben" [formControlInput]="seatName">
-      </min-input>
-      <min-select
-        id="seat-avatar-select"
-        label="Avatar"
-        placeholder="Avatar auswählen"
-        [options]="avatarOptions"
-        [formControlInput]="seatAvatar"
-      >
-      </min-select>
+  <min-dialog title="Platz belegen" [isOpen]="isSeatDialogOpen()" (closed)="closeSeatDialog()">
+    <div class="mb-4">
+      <min-input id="seat-name-input" label="Spielername" placeholder="Namen eingeben" [formControlInput]="seatName" />
     </div>
     <div class="flex flex-row justify-end">
-      <min-button [color]="Color.Green" [isDisabled]="seatFormGroup.invalid" (clicked)="seatGame()"
-        >Beitreten</min-button
-      >
+      <min-button [color]="Color.Green" [isDisabled]="seatFormGroup.invalid" (clicked)="seatGame()">
+        Platz belegen
+      </min-button>
     </div>
   </min-dialog>
 }
 
-<!-- LEAVE GAME DIALOG -->
 <min-dialog title="Spiel verlassen" [isOpen]="isLeaveDialogOpen()" (closed)="cancelLeave()">
   <div class="mb-4">
     <p>Bist du sicher, dass du das Spiel verlassen möchtest?</p>

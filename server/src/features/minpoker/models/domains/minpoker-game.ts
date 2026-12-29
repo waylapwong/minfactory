@@ -116,8 +116,12 @@ export class MinPokerGame {
     const currentSeat: number = this.players.findIndex(
       (existingPlayer: MinPokerPlayer | null) => existingPlayer?.id === player.id,
     );
-    if (currentSeat !== -1 && currentSeat !== seat) {
-      this.players[currentSeat] = null;
+    if (currentSeat !== -1) {
+      if (currentSeat !== seat) {
+        throw new GameRuleException('A seated player cannot change seats');
+      }
+
+      return;
     }
 
     player.seat = seat;

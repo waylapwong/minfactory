@@ -7,6 +7,7 @@ import { MINPOKER_ROOM_SYSTEM_MOCK } from '../mocks/minpoker-room.system.mock.js
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
 import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
+import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
@@ -123,51 +124,32 @@ describe('MinpokerTournamentService', () => {
       expect(MINPOKER_PLAYER_ID_REPOSITORY_MOCK.save).toHaveBeenCalledWith('socket-1', 'user-1');
     });
 
-    describe('handlePauseCommand()', () => {
-      it('persists the status transition before returning the updated game', async () => {
-        const match = new MinPokerGame({
-          creatorId: 'creator-1',
-          id: 'game-1',
-          status: MinPokerGameStatus.Active,
-        });
+    describe('handlePauseCommand() and handleResumeCommand()', () => {
+      it('rejects legacy tournament controls without mutating match state', async () => {
+        const match = new MinPokerGame({ id: 'game-1', status: MinPokerGameStatus.Active });
         const socket = { data: { playerId: 'creator-1' }, id: 'socket-1' } as any;
-        const command: MinPokerPauseCommand = {
+        const pauseCommand: MinPokerPauseCommand = {
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'game-1',
+          playerId: 'creator-1',
+        };
+        const resumeCommand: MinPokerResumeCommand = {
           correlationId: TEST_CORRELATION_ID,
           matchId: 'game-1',
           playerId: 'creator-1',
         };
         MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
 
-        const result = await service.handlePauseCommand(socket, command);
-
-        expect(MINPOKER_GAME_REPOSITORY_MOCK.updateStatus).toHaveBeenCalledWith(
-          'game-1',
-          MinPokerGameStatus.Paused,
-          MinPokerGameStatus.Active,
-          TEST_CORRELATION_ID,
+        await expect(service.handlePauseCommand(socket, pauseCommand)).rejects.toThrow(
+          'Tournament controls are not available in v0.2.0',
         );
-        expect(result.status).toBe(MinPokerGameStatus.Paused);
-      });
-
-      it('restores the in-memory status if persistence fails', async () => {
-        const match = new MinPokerGame({
-          creatorId: 'creator-1',
-          id: 'game-1',
-          status: MinPokerGameStatus.Active,
-        });
-        const socket = { data: { playerId: 'creator-1' }, id: 'socket-1' } as any;
-        const command: MinPokerPauseCommand = {
-          correlationId: TEST_CORRELATION_ID,
-          matchId: 'game-1',
-          playerId: 'creator-1',
-        };
-        const failure = new Error('Database unavailable');
-        MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
-        MINPOKER_GAME_REPOSITORY_MOCK.updateStatus.mockRejectedValue(failure);
-
-        await expect(service.handlePauseCommand(socket, command)).rejects.toThrow(failure);
+        await expect(service.handleResumeCommand(socket, resumeCommand)).rejects.toThrow(
+          'Tournament controls are not available in v0.2.0',
+        );
 
         expect(match.status).toBe(MinPokerGameStatus.Active);
+        expect(MINPOKER_GAME_REPOSITORY_MOCK.updateStatus).not.toHaveBeenCalled();
+        expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
       });
     });
   });
@@ -273,7 +255,6 @@ describe('MinpokerTournamentService', () => {
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
       match.addObserver('player-1');
       const command: MinPokerSeatCommand = {
-        avatar: 'woman-1.svg',
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
@@ -288,19 +269,19 @@ describe('MinpokerTournamentService', () => {
 
       expect(result.updatedEvent.matchId).toBe('match-1');
       expect(result.updatedEvent.players).toEqual([
-        expect.objectContaining({ avatar: 'woman-1.svg', id: 'player-1', name: 'Alice', seat: 3 }),
+        expect.objectContaining({ id: 'player-1', name: 'Alice', seat: 3 }),
       ]);
       expect(result.updatedEvent.observerIds).toEqual([]);
-      expect(result.hands).toBeNull();
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.findOne).not.toHaveBeenCalled();
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
     });
 
-    it('should deal hands to all players when 2 or more are seated', async () => {
+    it('should reject seating in an active legacy match without initializing cards', async () => {
       const socket = { data: { playerId: 'player-2' }, id: 'socket-2' } as any;
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1', status: MinPokerGameStatus.Active });
-      match.seatPlayer(new MinPokerPlayer({ avatar: 'man-1.svg', id: 'player-1', name: 'Alice' }), 0);
+      match.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
       match.addObserver('player-2');
       const command: MinPokerSeatCommand = {
-        avatar: 'woman-2.svg',
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-2',
@@ -310,27 +291,23 @@ describe('MinpokerTournamentService', () => {
 
       MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
       MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('player-2');
-      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue(null);
-      MINPOKER_DECK_REPOSITORY_MOCK.save.mockImplementation((_id: string, deck: any) => deck);
 
-      const result = await service.handleSeatCommand(socket, command);
+      await expect(service.handleSeatCommand(socket, command)).rejects.toThrow(
+        'Tournament seating is not available after the start',
+      );
 
-      expect(result.hands).not.toBeNull();
-      expect(result.hands?.has('player-1')).toBe(true);
-      expect(result.hands?.has('player-2')).toBe(true);
-      expect(result.hands?.get('player-1')?.hand).toHaveLength(2);
-      expect(result.hands?.get('player-2')?.hand).toHaveLength(2);
-      expect(MINPOKER_DECK_REPOSITORY_MOCK.save).toHaveBeenCalledWith('match-1', expect.any(Object));
+      expect(match.players[1]).toBeNull();
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.findOne).not.toHaveBeenCalled();
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
     });
 
-    it('should not re-deal hands when deck already exists', async () => {
+    it('should not inspect or create a deck when seating another player', async () => {
       const socket = { data: { playerId: 'player-3' }, id: 'socket-3' } as any;
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
-      match.seatPlayer(new MinPokerPlayer({ avatar: 'man-1.svg', id: 'player-1', name: 'Alice' }), 0);
-      match.seatPlayer(new MinPokerPlayer({ avatar: 'woman-2.svg', id: 'player-2', name: 'Bob' }), 1);
+      match.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
+      match.seatPlayer(new MinPokerPlayer({ id: 'player-2', name: 'Bob' }), 1);
       match.addObserver('player-3');
       const command: MinPokerSeatCommand = {
-        avatar: 'man-2.svg',
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-3',
@@ -340,11 +317,11 @@ describe('MinpokerTournamentService', () => {
 
       MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
       MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('player-3');
-      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue({ shuffle: vi.fn(), deal: vi.fn() });
 
       const result = await service.handleSeatCommand(socket, command);
 
-      expect(result.hands).toBeNull();
+      expect(result.updatedEvent.players).toHaveLength(3);
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.findOne).not.toHaveBeenCalled();
       expect(MINPOKER_DECK_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
     });
 
@@ -353,7 +330,6 @@ describe('MinpokerTournamentService', () => {
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
       match.addObserver('player-1');
       const command: MinPokerSeatCommand = {
-        avatar: 'woman-1.svg',
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-1',
@@ -364,16 +340,14 @@ describe('MinpokerTournamentService', () => {
       MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
       MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('player-1');
 
-      const result = await service.handleSeatCommand(socket, command);
+      await service.handleSeatCommand(socket, command);
 
-      expect(result.hands).toBeNull();
       expect(MINPOKER_DECK_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
     });
 
     it('should reject seat when payload playerId does not match socket playerId', async () => {
       const socket = { data: { playerId: 'player-1' }, id: 'socket-1' } as any;
       const command: MinPokerSeatCommand = {
-        avatar: 'woman-1.svg',
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'player-2',
@@ -383,6 +357,26 @@ describe('MinpokerTournamentService', () => {
       MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('player-1');
 
       await expect(service.handleSeatCommand(socket, command)).rejects.toThrow('Player id mismatch');
+    });
+
+    it('should reject invalid participant names before changing the lobby', async () => {
+      const socket = { data: { playerId: 'player-1' }, id: 'socket-1' } as any;
+      const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
+      match.addObserver('player-1');
+      const command: MinPokerSeatCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'match-1',
+        playerId: 'player-1',
+        playerName: 'Player🙂',
+        seat: 0,
+      };
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('player-1');
+
+      await expect(service.handleSeatCommand(socket, command)).rejects.toThrow('Name must be 1-64 characters');
+
+      expect(match.players[0]).toBeNull();
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
     });
   });
 
@@ -413,7 +407,7 @@ describe('MinpokerTournamentService', () => {
       const socket = { data: { playerId: 'player-1' }, id: 'socket-1', leave: vi.fn() } as any;
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
       match.addObserver('observer-1');
-      match.seatPlayer(new MinPokerPlayer({ avatar: 'man-1.svg', id: 'player-1', name: 'Alice' }), 0);
+      match.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
       const command: MinPokerLeaveCommand = {
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
@@ -487,7 +481,7 @@ describe('MinpokerTournamentService', () => {
     it('should remove player from match and return disconnected + updated event', () => {
       const socket = { id: 'socket-1' } as any;
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
-      match.seatPlayer(new MinPokerPlayer({ avatar: 'man-1.svg', id: 'player-1', name: 'Alice' }), 0);
+      match.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
       match.addObserver('observer-1');
 
       MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('player-1');
@@ -506,7 +500,7 @@ describe('MinpokerTournamentService', () => {
     it('should delete match when last player disconnects and return null updatedEvent', () => {
       const socket = { id: 'socket-1' } as any;
       const match = new MinPokerGame({ id: 'match-1', name: 'Table 1' });
-      match.seatPlayer(new MinPokerPlayer({ avatar: 'man-1.svg', id: 'player-1', name: 'Alice' }), 0);
+      match.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
 
       MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('player-1');
       MINPOKER_ROOM_SYSTEM_MOCK.getPlayerRoomName.mockReturnValue('match-1');

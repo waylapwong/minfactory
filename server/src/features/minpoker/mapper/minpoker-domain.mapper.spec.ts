@@ -112,9 +112,9 @@ describe('MinPokerDomainMapper', () => {
           ['o2', new MinPokerPlayer({ id: 'o2' })],
         ]),
         players: [
-          new MinPokerPlayer({ avatar: 'avatar-a', id: 'p1', name: 'A', seat: 0, stack: 180 }),
+          new MinPokerPlayer({ id: 'p1', name: 'A', seat: 0, stack: 180 }),
           null,
-          new MinPokerPlayer({ avatar: 'avatar-b', id: 'p2', name: 'B', seat: 2, stack: 220 }),
+          new MinPokerPlayer({ id: 'p2', name: 'B', seat: 2, stack: 220 }),
         ],
         smallBlind: 10,
         tableSize: 3,
@@ -129,8 +129,8 @@ describe('MinPokerDomainMapper', () => {
         name: 'Updated Table',
         observerIds: ['o1', 'o2'],
         players: [
-          { avatar: 'avatar-a', id: 'p1', name: 'A', seat: 0, stack: 180 },
-          { avatar: 'avatar-b', id: 'p2', name: 'B', seat: 2, stack: 220 },
+          { id: 'p1', name: 'A', seat: 0, stack: 180 },
+          { id: 'p2', name: 'B', seat: 2, stack: 220 },
         ],
         smallBlind: 10,
         status: 'waiting',

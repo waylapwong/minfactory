@@ -50,7 +50,7 @@ describe('MinPokerGame', () => {
   describe('seatPlayer()', () => {
     it('should seat observer on free seat and remove from observers', () => {
       const domain = new MinPokerGame();
-      const player = new MinPokerPlayer({ avatar: 'avatar.svg', id: 'player-1', name: 'Alice' });
+      const player = new MinPokerPlayer({ id: 'player-1', name: 'Alice' });
 
       domain.addObserver('player-1');
       domain.seatPlayer(player, 2);
@@ -76,15 +76,15 @@ describe('MinPokerGame', () => {
       );
     });
 
-    it('should move player from old seat to new seat', () => {
+    it('should reject a seated player attempting to change seats', () => {
       const domain = new MinPokerGame();
       const player = new MinPokerPlayer({ id: 'player-1', name: 'Alice' });
       domain.seatPlayer(player, 0);
 
-      domain.seatPlayer(player, 2);
+      expect(() => domain.seatPlayer(player, 2)).toThrow('A seated player cannot change seats');
 
-      expect(domain.players[0]).toBeNull();
-      expect(domain.players[2]).toEqual(expect.objectContaining({ id: 'player-1', seat: 2 }));
+      expect(domain.players[0]).toEqual(expect.objectContaining({ id: 'player-1', seat: 0 }));
+      expect(domain.players[2]).toBeNull();
     });
   });
 

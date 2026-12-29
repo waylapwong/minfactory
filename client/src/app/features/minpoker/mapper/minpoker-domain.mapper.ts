@@ -28,7 +28,6 @@ export class MinPokerDomainMapper {
         }
 
         const seatViewModel: MinPokerGameSeatVm = new MinPokerGameSeatVm();
-        seatViewModel.avatar = player.avatar;
         seatViewModel.id = player.id;
         seatViewModel.name = player.name;
         seatViewModel.seat = player.seat;

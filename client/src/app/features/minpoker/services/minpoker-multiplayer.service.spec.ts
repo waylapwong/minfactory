@@ -121,7 +121,7 @@ describe('MinPokerMultiplayerService', () => {
     it('should not emit Seat command when playerId is missing', () => {
       service.setGameId('match-42');
 
-      service.seatGame('Chris', 'man-1.svg', 2);
+      service.seatGame('Chris', 2);
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).not.toHaveBeenCalled();
     });
@@ -135,7 +135,7 @@ describe('MinPokerMultiplayerService', () => {
       connectedCb(connectedEvent);
       MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
 
-      service.seatGame('Chris', 'man-1.svg', 2);
+      service.seatGame('Chris', 2);
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).not.toHaveBeenCalled();
     });
@@ -150,7 +150,7 @@ describe('MinPokerMultiplayerService', () => {
       connectedCb(connectedEvent);
       MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
 
-      service.seatGame('Chris', 'man-1.svg', 2);
+      service.seatGame('Chris', 2);
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledWith(
         MinPokerMatchCommand.Seat,
@@ -169,13 +169,12 @@ describe('MinPokerMultiplayerService', () => {
       connectedCb(connectedEvent);
       MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
 
-      service.seatGame('Chris', 'man-1.svg', 2);
+      service.seatGame('Chris', 2);
 
       const emitArgs = vi.mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinPokerMatchCommand.Seat);
       expect(emitArgs[1]).toBeInstanceOf(MinPokerMatchSeatCommand);
       expect((emitArgs[1] as MinPokerMatchSeatCommand).playerName).toBe('Chris');
-      expect((emitArgs[1] as MinPokerMatchSeatCommand).avatar).toBe('man-1.svg');
       expect((emitArgs[1] as MinPokerMatchSeatCommand).seat).toBe(2);
       expect((emitArgs[1] as MinPokerMatchSeatCommand).matchId).toBe('match-42');
       expect((emitArgs[1] as MinPokerMatchSeatCommand).playerId).toBe('player-1');
@@ -229,7 +228,7 @@ describe('MinPokerMultiplayerService', () => {
         matchId: 'game-1',
         name: 'Test Table',
         observerIds: [],
-        players: [{ avatar: 'man-1.svg', id: 'player-1', name: 'Chris', seat: 0, stack: 200 }],
+        players: [{ id: 'player-1', name: 'Chris', seat: 0, stack: 200 }],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
         tableSize: 6,
@@ -242,9 +241,7 @@ describe('MinPokerMultiplayerService', () => {
       updatedCb(updatedEvent);
 
       expect(service.game().gameId).toBe('game-1');
-      expect(service.game().seats[0]).toEqual(
-        expect.objectContaining({ name: 'Chris', avatar: 'man-1.svg', seat: 0, stack: 200 }),
-      );
+      expect(service.game().seats[0]).toEqual(expect.objectContaining({ name: 'Chris', seat: 0, stack: 200 }));
       expect(service.game().seats[1]).toBeNull();
     });
 
@@ -256,7 +253,7 @@ describe('MinPokerMultiplayerService', () => {
         matchId: 'game-1',
         name: 'Test Table',
         observerIds: [],
-        players: [{ avatar: 'man-1.svg', id: 'player-1', name: 'Chris', seat: 0, stack: 200 }],
+        players: [{ id: 'player-1', name: 'Chris', seat: 0, stack: 200 }],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
         tableSize: 6,

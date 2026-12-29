@@ -9,20 +9,19 @@ import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.
 import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
 import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
-import { MinPokerDeck } from '../models/domains/minpoker-deck.js';
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerConnectedEvent } from '../models/events/minpoker-connected.event.js';
 import { MinPokerDisconnectedEvent } from '../models/events/minpoker-disconnected.event.js';
-import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
 import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
 import { MinPokerMatchRepository } from '../repositories/minpoker-match.repository.js';
 import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.repository.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
+import { MinFactoryNameValidator } from '../../../shared/validators/minfactory-name.validator.js';
 
 export interface MinPokerDisconnectResult {
   disconnectedEvent: MinPokerDisconnectedEvent;
@@ -30,7 +29,6 @@ export interface MinPokerDisconnectResult {
 }
 
 export interface MinPokerSeatResult {
-  hands: Map<string, MinPokerHandDealtEvent> | null;
   updatedEvent: MinPokerUpdatedEvent;
 }
 
@@ -193,99 +191,34 @@ export class MinPokerTournamentService {
     // BUILD PLAYER
     const playerId: string = this.resolvePlayerId(clientSocket, command.playerId);
     const player: MinPokerPlayer = new MinPokerPlayer({
-      avatar: command.avatar,
       id: playerId,
-      name: command.playerName,
+      name: MinFactoryNameValidator.normalize(command.playerName),
     });
     // GET MATCH
     const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
+    if (match.status !== MinPokerGameStatus.Waiting) {
+      throw new ForbiddenException('Tournament seating is not available after the start');
+    }
     // UPDATE MATCH
     match.seatPlayer(player, command.seat);
-    // DEAL HANDS, ONLY WHEN ROUND STARTS FOR THE FIRST TIME (no deck yet)
-    let hands: Map<string, MinPokerHandDealtEvent> | null = null;
-    if (match.isActive() && match.canStartRound() && !this.deckRepository.findOne(match.id)) {
-      const deck: MinPokerDeck = new MinPokerDeck();
-      deck.shuffle();
-      this.deckRepository.save(match.id, deck);
-      match.dealHands(deck);
-      hands = this.buildHandDealtEvents(match);
-    }
     // SAVE MATCH
     const updatedMatch: MinPokerGame = this.matchRepository.save(match);
     // RETURN EVENT
     return {
       updatedEvent: MinPokerDomainMapper.toUpdatedEvent(updatedMatch),
-      hands,
     };
   }
 
-  public async handlePauseCommand(clientSocket: Socket, command: MinPokerPauseCommand): Promise<MinPokerUpdatedEvent> {
-    // GET PLAYER ID
-    const playerId: string = this.resolvePlayerId(clientSocket, command.playerId);
-    // GET MATCH
-    const match: MinPokerGame | null = this.matchRepository.findOne(command.matchId);
-    if (!match) {
-      throw new ForbiddenException('Match not found');
-    }
-    // AUTHORIZE: only creator can pause
-    if (match.creatorId !== playerId) {
-      throw new ForbiddenException('Only the game owner can pause the game');
-    }
-    const previousStatus = match.status;
-    match.pause();
-    try {
-      await this.gameRepository.updateStatus(match.id, match.status, previousStatus, command.correlationId);
-    } catch (error: unknown) {
-      match.status = previousStatus;
-      throw error;
-    }
-    // SAVE MATCH
-    const updatedMatch: MinPokerGame = this.matchRepository.save(match);
-    // RETURN EVENT
-    return MinPokerDomainMapper.toUpdatedEvent(updatedMatch);
+  public handlePauseCommand(_clientSocket: Socket, _command: MinPokerPauseCommand): Promise<never> {
+    return Promise.reject(new ForbiddenException('Tournament controls are not available in v0.2.0'));
   }
 
-  public async handleResumeCommand(
-    clientSocket: Socket,
-    command: MinPokerResumeCommand,
-  ): Promise<MinPokerUpdatedEvent> {
-    // GET PLAYER ID
-    const playerId: string = this.resolvePlayerId(clientSocket, command.playerId);
-    // GET MATCH
-    const match: MinPokerGame | null = this.matchRepository.findOne(command.matchId);
-    if (!match) {
-      throw new ForbiddenException('Match not found');
-    }
-    // AUTHORIZE: only creator can resume
-    if (match.creatorId !== playerId) {
-      throw new ForbiddenException('Only the game owner can resume the game');
-    }
-    const previousStatus = match.status;
-    match.resume();
-    try {
-      await this.gameRepository.updateStatus(match.id, match.status, previousStatus, command.correlationId);
-    } catch (error: unknown) {
-      match.status = previousStatus;
-      throw error;
-    }
-    // SAVE MATCH
-    const updatedMatch: MinPokerGame = this.matchRepository.save(match);
-    // RETURN EVENT
-    return MinPokerDomainMapper.toUpdatedEvent(updatedMatch);
+  public handleResumeCommand(_clientSocket: Socket, _command: MinPokerResumeCommand): Promise<never> {
+    return Promise.reject(new ForbiddenException('Tournament controls are not available in v0.2.0'));
   }
 
   public handleStartCommand(): Promise<never> {
     return Promise.reject(new ForbiddenException('Tournament start is not available in v0.2.0'));
-  }
-
-  private buildHandDealtEvents(match: MinPokerGame): Map<string, MinPokerHandDealtEvent> {
-    const hands: Map<string, MinPokerHandDealtEvent> = new Map<string, MinPokerHandDealtEvent>();
-    for (const player of match.players) {
-      if (player && player.hand.length > 0) {
-        hands.set(player.id, MinPokerDomainMapper.toHandDealtEvent(player.hand));
-      }
-    }
-    return hands;
   }
 
   private async findOrCreateMatch(matchId: string, correlationId: string): Promise<MinPokerGame> {

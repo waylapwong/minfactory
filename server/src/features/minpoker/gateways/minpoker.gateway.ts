@@ -29,7 +29,6 @@ import { MinPokerCommand } from '../models/enums/minpoker-command.enum.js';
 import { MinPokerEvent } from '../models/enums/minpoker-event.enum.js';
 import { MinPokerConnectedEvent } from '../models/events/minpoker-connected.event.js';
 import { MinPokerDisconnectedEvent } from '../models/events/minpoker-disconnected.event.js';
-import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
 import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
 import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.repository.js';
 import {
@@ -127,12 +126,6 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Seat}`, command.correlationId);
     const result: MinPokerSeatResult = await this.tournamentService.handleSeatCommand(clientSocket, command);
     await this.sendMatchUpdatedEvent(result.updatedEvent, command.correlationId);
-
-    if (result.hands) {
-      for (const [playerId, hand] of result.hands) {
-        await this.sendHandDealtEvent(playerId, hand, command.correlationId);
-      }
-    }
     return { success: true };
   }
 
@@ -186,21 +179,6 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
       this.server.emit(MinPokerEvent.MatchDisconnected, event);
     }
     this.logger.debug(`Outgoing Event: ${MinPokerEvent.MatchDisconnected} ${JSON.stringify(event)}`);
-  }
-
-  private async sendHandDealtEvent(
-    playerId: string,
-    event: MinPokerHandDealtEvent,
-    correlationId: string = '',
-  ): Promise<void> {
-    const socketId: string | null = this.playerIdRepository.findByPlayerId(playerId);
-    if (socketId) {
-      const clientSocket: Socket | undefined = this.server.sockets.get(socketId);
-      if (!clientSocket || (await this.isSocketAuthorized(clientSocket))) {
-        this.server.to(socketId).emit(MinPokerEvent.HandDealt, event);
-      }
-      this.logger.debug(`Outgoing Event: ${MinPokerEvent.HandDealt} to ${playerId}`, correlationId);
-    }
   }
 
   private async sendMatchUpdatedEvent(event: MinPokerUpdatedEvent, correlationId: string = ''): Promise<void> {

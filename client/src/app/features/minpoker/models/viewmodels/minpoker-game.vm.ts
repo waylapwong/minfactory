@@ -1,7 +1,6 @@
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
 
 export class MinPokerGameSeatVm {
-  public avatar: string = '';
   public id: string = '';
   public name: string = '';
   public seat: number = -1;

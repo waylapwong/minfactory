@@ -39,7 +39,7 @@ describe('MinPokerDomainMapper', () => {
     it('should mark hero as observer when heroId is not seated', () => {
       const domain = new MinPokerMatch();
       domain.observerIds = [];
-      domain.players = [new MinPokerMatchPlayer({ avatar: 'man-1.svg', id: 'player-1', name: 'Chris', seat: 0 })];
+      domain.players = [new MinPokerMatchPlayer({ id: 'player-1', name: 'Chris', seat: 0 })];
 
       const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'player-2');
 
@@ -49,7 +49,7 @@ describe('MinPokerDomainMapper', () => {
     it('should mark hero as not observer when heroId is in players', () => {
       const domain = new MinPokerMatch();
       domain.observerIds = [];
-      domain.players = [new MinPokerMatchPlayer({ avatar: 'man-1.svg', id: 'player-1', name: 'Chris', seat: 0 })];
+      domain.players = [new MinPokerMatchPlayer({ id: 'player-1', name: 'Chris', seat: 0 })];
 
       const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'player-1');
 
@@ -81,9 +81,9 @@ describe('MinPokerDomainMapper', () => {
       const domain = new MinPokerMatch();
       domain.observerIds = [];
       domain.players = [
-        new MinPokerMatchPlayer({ avatar: 'man-1.svg', id: 'p1', name: 'Alice', seat: 0, stack: 200 }),
+        new MinPokerMatchPlayer({ id: 'p1', name: 'Alice', seat: 0, stack: 200 }),
         null,
-        new MinPokerMatchPlayer({ avatar: 'woman-2.svg', id: 'p2', name: 'Bob', seat: 2, stack: 150 }),
+        new MinPokerMatchPlayer({ id: 'p2', name: 'Bob', seat: 2, stack: 150 }),
       ];
 
       const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, '');

@@ -228,7 +228,6 @@ describe('MinpokerGateway', () => {
   describe('handleSeatCommand()', () => {
     it('should handle seat command and broadcast updated event to room', async () => {
       const command: MinPokerSeatCommand = {
-        avatar: 'woman-1.svg',
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'user-1',
@@ -237,7 +236,6 @@ describe('MinpokerGateway', () => {
       };
       MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({
         updatedEvent: { matchId: 'match-1' },
-        hands: null,
       });
 
       await gateway.handleSeatCommand(mockSocket, command);
@@ -245,114 +243,6 @@ describe('MinpokerGateway', () => {
       expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand).toHaveBeenCalledWith(mockSocket, command);
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
       expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
-    });
-
-    it('should send HandDealt events to each player when a round starts', async () => {
-      const command: MinPokerSeatCommand = {
-        avatar: 'woman-1.svg',
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'user-1',
-        playerName: 'Alice',
-        seat: 0,
-      };
-      const hands: Map<string, { hand: string[] }> = new Map([
-        ['player-1', { hand: ['Ah', 'Ks'] }],
-        ['player-2', { hand: ['2d', '9c'] }],
-      ]);
-      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({
-        updatedEvent: { matchId: 'match-1' },
-        hands,
-      });
-      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findByPlayerId.mockReturnValueOnce('socket-1').mockReturnValueOnce('socket-2');
-      const playerSocketOne = { disconnect: vi.fn(), emit: vi.fn(), id: 'socket-1', rooms: new Set(['socket-1']) };
-      const playerSocketTwo = { disconnect: vi.fn(), emit: vi.fn(), id: 'socket-2', rooms: new Set(['socket-2']) };
-      MINPOKER_SOCKET_COLLECTION.set('socket-1', playerSocketOne);
-      MINPOKER_SOCKET_COLLECTION.set('socket-2', playerSocketTwo);
-
-      await gateway.handleSeatCommand(mockSocket, command);
-
-      expect(mockServer.to).toHaveBeenCalledWith('socket-1');
-      expect(mockServer.to).toHaveBeenCalledWith('socket-2');
-      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket).toHaveBeenCalledWith(
-        playerSocketOne,
-        UserRole.User,
-      );
-      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket).toHaveBeenCalledWith(
-        playerSocketTwo,
-        UserRole.User,
-      );
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.HandDealt, { hand: ['Ah', 'Ks'] });
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.HandDealt, { hand: ['2d', '9c'] });
-    });
-
-    it('should not send a private hand to a socket whose access was revoked', async () => {
-      const command: MinPokerSeatCommand = {
-        avatar: 'woman-1.svg',
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'user-1',
-        playerName: 'Alice',
-        seat: 0,
-      };
-      const privateSocket = { disconnect: vi.fn(), emit: vi.fn(), id: 'socket-1', rooms: new Set(['socket-1']) };
-      const hands: Map<string, { hand: string[] }> = new Map([['player-1', { hand: ['Ah', 'Ks'] }]]);
-      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({
-        updatedEvent: { matchId: 'match-1' },
-        hands,
-      });
-      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findByPlayerId.mockReturnValue('socket-1');
-      MINPOKER_SOCKET_COLLECTION.set('socket-1', privateSocket);
-      MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket
-        .mockResolvedValueOnce(connectedUser)
-        .mockRejectedValueOnce(new ForbiddenException());
-
-      await gateway.handleSeatCommand(mockSocket, command);
-
-      expect(privateSocket.disconnect).toHaveBeenCalledWith(true);
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).not.toHaveBeenCalledWith(MinPokerEvent.HandDealt, expect.anything());
-    });
-
-    it('should not send HandDealt events when no round starts', async () => {
-      const command: MinPokerSeatCommand = {
-        avatar: 'woman-1.svg',
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'user-1',
-        playerName: 'Alice',
-        seat: 0,
-      };
-      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({
-        updatedEvent: { matchId: 'match-1' },
-        hands: null,
-      });
-
-      await gateway.handleSeatCommand(mockSocket, command);
-
-      expect(MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findByPlayerId).not.toHaveBeenCalled();
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).not.toHaveBeenCalledWith(MinPokerEvent.HandDealt, expect.anything());
-    });
-
-    it('should skip HandDealt event when player socket id is not found', async () => {
-      const command: MinPokerSeatCommand = {
-        avatar: 'woman-1.svg',
-        correlationId: TEST_CORRELATION_ID,
-        matchId: 'match-1',
-        playerId: 'user-1',
-        playerName: 'Alice',
-        seat: 0,
-      };
-      const hands: Map<string, { hand: string[] }> = new Map([['player-1', { hand: ['Ah', 'Ks'] }]]);
-      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({
-        updatedEvent: { matchId: 'match-1' },
-        hands,
-      });
-      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findByPlayerId.mockReturnValue(null);
-
-      await gateway.handleSeatCommand(mockSocket, command);
-
-      expect(MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findByPlayerId).toHaveBeenCalledWith('player-1');
       expect(MINPOKER_SERVER_TO_EMIT_MOCK).not.toHaveBeenCalledWith(MinPokerEvent.HandDealt, expect.anything());
     });
   });

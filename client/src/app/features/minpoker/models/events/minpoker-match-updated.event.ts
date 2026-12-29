@@ -1,7 +1,6 @@
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
 
 export interface MinPokerMatchUpdatedPlayerEvent {
-  avatar: string;
   id: string;
   name: string;
   seat: number;

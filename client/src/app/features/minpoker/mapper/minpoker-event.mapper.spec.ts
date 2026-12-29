@@ -54,8 +54,8 @@ describe('MinPokerEventMapper', () => {
         name: 'Table',
         observerIds: [],
         players: [
-          { avatar: 'man-1.svg', id: 'p1', name: 'Alice', seat: 0, stack: 200 },
-          { avatar: 'woman-2.svg', id: 'p2', name: 'Bob', seat: 3, stack: 150 },
+          { id: 'p1', name: 'Alice', seat: 0, stack: 200 },
+          { id: 'p2', name: 'Bob', seat: 3, stack: 150 },
         ],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,

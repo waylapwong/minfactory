@@ -1,5 +1,4 @@
 export class MinPokerMatchPlayer {
-  public avatar: string = '';
   public id: string = '';
   public name: string = '';
   public seat: number = -1;
