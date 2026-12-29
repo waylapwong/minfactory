@@ -113,12 +113,12 @@
 
 ### 3.2.3 Pflichtfelder und Grenzen
 
-- **MINADVENT-REQ-029:** Die folgenden Pflichtfelder und Längengrenzen müssen gelten.
+- **MINADVENT-REQ-029:** Die folgenden Pflichtfelder und Längengrenzen müssen gelten. Für Kalendertitel und Empfängername gelten die gemeinsamen Namensregeln gemäß MINFACTORY-REQ-092.
 
 | Inhalt        | Regel                                                                      |
 | ------------- | -------------------------------------------------------------------------- |
 | Kalendertitel | Erforderlich, höchstens **50 UTF-16-Codeeinheiten nach Randbereinigung**   |
-| Empfängername | Erforderlich, höchstens **50 Zeichen**                                     |
+| Empfängername | Erforderlich, höchstens **50 UTF-16-Codeeinheiten nach Randbereinigung**   |
 | Kalenderjahr  | Erforderlich, vorbelegt mit aktuellem Jahr; nach Erstellung unveränderlich |
 | Widmung       | Optional, höchstens **512 Zeichen**; reiner Whitespace gilt als leer       |
 | Türchentext   | Leer oder höchstens **512 Zeichen**                                        |

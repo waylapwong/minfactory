@@ -14,7 +14,7 @@ Alle Abläufe sind Soll-Konzeption. Die konkreten fachlichen Regeln und Zeiten s
 
 ## 6.1 Erstellen, Beitreten und Sitzwahl
 
-REST Create authentifiziert den registrierten Benutzer, validiert den Namen und speichert eine wartende Partie mit UUID und Eigentümer. Die öffentliche Liste ist ohne Login verfügbar; eigene Liste ist geschützt. Der Link bleibt bis zur Löschung stabil.
+REST Create autorisiert User/Admin, validiert den Turniernamen nach MINFACTORY-REQ-092 und speichert eine wartende Partie mit UUID und Eigentümer. Die öffentliche Liste ist ohne Login verfügbar; eigene Liste ist geschützt. Der Link bleibt bis zur Löschung stabil.
 
 ```mermaid
 sequenceDiagram
@@ -24,20 +24,22 @@ sequenceDiagram
   participant R as Repository
   C->>G: Connect mit Identitätsnachweis
   G->>S: Principal verifizieren / Session binden
-  C->>G: Join(gameId, commandId)
+  C->>G: Join(gameId, commandId, name)
   G->>S: validierter Join
-  S->>R: Transaktion: Partie + exklusive Teilnahme prüfen
+  S->>R: Transaktion: Partie, Name und exklusive Teilnahme prüfen und reservieren
   R-->>S: Commit
   S-->>G: öffentliche und berechtigte private Projektion
   G-->>C: Snapshot und Ergebnis
-  C->>G: Seat(commandId, seat, name, avatar)
+  C->>G: Seat(commandId, seat)
   G->>S: Sitzwahl
   S->>R: Sperren, validieren, speichern
   R-->>S: Commit oder Konflikt
   G-->>C: Ergebnis / aktueller Snapshot
 ```
 
-Join prüft Existenz, Sperre, laufende Teilnahme und terminalen Zustand vor Room-Zutritt; bei fehlgeschlagenem Join bleibt die vorherige Berechtigung unverändert. Terminale Summary benötigt keine Live-Teilnahme. Zwei konkurrierende Sitzansprüche: erster gültiger Commit gewinnt, der andere erhält einen Fehler und bleibt Zuschauer.
+Join prüft Existenz, Sperre, laufende Teilnahme, terminalen Zustand und gemeinsamen Zeichenvorrat sowie Eindeutigkeit des Teilnehmernamens vor Room-Zutritt. Die Name-/Teilnahme-Zuordnung wird gemeinsam gespeichert. Der Name gilt ab Beitritt für Zuschauer und Spieler und wird durch Seat nicht verändert. Bei konkurrierendem Namensanspruch oder fehlgeschlagenem Join bleibt der gültige Zustand unverändert; eine terminale Summary benötigt keine Live-Teilnahme. Zwei konkurrierende Sitzansprüche: erster gültiger Commit gewinnt, der andere erhält einen Fehler und bleibt Zuschauer.
+
+Vor Teilnahme als Account muss eine der Browsersitzung zugeordnete laufende Gastteilnahme ausdrücklich beendet werden. Bei Leave oder Entfernung einer wartenden Teilnahme werden Name, Sitz und Teilnahme in derselben Transaktion freigegeben; gesperrte Teilnehmer erhalten keine weiteren Room-Updates. Bei Accountlöschung in einer fremden wartenden Partie gilt derselbe Freigabeablauf mit Entzug alter Berechtigungen.
 
 ## 6.2 Turnier- und Handzustände
 
@@ -86,7 +88,7 @@ sequenceDiagram
   participant A as Application Service
   participant D as Domain
   participant DB as Repository
-  C->>A: Action(commandId, expectedVersion, handId, turnId, totalBet)
+  C->>A: Action(commandId, handId, turnId, totalBet)
   A->>A: Partie serialisieren und aktuellen Zustand prüfen
   A->>D: Identität, Zug, Betrag, Regelprüfung
   D-->>A: Neuer Zustand oder Regelverletzung
@@ -132,4 +134,4 @@ sequenceDiagram
   A-->>C: Neuer Handzustand mit neuer Hand-ID
 ```
 
-Disconnect ist keine Aufgabe. Die aktive Session wird nur bei passender Generation als getrennt markiert; ein verspäteter Disconnect eines ersetzten Sockets hat keine Auswirkung. Der Zug-Timeout greift wie in MINPOKER-REQ-051–MINPOKER-REQ-057. Manuelle Wiederverbindung mit demselben Principal ersetzt die alte Verbindung und erhält den gültigen Sit-out. Nach einem Backend-Neustart bleibt der bestätigte Turnierstand erhalten, die offene Hand wird verworfen und das Turnier pausiert. Fortsetzen beginnt eine neue Hand. Bei nicht zuverlässig lesbarem persistentem Turnierstand erfolgt ein gekennzeichneter Abbruch mit ausschließlich verlässlichen Daten. Details und offene Randfälle stehen in Kapitel 8 und 11.
+Disconnect ist keine Aufgabe. Die aktive Session wird nur bei passender Generation als getrennt markiert; ein verspäteter Disconnect eines ersetzten Sockets hat keine Auswirkung. Der Zug-Timeout greift wie in MINPOKER-REQ-051–MINPOKER-REQ-057. Manuelle Wiederverbindung mit demselben Principal ersetzt die alte Verbindung und erhält den gültigen Sit-out. Bei Gästen ist nur der Nachweis innerhalb der aktuellen Browsersitzung verwendbar. Nach Verlust des Gastnachweises bleiben Teilnahme und Sitzreservierung bestehen; der Ersteller kann den Teilnehmer entfernen. Kein automatischer Sitzentzug oder Reconnect aufgrund Browser-Schließen, Reload oder Disconnect; eine neue Identität darf den alten Sitz nicht übernehmen. Nach einem Backend-Neustart bleibt der bestätigte Turnierstand erhalten, die offene Hand wird verworfen und das Turnier pausiert. Fortsetzen beginnt eine neue Hand. Bei nicht zuverlässig lesbarem persistentem Turnierstand erfolgt ein gekennzeichneter Abbruch mit ausschließlich verlässlichen Daten. Details und offene Randfälle stehen in Kapitel 8 und 11.
