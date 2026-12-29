@@ -104,7 +104,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     @MessageBody() command: MinPokerPauseCommand,
   ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Pause}`, command.correlationId);
-    const event: MinPokerUpdatedEvent = this.tournamentService.handlePauseCommand(clientSocket, command);
+    const event: MinPokerUpdatedEvent = await this.tournamentService.handlePauseCommand(clientSocket, command);
     await this.sendMatchUpdatedEvent(event, command.correlationId);
     return { success: true };
   }
@@ -115,7 +115,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     @MessageBody() command: MinPokerResumeCommand,
   ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Resume}`, command.correlationId);
-    const event: MinPokerUpdatedEvent = this.tournamentService.handleResumeCommand(clientSocket, command);
+    const event: MinPokerUpdatedEvent = await this.tournamentService.handleResumeCommand(clientSocket, command);
     await this.sendMatchUpdatedEvent(event, command.correlationId);
     return { success: true };
   }
@@ -143,7 +143,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     @MessageBody() command: MinPokerStartCommand,
   ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Start}`, command.correlationId);
-    const result: MinPokerStartResult = this.tournamentService.handleStartCommand(clientSocket, command);
+    const result: MinPokerStartResult = await this.tournamentService.handleStartCommand(clientSocket, command);
     await this.sendMatchUpdatedEvent(result.updatedEvent, command.correlationId);
 
     if (result.hands) {

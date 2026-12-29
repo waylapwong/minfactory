@@ -2,7 +2,7 @@ import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
 import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
+import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
 import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
 import { MinPokerDomainMapper } from './minpoker-domain.mapper.js';
@@ -15,7 +15,7 @@ describe('MinPokerDomainMapper', () => {
       domain.name = 'Test Table';
       domain.createdAt = new Date('2025-01-01');
       domain.creatorId = 'creator-id';
-      domain.visibility = MinPokerGameVisibility.Public;
+      domain.status = MinPokerGameStatus.Paused;
       domain.bigBlind = 20;
       domain.smallBlind = 10;
       domain.tableSize = 9;
@@ -36,7 +36,7 @@ describe('MinPokerDomainMapper', () => {
       expect(dto.tableSize).toBe(9);
       expect(dto.playerCount).toBe(2);
       expect(dto.observerCount).toBe(2);
-      expect(dto.visibility).toBe(MinPokerGameVisibility.Public);
+      expect(dto.status).toBe(MinPokerGameStatus.Paused);
     });
 
     it('should use zero observers when observer map is missing', () => {
@@ -55,7 +55,7 @@ describe('MinPokerDomainMapper', () => {
       domain.id = 'test-id';
       domain.name = 'Test Table';
       domain.createdAt = new Date('2025-01-01');
-      domain.visibility = MinPokerGameVisibility.Private;
+      domain.status = MinPokerGameStatus.Waiting;
       domain.tableSize = 6;
       domain.bigBlind = 50;
       domain.smallBlind = 25;
@@ -69,7 +69,7 @@ describe('MinPokerDomainMapper', () => {
       expect(entity.bigBlind).toBe(50);
       expect(entity.smallBlind).toBe(25);
       expect(entity.tableSize).toBe(6);
-      expect(entity.visibility).toBe(MinPokerGameVisibility.Private);
+      expect(entity.status).toBe(MinPokerGameStatus.Waiting);
       expect(entity.creator.id).toBe('creator-id');
     });
 

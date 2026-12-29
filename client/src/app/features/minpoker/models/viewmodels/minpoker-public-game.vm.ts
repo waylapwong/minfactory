@@ -1,4 +1,4 @@
-import { MinPokerGameVisibility } from '../../../../core/generated';
+import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
 
 export class MinPokerPublicGameVm {
   public bigBlind!: number;
@@ -9,5 +9,5 @@ export class MinPokerPublicGameVm {
   public observerCount!: number;
   public playerCount!: number;
   public smallBlind!: number;
-  public visibility!: MinPokerGameVisibility;
+  public status!: MinPokerGameStatus;
 }

@@ -16,10 +16,10 @@ export class MinPokerGameRepository {
 
   constructor(private readonly apiService: MinPokerApiService) {}
 
-  public async create(name: string, visibility: MinPokerGameVisibility): Promise<MinPokerGameDto> {
-    this.logger.debug(`START create(name: ${name}, visibility: ${visibility})`);
+  public async create(name: string): Promise<MinPokerGameDto> {
+    this.logger.debug(`START create(name: ${name})`);
     try {
-      const dto: MinPokerCreateGameDto = { name, visibility };
+      const dto: MinPokerCreateGameDto = { name, visibility: MinPokerGameVisibility.Public };
       return await firstValueFrom(this.apiService.createMinPokerGame('', dto));
     } finally {
       this.logger.debug(`END create(...)`);
@@ -35,12 +35,21 @@ export class MinPokerGameRepository {
     }
   }
 
-  public async getAll(visibility: MinPokerGameVisibility): Promise<MinPokerGameDto[]> {
-    this.logger.debug(`START getAll(visibility: ${visibility})`);
+  public async getPublic(): Promise<MinPokerGameDto[]> {
+    this.logger.debug('START getPublic()');
     try {
-      return await firstValueFrom(this.apiService.getAllMinPokerGames('', visibility));
+      return await firstValueFrom(this.apiService.getAllMinPokerGames('', MinPokerGameVisibility.Public));
     } finally {
-      this.logger.debug(`END getAll(...)`);
+      this.logger.debug('END getPublic(...)');
+    }
+  }
+
+  public async getMine(): Promise<MinPokerGameDto[]> {
+    this.logger.debug('START getMine()');
+    try {
+      return await firstValueFrom(this.apiService.getAllMinPokerGames('', MinPokerGameVisibility.Private));
+    } finally {
+      this.logger.debug('END getMine(...)');
     }
   }
 }

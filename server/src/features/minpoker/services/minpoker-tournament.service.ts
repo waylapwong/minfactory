@@ -170,7 +170,7 @@ export class MinPokerTournamentService {
     };
   }
 
-  public handlePauseCommand(clientSocket: Socket, command: MinPokerPauseCommand): MinPokerUpdatedEvent {
+  public async handlePauseCommand(clientSocket: Socket, command: MinPokerPauseCommand): Promise<MinPokerUpdatedEvent> {
     // GET PLAYER ID
     const playerId: string = this.resolvePlayerId(clientSocket, command.playerId);
     // GET MATCH
@@ -182,15 +182,24 @@ export class MinPokerTournamentService {
     if (match.creatorId !== playerId) {
       throw new ForbiddenException('Only the game owner can pause the game');
     }
-    // UPDATE MATCH
+    const previousStatus = match.status;
     match.pause();
+    try {
+      await this.gameRepository.updateStatus(match.id, match.status, previousStatus, command.correlationId);
+    } catch (error: unknown) {
+      match.status = previousStatus;
+      throw error;
+    }
     // SAVE MATCH
     const updatedMatch: MinPokerGame = this.matchRepository.save(match);
     // RETURN EVENT
     return MinPokerDomainMapper.toUpdatedEvent(updatedMatch);
   }
 
-  public handleResumeCommand(clientSocket: Socket, command: MinPokerResumeCommand): MinPokerUpdatedEvent {
+  public async handleResumeCommand(
+    clientSocket: Socket,
+    command: MinPokerResumeCommand,
+  ): Promise<MinPokerUpdatedEvent> {
     // GET PLAYER ID
     const playerId: string = this.resolvePlayerId(clientSocket, command.playerId);
     // GET MATCH
@@ -202,15 +211,21 @@ export class MinPokerTournamentService {
     if (match.creatorId !== playerId) {
       throw new ForbiddenException('Only the game owner can resume the game');
     }
-    // UPDATE MATCH
+    const previousStatus = match.status;
     match.resume();
+    try {
+      await this.gameRepository.updateStatus(match.id, match.status, previousStatus, command.correlationId);
+    } catch (error: unknown) {
+      match.status = previousStatus;
+      throw error;
+    }
     // SAVE MATCH
     const updatedMatch: MinPokerGame = this.matchRepository.save(match);
     // RETURN EVENT
     return MinPokerDomainMapper.toUpdatedEvent(updatedMatch);
   }
 
-  public handleStartCommand(clientSocket: Socket, command: MinPokerStartCommand): MinPokerStartResult {
+  public async handleStartCommand(clientSocket: Socket, command: MinPokerStartCommand): Promise<MinPokerStartResult> {
     // GET PLAYER ID
     const playerId: string = this.resolvePlayerId(clientSocket, command.playerId);
     // GET MATCH
@@ -222,8 +237,14 @@ export class MinPokerTournamentService {
     if (match.creatorId !== playerId) {
       throw new ForbiddenException('Only the game owner can start the game');
     }
-    // UPDATE MATCH
+    const previousStatus = match.status;
     match.start();
+    try {
+      await this.gameRepository.updateStatus(match.id, match.status, previousStatus, command.correlationId);
+    } catch (error: unknown) {
+      match.status = previousStatus;
+      throw error;
+    }
     // DEAL HANDS IF NO DECK EXISTS YET (start() already asserts ≥2 players and Waiting status)
     let hands: Map<string, MinPokerHandDealtEvent> | null = null;
     if (!this.deckRepository.findOne(match.id)) {

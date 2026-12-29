@@ -1,5 +1,6 @@
 export const MINPOKER_GAME_REPOSITORY_MOCK = {
   save: vi.fn(),
+  updateStatus: vi.fn(),
   delete: vi.fn(),
   findOne: vi.fn(),
   findAll: vi.fn(),

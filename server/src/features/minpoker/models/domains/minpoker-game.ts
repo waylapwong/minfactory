@@ -1,6 +1,5 @@
 import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception.js';
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
-import { MinPokerGameVisibility } from '../enums/minpoker-game-visibility.enum.js';
 import { MinPokerDeck } from './minpoker-deck.js';
 import { MinPokerPlayer } from './minpoker-player.js';
 
@@ -15,7 +14,6 @@ export class MinPokerGame {
   public smallBlind: number = 1;
   public status: MinPokerGameStatus = MinPokerGameStatus.Waiting;
   public tableSize: number = 6;
-  public visibility: MinPokerGameVisibility = MinPokerGameVisibility.Public;
 
   constructor(init?: Partial<MinPokerGame>) {
     if (init) {

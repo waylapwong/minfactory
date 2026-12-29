@@ -13,11 +13,11 @@ describe('MinPokerMyGamesComponent', () => {
   let resolveLoadGames: (() => void) | null;
 
   beforeEach(async () => {
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockClear();
+    MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockClear();
     MINPOKER_GAME_SERVICE_MOCK.createGame.mockClear();
     MINPOKER_GAME_SERVICE_MOCK.createGame.mockResolvedValue(undefined);
     resolveLoadGames = null;
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockImplementation(
+    MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockImplementation(
       () =>
         new Promise<void>((resolve: () => void) => {
           resolveLoadGames = resolve;
@@ -51,7 +51,7 @@ describe('MinPokerMyGamesComponent', () => {
   });
 
   it('should call reloadGames on init', () => {
-    expect(MINPOKER_GAME_SERVICE_MOCK.loadGames).toHaveBeenCalled();
+    expect(MINPOKER_GAME_SERVICE_MOCK.loadMyGames).toHaveBeenCalled();
   });
 
   it('should expose loading state while games are loading', () => {
@@ -70,7 +70,7 @@ describe('MinPokerMyGamesComponent', () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue(new Error('Server down'));
+    MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockRejectedValue(new Error('Server down'));
 
     component.loadGames();
     await fixture.whenStable();
@@ -87,12 +87,12 @@ describe('MinPokerMyGamesComponent', () => {
 
       expect(component.isNewGameDialogOpen()).toBe(true);
 
-      component.newGameName.setValue('Ab');
+      component.newGameName.setValue('  Ab  ');
       expect(component.newGameFormGroup.valid).toBe(true);
 
       await component.createGame();
 
-      expect(MINPOKER_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Ab', 'private');
+      expect(MINPOKER_GAME_SERVICE_MOCK.createGame).toHaveBeenCalledWith('Ab');
       expect(component.isNewGameDialogOpen()).toBe(false);
     });
 
@@ -100,7 +100,7 @@ describe('MinPokerMyGamesComponent', () => {
       component.openNewGameDialog();
       fixture.detectChanges();
 
-      component.newGameName.setValue('A'); // too short
+      component.newGameName.setValue('Name🙂');
       expect(component.newGameFormGroup.invalid).toBe(true);
 
       await component.createGame();
@@ -140,7 +140,7 @@ describe('MinPokerMyGamesComponent', () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue('unexpected');
+    MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockRejectedValue('unexpected');
 
     component.loadGames();
     await fixture.whenStable();

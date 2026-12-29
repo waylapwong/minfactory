@@ -97,4 +97,19 @@ describe('MinPokerRoomSystem', () => {
       expect(() => system.removePlayerFromAllRooms(socket as any)).not.toThrow();
     });
   });
+
+  describe('removeRoom()', () => {
+    it('removes all sockets from a deleted game room', () => {
+      const socket2 = { id: 'socket-2', join: vi.fn(), leave: vi.fn() };
+      system.addPlayerToRoom(socket as any, 'room-1');
+      system.addPlayerToRoom(socket2 as any, 'room-1');
+
+      system.removeRoom('room-1');
+
+      expect(socket.leave).toHaveBeenCalledWith('room-1');
+      expect(socket2.leave).toHaveBeenCalledWith('room-1');
+      expect(system.getPlayerRoomName(socket as any)).toBeNull();
+      expect(system.getPlayerRoomName(socket2 as any)).toBeNull();
+    });
+  });
 });

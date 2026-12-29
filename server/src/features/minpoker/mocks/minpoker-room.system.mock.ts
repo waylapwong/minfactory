@@ -3,4 +3,5 @@ export const MINPOKER_ROOM_SYSTEM_MOCK = {
   getPlayerRoomName: vi.fn(),
   removePlayerFromAllRooms: vi.fn(),
   removePlayerFromRoom: vi.fn(),
+  removeRoom: vi.fn(),
 };

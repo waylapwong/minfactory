@@ -6,6 +6,7 @@ import { MINPOKER_PLAYER_ID_REPOSITORY_MOCK } from '../mocks/minpoker-player-id.
 import { MINPOKER_ROOM_SYSTEM_MOCK } from '../mocks/minpoker-room.system.mock.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
+import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
@@ -60,6 +61,54 @@ describe('MinpokerTournamentService', () => {
       expect(result.playerId).toBe('user-1');
       expect(socket.data.playerId).toBe('user-1');
       expect(MINPOKER_PLAYER_ID_REPOSITORY_MOCK.save).toHaveBeenCalledWith('socket-1', 'user-1');
+    });
+
+    describe('handlePauseCommand()', () => {
+      it('persists the status transition before returning the updated game', async () => {
+        const match = new MinPokerGame({
+          creatorId: 'creator-1',
+          id: 'game-1',
+          status: MinPokerGameStatus.Active,
+        });
+        const socket = { data: { playerId: 'creator-1' }, id: 'socket-1' } as any;
+        const command: MinPokerPauseCommand = {
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'game-1',
+          playerId: 'creator-1',
+        };
+        MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+
+        const result = await service.handlePauseCommand(socket, command);
+
+        expect(MINPOKER_GAME_REPOSITORY_MOCK.updateStatus).toHaveBeenCalledWith(
+          'game-1',
+          MinPokerGameStatus.Paused,
+          MinPokerGameStatus.Active,
+          TEST_CORRELATION_ID,
+        );
+        expect(result.status).toBe(MinPokerGameStatus.Paused);
+      });
+
+      it('restores the in-memory status if persistence fails', async () => {
+        const match = new MinPokerGame({
+          creatorId: 'creator-1',
+          id: 'game-1',
+          status: MinPokerGameStatus.Active,
+        });
+        const socket = { data: { playerId: 'creator-1' }, id: 'socket-1' } as any;
+        const command: MinPokerPauseCommand = {
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'game-1',
+          playerId: 'creator-1',
+        };
+        const failure = new Error('Database unavailable');
+        MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+        MINPOKER_GAME_REPOSITORY_MOCK.updateStatus.mockRejectedValue(failure);
+
+        await expect(service.handlePauseCommand(socket, command)).rejects.toThrow(failure);
+
+        expect(match.status).toBe(MinPokerGameStatus.Active);
+      });
     });
   });
 

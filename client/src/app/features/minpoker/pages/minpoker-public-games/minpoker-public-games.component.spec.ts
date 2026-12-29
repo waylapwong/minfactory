@@ -13,11 +13,9 @@ describe('MinPokerPublicGamesComponent', () => {
   let resolveLoadGames: (() => void) | null;
 
   beforeEach(async () => {
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockClear();
-    MINPOKER_GAME_SERVICE_MOCK.createGame.mockClear();
-    MINPOKER_GAME_SERVICE_MOCK.createGame.mockResolvedValue(undefined);
+    MINPOKER_GAME_SERVICE_MOCK.loadPublicGames.mockClear();
     resolveLoadGames = null;
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockImplementation(
+    MINPOKER_GAME_SERVICE_MOCK.loadPublicGames.mockImplementation(
       () =>
         new Promise<void>((resolve: () => void) => {
           resolveLoadGames = resolve;
@@ -51,7 +49,7 @@ describe('MinPokerPublicGamesComponent', () => {
   });
 
   it('should call reloadGames on init', () => {
-    expect(MINPOKER_GAME_SERVICE_MOCK.loadGames).toHaveBeenCalled();
+    expect(MINPOKER_GAME_SERVICE_MOCK.loadPublicGames).toHaveBeenCalled();
   });
 
   it('should expose loading state while games are loading', () => {
@@ -70,7 +68,7 @@ describe('MinPokerPublicGamesComponent', () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue(new Error('Server down'));
+    MINPOKER_GAME_SERVICE_MOCK.loadPublicGames.mockRejectedValue(new Error('Server down'));
 
     component.loadGames();
     await fixture.whenStable();
@@ -84,7 +82,7 @@ describe('MinPokerPublicGamesComponent', () => {
     resolveLoadGames?.();
     await fixture.whenStable();
 
-    MINPOKER_GAME_SERVICE_MOCK.loadGames.mockRejectedValue('unexpected');
+    MINPOKER_GAME_SERVICE_MOCK.loadPublicGames.mockRejectedValue('unexpected');
 
     component.loadGames();
     await fixture.whenStable();

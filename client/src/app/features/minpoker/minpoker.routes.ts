@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authenticationGuard } from '../../core/authentication/guards/authentication.guard';
 import { leaveGameGuard } from '../../shared/guards/leave-game.guard';
 
 export enum MinPokerPath {
@@ -20,6 +21,7 @@ export const MINPOKER_ROUTES: Routes = [
   },
   {
     path: MinPokerPath.MyGames,
+    canActivate: [authenticationGuard],
     loadComponent: () =>
       import('./pages/minpoker-my-games/minpoker-my-games.component').then((m) => m.MinPokerMyGamesComponent),
   },

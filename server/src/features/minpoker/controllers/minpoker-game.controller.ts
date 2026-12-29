@@ -34,17 +34,69 @@ import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto.j
 import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
 import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
 import { MinPokerGameService } from '../services/minpoker-game.service.js';
+import { MinPokerGameListGuard } from '../guards/minpoker-game-list.guard.js';
 
 @Controller('minpoker/games')
 @ApiTags(MinApp.MinPoker)
-@UseGuards(FirebaseGuard, MinFactoryUserGuard, AuthorizationGuard)
-@Can(UserRolePolicy, 'isUser')
 export class MinPokerGameController {
   private readonly logger: LoggerService = new LoggerService(MinPokerGameController.name);
 
   constructor(private readonly gameService: MinPokerGameService) {}
 
+  @Get()
+  @UseGuards(MinPokerGameListGuard)
+  @HttpCode(200)
+  @ApiOperation({ operationId: 'getAllMinPokerGames' })
+  @ApiQuery({
+    description: 'public = alle öffentlichen Spiele. private = alle selbst erstellten Spiele.',
+    enum: MinPokerGameVisibility,
+    enumName: 'MinPokerGameVisibility',
+    example: MinPokerGameVisibility.Public,
+    name: 'visibility',
+    required: true,
+  })
+  @API_HEADER_REQUEST_ID()
+  @API_200({ isArray: true, type: MinPokerGameDto })
+  @API_400()
+  @API_401()
+  @API_403()
+  @API_500()
+  public async getAll(
+    @Query('visibility') visibility: MinPokerGameVisibility,
+    @User() user: MinFactoryUser | undefined,
+    @Headers('X-Request-Id') requestId: string,
+  ): Promise<MinPokerGameDto[]> {
+    this.logger.debug(`START getAll(visibility: ${visibility})`, requestId);
+    const response: MinPokerGameDto[] = await this.gameService.getAllGames(user, visibility, requestId);
+    this.logger.debug('END getAll(...)', requestId);
+    return response;
+  }
+
+  @Post()
+  @UseGuards(FirebaseGuard, MinFactoryUserGuard, AuthorizationGuard)
+  @Can(UserRolePolicy, 'isUser')
+  @HttpCode(201)
+  @ApiOperation({ operationId: 'createMinPokerGame' })
+  @API_HEADER_REQUEST_ID()
+  @API_201({ type: MinPokerGameDto })
+  @API_400()
+  @API_401()
+  @API_403()
+  @API_500()
+  public async create(
+    @Body() dto: MinPokerCreateGameDto,
+    @User() user: MinFactoryUser,
+    @Headers('X-Request-Id') requestId: string,
+  ): Promise<MinPokerGameDto> {
+    this.logger.debug(`START create(dto: ${JSON.stringify(dto)}, userId: ${user.id})`, requestId);
+    const response: MinPokerGameDto = await this.gameService.createGame(dto, user, requestId);
+    this.logger.debug('END create(...)', requestId);
+    return response;
+  }
+
   @Delete(':id')
+  @UseGuards(FirebaseGuard, MinFactoryUserGuard, AuthorizationGuard)
+  @Can(UserRolePolicy, 'isUser')
   @HttpCode(204)
   @ApiOperation({ operationId: 'deleteMinPokerGame' })
   @API_HEADER_REQUEST_ID()
@@ -62,56 +114,6 @@ export class MinPokerGameController {
   ): Promise<void> {
     this.logger.debug(`START delete(id: ${id}, userId: ${user.id})`, requestId);
     await this.gameService.deleteGame(id, user, requestId);
-    this.logger.debug(`END delete(...)`, requestId);
-  }
-
-  @Get()
-  @HttpCode(200)
-  @ApiOperation({ operationId: 'getAllMinPokerGames' })
-  @ApiQuery({
-    description: 'public = alle öffentlichen Spiele. private = alle selbst erstellten Spiele.',
-    enum: MinPokerGameVisibility,
-    enumName: 'MinPokerGameVisibility',
-    example: MinPokerGameVisibility.Public,
-    name: 'visibility',
-    required: true,
-  })
-  @API_HEADER_REQUEST_ID()
-  @API_200({ isArray: true, type: MinPokerGameDto })
-  @API_400()
-  @API_401()
-  @API_403()
-  @API_404()
-  @API_500()
-  public async getAll(
-    @User() user: MinFactoryUser,
-    @Headers('X-Request-Id') requestId: string,
-    @Query('visibility') visibility: MinPokerGameVisibility,
-  ): Promise<MinPokerGameDto[]> {
-    this.logger.debug(`START getAll(userId: ${user.id}, visibility: ${visibility})`, requestId);
-    const response: MinPokerGameDto[] = await this.gameService.getAllGames(user, visibility, requestId);
-    this.logger.debug(`END getAll(...)`, requestId);
-    return response;
-  }
-
-  @Post()
-  @HttpCode(201)
-  @ApiOperation({ operationId: 'createMinPokerGame' })
-  @API_HEADER_REQUEST_ID()
-  @API_201({ type: MinPokerGameDto })
-  @API_400()
-  @API_401()
-  @API_403()
-  @API_404()
-  @API_500()
-  public async create(
-    @Body() dto: MinPokerCreateGameDto,
-    @User() user: MinFactoryUser,
-    @Headers('X-Request-Id') requestId: string,
-  ): Promise<MinPokerGameDto> {
-    this.logger.debug(`START create(dto: ${JSON.stringify(dto)}, userId: ${user.id})`, requestId);
-    const response: MinPokerGameDto = await this.gameService.createGame(dto, user, requestId);
-    this.logger.debug(`END create(...)`, requestId);
-    return response;
+    this.logger.debug('END delete(...)', requestId);
   }
 }

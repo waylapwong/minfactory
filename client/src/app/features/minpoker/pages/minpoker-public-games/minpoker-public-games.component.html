@@ -6,11 +6,7 @@
       <img src="assets/svgs/minfactory/ui/back.svg" alt="Zurück" class="h-4 w-4" />
     </min-button>
     <!-- TITLE -->
-    <min-h2>Öffentliche Spiele</min-h2>
-    <!-- BUTTON: NEW GAME -->
-    <min-button ariaLabel="Neues Spiel" title="Neues Spiel" [color]="Color.Green" (clicked)="openNewGameDialog()">
-      <img src="assets/svgs/minfactory/ui/add.svg" alt="Neues Spiel" class="h-4 w-4" />
-    </min-button>
+    <min-h2>Öffentliche Partien</min-h2>
   </div>
 
   <!-- GAMES -->
@@ -43,7 +39,12 @@
         </min-button>
       </div>
     } @else {
-      @for (game of viewModel().games; track $index) {
+      @if (viewModel().games.length === 0) {
+        <p class="rounded-lg border border-gray-300 bg-white p-4 text-center text-gray-600">
+          Aktuell gibt es keine wartenden Partien.
+        </p>
+      }
+      @for (game of viewModel().games; track game.id) {
         <min-card-button (clicked)="navigateToGame(game.id)">
           <div class="flex flex-row justify-between">
             <min-h2 class="grow break-all text-left">{{ game.name }}</min-h2>
@@ -72,34 +73,3 @@
   </div>
 </div>
 
-<!-- NEW GAME DIALOG -->
-<min-dialog title="Neues Spiel" [isOpen]="isNewGameDialogOpen()" (closed)="isNewGameDialogOpen.set(false)">
-  <div class="flex flex-col gap-4">
-    <div>
-      <min-input
-        id="poker-public-game-name-input"
-        label="Spielname"
-        [formControlInput]="newGameName"
-        [maxLength]="32"
-        [minLength]="2"
-      >
-      </min-input>
-      @if (newGameName.invalid && newGameName.touched) {
-        @if (newGameName.errors?.['required']) {
-          <p class="text-sm text-red-500" aria-live="assertive">Der Spielname darf nicht leer sein.</p>
-        }
-        @if (newGameName.errors?.['minlength']) {
-          <p class="text-sm text-red-500" aria-live="assertive">Der Spielname muss mindestens 2 Zeichen lang sein.</p>
-        }
-        @if (newGameName.errors?.['maxlength']) {
-          <p class="text-sm text-red-500" aria-live="assertive">Der Spielname darf maximal 32 Zeichen lang sein.</p>
-        }
-      }
-    </div>
-    <div class="flex flex-row justify-end">
-      <min-button [color]="Color.Green" [isDisabled]="newGameFormGroup.invalid" (clicked)="createGame()">
-        Spiel erstellen
-      </min-button>
-    </div>
-  </div>
-</min-dialog>

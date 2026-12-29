@@ -27,8 +27,8 @@ describe('MinPokerGameRepository', () => {
     expect(repository).toBeTruthy();
   });
 
-  describe('getAll()', () => {
-    it('should get all games via API service', async () => {
+  describe('getPublic()', () => {
+    it('should get public games via API service', async () => {
       const mockDtos: MinPokerGameDto[] = [
         {
           bigBlind: 20,
@@ -40,7 +40,7 @@ describe('MinPokerGameRepository', () => {
           observerCount: 0,
           playerCount: 2,
           smallBlind: 10,
-          visibility: 'private',
+          visibility: 'public',
         },
         {
           bigBlind: 50,
@@ -58,10 +58,20 @@ describe('MinPokerGameRepository', () => {
 
       MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames.mockReturnValue(of(mockDtos) as any);
 
-      const result = await repository.getAll('public');
+      const result = await repository.getPublic();
 
       expect(result).toEqual(mockDtos);
-      expect(MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames).toHaveBeenCalled();
+      expect(MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames).toHaveBeenCalledWith('', 'public');
+    });
+  });
+
+  describe('getMine()', () => {
+    it('should get the current user’s games via API service', async () => {
+      MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames.mockReturnValue(of([]));
+
+      await repository.getMine();
+
+      expect(MINPOKER_API_SERVICE_MOCK.getAllMinPokerGames).toHaveBeenCalledWith('', 'private');
     });
   });
 
@@ -77,12 +87,12 @@ describe('MinPokerGameRepository', () => {
         observerCount: 0,
         playerCount: 1,
         smallBlind: 10,
-        visibility: 'private',
+        visibility: 'public',
       };
 
       MINPOKER_API_SERVICE_MOCK.createMinPokerGame.mockReturnValue(of(mockDto) as any);
 
-      const result = await repository.create('New Game', 'private');
+      const result = await repository.create('New Game');
 
       expect(MINPOKER_API_SERVICE_MOCK.createMinPokerGame).toHaveBeenCalled();
       expect(result).toEqual(mockDto);

@@ -14,7 +14,7 @@ describe('MinPokerDtoMapper', () => {
         observerCount: 2,
         playerCount: 4,
         smallBlind: 50,
-        visibility: 'private',
+        visibility: 'public',
       };
 
       const domain = MinPokerDtoMapper.toDomain(dto);
@@ -27,7 +27,7 @@ describe('MinPokerDtoMapper', () => {
       expect(domain.smallBlind).toBe(50);
       expect(domain.bigBlind).toBe(100);
       expect(domain.tableSize).toBe(6);
-      expect(domain.visibility).toBe('private');
+      expect(domain.status).toBe('waiting');
     });
   });
 });

@@ -1,4 +1,4 @@
-import { MinPokerGameVisibility } from '../../../../core/generated';
+import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
 
 export class MinPokerGame {
   public bigBlind: number = 0;
@@ -8,8 +8,8 @@ export class MinPokerGame {
   public observerCount: number = 0;
   public playerCount: number = 0;
   public smallBlind: number = 0;
+  public status: MinPokerGameStatus = MinPokerGameStatus.Waiting;
   public tableSize: number = 0;
-  public visibility: MinPokerGameVisibility = MinPokerGameVisibility.Private;
 
   constructor(init?: Partial<MinPokerGame>) {
     if (init) {
