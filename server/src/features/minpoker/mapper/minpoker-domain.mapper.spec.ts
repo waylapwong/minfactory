@@ -130,8 +130,17 @@ describe('MinPokerDomainMapper', () => {
       );
 
       expect(event).toEqual({
+        activeTimeMs: 0,
         bigBlind: 20,
         bannedParticipants: [],
+        bigBlindSeat: null,
+        blindLevel: 1,
+        blindLevelRemainingMs: 600000,
+        board: [],
+        dealerDraw: [],
+        dealerSeat: null,
+        hand: [],
+        handId: null,
         isOwner: false,
         matchId: 'match-id',
         name: 'Updated Table',
@@ -141,12 +150,14 @@ describe('MinPokerDomainMapper', () => {
           { id: 'o2', name: 'Observer 2', connected: true },
         ],
         players: [
-          { id: 'p1', name: 'A', seat: 0, stack: 180, connected: true },
-          { id: 'p2', name: 'B', seat: 2, stack: 220, connected: false },
+          { id: 'p1', name: 'A', seat: 0, stack: 180, connected: true, bet: 0, allIn: false },
+          { id: 'p2', name: 'B', seat: 2, stack: 220, connected: false, bet: 0, allIn: false },
         ],
         smallBlind: 10,
+        smallBlindSeat: null,
         status: 'waiting',
         tableSize: 3,
+        serverTimeMs: expect.any(Number),
       });
     });
   });
