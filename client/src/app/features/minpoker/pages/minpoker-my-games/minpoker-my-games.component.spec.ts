@@ -1,8 +1,11 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ROUTING_SERVICE_MOCK } from '../../../../core/routing/mocks/routing.service.mock';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { Color } from '../../../../shared/enums/color.enum';
+import { MinPokerGameStatus } from '../../models/enums/minpoker-game-status.enum';
+import { MinPokerPublicGameVm } from '../../models/viewmodels/minpoker-public-game.vm';
 import { MINPOKER_GAME_SERVICE_MOCK } from '../../mocks/minpoker-game.service.mock';
 import { MinPokerGameService } from '../../services/minpoker-game.service';
 import { MinPokerMyGamesComponent } from './minpoker-my-games.component';
@@ -13,6 +16,7 @@ describe('MinPokerMyGamesComponent', () => {
   let resolveLoadGames: (() => void) | null;
 
   beforeEach(async () => {
+    MINPOKER_GAME_SERVICE_MOCK.myGamesVm().games.splice(0);
     MINPOKER_GAME_SERVICE_MOCK.loadMyGames.mockClear();
     MINPOKER_GAME_SERVICE_MOCK.createGame.mockClear();
     MINPOKER_GAME_SERVICE_MOCK.createGame.mockResolvedValue(undefined);
@@ -64,6 +68,22 @@ describe('MinPokerMyGamesComponent', () => {
     await fixture.whenStable();
 
     expect(component.isLoading()).toBe(false);
+  });
+
+  it('shows the minRPS-style empty state and offers game creation', async () => {
+    resolveLoadGames?.();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Du hast noch keine Partien erstellt.');
+    const createGameButton = fixture.debugElement
+      .queryAll(By.css('button'))
+      .find((button) => button.nativeElement.textContent.includes('Partie erstellen'));
+    expect(createGameButton).toBeTruthy();
+
+    createGameButton?.triggerEventHandler('click');
+
+    expect(component.isNewGameDialogOpen()).toBe(true);
   });
 
   it('should expose error state when games loading fails', async () => {
@@ -151,13 +171,63 @@ describe('MinPokerMyGamesComponent', () => {
   });
 
   describe('navigateToGame()', () => {
-    it('should call routingService.navigateToMinPokerGame with the game id', () => {
+    it('opens an owned game in creator management mode', () => {
       ROUTING_SERVICE_MOCK.navigateToMinPokerGame.mockClear();
 
       component.navigateToGame('some-game-id');
 
-      expect(ROUTING_SERVICE_MOCK.navigateToMinPokerGame).toHaveBeenCalledWith('some-game-id');
+      expect(ROUTING_SERVICE_MOCK.navigateToMinPokerGame).toHaveBeenCalledWith('some-game-id', true);
     });
+
+    it('uses min-card-button for games and keeps the delete action functional', async () => {
+      resolveLoadGames?.();
+      await fixture.whenStable();
+      const game = Object.assign(new MinPokerPublicGameVm(), {
+        bigBlind: 10,
+        createdAt: new Date(),
+        id: 'game-1',
+        maxPlayerCount: 6,
+        name: 'Test game',
+        observerCount: 0,
+        playerCount: 0,
+        smallBlind: 5,
+        status: MinPokerGameStatus.Waiting,
+      });
+      MINPOKER_GAME_SERVICE_MOCK.myGamesVm().games.push(game);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('min-card-button')).not.toBeNull();
+      const deleteIcon: HTMLImageElement | null = fixture.nativeElement.querySelector('img[alt="Partie löschen"]');
+      expect(deleteIcon).not.toBeNull();
+      (deleteIcon?.closest('button') as HTMLButtonElement).click();
+      await fixture.whenStable();
+
+      expect(component.isDeleteDialogOpen()).toBe(true);
+      expect(ROUTING_SERVICE_MOCK.navigateToMinPokerGame).not.toHaveBeenCalled();
+    });
+
+    it.each([MinPokerGameStatus.Active, MinPokerGameStatus.Paused])(
+      'allows the creator to delete a %s game',
+      async (status: MinPokerGameStatus) => {
+        resolveLoadGames?.();
+        await fixture.whenStable();
+        const game = Object.assign(new MinPokerPublicGameVm(), {
+          bigBlind: 10,
+          createdAt: new Date(),
+          id: 'game-2',
+          maxPlayerCount: 6,
+          name: 'Paused game',
+          observerCount: 0,
+          playerCount: 2,
+          smallBlind: 5,
+          status,
+        });
+        MINPOKER_GAME_SERVICE_MOCK.myGamesVm().games.push(game);
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('img[alt="Partie löschen"]')).not.toBeNull();
+      },
+    );
 
     describe('copyGameLink()', () => {
       let clipboard: { writeText: ReturnType<typeof vi.fn> };

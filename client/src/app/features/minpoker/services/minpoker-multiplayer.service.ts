@@ -43,6 +43,7 @@ export class MinPokerMultiplayerService {
   private readonly cachedNeedsActionSync: WritableSignal<boolean> = signal(false);
   private participantName: string = '';
   private managerOnly: boolean = false;
+  private connectionEstablished: boolean = false;
 
   public readonly errorMessage: Signal<string> = computed(() => this.cachedErrorMessage());
   public readonly statusMessage: Signal<string> = computed(() => this.cachedStatusMessage());
@@ -67,6 +68,10 @@ export class MinPokerMultiplayerService {
         await this.guestSessionRepository.ensureSession();
       }
       this.subscribeToEvents();
+      if (this.connectionEstablished) {
+        this.onMatchConnectedEvent({});
+        return;
+      }
       await this.socketAuthenticationService.connect(this.socketRepository, false);
     } catch (error: unknown) {
       this.logger.error(
@@ -80,6 +85,7 @@ export class MinPokerMultiplayerService {
 
   public disconnect(): void {
     this.logger.debug(`START disconnect()`);
+    this.connectionEstablished = false;
     this.unsubscribeFromEvents();
     this.socketAuthenticationService.disconnect(this.socketRepository);
     this.logger.debug(`END disconnect(...)`);
@@ -227,6 +233,7 @@ export class MinPokerMultiplayerService {
   private readonly onMatchConnectedEvent = (event: MinPokerMatchConnectedEvent): void => {
     this.logger.debug(`START onMatchConnectedEvent(event: ${JSON.stringify(event)})`);
     this.logger.debug('Incoming Event: Connected');
+    this.connectionEstablished = true;
     if (this.managerOnly) {
       this.syncGame();
     } else {
@@ -273,11 +280,18 @@ export class MinPokerMultiplayerService {
         const reason: string = 'reason' in outcome ? `: ${outcome.reason}` : '';
         this.logger.warn(`Command ${event} ended with ${outcome.status}${code}${reason} [${outcome.correlationId}]`);
         if (event === MinPokerMatchCommand.Join) {
-          this.cachedErrorMessage.set(
-            outcome.status === 'rejected'
-              ? 'Diese Partie ist nicht verfügbar. Sie wurde möglicherweise gelöscht.'
-              : 'Die Partie konnte nicht geladen werden. Bitte versuche es erneut.',
-          );
+          if (outcome.status === 'unknown' && 'code' in outcome && outcome.code === 'CONFLICT') {
+            this.cachedErrorMessage.set('');
+            this.cachedStatusMessage.set(
+              'Der Beitritt ist wegen eines Konflikts fehlgeschlagen. Prüfe, ob du bereits an einer anderen Partie teilnimmst oder in dieser Partie gesperrt bist. Die Erstellerverwaltung bleibt verfügbar.',
+            );
+          } else {
+            this.cachedErrorMessage.set(
+              outcome.status === 'rejected'
+                ? 'Diese Partie ist nicht verfügbar. Sie wurde möglicherweise gelöscht.'
+                : 'Die Partie konnte nicht geladen werden. Bitte versuche es erneut.',
+            );
+          }
         } else if (event === MinPokerMatchCommand.Seat) {
           this.cachedStatusMessage.set(
             outcome.status === 'rejected'

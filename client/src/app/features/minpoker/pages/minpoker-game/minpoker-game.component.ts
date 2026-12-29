@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LoggerService } from '../../../../core/logging/services/logger.service';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
@@ -84,6 +84,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     private readonly activatedRoute: ActivatedRoute,
     private readonly formBuilder: FormBuilder,
     private readonly multiplayerService: MinPokerMultiplayerService,
+    private readonly router: Router,
     public readonly routingService: RoutingService,
   ) {
     this.errorMessage = this.multiplayerService.errorMessage;
@@ -109,6 +110,10 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.logger.debug(`START ngOnInit()`);
     const id: string = this.activatedRoute.snapshot.paramMap.get('id') ?? '';
     this.multiplayerService.setGameId(id);
+    const navigationState = this.router.getCurrentNavigation()?.extras.state ?? globalThis.history.state;
+    if (navigationState?.['minPokerManagerOnly'] === true) {
+      this.manageLobby();
+    }
     this.displayTimerId = setInterval(() => this.currentTimeMs.set(Date.now()), 1000);
     this.logger.debug(`END ngOnInit(...)`);
   }
@@ -252,6 +257,10 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.connectionStarted = true;
     this.isJoinDialogOpen.set(false);
     void this.multiplayerService.connect('', true);
+  }
+
+  public openJoinDialog(): void {
+    this.isJoinDialogOpen.set(true);
   }
 
   public joinGame(): void {

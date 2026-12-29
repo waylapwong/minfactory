@@ -12,6 +12,7 @@ describe('RoutingService', () => {
   let service: RoutingService;
 
   beforeEach(() => {
+    ROUTER_MOCK.getCurrentNavigation.mockReset().mockReturnValue(null);
     ROUTER_MOCK.navigate.mockClear();
 
     TestBed.configureTestingModule({
@@ -83,6 +84,13 @@ describe('RoutingService', () => {
     it('should navigate to minPoker game with id', () => {
       service.navigateToMinPokerGame('game-123');
       expect(ROUTER_MOCK.navigate).toHaveBeenCalledWith([AppPath.MinPoker, MinPokerPath.Game, 'game-123']);
+    });
+
+    it('marks games opened from my games for creator management', () => {
+      service.navigateToMinPokerGame('game-123', true);
+      expect(ROUTER_MOCK.navigate).toHaveBeenCalledWith([AppPath.MinPoker, MinPokerPath.Game, 'game-123'], {
+        state: { minPokerManagerOnly: true },
+      });
     });
   });
 

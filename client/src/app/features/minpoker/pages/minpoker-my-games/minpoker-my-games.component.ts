@@ -132,7 +132,7 @@ export class MinPokerMyGamesComponent implements OnInit {
 
   public navigateToGame(id: string): void {
     this.logger.debug(`START navigateToGame(id: ${id})`);
-    this.routingService.navigateToMinPokerGame(id);
+    this.routingService.navigateToMinPokerGame(id, true);
     this.logger.debug(`END navigateToGame(...)`);
   }
 

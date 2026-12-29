@@ -65,6 +65,9 @@
           }
         </div>
       }
+      @if (isOwner() && !playerId()) {
+        <min-button [color]="Color.Blue" (clicked)="openJoinDialog()">Als Spieler teilnehmen</min-button>
+      }
     </section>
     @if (statusMessage()) {
       <p class="text-sm text-amber-200" role="status" aria-live="polite">{{ statusMessage() }}</p>

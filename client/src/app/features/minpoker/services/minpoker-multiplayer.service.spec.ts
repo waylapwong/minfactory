@@ -146,6 +146,24 @@ describe('MinPokerMultiplayerService', () => {
       );
     });
 
+    it('joins after an owner switches from management to player participation', async () => {
+      service.setGameId('match-42');
+      await service.connect('', true);
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
+      connectedCb({});
+      MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
+
+      await service.connect('Chris');
+
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledWith(
+        MinPokerMatchCommand.Join,
+        expect.objectContaining({ matchId: 'match-42', playerName: 'Chris' }),
+      );
+      expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.connect).toHaveBeenCalledOnce();
+    });
+
     it('should subscribe to Connected, HandDealt and Updated events', async () => {
       await service.connect('Chris');
 
@@ -621,6 +639,26 @@ describe('MinPokerMultiplayerService', () => {
       service.setGameId('deleted-game');
 
       expect(service.errorMessage()).toBe('');
+    });
+
+    it('explains a join conflict without hiding creator management', async () => {
+      MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValue({
+        status: 'unknown',
+        correlationId: 'test-id',
+        reason: 'server',
+        code: 'CONFLICT',
+      });
+      service.setGameId('game-99');
+      await service.connect('Chris');
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
+
+      connectedCb({});
+      await vi.waitFor(() => expect(service.statusMessage()).toContain('Erstellerverwaltung bleibt verfügbar'));
+
+      expect(service.errorMessage()).toBe('');
+      expect(service.statusMessage()).toContain('bereits an einer anderen Partie teilnimmst');
     });
   });
 
