@@ -34,21 +34,21 @@ flowchart TD
 
 Pfeile beschreiben Nutzung, keine Framework-Abhängigkeit der Domain. Die konkreten Klassennamen neuer Bausteine sind Arbeitstitel; bestehende Namen werden bevorzugt.
 
-| Baustein                        | Zielverantwortung                                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Pages / UI                      | Beitritt mit Namenswahl, Sitzwahl, Übersicht, Spielfeld, Summary, Verbindungs-/Fehlerzustände, Bestätigung und lokale Eingabe                      |
-| Client GameService              | REST-Liste/Verwaltung/Summary, getrennt vom Live-Spielzustand                                                             |
-| Client MultiplayerService       | Session-Lifecycle, Command-Versand, Kontextprüfung, manuelle Wiederverbindung und lesender Sync, empfängerbezogene Snapshots                                |
-| Client DomainMapper             | ViewModels mit lokaler Rotation, Anzeigeeinheit, Timerprojektion und erlaubten Aktionen                                   |
-| REST Controller                 | Metadaten, Übersicht, Summary, Create/Delete; Auth- und DTO-Grenze                                                        |
-| Gateway                         | Authentifizierte Socket-Session, validierte Commands, private/public Emission; keine Pokerlogik                           |
-| GameService / TournamentService | Anwendungsfälle, Transaktionsgrenze, Zugriff, Laden/Speichern, Zeit-/Zufallsinput, Projektion nach erfolgreicher Mutation |
-| Domain MinPokerGame             | Aggregate Root, Lebenszyklus, Teilnehmer/Sitze, Blindplan, Zeitstatus, Hand, Platzierungen, Ergebnis                      |
-| Hand (Domain)                   | Kartenreihenfolge, Positionen, Wettrunde, aktueller Zug, Einsätze, Fold/All-in, Pot-Abrechnung                            |
-| Spieler (Domain)                | Identität und unveränderlicher Name aus Join, Stack, Sitz, Status, Teilnahme/Ausscheiden                                 |
-| Policies                        | Ressourcenbezogene Eigentümer-/Teilnehmerberechtigung, unabhängig von UI                                                  |
-| Repositories/Mapper             | Persistenter Turnierstand an Handgrenzen, flüchtige laufende Hand, konsistente DTO-/Event-Projektionen                    |
-| Timer-/Room-System              | Ausführung fälliger interner Commands bzw. Verbindungsrouting, kein fachlicher Zustand als alleinige Wahrheit             |
+| Baustein                        | Zielverantwortung                                                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Pages / UI                      | Beitritt mit Namenswahl, Sitzwahl, Übersicht, Spielfeld, Summary, Verbindungs-/Fehlerzustände, Bestätigung und lokale Eingabe |
+| Client GameService              | REST-Liste/Verwaltung/Summary, getrennt vom Live-Spielzustand                                                                 |
+| Client MultiplayerService       | Session-Lifecycle, Command-Versand, Kontextprüfung, manuelle Wiederverbindung und lesender Sync, empfängerbezogene Snapshots  |
+| Client DomainMapper             | ViewModels mit lokaler Rotation, Anzeigeeinheit, Timerprojektion und erlaubten Aktionen                                       |
+| REST Controller                 | Metadaten, Übersicht, Summary, Create/Delete; Auth- und DTO-Grenze                                                            |
+| Gateway                         | Authentifizierte Socket-Session, validierte Commands, private/public Emission; keine Pokerlogik                               |
+| GameService / TournamentService | Anwendungsfälle, Transaktionsgrenze, Zugriff, Laden/Speichern, Zeit-/Zufallsinput, Projektion nach erfolgreicher Mutation     |
+| Domain MinPokerGame             | Aggregate Root, Lebenszyklus, Teilnehmer/Sitze, Blindplan, Zeitstatus, Hand, Platzierungen, Ergebnis                          |
+| Hand (Domain)                   | Kartenreihenfolge, Positionen, Wettrunde, aktueller Zug, Einsätze, Fold/All-in, Pot-Abrechnung                                |
+| Spieler (Domain)                | Identität und unveränderlicher Name aus Join, Stack, Sitz, Status, Teilnahme/Ausscheiden                                      |
+| Policies                        | Ressourcenbezogene Eigentümer-/Teilnehmerberechtigung, unabhängig von UI                                                      |
+| Repositories/Mapper             | Persistenter Turnierstand an Handgrenzen, flüchtige laufende Hand, konsistente DTO-/Event-Projektionen                        |
+| Timer-/Room-System              | Ausführung fälliger interner Commands bzw. Verbindungsrouting, kein fachlicher Zustand als alleinige Wahrheit                 |
 
 ## 5.3 Konsistenzgrenze und Zustandsmodell
 
@@ -57,7 +57,7 @@ Das Turnier ist die Aggregate Root. Eine Partie besitzt höchstens ein Turnier; 
 | Zustandsgruppe | Wesentliche Inhalte                                                                                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Partie         | UUID, Eigentümerprincipal, Name, erstellt, Status, Version, Schema-Version                                                                                                                                         |
-| Teilnehmer     | Turnierlokale ID, interne Principal-Zuordnung, unveränderlicher Teilnehmername/eindeutiger Vergleichsschlüssel, optionaler Sitz 0–5, Sperre, Teilnahme- und Verbindungsstatus                                                                    |
+| Teilnehmer     | Turnierlokale ID, interne Principal-Zuordnung, unveränderlicher Teilnehmername/eindeutiger Vergleichsschlüssel, optionaler Sitz 0–5, Sperre, Teilnahme- und Verbindungsstatus                                      |
 | Turnier        | Startbestand, Blind-Level und Restdauer, aktive Zeit, abgeschlossene Hände, Dealer, Platzierungen, entfernte Chips                                                                                                 |
 | Hand           | Hand-ID/Nummer, Phase, Dealer/SB/BB, Deckreihenfolge oder Restdeck, Board, private Karten, Stack-/Einsatzdaten, Zug/Turn-ID, letzte vollständige Erhöhung, je Spieler letzte relevante Einsatzhöhe und Raise-Recht |
 | Zeit           | Flüchtige Deadline, Restdauer, Generation und Phase; dauerhafte Turnierzeit an Handgrenzen                                                                                                                         |

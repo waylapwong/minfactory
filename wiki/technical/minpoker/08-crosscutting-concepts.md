@@ -44,14 +44,14 @@ Die Git-Commit-basierte Kompatibilitätsprüfung gemäß MINFACTORY-ADR-020 gilt
 
 Der persistente Turnierstand wird vor der ersten Hand und nach jedem vollständigen Handabschluss atomar gespeichert. Die laufende Hand wird nicht persistiert. Dauerhafte Verwaltungsdaten, Identitätszuordnungen und terminale Ergebnisse werden bei ihrer Änderung gespeichert. Physische Tabellen- und Spaltennamen bleiben Entwurf.
 
-| Logischer Bestand | Lebensdauer und Inhalt                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------- |
-| Game              | Dauerhaft: UUID, Eigentümer, Name, Status, bestätigter Turnierstand und Version         |
+| Logischer Bestand | Lebensdauer und Inhalt                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Game              | Dauerhaft: UUID, Eigentümer, Name, Status, bestätigter Turnierstand und Version                                                              |
 | Participation     | Dauerhafte exklusive Principal-Zuordnung, Teilnehmerreferenz, eindeutiger unveränderlicher Teilnehmername und optionaler Sitz; keine Avatare |
-| GuestCredential   | Serverseitig Hash/Principal und Widerruf/Ablauf speichern; Client-Nachweis nur für aktuelle Browsersitzung; keine Kartendaten |
-| Laufende Hand     | Flüchtig: Hand-ID, Karten, Deck, Einsätze, Pots, Zugzustand und Handtimer               |
-| CommandReceipt    | Deduplizierung innerhalb der jeweiligen Konsistenzgrenze; keine dauerhafte Handhistorie |
-| Summary           | Dauerhafter terminaler Turnierstand bzw. dessen Projektion                              |
+| GuestCredential   | Serverseitig Hash/Principal und Widerruf/Ablauf speichern; Client-Nachweis nur für aktuelle Browsersitzung; keine Kartendaten                |
+| Laufende Hand     | Flüchtig: Hand-ID, Karten, Deck, Einsätze, Pots, Zugzustand und Handtimer                                                                    |
+| CommandReceipt    | Deduplizierung innerhalb der jeweiligen Konsistenzgrenze; keine dauerhafte Handhistorie                                                      |
+| Summary           | Dauerhafter terminaler Turnierstand bzw. dessen Projektion                                                                                   |
 
 Mutationen pro Partie serialisieren; fachliche Regeln und Deduplizierung vor Änderung prüfen; erwartete Version ausschließlich bei versionierten REST-Ressourcen. Handaktionen werden atomar im flüchtigen Zustand ausgeführt. Beim vollständigen Handabschluss werden aktualisierte Stacks, Platzierungen, Handzähler und bestätigte Turnierzeit gemeinsam mit der Version atomar gespeichert. Erst nach Commit gilt die Hand als dauerhaft abgeschlossen. Dauerhafte Verwaltungsänderungen werden transaktional ausgeführt. Bei Teilnahmeänderungen bleiben die gemeinsame Sperrreihenfolge und die eindeutige Principal- und Namenszuordnung maßgeblich. Bei Leave, Entfernung oder Accountlöschung einer wartenden Teilnahme werden Name, Sitz und exklusive Teilnahme atomar freigegeben; bloßer Verlust des Gastnachweises oder der Verbindung löst keine solche Mutation aus.
 
