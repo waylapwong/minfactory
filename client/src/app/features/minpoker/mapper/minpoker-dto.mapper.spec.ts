@@ -7,7 +7,6 @@ describe('MinPokerDtoMapper', () => {
       const dto: MinPokerGameDto = {
         bigBlind: 100,
         createdAt: '2026-01-01T18:00:00.000Z',
-        creatorId: 'creator-id',
         id: 'game-id',
         tableSize: 6,
         name: 'Evening Table',

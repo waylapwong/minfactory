@@ -15,7 +15,6 @@ import { MinPokerGameStatus } from './min-poker-game-status';
 export interface MinPokerGameDto { 
     bigBlind: number;
     createdAt: string;
-    creatorId: string;
     id: string;
     name: string;
     observerCount: number;

@@ -11,6 +11,7 @@ import { Color } from '../../../../shared/enums/color.enum';
 import { CanLeaveGame } from '../../../../shared/guards/leave-game.guard';
 import { MinFactoryNameValidator } from '../../../../shared/validators/minfactory-name.validator';
 import { MinPokerGameStatus } from '../../models/enums/minpoker-game-status.enum';
+import { MinPokerParticipantAction } from '../../models/enums/minpoker-participant-action.enum';
 import { MinPokerGameSeatVm } from '../../models/viewmodels/minpoker-game.vm';
 import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.service';
 
@@ -24,6 +25,7 @@ import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.
 export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly Color: typeof Color = Color;
   public readonly MinPokerGameStatus: typeof MinPokerGameStatus = MinPokerGameStatus;
+  public readonly MinPokerParticipantAction: typeof MinPokerParticipantAction = MinPokerParticipantAction;
   private readonly logger: LoggerService = new LoggerService(MinPokerGameComponent.name);
 
   public readonly isObserver: Signal<boolean> = computed(() => this.multiplayerService.game().isObserver);
@@ -39,6 +41,8 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     return Array.from({ length: 6 }, (_: unknown, seatIndex: number) => seats[seatIndex] ?? null);
   });
   public readonly observers = computed(() => this.multiplayerService.game().observers);
+  public readonly bannedParticipants = computed(() => this.multiplayerService.game().bannedParticipants);
+  public readonly playerId: Signal<string>;
 
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
   public isSeatDialogOpen: WritableSignal<boolean> = signal(false);
@@ -56,6 +60,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     public readonly routingService: RoutingService,
   ) {
     this.errorMessage = this.multiplayerService.errorMessage;
+    this.playerId = this.multiplayerService.playerId;
     this.statusMessage = this.multiplayerService.statusMessage;
     this.joinFormGroup = this.createJoinFormGroup();
   }
@@ -78,9 +83,6 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
 
   public ngOnDestroy(): void {
     this.logger.debug(`START ngOnDestroy()`);
-    if (this.connectionStarted && !this.errorMessage()) {
-      this.multiplayerService.leaveGame();
-    }
     this.multiplayerService.disconnect();
     this.leaveConfirmationResolver?.(false);
     this.leaveConfirmationResolver = null;
@@ -89,7 +91,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
 
   public canDeactivate(): Promise<boolean> {
     this.logger.debug(`START canDeactivate()`);
-    if (!this.connectionStarted || this.errorMessage()) {
+    if (!this.connectionStarted || this.errorMessage() || !this.playerId()) {
       return Promise.resolve(true);
     }
     this.leaveConfirmationResolver?.(false);
@@ -119,8 +121,12 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.logger.debug(`END closeSeatDialog(...)`);
   }
 
-  public confirmLeave(): void {
+  public async confirmLeave(): Promise<void> {
     this.logger.debug(`START confirmLeave()`);
+    const left: boolean = await this.multiplayerService.leaveGame();
+    if (!left) {
+      return;
+    }
     this.isLeaveDialogOpen.set(false);
     this.leaveConfirmationResolver?.(true);
     this.leaveConfirmationResolver = null;
@@ -152,6 +158,16 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.multiplayerService.seatGame(this.selectedSeatIndex());
     this.closeSeatDialog();
     this.logger.debug(`END seatGame(...)`);
+  }
+
+  public manageParticipant(participantId: string, action: MinPokerParticipantAction): void {
+    this.multiplayerService.manageParticipant(participantId, action);
+  }
+
+  public manageLobby(): void {
+    this.connectionStarted = true;
+    this.isJoinDialogOpen.set(false);
+    void this.multiplayerService.connect('', true);
   }
 
   public joinGame(): void {

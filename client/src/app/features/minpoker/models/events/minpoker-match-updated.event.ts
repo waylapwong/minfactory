@@ -10,9 +10,11 @@ export interface MinPokerMatchUpdatedPlayerEvent {
 
 export class MinPokerMatchUpdatedEvent {
   public bigBlind!: number;
-  public creatorId!: string;
+  public bannedParticipants!: { id: string; name: string }[];
+  public isOwner!: boolean;
   public matchId!: string;
   public name!: string;
+  public ownParticipantId!: string | null;
   public observers!: {
     id: string;
     name: string;

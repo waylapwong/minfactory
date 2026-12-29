@@ -2,12 +2,10 @@ import type { Mocked } from 'vitest';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Namespace as SocketIONamespace, Socket } from 'socket.io';
-import { MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-socket-authentication.service.mock.js';
+import { MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK } from '../mocks/minpoker-socket-authentication.service.mock.js';
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
 import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
-import { MinFactorySocketAuthenticationService } from '../../minfactory/services/minfactory-socket-authentication.service.js';
 import { SocketAuthenticationUpdateCommand } from '../../../core/socket/models/socket-authentication-update.command.js';
-import { MINPOKER_PLAYER_ID_REPOSITORY_MOCK } from '../mocks/minpoker-player-id.repository.mock.js';
 import {
   MINPOKER_SERVER_MOCK,
   MINPOKER_SERVER_TO_EMIT_MOCK,
@@ -15,13 +13,15 @@ import {
 } from '../mocks/minpoker-server.mock.js';
 import { MINPOKER_SOCKET_MOCK } from '../mocks/minpoker-socket.mock.js';
 import { MINPOKER_TOURNAMENT_SERVICE_MOCK } from '../mocks/minpoker-tournament.service.mock.js';
+import { MINPOKER_ROOM_SYSTEM_MOCK } from '../mocks/minpoker-room.system.mock.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
 import { MinPokerStartCommand } from '../models/commands/minpoker-start.command.js';
 import { MinPokerEvent } from '../models/enums/minpoker-event.enum.js';
-import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.repository.js';
 import { MinPokerTournamentService } from '../services/minpoker-tournament.service.js';
+import { MinPokerSocketAuthenticationService } from '../services/minpoker-socket-authentication.service.js';
+import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
 import { MinPokerGateway } from './minpoker.gateway.js';
 
 const TEST_CORRELATION_ID: string = '00000000-0000-4000-8000-000000000001';
@@ -43,13 +43,10 @@ describe('MinpokerGateway', () => {
           useValue: MINPOKER_TOURNAMENT_SERVICE_MOCK,
         },
         {
-          provide: MinPokerPlayerIdRepository,
-          useValue: MINPOKER_PLAYER_ID_REPOSITORY_MOCK,
+          provide: MinPokerSocketAuthenticationService,
+          useValue: MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK,
         },
-        {
-          provide: MinFactorySocketAuthenticationService,
-          useValue: MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK,
-        },
+        { provide: MinPokerRoomSystem, useValue: MINPOKER_ROOM_SYSTEM_MOCK },
       ],
     }).compile();
 
@@ -62,8 +59,8 @@ describe('MinpokerGateway', () => {
     mockSocket.rooms = new Set([mockSocket.id, 'match-1']);
     MINPOKER_SOCKET_COLLECTION.clear();
     MINPOKER_SOCKET_COLLECTION.set(mockSocket.id, mockSocket as any);
-    MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket.mockResolvedValue(connectedUser);
-    MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket.mockResolvedValue(connectedUser);
+    MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket.mockResolvedValue(connectedUser);
+    MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket.mockResolvedValue(connectedUser);
 
     gateway.server = mockServer;
   });
@@ -75,21 +72,18 @@ describe('MinpokerGateway', () => {
   describe('handleConnection()', () => {
     it('should emit connected event for authenticated socket', async () => {
       mockSocket.handshake.auth = { token: 'valid-token' };
-      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleConnectionCommand.mockReturnValue({ playerId: 'user-1' });
+      MINPOKER_TOURNAMENT_SERVICE_MOCK.handleConnectionCommand.mockReturnValue({});
 
       await gateway.handleConnection(mockSocket);
 
-      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket).toHaveBeenCalledWith(
-        mockSocket,
-        UserRole.User,
-      );
-      expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleConnectionCommand).toHaveBeenCalledWith(mockSocket, connectedUser);
-      expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.MatchConnected, { playerId: 'user-1' });
+      expect(MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket).toHaveBeenCalledWith(mockSocket);
+      expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleConnectionCommand).toHaveBeenCalledWith(mockSocket);
+      expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.MatchConnected, {});
     });
 
     it('should disconnect socket when no token is provided', async () => {
       mockSocket.handshake.auth = {};
-      MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket.mockRejectedValueOnce(
+      MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket.mockRejectedValueOnce(
         new Error('No authorized account'),
       );
 
@@ -101,7 +95,7 @@ describe('MinpokerGateway', () => {
 
     it('should disconnect socket when authentication fails', async () => {
       mockSocket.handshake.auth = { token: 'invalid-token' };
-      MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket.mockRejectedValueOnce(new Error('Invalid token'));
+      MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket.mockRejectedValueOnce(new Error('Invalid token'));
 
       await gateway.handleConnection(mockSocket);
 
@@ -117,30 +111,24 @@ describe('MinpokerGateway', () => {
         idToken: 'refreshed-token',
       };
       mockSocket.data.playerId = 'user-1';
-      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue('user-1');
-
       await expect(gateway.handleAuthenticationUpdate(mockSocket, command)).resolves.toEqual({ success: true });
 
-      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.updateContext).toHaveBeenCalledWith(
+      expect(MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.updateContext).toHaveBeenCalledWith(
         mockSocket,
         'refreshed-token',
-        UserRole.User,
-        'user-1',
       );
-      expect(mockSocket.data.playerId).toBe('user-1');
     });
 
-    it('should disconnect when the socket has no existing player identity', async () => {
+    it('delegates authentication updates to the MinPoker session service', async () => {
       const command: SocketAuthenticationUpdateCommand = {
         correlationId: TEST_CORRELATION_ID,
         idToken: 'refreshed-token',
       };
-      MINPOKER_PLAYER_ID_REPOSITORY_MOCK.findOne.mockReturnValue(null);
-
-      await expect(gateway.handleAuthenticationUpdate(mockSocket, command)).rejects.toBeInstanceOf(ForbiddenException);
-
-      expect(mockSocket.disconnect).toHaveBeenCalledWith(true);
-      expect(MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.updateContext).not.toHaveBeenCalled();
+      await expect(gateway.handleAuthenticationUpdate(mockSocket, command)).resolves.toEqual({ success: true });
+      expect(MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.updateContext).toHaveBeenCalledWith(
+        mockSocket,
+        'refreshed-token',
+      );
     });
   });
 
@@ -156,8 +144,7 @@ describe('MinpokerGateway', () => {
       const acknowledgement = await gateway.handleJoinCommand(mockSocket, command);
 
       expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleJoinCommand).toHaveBeenCalledWith(mockSocket, command);
-      expect(mockServer.to).toHaveBeenCalledWith('match-1');
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
+      expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
       expect(acknowledgement).toEqual({ success: true });
     });
 
@@ -168,7 +155,7 @@ describe('MinpokerGateway', () => {
         playerId: 'user-1',
       };
       MINPOKER_TOURNAMENT_SERVICE_MOCK.handleJoinCommand.mockResolvedValue({ matchId: 'match-1' });
-      MINFACTORY_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket.mockRejectedValueOnce(new ForbiddenException());
+      MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.authorizeSocket.mockRejectedValueOnce(new ForbiddenException());
 
       await gateway.handleJoinCommand(mockSocket, command);
 
@@ -188,8 +175,7 @@ describe('MinpokerGateway', () => {
       await gateway.handleLeaveCommand(mockSocket, command);
 
       expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleLeaveCommand).toHaveBeenCalledWith(mockSocket, command);
-      expect(mockServer.to).toHaveBeenCalledWith('match-1');
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
+      expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
     });
 
     it('should not broadcast when match was deleted after last participant left', async () => {
@@ -240,8 +226,7 @@ describe('MinpokerGateway', () => {
       await gateway.handleSeatCommand(mockSocket, command);
 
       expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand).toHaveBeenCalledWith(mockSocket, command);
-      expect(mockServer.to).toHaveBeenCalledWith('match-1');
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
+      expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
       expect(MINPOKER_SERVER_TO_EMIT_MOCK).not.toHaveBeenCalledWith(MinPokerEvent.HandDealt, expect.anything());
     });
   });
@@ -276,7 +261,7 @@ describe('MinpokerGateway', () => {
         expect.objectContaining({ playerId: 'user-1' }),
       );
       expect(mockServer.to).toHaveBeenCalledWith('match-1');
-      expect(MINPOKER_SERVER_TO_EMIT_MOCK).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
+      expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.Updated, { matchId: 'match-1' });
     });
 
     it('should skip disconnect handling when service returns no result', async () => {

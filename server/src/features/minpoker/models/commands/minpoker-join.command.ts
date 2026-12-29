@@ -7,10 +7,6 @@ export class MinPokerJoinCommand {
 
   @IsString()
   @IsNotEmpty()
-  public playerId!: string;
-
-  @IsString()
-  @IsNotEmpty()
   public playerName!: string;
 
   @IsUUID()

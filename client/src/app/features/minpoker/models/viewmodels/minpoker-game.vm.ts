@@ -10,6 +10,7 @@ export class MinPokerGameSeatVm {
 
 export class MinPokerGameVm {
   public bigBlind: number = 0;
+  public bannedParticipants: { id: string; name: string }[] = [];
   public gameId: string = '';
   public gameName: string = '';
   public hand: string[] = [];

@@ -21,5 +21,6 @@ const MINPOKER_SOCKET_CONFIG: SocketIoConfig = {
   options: {
     autoConnect: false,
     reconnection: false,
+    withCredentials: true,
   },
 };

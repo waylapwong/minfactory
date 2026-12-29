@@ -4,12 +4,14 @@ import { MinPokerMatchPlayer } from './minpoker-match-player';
 
 export class MinPokerMatch {
   public bigBlind: number = 0;
-  public creatorId: string = '';
+  public bannedParticipants: { id: string; name: string }[] = [];
   public hand: string[] = [];
   public id: string = '';
+  public isOwner: boolean = false;
   public name: string = '';
   public observerIds: string[] = [];
   public observers: MinPokerMatchObserver[] = [];
+  public ownParticipantId: string | null = null;
   public players: (MinPokerMatchPlayer | null)[] = [];
   public smallBlind: number = 0;
   public status: MinPokerGameStatus = MinPokerGameStatus.Waiting;

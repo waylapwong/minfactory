@@ -17,7 +17,7 @@ describe('MinPokerDomainMapper', () => {
         tableSize: 6,
       });
 
-      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'obs-1');
+      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain);
 
       expect(viewModel.bigBlind).toBe(20);
       expect(viewModel.gameId).toBe('match-1');
@@ -30,8 +30,9 @@ describe('MinPokerDomainMapper', () => {
       const domain = new MinPokerMatch();
       domain.observerIds = ['player-1'];
       domain.players = [];
+      domain.ownParticipantId = 'player-1';
 
-      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'player-1');
+      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain);
 
       expect(viewModel.isObserver).toBe(true);
     });
@@ -40,8 +41,9 @@ describe('MinPokerDomainMapper', () => {
       const domain = new MinPokerMatch();
       domain.observerIds = [];
       domain.players = [new MinPokerMatchPlayer({ id: 'player-1', name: 'Chris', seat: 0 })];
+      domain.ownParticipantId = 'player-2';
 
-      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'player-2');
+      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain);
 
       expect(viewModel.isObserver).toBe(true);
     });
@@ -50,8 +52,9 @@ describe('MinPokerDomainMapper', () => {
       const domain = new MinPokerMatch();
       domain.observerIds = [];
       domain.players = [new MinPokerMatchPlayer({ id: 'player-1', name: 'Chris', seat: 0 })];
+      domain.ownParticipantId = 'player-1';
 
-      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, 'player-1');
+      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain);
 
       expect(viewModel.isObserver).toBe(false);
     });
@@ -62,7 +65,7 @@ describe('MinPokerDomainMapper', () => {
       domain.observerIds = [];
       domain.players = [];
 
-      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, '');
+      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain);
 
       expect(viewModel.hand).toEqual(['Ah', 'Ks']);
     });
@@ -72,7 +75,7 @@ describe('MinPokerDomainMapper', () => {
       domain.observerIds = [];
       domain.players = [];
 
-      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, '');
+      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain);
 
       expect(viewModel.hand).toEqual([]);
     });
@@ -86,7 +89,7 @@ describe('MinPokerDomainMapper', () => {
         new MinPokerMatchPlayer({ id: 'p2', name: 'Bob', seat: 2, stack: 150 }),
       ];
 
-      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, '');
+      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain);
 
       expect(viewModel.seats[0]).toEqual(expect.objectContaining({ id: 'p1', name: 'Alice', seat: 0, stack: 200 }));
       expect(viewModel.seats[1]).toBeNull();
@@ -100,7 +103,7 @@ describe('MinPokerDomainMapper', () => {
       domain.observerIds = [];
       domain.players = [];
 
-      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain, '');
+      const viewModel = MinPokerDomainMapper.domainToGameViewModel(domain);
       hand.push('Qd');
 
       expect(viewModel.hand).toEqual(['Ah', 'Ks']);

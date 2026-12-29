@@ -30,7 +30,6 @@ describe('MinPokerDomainMapper', () => {
       expect(dto.id).toBe('test-id');
       expect(dto.name).toBe('Test Table');
       expect(dto.createdAt).toEqual(new Date('2025-01-01'));
-      expect(dto.creatorId).toBe('creator-id');
       expect(dto.bigBlind).toBe(20);
       expect(dto.smallBlind).toBe(10);
       expect(dto.tableSize).toBe(9);
@@ -108,11 +107,11 @@ describe('MinPokerDomainMapper', () => {
         id: 'match-id',
         name: 'Updated Table',
         observers: new Map<string, MinPokerPlayer>([
-          ['o1', new MinPokerPlayer({ id: 'o1', name: 'Observer 1' })],
-          ['o2', new MinPokerPlayer({ id: 'o2', name: 'Observer 2' })],
+          ['o1', new MinPokerPlayer({ id: 'o1', name: 'Observer 1', principalKey: 'account:o1' })],
+          ['o2', new MinPokerPlayer({ id: 'o2', name: 'Observer 2', principalKey: 'account:o2' })],
         ]),
         players: [
-          new MinPokerPlayer({ id: 'p1', name: 'A', seat: 0, stack: 180 }),
+          new MinPokerPlayer({ id: 'p1', name: 'A', principalKey: 'account:p1', seat: 0, stack: 180 }),
           null,
           new MinPokerPlayer({ id: 'p2', name: 'B', seat: 2, stack: 220 }),
         ],
@@ -120,13 +119,18 @@ describe('MinPokerDomainMapper', () => {
         tableSize: 3,
       });
 
-      const event: MinPokerUpdatedEvent = MinPokerDomainMapper.toUpdatedEvent(domain, new Set(['o2', 'p1']));
+      const event: MinPokerUpdatedEvent = MinPokerDomainMapper.toUpdatedEvent(
+        domain,
+        new Set(['account:o2', 'account:p1']),
+      );
 
       expect(event).toEqual({
         bigBlind: 20,
-        creatorId: '',
+        bannedParticipants: [],
+        isOwner: false,
         matchId: 'match-id',
         name: 'Updated Table',
+        ownParticipantId: null,
         observers: [
           { id: 'o1', name: 'Observer 1', connected: false },
           { id: 'o2', name: 'Observer 2', connected: true },

@@ -1,3 +1,1 @@
-export class MinPokerMatchConnectedEvent {
-  public playerId!: string;
-}
+export class MinPokerMatchConnectedEvent {}

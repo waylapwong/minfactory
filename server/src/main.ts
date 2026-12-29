@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import packageJson from '../package.json' with { type: 'json' };
 import { AppModule } from './app.module.js';
 import { MinApp } from './shared/enums/minapp.enum.js';
+import { MinFactoryOriginPolicy } from './shared/policies/minfactory-origin.policy.js';
 
 async function bootstrap() {
   // APPLICATION
@@ -18,7 +19,14 @@ async function bootstrap() {
 
   // CORS
   application.enableCors({
-    origin: '*',
+    credentials: true,
+    origin: (origin, callback) => {
+      try {
+        callback(null, Boolean(origin && MinFactoryOriginPolicy.getAllowedOrigins().includes(origin)));
+      } catch (error: unknown) {
+        callback(error instanceof Error ? error : new Error(String(error)));
+      }
+    },
     methods: 'GET,POST,PUT,DELETE,OPTIONS',
     allowedHeaders: 'Content-Type, Authorization, X-Request-Id',
   });

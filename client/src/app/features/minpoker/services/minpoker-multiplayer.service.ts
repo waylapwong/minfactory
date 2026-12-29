@@ -1,13 +1,17 @@
 import { Injectable, Signal, WritableSignal, computed, signal } from '@angular/core';
+import { AuthenticationService } from '../../../core/authentication/services/authentication.service';
 import { LoggerService } from '../../../core/logging/services/logger.service';
 import { SocketAuthenticationService } from '../../../core/socket/services/socket-authentication.service';
 import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper';
 import { MinPokerEventMapper } from '../mapper/minpoker-event.mapper';
 import { MinPokerMatchJoinCommand } from '../models/commands/minpoker-match-join.command';
 import { MinPokerMatchLeaveCommand } from '../models/commands/minpoker-match-leave.command';
+import { MinPokerMatchManageParticipantCommand } from '../models/commands/minpoker-match-manage-participant.command';
 import { MinPokerMatchSeatCommand } from '../models/commands/minpoker-match-seat.command';
+import { MinPokerMatchSyncCommand } from '../models/commands/minpoker-match-sync.command';
 import { MinPokerMatch } from '../models/domains/minpoker-match';
 import { MinPokerMatchCommand } from '../models/enums/minpoker-match-command.enum';
+import { MinPokerParticipantAction } from '../models/enums/minpoker-participant-action.enum';
 import { MinPokerMatchEvent } from '../models/enums/minpoker-match-event.enum';
 import { MinPokerMatchConnectedEvent } from '../models/events/minpoker-match-connected.event';
 import { MinPokerMatchHandDealtEvent } from '../models/events/minpoker-match-hand-dealt.event';
@@ -15,13 +19,14 @@ import { MinPokerMatchUnavailableEvent } from '../models/events/minpoker-match-u
 import { MinPokerMatchUpdatedEvent } from '../models/events/minpoker-match-updated.event';
 import { MinPokerGameVm } from '../models/viewmodels/minpoker-game.vm';
 import { MinPokerSocketRepository } from '../repositories/minpoker-socket.repository';
+import { MinPokerGuestSessionRepository } from '../repositories/minpoker-guest-session.repository';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MinPokerMultiplayerService {
   public readonly game: Signal<MinPokerGameVm> = computed(() =>
-    MinPokerDomainMapper.domainToGameViewModel(this.cachedMatch(), this.cachedPlayerId()),
+    MinPokerDomainMapper.domainToGameViewModel(this.cachedMatch()),
   );
   public readonly playerId: Signal<string> = computed(() => this.cachedPlayerId());
 
@@ -30,6 +35,7 @@ export class MinPokerMultiplayerService {
   private readonly cachedErrorMessage: WritableSignal<string> = signal('');
   private readonly cachedStatusMessage: WritableSignal<string> = signal('');
   private participantName: string = '';
+  private managerOnly: boolean = false;
 
   public readonly errorMessage: Signal<string> = computed(() => this.cachedErrorMessage());
   public readonly statusMessage: Signal<string> = computed(() => this.cachedStatusMessage());
@@ -37,16 +43,27 @@ export class MinPokerMultiplayerService {
   private readonly logger: LoggerService = new LoggerService('MinPokerMultiplayerService');
 
   constructor(
+    private readonly authenticationService: AuthenticationService,
+    private readonly guestSessionRepository: MinPokerGuestSessionRepository,
     private readonly socketRepository: MinPokerSocketRepository,
     private readonly socketAuthenticationService: SocketAuthenticationService,
   ) {}
 
-  public async connect(participantName: string = ''): Promise<void> {
+  public async connect(participantName: string = '', managerOnly: boolean = false): Promise<void> {
     this.logger.debug(`START connect()`);
     try {
       this.participantName = participantName;
+      this.managerOnly = managerOnly;
+      if (!(await this.authenticationService.getIdToken())) {
+        await this.guestSessionRepository.ensureSession();
+      }
       this.subscribeToEvents();
-      await this.socketAuthenticationService.connect(this.socketRepository, true);
+      await this.socketAuthenticationService.connect(this.socketRepository, false);
+    } catch (error: unknown) {
+      this.logger.error(
+        `Unable to prepare MinPoker session: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      this.cachedErrorMessage.set('Die Sitzung konnte nicht sicher vorbereitet werden. Bitte versuche es erneut.');
     } finally {
       this.logger.debug(`END connect(...)`);
     }
@@ -59,14 +76,26 @@ export class MinPokerMultiplayerService {
     this.logger.debug(`END disconnect(...)`);
   }
 
-  public leaveGame(): void {
+  public async leaveGame(): Promise<boolean> {
     this.logger.debug(`START leaveGame()`);
+    if (!this.cachedPlayerId() || !this.cachedMatch().id) {
+      return true;
+    }
+
     const command: MinPokerMatchLeaveCommand = new MinPokerMatchLeaveCommand();
     command.matchId = this.cachedMatch().id;
-    command.playerId = this.cachedPlayerId();
-    this.sendCommand(MinPokerMatchCommand.Leave, command);
+    const outcome = await this.socketRepository.sendCommand(MinPokerMatchCommand.Leave, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Leave}`);
     this.logger.debug(`END leaveGame(...)`);
+    if (outcome.status === 'success') {
+      this.cachedPlayerId.set('');
+      return true;
+    }
+
+    this.cachedStatusMessage.set(
+      'Das Verlassen wurde nicht bestätigt. Bitte prüfe die Verbindung und versuche es erneut.',
+    );
+    return false;
   }
 
   public seatGame(seat: number): void {
@@ -78,11 +107,32 @@ export class MinPokerMultiplayerService {
 
     const command: MinPokerMatchSeatCommand = new MinPokerMatchSeatCommand();
     command.matchId = this.cachedMatch().id;
-    command.playerId = this.cachedPlayerId();
     command.seat = seat;
     this.sendCommand(MinPokerMatchCommand.Seat, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Seat}`);
     this.logger.debug(`END seatGame(...)`);
+  }
+
+  public manageParticipant(participantId: string, action: MinPokerParticipantAction): void {
+    if (!this.cachedMatch().id || !this.game().isOwner) {
+      return;
+    }
+
+    const command: MinPokerMatchManageParticipantCommand = new MinPokerMatchManageParticipantCommand();
+    command.action = action;
+    command.matchId = this.cachedMatch().id;
+    command.participantId = participantId;
+    this.sendCommand(MinPokerMatchCommand.ManageParticipant, command);
+  }
+
+  public syncGame(): void {
+    if (!this.cachedMatch().id) {
+      return;
+    }
+
+    const command: MinPokerMatchSyncCommand = new MinPokerMatchSyncCommand();
+    command.matchId = this.cachedMatch().id;
+    this.sendCommand(MinPokerMatchCommand.Sync, command);
   }
 
   public setGameId(id: string): void {
@@ -94,6 +144,7 @@ export class MinPokerMultiplayerService {
     const newMatch: MinPokerMatch = new MinPokerMatch();
     newMatch.id = id;
     this.cachedMatch.set(newMatch);
+    this.cachedPlayerId.set('');
     this.cachedErrorMessage.set('');
     this.cachedStatusMessage.set('');
     this.logger.debug(`END setGameId(...)`);
@@ -103,7 +154,6 @@ export class MinPokerMultiplayerService {
     this.logger.debug(`START joinGame()`);
     const command: MinPokerMatchJoinCommand = new MinPokerMatchJoinCommand();
     command.matchId = this.cachedMatch().id;
-    command.playerId = this.cachedPlayerId();
     command.playerName = this.participantName;
     this.sendCommand(MinPokerMatchCommand.Join, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Join}`);
@@ -113,8 +163,11 @@ export class MinPokerMultiplayerService {
   private readonly onMatchConnectedEvent = (event: MinPokerMatchConnectedEvent): void => {
     this.logger.debug(`START onMatchConnectedEvent(event: ${JSON.stringify(event)})`);
     this.logger.debug('Incoming Event: Connected');
-    this.cachedPlayerId.set(event.playerId);
-    this.joinGame();
+    if (this.managerOnly) {
+      this.syncGame();
+    } else {
+      this.joinGame();
+    }
     this.logger.debug(`END onMatchConnectedEvent(...)`);
   };
 
@@ -143,6 +196,7 @@ export class MinPokerMultiplayerService {
     const updatedMatch: MinPokerMatch = MinPokerEventMapper.toDomain(event);
     if (event.matchId === this.cachedMatch().id) {
       updatedMatch.hand = this.cachedMatch().hand;
+      this.cachedPlayerId.set(event.ownParticipantId ?? '');
       this.cachedErrorMessage.set('');
     }
     this.cachedMatch.set(updatedMatch);
@@ -166,6 +220,18 @@ export class MinPokerMultiplayerService {
             outcome.status === 'rejected'
               ? 'Der Sitz ist nicht mehr verfügbar. Du bist weiterhin Zuschauer.'
               : 'Der Sitz konnte nicht sicher belegt werden. Prüfe den Verbindungsstatus.',
+          );
+        } else if (event === MinPokerMatchCommand.ManageParticipant) {
+          this.cachedStatusMessage.set(
+            outcome.status === 'rejected'
+              ? 'Die Teilnehmeraktion wurde abgelehnt. Der Lobbyzustand wurde nicht geändert.'
+              : 'Der Ausgang der Teilnehmeraktion ist unklar. Prüfe den Lobbyzustand.',
+          );
+        } else if (event === MinPokerMatchCommand.Sync) {
+          this.cachedErrorMessage.set(
+            outcome.status === 'rejected'
+              ? 'Nur der Ersteller kann diese Lobby verwalten.'
+              : 'Die Lobby konnte nicht sicher geladen werden. Bitte prüfe die Verbindung.',
           );
         }
       } else if (event === MinPokerMatchCommand.Seat) {

@@ -61,7 +61,17 @@
             <span class="text-xs" [class.text-gray-400]="seat.connected" [class.text-amber-300]="!seat.connected">
               {{ seat.connected ? 'Verbunden' : 'Getrennt – Sitz bleibt reserviert' }}
             </span>
-          } @else if (isObserver() && !isOwner()) {
+            @if (isOwner() && seat.id !== playerId()) {
+              <div class="flex gap-2">
+                <min-button [color]="Color.Red" (clicked)="manageParticipant(seat.id, MinPokerParticipantAction.Remove)">
+                  Entfernen
+                </min-button>
+                <min-button [color]="Color.Red" (clicked)="manageParticipant(seat.id, MinPokerParticipantAction.Ban)">
+                  Sperren
+                </min-button>
+              </div>
+            }
+          } @else if (isObserver()) {
             <button
               type="button"
               class="rounded-md border-2 border-dashed border-gray-500 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800"
@@ -95,10 +105,44 @@
             <span class="text-sm font-normal text-gray-400">
               ({{ observer.connected ? 'verbunden' : 'getrennt' }})
             </span>
+            @if (isOwner() && observer.id !== playerId()) {
+              <div class="flex gap-2">
+                <min-button
+                  [color]="Color.Red"
+                  (clicked)="manageParticipant(observer.id, MinPokerParticipantAction.Remove)"
+                >
+                  Entfernen
+                </min-button>
+                <min-button
+                  [color]="Color.Red"
+                  (clicked)="manageParticipant(observer.id, MinPokerParticipantAction.Ban)"
+                >
+                  Sperren
+                </min-button>
+              </div>
+            }
           </li>
         }
       </ul>
     </section>
+    @if (isOwner() && bannedParticipants().length > 0) {
+      <section aria-label="Gesperrte Teilnehmer" class="text-left">
+        <h3 class="mb-2 text-lg">Gesperrte Teilnehmer</h3>
+        <ul class="flex flex-col gap-1">
+          @for (participant of bannedParticipants(); track participant.id) {
+            <li class="flex items-center justify-between gap-2">
+              <span>{{ participant.name }}</span>
+              <min-button
+                [color]="Color.Gray"
+                (clicked)="manageParticipant(participant.id, MinPokerParticipantAction.Unban)"
+              >
+                Sperre aufheben
+              </min-button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
   </div>
 
   <min-dialog
@@ -110,6 +154,9 @@
       <min-input id="join-name-input" label="Spielername" placeholder="Namen eingeben" [formControlInput]="joinName" />
       <div class="flex flex-row justify-end">
         <min-button [color]="Color.Green" [isDisabled]="joinFormGroup.invalid" type="submit"> Teilnehmen </min-button>
+      </div>
+      <div class="flex flex-row justify-end">
+        <min-button [color]="Color.Gray" (clicked)="manageLobby()">Als Ersteller verwalten</min-button>
       </div>
     </form>
   </min-dialog>

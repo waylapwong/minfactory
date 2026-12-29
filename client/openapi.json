@@ -5,9 +5,15 @@
       "get": {
         "operationId": "getHealth",
         "parameters": [],
-        "responses": { "200": { "description": "OK" } },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
         "summary": "Check backend availability",
-        "tags": ["minFactory"]
+        "tags": [
+          "minFactory"
+        ]
       }
     },
     "/minpoker/games": {
@@ -19,7 +25,10 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "responses": {
@@ -27,15 +36,26 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MinPokerGameDto" } }
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MinPokerGameDto"
+                  }
+                }
               }
             }
           },
-          "400": { "description": "Bad Request" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minPoker"]
+        "tags": [
+          "minPoker"
+        ]
       },
       "post": {
         "operationId": "createMinPokerGame",
@@ -45,25 +65,50 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinPokerCreateGameDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinPokerCreateGameDto"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "Created",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinPokerGameDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinPokerGameDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minPoker"]
+        "tags": [
+          "minPoker"
+        ]
       }
     },
     "/minpoker/games/mine": {
@@ -75,7 +120,10 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "responses": {
@@ -83,17 +131,32 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MinPokerGameDto" } }
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MinPokerGameDto"
+                  }
+                }
               }
             }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minPoker"]
+        "tags": [
+          "minPoker"
+        ]
       }
     },
     "/minpoker/games/{id}": {
@@ -105,26 +168,81 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           },
           {
             "name": "id",
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           }
         ],
         "responses": {
-          "204": { "description": "Deleted" },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "500": { "description": "Internal Server Error" }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minPoker"]
+        "tags": [
+          "minPoker"
+        ]
+      }
+    },
+    "/minpoker/guest-session": {
+      "post": {
+        "operationId": "createMinPokerGuestSession",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "required": true,
+            "in": "header",
+            "description": "Unique request ID",
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "minPoker"
+        ]
       }
     },
     "/minfactory/users/me": {
@@ -136,18 +254,33 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "responses": {
-          "204": { "description": "Deleted" },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "404": { "description": "Not Found" },
-          "500": { "description": "Internal Server Error" }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minFactory"]
+        "tags": [
+          "minFactory"
+        ]
       },
       "get": {
         "operationId": "getMinFactoryUserMe",
@@ -157,21 +290,40 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "OK",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinFactoryUserDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinFactoryUserDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "404": { "description": "Not Found" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minFactory"]
+        "tags": [
+          "minFactory"
+        ]
       }
     },
     "/minfactory/users": {
@@ -183,21 +335,40 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "responses": {
           "201": {
             "description": "Created",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinFactoryUserDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinFactoryUserDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minFactory"]
+        "tags": [
+          "minFactory"
+        ]
       }
     },
     "/minrps/games/{id}": {
@@ -209,58 +380,112 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           },
           {
             "name": "X-Request-Id",
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "responses": {
-          "204": { "description": "Deleted" },
-          "400": { "description": "Bad Request" },
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
           "404": {
             "description": "minRPS game not found",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsErrorDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinRpsErrorDto"
+                }
+              }
+            }
           },
           "409": {
             "description": "minRPS game is not empty",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsErrorDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinRpsErrorDto"
+                }
+              }
+            }
           },
-          "500": { "description": "Internal Server Error" }
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minRPS"]
+        "tags": [
+          "minRPS"
+        ]
       },
       "get": {
         "operationId": "getMinRpsGame",
         "parameters": [
-          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "X-Request-Id",
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "OK",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsGameDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinRpsGameDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
+          "400": {
+            "description": "Bad Request"
+          },
           "404": {
             "description": "Not Found",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsErrorDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinRpsErrorDto"
+                }
+              }
+            }
           },
-          "500": { "description": "Internal Server Error" }
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minRPS"]
+        "tags": [
+          "minRPS"
+        ]
       }
     },
     "/minrps/games": {
@@ -272,7 +497,10 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "responses": {
@@ -280,15 +508,26 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MinRpsGameDto" } }
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MinRpsGameDto"
+                  }
+                }
               }
             }
           },
-          "400": { "description": "Bad Request" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minRPS"]
+        "tags": [
+          "minRPS"
+        ]
       },
       "post": {
         "operationId": "createMinRpsGame",
@@ -298,27 +537,54 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsCreateGameDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinRpsCreateGameDto"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "Created",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsGameDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinRpsGameDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
+          "400": {
+            "description": "Bad Request"
+          },
           "409": {
             "description": "Game name is already in use",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsErrorDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinRpsErrorDto"
+                }
+              }
+            }
           },
-          "500": { "description": "Internal Server Error" }
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minRPS"]
+        "tags": [
+          "minRPS"
+        ]
       }
     },
     "/minrps/play": {
@@ -330,24 +596,47 @@
             "required": true,
             "in": "header",
             "description": "Unique request ID",
-            "schema": { "type": "string", "example": "80210e8c-9688-4369-a20a-4d69d1187dd7" }
+            "schema": {
+              "type": "string",
+              "example": "80210e8c-9688-4369-a20a-4d69d1187dd7"
+            }
           }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsPlayDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinRpsPlayDto"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "Created",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinRpsPlayResultDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinRpsPlayResultDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minRPS"]
+        "tags": [
+          "minRPS"
+        ]
       }
     },
     "/minadvent/calendars": {
@@ -359,35 +648,68 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MinAdventCalendarDto" } }
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MinAdventCalendarDto"
+                  }
+                }
               }
             }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       },
       "post": {
         "operationId": "createMinAdventCalendar",
         "parameters": [],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventCalendarCreateDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventCalendarCreateDto"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "Created",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventCalendarDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventCalendarDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       }
     },
     "/minadvent/calendars/{id}": {
@@ -399,22 +721,43 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "OK",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventCalendarDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventCalendarDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       },
       "put": {
         "operationId": "updateMinAdventCalendar",
@@ -424,27 +767,56 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventCalendarUpdateDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventCalendarUpdateDto"
+              }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "OK",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventCalendarDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventCalendarDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       },
       "delete": {
         "operationId": "deleteMinAdventCalendar",
@@ -454,24 +826,49 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventCalendarDeleteDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventCalendarDeleteDto"
+              }
+            }
+          }
         },
         "responses": {
-          "204": { "description": "Deleted" },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       }
     },
     "/minadvent/calendars/{id}/status": {
@@ -483,29 +880,56 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventCalendarStatusUpdateDto" } }
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventCalendarStatusUpdateDto"
+              }
+            }
           }
         },
         "responses": {
           "200": {
             "description": "OK",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventCalendarDto" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventCalendarDto"
+                }
+              }
+            }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       }
     },
     "/minadvent/calendars/{id}/doors/{day}": {
@@ -517,30 +941,64 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           },
-          { "name": "day", "required": true, "in": "path", "schema": { "type": "number" } }
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventDoorUpdateDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventDoorUpdateDto"
+              }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventDoorUpdateResponseDto" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventDoorUpdateResponseDto"
+                }
+              }
             }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       }
     },
     "/minadvent/calendars/{id}/doors/{day}/status": {
@@ -552,32 +1010,64 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           },
-          { "name": "day", "required": true, "in": "path", "schema": { "type": "number" } }
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventDoorStatusUpdateDto" } }
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventDoorStatusUpdateDto"
+              }
+            }
           }
         },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventDoorUpdateResponseDto" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventDoorUpdateResponseDto"
+                }
+              }
             }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       }
     },
     "/minadvent/calendars/{id}/sharing": {
@@ -589,24 +1079,43 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharingResponseDto" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventSharingResponseDto"
+                }
+              }
             }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       },
       "put": {
         "operationId": "updateMinAdventSharing",
@@ -616,29 +1125,56 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharingUpdateDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventSharingUpdateDto"
+              }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharingResponseDto" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventSharingResponseDto"
+                }
+              }
             }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       }
     },
     "/minadvent/calendars/{id}/sharing/token": {
@@ -650,48 +1186,99 @@
             "required": true,
             "in": "path",
             "description": "Unique ID of resource",
-            "schema": { "example": "550e8400-e29b-41d4-a716-446655440000", "type": "string" }
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventTokenRotationDto" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventTokenRotationDto"
+              }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharingResponseDto" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventSharingResponseDto"
+                }
+              }
             }
           },
-          "400": { "description": "Bad Request" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
-          "500": { "description": "Internal Server Error" }
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       }
     },
     "/minadvent/shared/{token}/doors/{day}": {
       "get": {
         "operationId": "getMinAdventSharedDoor",
         "parameters": [
-          { "name": "token", "required": true, "in": "path", "schema": { "type": "string" } },
-          { "name": "day", "required": true, "in": "path", "schema": { "type": "number" } }
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharedDoorContentDto" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventSharedDoorContentDto"
+                }
+              }
             }
           },
-          "400": { "description": "Bad Request" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -699,10 +1286,19 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "string", "example": "SHARED_RATE_LIMITED" },
-                    "message": { "type": "string", "example": "Zu viele Anfragen. Bitte versuche es später erneut." }
+                    "code": {
+                      "type": "string",
+                      "example": "SHARED_RATE_LIMITED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Zu viele Anfragen. Bitte versuche es später erneut."
+                    }
                   },
-                  "required": ["code", "message"],
+                  "required": [
+                    "code",
+                    "message"
+                  ],
                   "example": {
                     "code": "SHARED_RATE_LIMITED",
                     "message": "Zu viele Anfragen. Bitte versuche es später erneut."
@@ -711,104 +1307,43 @@
               }
             }
           },
-          "500": { "description": "Internal Server Error" }
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
       },
       "put": {
         "operationId": "openMinAdventSharedDoor",
         "parameters": [
-          { "name": "token", "required": true, "in": "path", "schema": { "type": "string" } },
-          { "name": "day", "required": true, "in": "path", "schema": { "type": "number" } }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharedDoorOpenDto" } } }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharedDoorOpenResponseDto" } }
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
             }
           },
-          "400": { "description": "Bad Request" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "string", "example": "SHARED_RATE_LIMITED" },
-                    "message": { "type": "string", "example": "Zu viele Anfragen. Bitte versuche es später erneut." }
-                  },
-                  "required": ["code", "message"],
-                  "example": {
-                    "code": "SHARED_RATE_LIMITED",
-                    "message": "Zu viele Anfragen. Bitte versuche es später erneut."
-                  }
-                }
-              }
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
             }
-          },
-          "500": { "description": "Internal Server Error" }
-        },
-        "summary": "",
-        "tags": ["minAdvent"]
-      }
-    },
-    "/minadvent/shared/{token}": {
-      "get": {
-        "operationId": "getMinAdventSharedCalendar",
-        "parameters": [{ "name": "token", "required": true, "in": "path", "schema": { "type": "string" } }],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharedCalendarDto" } }
-            }
-          },
-          "404": { "description": "Not Found" },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "string", "example": "SHARED_RATE_LIMITED" },
-                    "message": { "type": "string", "example": "Zu viele Anfragen. Bitte versuche es später erneut." }
-                  },
-                  "required": ["code", "message"],
-                  "example": {
-                    "code": "SHARED_RATE_LIMITED",
-                    "message": "Zu viele Anfragen. Bitte versuche es später erneut."
-                  }
-                }
-              }
-            }
-          },
-          "500": { "description": "Internal Server Error" }
-        },
-        "summary": "",
-        "tags": ["minAdvent"]
-      }
-    },
-    "/minadvent/shared/{token}/doors/{day}/reaction": {
-      "put": {
-        "operationId": "updateMinAdventSharedDoorReaction",
-        "parameters": [
-          { "name": "token", "required": true, "in": "path", "schema": { "type": "string" } },
-          { "name": "day", "required": true, "in": "path", "schema": { "type": "number" } }
+          }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/MinAdventSharedDoorReactionUpdateDto" } }
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventSharedDoorOpenDto"
+              }
+            }
           }
         },
         "responses": {
@@ -816,13 +1351,21 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/MinAdventSharedDoorReactionUpdateResponseDto" }
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventSharedDoorOpenResponseDto"
+                }
               }
             }
           },
-          "400": { "description": "Bad Request" },
-          "404": { "description": "Not Found" },
-          "409": { "description": "Conflict" },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -830,10 +1373,19 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "string", "example": "SHARED_RATE_LIMITED" },
-                    "message": { "type": "string", "example": "Zu viele Anfragen. Bitte versuche es später erneut." }
+                    "code": {
+                      "type": "string",
+                      "example": "SHARED_RATE_LIMITED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Zu viele Anfragen. Bitte versuche es später erneut."
+                    }
                   },
-                  "required": ["code", "message"],
+                  "required": [
+                    "code",
+                    "message"
+                  ],
                   "example": {
                     "code": "SHARED_RATE_LIMITED",
                     "message": "Zu viele Anfragen. Bitte versuche es später erneut."
@@ -842,10 +1394,168 @@
               }
             }
           },
-          "500": { "description": "Internal Server Error" }
+          "500": {
+            "description": "Internal Server Error"
+          }
         },
         "summary": "",
-        "tags": ["minAdvent"]
+        "tags": [
+          "minAdvent"
+        ]
+      }
+    },
+    "/minadvent/shared/{token}": {
+      "get": {
+        "operationId": "getMinAdventSharedCalendar",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventSharedCalendarDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "SHARED_RATE_LIMITED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Zu viele Anfragen. Bitte versuche es später erneut."
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "example": {
+                    "code": "SHARED_RATE_LIMITED",
+                    "message": "Zu viele Anfragen. Bitte versuche es später erneut."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "minAdvent"
+        ]
+      }
+    },
+    "/minadvent/shared/{token}/doors/{day}/reaction": {
+      "put": {
+        "operationId": "updateMinAdventSharedDoorReaction",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinAdventSharedDoorReactionUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinAdventSharedDoorReactionUpdateResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "SHARED_RATE_LIMITED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Zu viele Anfragen. Bitte versuche es später erneut."
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "example": {
+                    "code": "SHARED_RATE_LIMITED",
+                    "message": "Zu viele Anfragen. Bitte versuche es später erneut."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "minAdvent"
+        ]
       }
     }
   },
@@ -853,31 +1563,84 @@
     "title": "minFactory",
     "description": "minFactory OpenAPI specification. <br/> <a href=\"http://localhost:3000/openapi-json/\" target=\"_blank\">JSON specification</a>",
     "version": "v0.0.0",
-    "contact": { "name": "minFactory", "url": "https://minFactory.com", "email": "" }
+    "contact": {
+      "name": "minFactory",
+      "url": "https://minFactory.com",
+      "email": ""
+    }
   },
   "tags": [],
   "servers": [],
   "components": {
     "schemas": {
-      "MinPokerGameStatus": { "type": "string", "enum": ["waiting", "active", "paused"] },
+      "MinPokerGameStatus": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "active",
+          "paused"
+        ]
+      },
       "MinPokerGameDto": {
         "type": "object",
         "properties": {
-          "bigBlind": { "type": "number", "example": 2, "minimum": 2, "maximum": 2 },
-          "createdAt": { "format": "date-time", "type": "string", "example": "2026-03-24T18:45:30.000Z" },
-          "creatorId": { "type": "string", "example": "550e8400-e29b-41d4-a716-446655440000", "format": "uuid" },
-          "id": { "type": "string", "example": "0d82d524-adfe-4403-8872-0c3899c727be", "format": "uuid" },
-          "name": { "type": "string", "example": "Test Name", "maxLength": 64, "minLength": 1 },
-          "observerCount": { "type": "number", "example": 10, "minimum": 0 },
-          "playerCount": { "type": "number", "example": 3, "minimum": 0, "maximum": 6 },
-          "smallBlind": { "type": "number", "example": 1, "minimum": 1, "maximum": 1 },
-          "status": { "example": "waiting", "allOf": [{ "$ref": "#/components/schemas/MinPokerGameStatus" }] },
-          "tableSize": { "type": "number", "example": 6, "minimum": 6, "maximum": 6 }
+          "bigBlind": {
+            "type": "number",
+            "example": 2,
+            "minimum": 2,
+            "maximum": 2
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-24T18:45:30.000Z"
+          },
+          "id": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Test Name",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "observerCount": {
+            "type": "number",
+            "example": 10,
+            "minimum": 0
+          },
+          "playerCount": {
+            "type": "number",
+            "example": 3,
+            "minimum": 0,
+            "maximum": 6
+          },
+          "smallBlind": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 1
+          },
+          "status": {
+            "example": "waiting",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinPokerGameStatus"
+              }
+            ]
+          },
+          "tableSize": {
+            "type": "number",
+            "example": 6,
+            "minimum": 6,
+            "maximum": 6
+          }
         },
         "required": [
           "bigBlind",
           "createdAt",
-          "creatorId",
           "id",
           "name",
           "observerCount",
@@ -889,72 +1652,240 @@
       },
       "MinPokerCreateGameDto": {
         "type": "object",
-        "properties": { "name": { "type": "string", "example": "Test Name", "maxLength": 64, "minLength": 1 } },
-        "required": ["name"]
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Test Name",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ]
       },
       "MinFactoryUserDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890" },
-          "createdAt": { "format": "date-time", "type": "string", "example": "2025-10-21T18:45:30.000Z" },
-          "email": { "type": "string", "example": "user@example.com" },
-          "role": { "type": "string", "enum": ["admin", "guest", "user"], "example": "user" }
+          "id": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2025-10-21T18:45:30.000Z"
+          },
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "guest",
+              "user"
+            ],
+            "example": "user"
+          }
         },
-        "required": ["id", "createdAt", "email", "role"]
+        "required": [
+          "id",
+          "createdAt",
+          "email",
+          "role"
+        ]
       },
       "MinRpsErrorDto": {
         "type": "object",
         "properties": {
-          "errorCode": { "type": "string", "example": "XXX.XXX.XXX" },
-          "requestId": { "type": "string", "example": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX", "format": "uuid" },
-          "statusCode": { "type": "number", "example": 500 },
-          "properties": { "type": "object", "example": { "lorem": "ipsum" }, "additionalProperties": true }
+          "errorCode": {
+            "type": "string",
+            "example": "XXX.XXX.XXX"
+          },
+          "requestId": {
+            "type": "string",
+            "example": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
+            "format": "uuid"
+          },
+          "statusCode": {
+            "type": "number",
+            "example": 500
+          },
+          "properties": {
+            "type": "object",
+            "example": {
+              "lorem": "ipsum"
+            },
+            "additionalProperties": true
+          }
         },
-        "required": ["errorCode", "requestId", "statusCode"]
+        "required": [
+          "errorCode",
+          "requestId",
+          "statusCode"
+        ]
       },
       "MinRpsGameDto": {
         "type": "object",
         "properties": {
-          "createdAt": { "format": "date-time", "type": "string", "example": "2000-01-01T00:00:00.000Z" },
-          "id": { "type": "string", "example": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX", "format": "uuid" },
-          "name": { "type": "string", "example": "Lorem ipsum", "maxLength": 64, "minLength": 2 },
-          "observerCount": { "type": "number", "example": 1, "minimum": 0 },
-          "playerCount": { "type": "number", "example": 1, "minimum": 0 }
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2000-01-01T00:00:00.000Z"
+          },
+          "id": {
+            "type": "string",
+            "example": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Lorem ipsum",
+            "maxLength": 64,
+            "minLength": 2
+          },
+          "observerCount": {
+            "type": "number",
+            "example": 1,
+            "minimum": 0
+          },
+          "playerCount": {
+            "type": "number",
+            "example": 1,
+            "minimum": 0
+          }
         },
-        "required": ["createdAt", "id", "name", "observerCount", "playerCount"]
+        "required": [
+          "createdAt",
+          "id",
+          "name",
+          "observerCount",
+          "playerCount"
+        ]
       },
       "MinRpsCreateGameDto": {
         "type": "object",
-        "properties": { "name": { "type": "string", "example": "Lorem ipsum", "maxLength": 64, "minLength": 2 } },
-        "required": ["name"]
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Lorem ipsum",
+            "maxLength": 64,
+            "minLength": 2
+          }
+        },
+        "required": [
+          "name"
+        ]
       },
-      "MinRpsMove": { "type": "string", "enum": ["none", "rock", "paper", "scissors"] },
+      "MinRpsMove": {
+        "type": "string",
+        "enum": [
+          "none",
+          "rock",
+          "paper",
+          "scissors"
+        ]
+      },
       "MinRpsPlayDto": {
         "type": "object",
         "properties": {
-          "player1Move": { "example": "rock", "allOf": [{ "$ref": "#/components/schemas/MinRpsMove" }] }
+          "player1Move": {
+            "example": "rock",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinRpsMove"
+              }
+            ]
+          }
         },
-        "required": ["player1Move"]
+        "required": [
+          "player1Move"
+        ]
       },
-      "MinRpsResult": { "type": "string", "enum": ["None", "Player1", "Player2", "Draw"] },
+      "MinRpsResult": {
+        "type": "string",
+        "enum": [
+          "None",
+          "Player1",
+          "Player2",
+          "Draw"
+        ]
+      },
       "MinRpsPlayResultDto": {
         "type": "object",
         "properties": {
-          "player1Move": { "example": "rock", "allOf": [{ "$ref": "#/components/schemas/MinRpsMove" }] },
-          "player2Move": { "example": "rock", "allOf": [{ "$ref": "#/components/schemas/MinRpsMove" }] },
-          "result": { "example": "Draw", "allOf": [{ "$ref": "#/components/schemas/MinRpsResult" }] }
+          "player1Move": {
+            "example": "rock",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinRpsMove"
+              }
+            ]
+          },
+          "player2Move": {
+            "example": "rock",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinRpsMove"
+              }
+            ]
+          },
+          "result": {
+            "example": "Draw",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinRpsResult"
+              }
+            ]
+          }
         },
-        "required": ["player1Move", "player2Move", "result"]
+        "required": [
+          "player1Move",
+          "player2Move",
+          "result"
+        ]
       },
-      "MinAdventCalendarStatus": { "type": "string", "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"] },
-      "MinAdventDoorStatus": { "type": "string", "enum": ["EMPTY", "FILLED", "OPENED"] },
+      "MinAdventCalendarStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "PUBLISHED",
+          "ARCHIVED"
+        ]
+      },
+      "MinAdventDoorStatus": {
+        "type": "string",
+        "enum": [
+          "EMPTY",
+          "FILLED",
+          "OPENED"
+        ]
+      },
       "MinAdventDoorDto": {
         "type": "object",
         "properties": {
-          "day": { "type": "number", "minimum": 1, "maximum": 24 },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
-          "text": { "type": "string" },
-          "openedAt": { "type": "string", "format": "date-time", "nullable": true },
+          "day": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinAdventDoorStatus"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "reaction": {
             "type": "string",
             "nullable": true,
@@ -962,21 +1893,59 @@
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           }
         },
-        "required": ["day", "status", "text", "openedAt", "reaction"]
+        "required": [
+          "day",
+          "status",
+          "text",
+          "openedAt",
+          "reaction"
+        ]
       },
       "MinAdventCalendarDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "title": { "type": "string", "maxLength": 50 },
-          "recipientName": { "type": "string", "maxLength": 50 },
-          "dedication": { "type": "string", "nullable": true, "maxLength": 512 },
-          "year": { "type": "number" },
-          "createdAt": { "type": "string", "format": "date-time" },
-          "version": { "type": "number" },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventCalendarStatus" }] },
-          "published": { "type": "boolean" },
-          "doors": { "type": "array", "items": { "$ref": "#/components/schemas/MinAdventDoorDto" } }
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "recipientName": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "dedication": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 512
+          },
+          "year": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinAdventCalendarStatus"
+              }
+            ]
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "doors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MinAdventDoorDto"
+            }
+          }
         },
         "required": [
           "id",
@@ -994,86 +1963,214 @@
       "MinAdventCalendarCreateDto": {
         "type": "object",
         "properties": {
-          "year": { "type": "number", "minimum": 1, "maximum": 9999, "example": 2026 },
-          "recipientName": { "type": "string", "maxLength": 50 },
-          "title": { "type": "string", "maxLength": 50 }
+          "year": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 9999,
+            "example": 2026
+          },
+          "recipientName": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 50
+          }
         },
-        "required": ["year", "recipientName", "title"]
+        "required": [
+          "year",
+          "recipientName",
+          "title"
+        ]
       },
       "MinAdventCalendarUpdateDto": {
         "type": "object",
         "properties": {
-          "expectedVersion": { "type": "number", "minimum": 1 },
-          "recipientName": { "type": "string", "maxLength": 50 },
-          "title": { "type": "string", "maxLength": 50 },
-          "dedication": { "type": "string", "maxLength": 512, "nullable": true }
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          },
+          "recipientName": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "dedication": {
+            "type": "string",
+            "maxLength": 512,
+            "nullable": true
+          }
         },
-        "required": ["expectedVersion"]
+        "required": [
+          "expectedVersion"
+        ]
       },
       "MinAdventCalendarStatusUpdateDto": {
         "type": "object",
         "properties": {
-          "status": { "type": "string", "enum": ["PUBLISHED", "ARCHIVED"] },
-          "expectedVersion": { "type": "number", "minimum": 1 }
+          "status": {
+            "type": "string",
+            "enum": [
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
         },
-        "required": ["status", "expectedVersion"]
+        "required": [
+          "status",
+          "expectedVersion"
+        ]
       },
       "MinAdventCalendarDeleteDto": {
         "type": "object",
-        "properties": { "expectedVersion": { "type": "number" } },
-        "required": ["expectedVersion"]
+        "properties": {
+          "expectedVersion": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
       },
       "MinAdventDoorUpdateDto": {
         "type": "object",
         "properties": {
-          "text": { "type": "string", "maxLength": 512 },
-          "expectedVersion": { "type": "number", "minimum": 1 }
+          "text": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
         },
-        "required": ["text", "expectedVersion"]
+        "required": [
+          "text",
+          "expectedVersion"
+        ]
       },
       "MinAdventDoorUpdateResponseDto": {
         "type": "object",
         "properties": {
-          "day": { "type": "number", "minimum": 1, "maximum": 24 },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
-          "version": { "type": "number" }
+          "day": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinAdventDoorStatus"
+              }
+            ]
+          },
+          "version": {
+            "type": "number"
+          }
         },
-        "required": ["day", "status", "version"]
+        "required": [
+          "day",
+          "status",
+          "version"
+        ]
       },
       "MinAdventDoorStatusUpdateDto": {
         "type": "object",
         "properties": {
-          "status": { "type": "string", "enum": ["FILLED"] },
-          "expectedVersion": { "type": "number", "minimum": 1 }
+          "status": {
+            "type": "string",
+            "enum": [
+              "FILLED"
+            ]
+          },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
         },
-        "required": ["status", "expectedVersion"]
+        "required": [
+          "status",
+          "expectedVersion"
+        ]
       },
       "MinAdventSharingResponseDto": {
         "type": "object",
         "properties": {
-          "published": { "type": "boolean" },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventCalendarStatus" }] },
-          "sharedUrl": { "type": "string" },
-          "version": { "type": "number" }
+          "published": {
+            "type": "boolean"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinAdventCalendarStatus"
+              }
+            ]
+          },
+          "sharedUrl": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
         },
-        "required": ["published", "status", "version"]
+        "required": [
+          "published",
+          "status",
+          "version"
+        ]
       },
       "MinAdventSharingUpdateDto": {
         "type": "object",
-        "properties": { "published": { "type": "boolean" }, "expectedVersion": { "type": "number" } },
-        "required": ["published", "expectedVersion"]
+        "properties": {
+          "published": {
+            "type": "boolean"
+          },
+          "expectedVersion": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "published",
+          "expectedVersion"
+        ]
       },
       "MinAdventTokenRotationDto": {
         "type": "object",
-        "properties": { "expectedVersion": { "type": "number" } },
-        "required": ["expectedVersion"]
+        "properties": {
+          "expectedVersion": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
       },
       "MinAdventSharedDoorContentDto": {
         "type": "object",
         "properties": {
-          "day": { "type": "number", "minimum": 1, "maximum": 24 },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
-          "text": { "type": "string" },
+          "day": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinAdventDoorStatus"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
           "reaction": {
             "type": "string",
             "nullable": true,
@@ -1081,13 +2178,26 @@
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           }
         },
-        "required": ["day", "status", "text", "reaction"]
+        "required": [
+          "day",
+          "status",
+          "text",
+          "reaction"
+        ]
       },
       "MinAdventSharedDoorDto": {
         "type": "object",
         "properties": {
-          "day": { "type": "number" },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
+          "day": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinAdventDoorStatus"
+              }
+            ]
+          },
           "reaction": {
             "type": "string",
             "nullable": true,
@@ -1095,34 +2205,92 @@
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           }
         },
-        "required": ["day", "status", "reaction"]
+        "required": [
+          "day",
+          "status",
+          "reaction"
+        ]
       },
       "MinAdventSharedCalendarDto": {
         "type": "object",
         "properties": {
-          "title": { "type": "string" },
-          "recipientName": { "type": "string" },
-          "dedication": { "type": "string", "nullable": true, "maxLength": 512 },
-          "year": { "type": "number" },
-          "version": { "type": "number" },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventCalendarStatus" }] },
-          "doors": { "type": "array", "items": { "$ref": "#/components/schemas/MinAdventSharedDoorDto" } }
+          "title": {
+            "type": "string"
+          },
+          "recipientName": {
+            "type": "string"
+          },
+          "dedication": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 512
+          },
+          "year": {
+            "type": "number"
+          },
+          "version": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinAdventCalendarStatus"
+              }
+            ]
+          },
+          "doors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MinAdventSharedDoorDto"
+            }
+          }
         },
-        "required": ["title", "recipientName", "dedication", "year", "version", "status", "doors"]
+        "required": [
+          "title",
+          "recipientName",
+          "dedication",
+          "year",
+          "version",
+          "status",
+          "doors"
+        ]
       },
       "MinAdventSharedDoorOpenDto": {
         "type": "object",
-        "properties": { "expectedVersion": { "type": "number", "minimum": 1 } },
-        "required": ["expectedVersion"]
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
       },
       "MinAdventSharedDoorOpenResponseDto": {
         "type": "object",
         "properties": {
-          "day": { "type": "number", "minimum": 1, "maximum": 24 },
-          "status": { "allOf": [{ "$ref": "#/components/schemas/MinAdventDoorStatus" }] },
-          "version": { "type": "number" },
-          "firstOpened": { "type": "boolean" },
-          "text": { "type": "string" },
+          "day": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinAdventDoorStatus"
+              }
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "firstOpened": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
           "reaction": {
             "type": "string",
             "nullable": true,
@@ -1130,12 +2298,22 @@
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           }
         },
-        "required": ["day", "status", "version", "firstOpened", "text", "reaction"]
+        "required": [
+          "day",
+          "status",
+          "version",
+          "firstOpened",
+          "text",
+          "reaction"
+        ]
       },
       "MinAdventSharedDoorReactionUpdateDto": {
         "type": "object",
         "properties": {
-          "expectedVersion": { "type": "number", "minimum": 1 },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          },
           "reaction": {
             "type": "string",
             "nullable": true,
@@ -1143,21 +2321,34 @@
             "description": "One of ❤️, 😍, 😂, 🥹, 😭, or null to remove the reaction."
           }
         },
-        "required": ["expectedVersion", "reaction"]
+        "required": [
+          "expectedVersion",
+          "reaction"
+        ]
       },
       "MinAdventSharedDoorReactionUpdateResponseDto": {
         "type": "object",
         "properties": {
-          "day": { "type": "number", "minimum": 1, "maximum": 24 },
+          "day": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 24
+          },
           "reaction": {
             "type": "string",
             "nullable": true,
             "pattern": "^(❤️|😍|😂|🥹|😭)$",
             "description": "Optional emoji reaction: ❤️, 😍, 😂, 🥹, or 😭."
           },
-          "version": { "type": "number" }
+          "version": {
+            "type": "number"
+          }
         },
-        "required": ["day", "reaction", "version"]
+        "required": [
+          "day",
+          "reaction",
+          "version"
+        ]
       }
     }
   }

@@ -88,6 +88,33 @@ describe('MinPokerGameComponent', () => {
     expect(fixture.nativeElement.querySelector('[src*="avatars"]')).toBeNull();
   });
 
+  it('shows removal, ban, and unban actions only to the owner', () => {
+    const game = new MinPokerGameVm();
+    game.isOwner = true;
+    game.seats = [
+      { id: 'participant-1', name: 'Alice', seat: 0, stack: 200, connected: true },
+      null,
+      null,
+      null,
+      null,
+      null,
+    ];
+    game.observers = [{ id: 'observer-1', name: 'Bob', connected: false }];
+    game.bannedParticipants = [{ id: 'banned-1', name: 'Charlie' }];
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    const content = fixture.nativeElement.textContent as string;
+    expect(content.match(/Entfernen/g)).toHaveLength(2);
+    expect(content.match(/Sperren/g)).toHaveLength(2);
+    expect(content).toContain('Sperre aufheben');
+
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(new MinPokerGameVm());
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).not.toMatch(/Entfernen|Sperren|Sperre aufheben/);
+  });
+
   it('shows a clear message instead of playable controls for non-waiting games', () => {
     const game = new MinPokerGameVm();
     game.status = MinPokerGameStatus.Active;
@@ -136,15 +163,14 @@ describe('MinPokerGameComponent', () => {
     );
   });
 
-  it('leaves before disconnecting on destroy', () => {
+  it('disconnects on destroy', () => {
     const callOrder: string[] = [];
-    MINPOKER_MULTIPLAYER_SERVICE_MOCK.leaveGame.mockImplementation(() => callOrder.push('leave'));
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.disconnect.mockImplementation(() => callOrder.push('disconnect'));
     component.joinName.setValue('Alice');
     component.joinGame();
 
     component.ngOnDestroy();
 
-    expect(callOrder).toEqual(['leave', 'disconnect']);
+    expect(callOrder).toEqual(['disconnect']);
   });
 });

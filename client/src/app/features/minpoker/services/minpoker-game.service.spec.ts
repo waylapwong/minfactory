@@ -35,7 +35,6 @@ describe('MinPokerGameService', () => {
         {
           bigBlind: 20,
           createdAt: new Date('2026-01-01T18:00:00.000Z').toISOString(),
-          creatorId: 'creator-id',
           id: 'id-1',
           tableSize: 6,
           name: 'Game 1',
@@ -47,7 +46,6 @@ describe('MinPokerGameService', () => {
         {
           bigBlind: 50,
           createdAt: new Date('2026-01-02T18:00:00.000Z').toISOString(),
-          creatorId: 'creator-id',
           id: 'id-2',
           tableSize: 6,
           name: 'Game 2',
@@ -76,7 +74,6 @@ describe('MinPokerGameService', () => {
       const mockDto: MinPokerGameDto = {
         bigBlind: 50,
         createdAt: new Date().toISOString(),
-        creatorId: 'creator-id',
         id: 'new-id',
         tableSize: 6,
         name: 'New Game',
@@ -100,7 +97,6 @@ describe('MinPokerGameService', () => {
         {
           bigBlind: 20,
           createdAt: new Date('2026-01-01T18:00:00.000Z').toISOString(),
-          creatorId: 'creator-id',
           id: 'older-id',
           tableSize: 6,
           name: 'Older Game',
@@ -113,7 +109,6 @@ describe('MinPokerGameService', () => {
       MINPOKER_GAME_REPOSITORY_MOCK.create.mockResolvedValue({
         bigBlind: 50,
         createdAt: new Date('2026-01-02T18:00:00.000Z').toISOString(),
-        creatorId: 'creator-id',
         id: 'newer-id',
         tableSize: 6,
         name: 'Newer Game',
@@ -136,7 +131,6 @@ describe('MinPokerGameService', () => {
         {
           bigBlind: 20,
           createdAt: new Date('2026-01-01T18:00:00.000Z').toISOString(),
-          creatorId: 'creator-id',
           id: 'id-1',
           tableSize: 6,
           name: 'Game 1',
@@ -148,7 +142,6 @@ describe('MinPokerGameService', () => {
         {
           bigBlind: 50,
           createdAt: new Date('2026-01-02T18:00:00.000Z').toISOString(),
-          creatorId: 'creator-id',
           id: 'id-2',
           tableSize: 6,
           name: 'Game 2',

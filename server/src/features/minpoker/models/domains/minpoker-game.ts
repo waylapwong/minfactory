@@ -21,7 +21,7 @@ export class MinPokerGame {
     }
   }
 
-  public addObserver(observerId: string, name: string): void {
+  public addObserver(observerId: string, name: string, principalKey: string = observerId): void {
     const seatedPlayer: MinPokerPlayer | null =
       this.players.find((player: MinPokerPlayer | null) => player?.id === observerId) ?? null;
     if (seatedPlayer) {
@@ -48,7 +48,7 @@ export class MinPokerGame {
       throw new GameRuleException('Participant name is already in use');
     }
 
-    this.observers.set(observerId, new MinPokerPlayer({ id: observerId, name }));
+    this.observers.set(observerId, new MinPokerPlayer({ id: observerId, name, principalKey }));
   }
 
   public anonymizeParticipant(playerId: string): boolean {
@@ -57,6 +57,7 @@ export class MinPokerGame {
     if (seatedPlayer) {
       seatedPlayer.id = crypto.randomUUID();
       seatedPlayer.name = '';
+      seatedPlayer.principalKey = '';
       return true;
     }
 
@@ -68,6 +69,7 @@ export class MinPokerGame {
     this.observers.delete(playerId);
     observer.id = crypto.randomUUID();
     observer.name = '';
+    observer.principalKey = '';
     this.observers.set(observer.id, observer);
     return true;
   }
@@ -97,6 +99,18 @@ export class MinPokerGame {
 
   public isObserver(observerId: string): boolean {
     return this.observers.has(observerId);
+  }
+
+  public findParticipantByPrincipalKey(principalKey: string): MinPokerPlayer | null {
+    const seatedPlayer: MinPokerPlayer | null =
+      this.players.find((player: MinPokerPlayer | null) => player?.principalKey === principalKey) ?? null;
+    if (seatedPlayer) {
+      return seatedPlayer;
+    }
+
+    return (
+      [...this.observers.values()].find((observer: MinPokerPlayer) => observer.principalKey === principalKey) ?? null
+    );
   }
 
   public isPlayer(playerId: string): boolean {
