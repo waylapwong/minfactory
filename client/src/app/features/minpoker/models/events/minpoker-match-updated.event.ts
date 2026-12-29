@@ -37,6 +37,7 @@ export class MinPokerMatchUpdatedEvent {
   public hand?: string[];
   public handId?: string | null;
   public handWinnerId?: string | null;
+  public revealedHands?: { participantId: string; name: string; cards: string[] }[];
   public legalActions?: MinPokerBetAction[];
   public lastFullRaise?: number;
   public maxBet?: number;
@@ -58,5 +59,6 @@ export class MinPokerMatchUpdatedEvent {
   public status!: MinPokerGameStatus;
   public tableSize!: number;
   public turnId?: number;
+  public runoutRemainingMs?: number;
   public serverTimeMs?: number;
 }

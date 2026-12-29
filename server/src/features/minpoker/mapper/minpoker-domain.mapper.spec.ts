@@ -146,6 +146,7 @@ describe('MinPokerDomainMapper', () => {
         hand: [],
         handId: null,
         handWinnerId: null,
+        revealedHands: [],
         isOwner: false,
         legalActions: [],
         lastFullRaise: 10,
@@ -189,6 +190,7 @@ describe('MinPokerDomainMapper', () => {
         status: 'waiting',
         tableSize: 3,
         turnId: 0,
+        runoutRemainingMs: 0,
         serverTimeMs: expect.any(Number),
       });
     });

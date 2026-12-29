@@ -31,6 +31,7 @@ export class MinPokerEventMapper {
       domain.hand = [...(event.hand ?? [])];
       domain.handId = event.handId ?? null;
       domain.handWinnerId = event.handWinnerId ?? null;
+      domain.revealedHands = (event.revealedHands ?? []).map((hand) => ({ ...hand, cards: [...hand.cards] }));
       domain.legalActions = [...(event.legalActions ?? [])];
       domain.lastFullRaise = event.lastFullRaise ?? 0;
       domain.maxBet = event.maxBet ?? 0;
@@ -49,6 +50,7 @@ export class MinPokerEventMapper {
       domain.tableSize = event.tableSize;
       domain.updatedAtMs = Date.now();
       domain.turnId = event.turnId ?? 0;
+      domain.runoutRemainingMs = event.runoutRemainingMs ?? 0;
 
       domain.players = new Array(event.tableSize).fill(null);
       event.players.forEach((player: MinPokerMatchUpdatedPlayerEvent) => {

@@ -316,8 +316,38 @@ describe('MinPokerGame', () => {
 
       domain.startRecoveredFirstHand(new MinPokerDeck(['2c', '3c', '4c', '5c']));
 
-      expect(domain.players[1]).toEqual(expect.objectContaining({ allIn: true, bet: 3, stack: 0 }));
-      expect(domain.players[4]).toEqual(expect.objectContaining({ allIn: true, bet: 7, stack: 0 }));
+      expect(domain.players[1]).toEqual(
+        expect.objectContaining({ allIn: true, bet: 0, handContribution: 3, stack: 0 }),
+      );
+      expect(domain.players[4]).toEqual(
+        expect.objectContaining({ allIn: true, bet: 0, handContribution: 7, stack: 0 }),
+      );
+      expect(domain.bettingStreet).toBe(MinPokerBettingStreet.Runout);
+      expect(domain.currentTurnSeat).toBeNull();
+      expect(domain.revealedHands).toHaveLength(2);
+    });
+
+    it('preserves the remaining runout delay while the tournament is paused', () => {
+      const domain = new MinPokerGame({
+        confirmedState: new MinPokerConfirmedState({ dealerSeat: 1 }),
+        dealerSeat: 1,
+        players: [
+          null,
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', seat: 1, stack: 3 }),
+          null,
+          null,
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', seat: 4, stack: 7 }),
+          null,
+        ],
+        status: MinPokerGameStatus.Paused,
+      });
+
+      domain.startRecoveredFirstHand(new MinPokerDeck(['2c', '3c', '4c', '5c']), 1000);
+      domain.pause(1400);
+
+      expect(domain.runoutRemainingMs).toBe(600);
+      domain.resume(10000);
+      expect(domain.getRunoutRemainingMs(10100)).toBe(500);
     });
 
     it('should reject a second start without mutating the existing hand', () => {
@@ -440,6 +470,54 @@ describe('MinPokerGame', () => {
       expect(game.players[0]?.handContribution).toBe(10);
     });
 
+    it('gives the heads-up big blind its option after the dealer calls preflop', () => {
+      const game = createSeatedGame([1, 4]);
+      const deck: MinPokerDeck = new MinPokerDeck();
+      game.start(new MinPokerDeck(['As', 'Kd']), deck, 1000);
+
+      expect(game.currentTurnSeat).toBe(1);
+      expect(game.getActionOptions('player-1').legalActions).toContain(MinPokerBetAction.Call);
+
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+
+      expect(game.currentTurnSeat).toBe(4);
+      expect(game.getActionOptions('player-2').legalActions).toContain(MinPokerBetAction.Check);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Flop);
+      expect(game.board).toHaveLength(3);
+      expect(game.currentTurnSeat).toBe(4);
+    });
+
+    it('reveals eligible hands in timed all-in board stages before settling the hand', () => {
+      const { deck, game } = createStartedGame(3);
+      game.players[0]!.stack = 10;
+      game.players[1]!.stack = 5;
+
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Runout);
+      expect(game.board).toHaveLength(0);
+      expect(game.revealedHands).toHaveLength(3);
+      expect(() => game.advanceRunout(deck, 1000)).toThrow('not ready');
+
+      game.advanceRunout(deck, game.runoutStartedAtMs! + 1000);
+      expect(game.board).toHaveLength(3);
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Runout);
+
+      game.advanceRunout(deck, game.runoutStartedAtMs! + 1000);
+      expect(game.board).toHaveLength(4);
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Runout);
+
+      game.advanceRunout(deck, game.runoutStartedAtMs! + 1000);
+      expect(game.board).toHaveLength(5);
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Complete);
+      expect(game.revealedHands).toHaveLength(3);
+      expect(game.revealedHands.every((hand) => hand.cards.length === 2)).toBe(true);
+    });
+
     it('rejects stale turns and checks while a call is open without moving chips', () => {
       const { deck, game } = createStartedGame(3);
       const player = game.players[0]!;
@@ -545,6 +623,8 @@ describe('MinPokerGame', () => {
       expect(game.players[2]?.stack).toBe(1005);
       expect(game.getPot()).toBe(0);
       expect(game.bettingStreet).toBe(MinPokerBettingStreet.Complete);
+      expect(game.board).toHaveLength(0);
+      expect(game.revealedHands).toHaveLength(0);
     });
 
     it('splits a tied showdown pot without creating or losing chips', () => {

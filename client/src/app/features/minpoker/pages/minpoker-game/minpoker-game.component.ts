@@ -13,6 +13,7 @@ import { CanLeaveGame } from '../../../../shared/guards/leave-game.guard';
 import { MinFactoryNameValidator } from '../../../../shared/validators/minfactory-name.validator';
 import { MinPokerGameStatus } from '../../models/enums/minpoker-game-status.enum';
 import { MinPokerBetAction } from '../../models/enums/minpoker-bet-action.enum';
+import { MinPokerBettingStreet } from '../../models/enums/minpoker-betting-street.enum';
 import { MinPokerParticipantAction } from '../../models/enums/minpoker-participant-action.enum';
 import { MinPokerGameSeatVm, MinPokerGameVm } from '../../models/viewmodels/minpoker-game.vm';
 import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.service';
@@ -28,6 +29,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly Color: typeof Color = Color;
   public readonly MinPokerGameStatus: typeof MinPokerGameStatus = MinPokerGameStatus;
   public readonly MinPokerBetAction: typeof MinPokerBetAction = MinPokerBetAction;
+  public readonly MinPokerBettingStreet: typeof MinPokerBettingStreet = MinPokerBettingStreet;
   public readonly MinPokerParticipantAction: typeof MinPokerParticipantAction = MinPokerParticipantAction;
   private readonly logger: LoggerService = new LoggerService(MinPokerGameComponent.name);
 
@@ -44,6 +46,12 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     const elapsedSinceUpdate: number =
       game.status === MinPokerGameStatus.Active ? Math.max(0, this.currentTimeMs() - game.updatedAtMs) : 0;
     return `Level ${game.blindLevel} · ${this.formatDuration(game.blindLevelRemainingMs - elapsedSinceUpdate)} bis zum Levelwechsel · Turnierzeit ${this.formatDuration(game.activeTimeMs + elapsedSinceUpdate)}`;
+  });
+  public readonly runoutTimerText: Signal<string> = computed(() => {
+    const game: MinPokerGameVm = this.game();
+    const elapsed: number =
+      game.status === MinPokerGameStatus.Active ? Math.max(0, this.currentTimeMs() - game.updatedAtMs) : 0;
+    return `${Math.ceil(Math.max(0, game.runoutRemainingMs - elapsed) / 1000)} s`;
   });
   public readonly canStart: Signal<boolean> = computed(() => {
     const game = this.multiplayerService.game();

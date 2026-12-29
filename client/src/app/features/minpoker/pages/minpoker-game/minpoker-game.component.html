@@ -202,11 +202,27 @@
     @if (game().handId) {
       <section aria-label="Pokerhand" class="flex flex-col items-center gap-2 text-sm" aria-live="polite">
         <p>Pot {{ game().pot }} · {{ game().bettingStreet }}</p>
+        @if (game().bettingStreet === MinPokerBettingStreet.Runout) {
+          <p>All-in-Runout · nächste Karten in {{ runoutTimerText() }}</p>
+        }
         <div aria-label="Gemeinschaftskarten" class="flex flex-wrap justify-center gap-2">
           @for (card of game().board; track $index) {
             <min-playing-card [card]="card" />
           }
         </div>
+      </section>
+    }
+    @if (game().revealedHands.length > 0) {
+      <section aria-label="Aufgedeckte Hände" class="flex flex-col items-center gap-2 text-sm" aria-live="polite">
+        <h3 class="text-lg">Aufgedeckte Hände</h3>
+        @for (hand of game().revealedHands; track hand.participantId) {
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span>{{ hand.name }}</span>
+            @for (card of hand.cards; track $index) {
+              <min-playing-card [card]="card" />
+            }
+          </div>
+        }
       </section>
     }
     @if (game().legalActions.length > 0) {

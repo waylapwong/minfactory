@@ -16,6 +16,7 @@ import {
 } from '../../mocks/minpoker-multiplayer.service.mock';
 import { MinPokerBetAction } from '../../models/enums/minpoker-bet-action.enum';
 import { MinPokerGameStatus } from '../../models/enums/minpoker-game-status.enum';
+import { MinPokerBettingStreet } from '../../models/enums/minpoker-betting-street.enum';
 import { MinPokerGameVm } from '../../models/viewmodels/minpoker-game.vm';
 import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.service';
 import { MinPokerGameComponent } from './minpoker-game.component';
@@ -140,6 +141,25 @@ describe('MinPokerGameComponent', () => {
     expect(cards).toEqual(['Qs', 'Ah', 'Ks', '2c', '3d', '4h']);
     expect(fixture.nativeElement.textContent).not.toContain('Ah Ks');
     expect(fixture.nativeElement.textContent).not.toContain('2c 3d 4h');
+  });
+
+  it('shows the timed all-in runout and reveals eligible hands after settlement', () => {
+    const game = new MinPokerGameVm();
+    game.status = MinPokerGameStatus.Active;
+    game.bettingStreet = MinPokerBettingStreet.Runout;
+    game.handId = 'hand-id-1';
+    game.runoutRemainingMs = 1000;
+    game.updatedAtMs = Date.now();
+    game.revealedHands = [{ participantId: 'player-1', name: 'Alice', cards: ['Ah', 'Ks'] }];
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('All-in-Runout');
+    expect(fixture.nativeElement.textContent).toContain('nächste Karten in 1 s');
+    expect(fixture.nativeElement.textContent).toContain('Aufgedeckte Hände');
+    expect(
+      fixture.debugElement.queryAll(By.directive(PlayingCardComponent)).map((card) => card.componentInstance.card()),
+    ).toEqual(['Ah', 'Ks']);
   });
 
   it('displays the seated participants as text and no avatar or poker controls', () => {

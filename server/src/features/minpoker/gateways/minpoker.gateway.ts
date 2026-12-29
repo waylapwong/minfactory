@@ -71,6 +71,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   public afterInit(server: SocketIONamespace): void {
     this.roomSystem.setNamespace(server);
+    this.tournamentService.setRunoutUpdateHandler((event: MinPokerUpdatedEvent) => this.sendMatchUpdatedEvent(event));
   }
 
   @SubscribeMessage(SocketAuthenticationCommand.Update)
