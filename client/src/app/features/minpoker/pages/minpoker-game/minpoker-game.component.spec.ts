@@ -215,6 +215,60 @@ describe('MinPokerGameComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Call');
   });
 
+  it('renders the fifth community card and river phase', () => {
+    const game = new MinPokerGameVm();
+    game.status = MinPokerGameStatus.Active;
+    game.handId = 'hand-id-1';
+    game.board = ['2c', '3d', '4h', '5s', '6c'];
+    game.bettingStreet = MinPokerBettingStreet.River;
+    game.pot = 30;
+    game.legalActions = [MinPokerBetAction.Fold, MinPokerBetAction.Check];
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    expect(
+      fixture.debugElement.queryAll(By.directive(PlayingCardComponent)).map((card) => card.componentInstance.card()),
+    ).toEqual(['2c', '3d', '4h', '5s', '6c']);
+    expect(fixture.nativeElement.textContent).toContain('Pot 30 · river');
+    expect(fixture.nativeElement.textContent).toContain('Fold');
+    expect(fixture.nativeElement.textContent).toContain('Check');
+  });
+
+  it('renders a completed showdown without leaving poker actions available', () => {
+    const game = new MinPokerGameVm();
+    game.status = MinPokerGameStatus.Active;
+    game.handId = 'hand-id-1';
+    game.board = ['2c', '3d', '4h', '5s', '6c'];
+    game.bettingStreet = MinPokerBettingStreet.Complete;
+    game.revealedHands = [{ participantId: 'player-1', name: 'Alice', cards: ['Ah', 'Ks'] }];
+    game.legalActions = [];
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Pot 0 · complete');
+    expect(fixture.nativeElement.textContent).toContain('Aufgedeckte Hände');
+    expect(fixture.nativeElement.textContent).not.toMatch(/Fold|Check|Call|Raise/);
+    expect(fixture.nativeElement.querySelector('[aria-label="Pokeraktionen"]')).toBeNull();
+  });
+
+  it('does not reveal folded hands or show actions after a river fold wins the hand', () => {
+    const game = new MinPokerGameVm();
+    game.status = MinPokerGameStatus.Active;
+    game.handId = 'hand-id-1';
+    game.handWinnerId = 'player-2';
+    game.board = ['2c', '3d', '4h', '5s', '6c'];
+    game.bettingStreet = MinPokerBettingStreet.Complete;
+    game.legalActions = [];
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    expect(
+      fixture.debugElement.queryAll(By.directive(PlayingCardComponent)).map((card) => card.componentInstance.card()),
+    ).toEqual(game.board);
+    expect(fixture.nativeElement.textContent).not.toContain('Aufgedeckte Hände');
+    expect(fixture.nativeElement.querySelector('[aria-label="Pokeraktionen"]')).toBeNull();
+  });
+
   it('shows the timed all-in runout and reveals eligible hands after settlement', () => {
     const game = new MinPokerGameVm();
     game.status = MinPokerGameStatus.Active;
