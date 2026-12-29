@@ -19,6 +19,7 @@ import type { SocketAck } from '../../../core/socket/models/socket-ack.js';
 import { Namespace } from '../../../shared/enums/namespace.enum.js';
 import { MinFactoryOriginPolicy } from '../../../shared/policies/minfactory-origin.policy.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
+import { MinPokerBetActionCommand } from '../models/commands/minpoker-bet-action.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
 import { MinPokerManageParticipantCommand } from '../models/commands/minpoker-manage-participant.command.js';
 import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
@@ -90,6 +91,17 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
   ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Join}`, command.correlationId);
     const event: MinPokerUpdatedEvent = await this.tournamentService.handleJoinCommand(clientSocket, command);
+    await this.sendMatchUpdatedEvent(event, command.correlationId);
+    return { success: true };
+  }
+
+  @SubscribeMessage(MinPokerCommand.BetAction)
+  public async handleBetActionCommand(
+    @ConnectedSocket() clientSocket: MinPokerSocket,
+    @MessageBody() command: MinPokerBetActionCommand,
+  ): Promise<SocketAck> {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.BetAction}`, command.correlationId);
+    const event: MinPokerUpdatedEvent = await this.tournamentService.handleBetActionCommand(clientSocket, command);
     await this.sendMatchUpdatedEvent(event, command.correlationId);
     return { success: true };
   }

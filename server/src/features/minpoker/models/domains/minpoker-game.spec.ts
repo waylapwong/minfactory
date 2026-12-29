@@ -1,4 +1,6 @@
 import { GameRuleException } from '../../../../shared/exceptions/game-rule.exception.js';
+import { MinPokerBetAction } from '../enums/minpoker-bet-action.enum.js';
+import { MinPokerBettingStreet } from '../enums/minpoker-betting-street.enum.js';
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
 import { MinPokerConfirmedState } from './minpoker-confirmed-state.js';
 import { MinPokerDeck } from './minpoker-deck.js';
@@ -11,6 +13,14 @@ const createSeatedGame = (seats: number[]): MinPokerGame => {
     game.seatPlayer(new MinPokerPlayer({ id: `player-${index + 1}`, name: `Player ${index + 1}` }), seat);
   });
   return game;
+};
+
+const createStartedGame = (playerCount: number): { deck: MinPokerDeck; game: MinPokerGame } => {
+  const game = createSeatedGame(Array.from({ length: playerCount }, (_: unknown, seat: number) => seat));
+  const dealerCards: string[] = ['As', 'Kd', 'Qh', 'Jc', 'Ts', '9d'];
+  const deck: MinPokerDeck = new MinPokerDeck();
+  game.start(new MinPokerDeck(dealerCards.slice(0, playerCount)), deck, 1000);
+  return { deck, game };
 };
 
 describe('MinPokerGame', () => {
@@ -338,6 +348,151 @@ describe('MinPokerGame', () => {
       const domain = new MinPokerGame({ status: MinPokerGameStatus.Active });
 
       expect(() => domain.resume()).toThrow(GameRuleException);
+    });
+  });
+
+  describe('act()', () => {
+    it('advances preflop calls and checks to the flop using the same round rules', () => {
+      const { deck, game } = createStartedGame(3);
+
+      expect(game.currentTurnSeat).toBe(0);
+      expect(game.getActionOptions('player-1').legalActions).toContain(MinPokerBetAction.Raise);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Flop);
+      expect(game.board).toHaveLength(3);
+      expect(game.currentTurnSeat).toBe(1);
+      expect(game.players[0]?.bet).toBe(0);
+      expect(game.players[0]?.handContribution).toBe(10);
+    });
+
+    it('rejects stale turns and checks while a call is open without moving chips', () => {
+      const { deck, game } = createStartedGame(3);
+      const player = game.players[0]!;
+
+      expect(() => game.act('player-1', game.handId!, game.turnId + 1, MinPokerBetAction.Call, 0, deck)).toThrow(
+        'stale hand or turn',
+      );
+      expect(() => game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck)).toThrow(
+        'cannot check',
+      );
+      expect(player.stack).toBe(1000);
+      expect(player.bet).toBe(0);
+    });
+
+    it('does not expose raise options when every opponent is all-in', () => {
+      const { game } = createStartedGame(2);
+      game.players[1]!.allIn = true;
+
+      expect(game.getActionOptions('player-1').legalActions).toEqual([MinPokerBetAction.Fold, MinPokerBetAction.Call]);
+
+      game.bettingStreet = MinPokerBettingStreet.Flop;
+      game.currentBet = 0;
+      game.players[0]!.bet = 0;
+      game.players[1]!.bet = 0;
+
+      expect(game.getActionOptions('player-1').legalActions).toEqual([MinPokerBetAction.Fold, MinPokerBetAction.Check]);
+    });
+
+    it('does not reopen raising after a single short all-in raise', () => {
+      const { deck, game } = createStartedGame(3);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Raise, 100, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.players[2]!.stack = 140;
+      game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Raise, 150, deck);
+
+      expect(game.currentTurnSeat).toBe(0);
+      expect(game.getActionOptions('player-1').legalActions).not.toContain(MinPokerBetAction.Raise);
+    });
+
+    it('allows a below-big-blind opening bet only when it is the player stack', () => {
+      const { deck, game } = createStartedGame(3);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.players[1]!.stack = 5;
+
+      expect(() => game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Bet, 4, deck)).toThrow(
+        'at least one big blind',
+      );
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Bet, 5, deck);
+
+      expect(game.players[1]?.allIn).toBe(true);
+      expect(game.players[1]?.bet).toBe(5);
+    });
+
+    it('reopens raising after cumulative short all-ins reach a full raise', () => {
+      const { deck, game } = createStartedGame(4);
+      game.act('player-4', game.handId!, game.turnId, MinPokerBetAction.Raise, 100, deck);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.players[1]!.stack = 145;
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Raise, 150, deck);
+      game.players[2]!.stack = 190;
+      game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Raise, 200, deck);
+
+      expect(game.currentTurnSeat).toBe(3);
+      expect(game.getActionOptions('player-4').legalActions).toContain(MinPokerBetAction.Raise);
+    });
+
+    it('awards the pot to the last player who has not folded', () => {
+      const { deck, game } = createStartedGame(3);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Fold, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Fold, 0, deck);
+
+      expect(game.handWinnerId).toBe('player-3');
+      expect(game.players[2]?.stack).toBe(1005);
+      expect(game.getPot()).toBe(0);
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Complete);
+    });
+
+    it('splits a tied showdown pot without creating or losing chips', () => {
+      const { deck, game } = createStartedGame(2);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Complete);
+      expect(game.getPot()).toBe(0);
+      expect(game.players[0]?.stack).toBe(1000);
+      expect(game.players[1]?.stack).toBe(1000);
+    });
+
+    it('settles main and side pots only among players eligible for each contribution level', () => {
+      const game = createSeatedGame([0, 1, 2]);
+      game.status = MinPokerGameStatus.Active;
+      game.handId = 'hand-1';
+      game.bettingStreet = MinPokerBettingStreet.River;
+      game.dealerSeat = 2;
+      game.currentTurnSeat = 0;
+      game.turnId = 1;
+      game.board = ['2c', '3d', '4h', '8s', '9c'];
+      game.players[0]!.hand = ['As', 'Ah'];
+      game.players[0]!.handContribution = 100;
+      game.players[0]!.stack = 900;
+      game.players[1]!.hand = ['Ks', 'Kh'];
+      game.players[1]!.handContribution = 200;
+      game.players[1]!.stack = 800;
+      game.players[2]!.hand = ['Qs', 'Qh'];
+      game.players[2]!.handContribution = 300;
+      game.players[2]!.stack = 700;
+      const deck = new MinPokerDeck();
+
+      game.act('player-1', 'hand-1', 1, MinPokerBetAction.Check, 0, deck);
+      game.act('player-2', 'hand-1', 2, MinPokerBetAction.Check, 0, deck);
+      game.act('player-3', 'hand-1', 3, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.players[0]?.stack).toBe(1200);
+      expect(game.players[1]?.stack).toBe(1000);
+      expect(game.players[2]?.stack).toBe(800);
+      expect(game.getPot()).toBe(0);
+      expect(game.players.reduce((sum, player) => sum + (player?.stack ?? 0), 0)).toBe(3000);
     });
   });
 });

@@ -14,6 +14,9 @@ import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.comman
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
 import { MinPokerSyncCommand } from '../models/commands/minpoker-sync.command.js';
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerDeck } from '../models/domains/minpoker-deck.js';
+import { MinPokerBetAction } from '../models/enums/minpoker-bet-action.enum.js';
+import { MinPokerBettingStreet } from '../models/enums/minpoker-betting-street.enum.js';
 import { MinPokerConfirmedState } from '../models/domains/minpoker-confirmed-state.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
@@ -21,6 +24,7 @@ import { MinPokerParticipationEntity } from '../models/entities/minpoker-partici
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerParticipantAction } from '../models/enums/minpoker-participant-action.enum.js';
 import { MinPokerStartCommand } from '../models/commands/minpoker-start.command.js';
+import { MinPokerBetActionCommand } from '../models/commands/minpoker-bet-action.command.js';
 import { MinPokerGamePolicy } from '../policies/minpoker-game.policy.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
@@ -29,6 +33,7 @@ import { MinPokerParticipationRepository } from '../repositories/minpoker-partic
 import { MinPokerGameOperationLock } from '../systems/minpoker-game-operation-lock.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
 import { MinPokerTournamentService } from './minpoker-tournament.service.js';
+import { createMinPokerSocketMock } from '../mocks/minpoker-socket.mock.js';
 
 const TEST_CORRELATION_ID: string = '00000000-0000-4000-8000-000000000001';
 
@@ -42,6 +47,7 @@ describe('MinPokerTournamentService', () => {
     MINPOKER_GAME_REPOSITORY_MOCK.findAllByCreator.mockResolvedValue([]);
     MINPOKER_GAME_REPOSITORY_MOCK.findAll.mockResolvedValue([]);
     MINPOKER_GAME_REPOSITORY_MOCK.startTournament.mockResolvedValue(1);
+    MINPOKER_GAME_REPOSITORY_MOCK.saveConfirmedState.mockResolvedValue(2);
     MINPOKER_PARTICIPATION_REPOSITORY_MOCK.findAllByGameId.mockResolvedValue([]);
     MINPOKER_PARTICIPATION_REPOSITORY_MOCK.findAllBansByGameId.mockResolvedValue([]);
     MINPOKER_PARTICIPATION_REPOSITORY_MOCK.findByPrincipalKey.mockResolvedValue(null);
@@ -294,6 +300,233 @@ describe('MinPokerTournamentService', () => {
     });
   });
 
+  describe('handleBetActionCommand()', () => {
+    it('applies an action once and returns the stored receipt for an exact retry', async () => {
+      const match = new MinPokerGame({
+        creatorId: 'owner-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', principalKey: 'account:user-1', seat: 0 }),
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', principalKey: 'account:user-2', seat: 1 }),
+          new MinPokerPlayer({ id: 'player-3', name: 'Cara', principalKey: 'account:user-3', seat: 2 }),
+          null,
+          null,
+          null,
+        ],
+      });
+      const deck = new MinPokerDeck();
+      match.start(new MinPokerDeck(['As', 'Kd', 'Qh']), deck, 1000);
+      const socket = createMinPokerSocketMock();
+      socket.data.principalKey = 'account:user-1';
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_ROOM_SYSTEM_MOCK.getPlayerRoomName.mockReturnValue('game-1');
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue(deck);
+
+      const command: MinPokerBetActionCommand = {
+        action: MinPokerBetAction.Call,
+        correlationId: TEST_CORRELATION_ID,
+        handId: match.handId!,
+        matchId: 'game-1',
+        totalBet: 0,
+        turnId: match.turnId,
+      };
+      const firstResult = await service.handleBetActionCommand(socket, command);
+      const retryResult = await service.handleBetActionCommand(socket, command);
+
+      expect(retryResult).toBe(firstResult);
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).toHaveBeenCalledOnce();
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.save).toHaveBeenCalledOnce();
+      expect(retryResult.players[0]).toEqual(expect.objectContaining({ bet: 10, stack: 990 }));
+    });
+
+    it('serializes competing actions so only the current turn can be applied', async () => {
+      const match = new MinPokerGame({
+        creatorId: 'owner-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', principalKey: 'account:user-1', seat: 0 }),
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', principalKey: 'account:user-2', seat: 1 }),
+          new MinPokerPlayer({ id: 'player-3', name: 'Cara', principalKey: 'account:user-3', seat: 2 }),
+          null,
+          null,
+          null,
+        ],
+      });
+      const deck = new MinPokerDeck();
+      match.start(new MinPokerDeck(['As', 'Kd', 'Qh']), deck, 1000);
+      let latestMatch: MinPokerGame = match;
+      const socket = createMinPokerSocketMock();
+      socket.data.principalKey = 'account:user-1';
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockImplementation(() => latestMatch);
+      MINPOKER_MATCH_REPOSITORY_MOCK.save.mockImplementation((updatedMatch: MinPokerGame) => {
+        latestMatch = updatedMatch;
+        return updatedMatch;
+      });
+      MINPOKER_ROOM_SYSTEM_MOCK.getPlayerRoomName.mockReturnValue('game-1');
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue(deck);
+
+      const command: MinPokerBetActionCommand = {
+        action: MinPokerBetAction.Call,
+        correlationId: TEST_CORRELATION_ID,
+        handId: match.handId!,
+        matchId: 'game-1',
+        totalBet: 0,
+        turnId: match.turnId,
+      };
+      const competingCommand: MinPokerBetActionCommand = {
+        ...command,
+        action: MinPokerBetAction.Fold,
+        correlationId: '00000000-0000-4000-8000-000000000002',
+      };
+
+      const results = await Promise.allSettled([
+        service.handleBetActionCommand(socket, command),
+        service.handleBetActionCommand(socket, competingCommand),
+      ]);
+
+      expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+      expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
+      expect(latestMatch.players[0]).toEqual(expect.objectContaining({ bet: 10, stack: 990, folded: false }));
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).toHaveBeenCalledOnce();
+    });
+
+    it('rejects reusing a command identifier with a different poker action', async () => {
+      const match = new MinPokerGame({
+        creatorId: 'owner-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', principalKey: 'account:user-1', seat: 0 }),
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', principalKey: 'account:user-2', seat: 1 }),
+          null,
+          null,
+          null,
+          null,
+        ],
+      });
+      const deck = new MinPokerDeck();
+      match.start(new MinPokerDeck(['As', 'Kd']), deck, 1000);
+      const socket = createMinPokerSocketMock();
+      socket.data.principalKey = 'account:user-1';
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_ROOM_SYSTEM_MOCK.getPlayerRoomName.mockReturnValue('game-1');
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue(deck);
+      const command: MinPokerBetActionCommand = {
+        action: MinPokerBetAction.Call,
+        correlationId: TEST_CORRELATION_ID,
+        handId: match.handId!,
+        matchId: 'game-1',
+        totalBet: 0,
+        turnId: match.turnId,
+      };
+      await service.handleBetActionCommand(socket, command);
+
+      await expect(
+        service.handleBetActionCommand(socket, { ...command, action: MinPokerBetAction.Fold }),
+      ).rejects.toThrow('already used for a different poker action');
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).toHaveBeenCalledOnce();
+    });
+
+    it('confirms a completed hand before publishing its updated in-memory state', async () => {
+      const match = new MinPokerGame({
+        creatorId: 'owner-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', principalKey: 'account:user-1', seat: 0 }),
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', principalKey: 'account:user-2', seat: 1 }),
+          null,
+          null,
+          null,
+          null,
+        ],
+      });
+      const deck = new MinPokerDeck();
+      match.start(new MinPokerDeck(['As', 'Kd']), deck, 1000);
+      const socket = createMinPokerSocketMock();
+      socket.data.principalKey = 'account:user-1';
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_ROOM_SYSTEM_MOCK.getPlayerRoomName.mockReturnValue('game-1');
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue(deck);
+
+      const result = await service.handleBetActionCommand(socket, {
+        action: MinPokerBetAction.Fold,
+        correlationId: TEST_CORRELATION_ID,
+        handId: match.handId!,
+        matchId: 'game-1',
+        totalBet: 0,
+        turnId: match.turnId,
+      });
+
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.saveConfirmedState).toHaveBeenCalledWith(
+        'game-1',
+        expect.objectContaining({
+          completedHands: 1,
+          players: expect.arrayContaining([expect.objectContaining({ participantId: 'player-2', stack: 1005 })]),
+        }),
+        0,
+        TEST_CORRELATION_ID,
+      );
+      expect(result.handWinnerId).toBe('player-2');
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('handleSyncCommand()', () => {
+    it('allows a participant to request a lobby snapshot', async () => {
+      const match = new MinPokerGame({
+        creatorId: 'owner-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', principalKey: 'account:user-1', seat: 0 }),
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      });
+      const socket = createMinPokerSocketMock();
+      socket.data.principalKey = 'account:user-1';
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_ROOM_SYSTEM_MOCK.getPlayerRoomName.mockReturnValue(null);
+
+      const event = await service.handleSyncCommand(socket, {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'game-1',
+      });
+
+      expect(MINPOKER_ROOM_SYSTEM_MOCK.addPlayerToRoom).toHaveBeenCalledWith(socket, 'game-1');
+      expect(socket.data.participantId).toBe('player-1');
+      expect(event.matchId).toBe('game-1');
+    });
+
+    it('rejects synchronization requests from non-participants and non-owners', async () => {
+      const match = new MinPokerGame({
+        creatorId: 'owner-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', principalKey: 'account:user-1', seat: 0 }),
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      });
+      const socket = createMinPokerSocketMock();
+      socket.data.principalKey = 'account:outsider';
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+
+      await expect(
+        service.handleSyncCommand(socket, {
+          correlationId: TEST_CORRELATION_ID,
+          matchId: 'game-1',
+        }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(MINPOKER_ROOM_SYSTEM_MOCK.addPlayerToRoom).not.toHaveBeenCalled();
+    });
+  });
+
   describe('toUpdatedEventForSocket()', () => {
     it('sends hole cards only to the matching seated participant', async () => {
       const player = new MinPokerPlayer({
@@ -323,6 +556,49 @@ describe('MinPokerTournamentService', () => {
 
       expect(playerEvent.hand).toEqual(['Ah', 'Ks']);
       expect(spectatorEvent.hand).toEqual([]);
+    });
+
+    it('provides legal betting actions only to the participant whose turn it is', async () => {
+      const player = new MinPokerPlayer({
+        hand: ['Ah', 'Ks'],
+        id: 'player-1',
+        name: 'Alice',
+        principalKey: 'account:player-1',
+        seat: 0,
+        stack: 100,
+      });
+      const opponent = new MinPokerPlayer({
+        id: 'player-2',
+        name: 'Bob',
+        principalKey: 'account:player-2',
+        seat: 1,
+        stack: 100,
+      });
+      const match = new MinPokerGame({
+        bettingStreet: MinPokerBettingStreet.Preflop,
+        creatorId: 'owner-1',
+        currentBet: 10,
+        currentTurnSeat: 0,
+        handId: 'hand-1',
+        id: 'game-1',
+        players: [player, opponent, null, null, null, null],
+        status: MinPokerGameStatus.Active,
+        turnId: 1,
+      });
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+
+      const playerEvent = await service.toUpdatedEventForSocket('game-1', {
+        data: { principalKey: 'account:player-1' },
+        id: 'player-socket',
+      } as any);
+
+      expect(playerEvent.legalActions).toEqual([
+        MinPokerBetAction.Fold,
+        MinPokerBetAction.Call,
+        MinPokerBetAction.Raise,
+      ]);
+      expect(playerEvent.callAmount).toBe(10);
+      expect(playerEvent.minRaiseTo).toBe(20);
     });
   });
 

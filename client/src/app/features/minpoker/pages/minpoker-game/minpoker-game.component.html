@@ -87,8 +87,17 @@
             }
             @if (gameStatus() !== MinPokerGameStatus.Waiting) {
               <span class="text-xs">Stack {{ seat.stack }} · Einsatz {{ seat.bet }}</span>
+              @if (seat.handContribution > seat.bet) {
+                <span class="text-xs">Handeinsatz {{ seat.handContribution }}</span>
+              }
               @if (seat.allIn) {
                 <span class="text-xs text-amber-300">All-in</span>
+              }
+              @if (seat.folded) {
+                <span class="text-xs text-gray-400">Fold</span>
+              }
+              @if ($index === game().currentTurnSeat) {
+                <span class="text-xs text-green-300">Am Zug</span>
               }
             }
             <span class="text-xs" [class.text-gray-400]="seat.connected" [class.text-amber-300]="!seat.connected">
@@ -180,6 +189,87 @@
       <section aria-label="Eigene Handkarten" class="text-left" aria-live="polite">
         <h3 class="mb-2 text-lg">Deine Handkarten</h3>
         <p>{{ game().hand.join(' ') }}</p>
+      </section>
+    }
+    @if (game().handId) {
+      <section aria-label="Pokerhand" class="flex flex-col items-center gap-2 text-sm" aria-live="polite">
+        <p>Pot {{ game().pot }} · {{ game().bettingStreet }}</p>
+        <p aria-label="Gemeinschaftskarten">{{ game().board.join(' ') }}</p>
+      </section>
+    }
+    @if (game().legalActions.length > 0) {
+      <section aria-label="Pokeraktionen" class="flex flex-col items-center gap-3">
+        <div class="flex flex-wrap justify-center gap-2">
+          @if (game().legalActions.includes(MinPokerBetAction.Fold)) {
+            <min-button
+              [color]="Color.Red"
+              [isDisabled]="actionDisabled()"
+              (clicked)="submitBetAction(MinPokerBetAction.Fold)"
+            >
+              Fold
+            </min-button>
+          }
+          @if (game().legalActions.includes(MinPokerBetAction.Check)) {
+            <min-button
+              [color]="Color.Gray"
+              [isDisabled]="actionDisabled()"
+              (clicked)="submitBetAction(MinPokerBetAction.Check)"
+            >
+              Check
+            </min-button>
+          }
+          @if (game().legalActions.includes(MinPokerBetAction.Call)) {
+            <min-button
+              [color]="Color.Blue"
+              [isDisabled]="actionDisabled()"
+              (clicked)="submitBetAction(MinPokerBetAction.Call)"
+            >
+              Call {{ game().callAmount }}
+            </min-button>
+          }
+        </div>
+        @if (
+          game().legalActions.includes(MinPokerBetAction.Bet) || game().legalActions.includes(MinPokerBetAction.Raise)
+        ) {
+          <div class="flex flex-wrap items-end justify-center gap-2">
+            <label for="minpoker-total-bet" class="flex flex-col gap-1 text-left">
+              Gesamteinsatz (Chips)
+              <input
+                id="minpoker-total-bet"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                min="1"
+                [max]="game().maxBet"
+                [formControl]="betAmountInput"
+                class="w-36 rounded-md border-2 border-gray-500 bg-gray-900 px-3 py-2 text-white"
+              />
+            </label>
+            @if (game().legalActions.includes(MinPokerBetAction.Bet)) {
+              <min-button
+                [color]="Color.Green"
+                [isDisabled]="actionDisabled() || !isBetAmountAllowed(MinPokerBetAction.Bet)"
+                (clicked)="submitBetAction(MinPokerBetAction.Bet)"
+              >
+                Bet
+              </min-button>
+            } @else {
+              <min-button
+                [color]="Color.Green"
+                [isDisabled]="actionDisabled() || !isBetAmountAllowed(MinPokerBetAction.Raise)"
+                (clicked)="submitBetAction(MinPokerBetAction.Raise)"
+              >
+                Raise
+              </min-button>
+            }
+          </div>
+        }
+      </section>
+    }
+    @if (needsActionSync()) {
+      <section class="flex flex-col items-center gap-2" role="alert" aria-live="assertive">
+        <p>Der Ausgang der Aktion ist unklar. Pokeraktionen bleiben bis zur Zustandsklärung gesperrt.</p>
+        <min-button [color]="Color.Gray" (clicked)="syncActionState()">Zustand manuell synchronisieren</min-button>
       </section>
     }
     @if (isOwner() && bannedParticipants().length > 0) {

@@ -4,11 +4,13 @@ import { MinFactoryAccountDeletionService } from '../../minfactory/services/minf
 import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper.js';
 import { MinPokerEntityMapper } from '../mapper/minpoker-entity.mapper.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
+import { MinPokerBetActionCommand } from '../models/commands/minpoker-bet-action.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
 import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
 import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerBetAction } from '../models/enums/minpoker-bet-action.enum.js';
 import { MinPokerConfirmedState } from '../models/domains/minpoker-confirmed-state.js';
 import { MinPokerDeck } from '../models/domains/minpoker-deck.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
@@ -16,6 +18,7 @@ import { MinPokerStartCommand } from '../models/commands/minpoker-start.command.
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerParticipantAction } from '../models/enums/minpoker-participant-action.enum.js';
+import { MinPokerBettingStreet } from '../models/enums/minpoker-betting-street.enum.js';
 import { MinPokerManageParticipantCommand } from '../models/commands/minpoker-manage-participant.command.js';
 import { MinPokerSyncCommand } from '../models/commands/minpoker-sync.command.js';
 import { MinPokerConnectedEvent } from '../models/events/minpoker-connected.event.js';
@@ -44,6 +47,11 @@ export interface MinPokerSeatResult {
 
 @Injectable()
 export class MinPokerTournamentService {
+  private readonly betActionReceipts: Map<
+    string,
+    { command: MinPokerBetActionCommand; event: MinPokerUpdatedEvent; principalKey: string }
+  > = new Map();
+
   constructor(
     private readonly accountDeletionService: MinFactoryAccountDeletionService,
     private readonly deckRepository: MinPokerDeckRepository,
@@ -154,6 +162,69 @@ export class MinPokerTournamentService {
     return await this.gameOperationLock.runExclusive(command.matchId, () =>
       this.executeJoinCommand(clientSocket, command),
     );
+  }
+
+  public async handleBetActionCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerBetActionCommand,
+  ): Promise<MinPokerUpdatedEvent> {
+    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+      this.executeBetActionCommand(clientSocket, command),
+    );
+  }
+
+  private async executeBetActionCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerBetActionCommand,
+  ): Promise<MinPokerUpdatedEvent> {
+    const principalKey: string = this.resolvePrincipalKey(clientSocket);
+    if (this.roomSystem.getPlayerRoomName(clientSocket) !== command.matchId) {
+      throw new ForbiddenException('Join the game before acting');
+    }
+
+    const receiptKey: string = `${command.matchId}:${command.correlationId}`;
+    const receipt = this.betActionReceipts.get(receiptKey);
+    if (receipt) {
+      if (receipt.principalKey !== principalKey || !this.hasSameBetAction(receipt.command, command)) {
+        throw new ConflictException('The command identifier was already used for a different poker action');
+      }
+      return receipt.event;
+    }
+
+    const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
+    const player: MinPokerPlayer | null = match.findParticipantByPrincipalKey(principalKey);
+    if (!player || player.seat < 0) {
+      throw new ForbiddenException('Only a seated participant can act');
+    }
+    const updatedMatch: MinPokerGame = this.copyMatch(match);
+    const storedDeck = this.deckRepository.findOne(command.matchId);
+    if (!storedDeck) {
+      throw new ConflictException('The active hand deck is unavailable');
+    }
+    const deck: MinPokerDeck = storedDeck.clone();
+    updatedMatch.act(player.id, command.handId, command.turnId, command.action, command.totalBet, deck);
+    if (updatedMatch.bettingStreet === MinPokerBettingStreet.Complete) {
+      const confirmedState: MinPokerConfirmedState = this.toConfirmedState(updatedMatch);
+      updatedMatch.confirmedStateVersion = await this.gameRepository.saveConfirmedState(
+        updatedMatch.id,
+        confirmedState,
+        updatedMatch.confirmedStateVersion,
+        command.correlationId,
+      );
+      updatedMatch.confirmedState = confirmedState;
+    }
+    this.matchRepository.save(updatedMatch);
+    this.deckRepository.save(command.matchId, deck);
+    const event: MinPokerUpdatedEvent = this.toUpdatedEvent(updatedMatch);
+
+    this.betActionReceipts.set(receiptKey, { command: { ...command }, event, principalKey });
+    if (this.betActionReceipts.size > 5000) {
+      const oldestReceiptKey: string | undefined = this.betActionReceipts.keys().next().value;
+      if (oldestReceiptKey) {
+        this.betActionReceipts.delete(oldestReceiptKey);
+      }
+    }
+    return event;
   }
 
   private async executeJoinCommand(
@@ -280,15 +351,18 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerSyncCommand,
   ): Promise<MinPokerUpdatedEvent> {
-    const gameEntity: MinPokerGameEntity = await this.gameRepository.findOne(command.matchId, command.correlationId);
-    if (!this.gamePolicy.manage(clientSocket.data.accountId, gameEntity.creator.id)) {
-      throw new ForbiddenException('Only the game creator can manage this lobby');
+    const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
+    const principalKey: string = this.resolvePrincipalKey(clientSocket);
+    const participant: MinPokerPlayer | null = match.findParticipantByPrincipalKey(principalKey);
+    if (!participant && !this.gamePolicy.manage(clientSocket.data.accountId, match.creatorId)) {
+      throw new ForbiddenException('Only a game participant or creator can synchronize this lobby');
     }
 
-    const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
-    this.roomSystem.removePlayerFromAllRooms(clientSocket);
-    this.roomSystem.addPlayerToRoom(clientSocket, command.matchId);
-    clientSocket.data.participantId = match.findParticipantByPrincipalKey(this.resolvePrincipalKey(clientSocket))?.id;
+    if (this.roomSystem.getPlayerRoomName(clientSocket) !== command.matchId) {
+      this.roomSystem.removePlayerFromAllRooms(clientSocket);
+      this.roomSystem.addPlayerToRoom(clientSocket, command.matchId);
+    }
+    clientSocket.data.participantId = participant?.id;
     return this.toUpdatedEvent(match);
   }
 
@@ -301,6 +375,20 @@ export class MinPokerTournamentService {
       ? (match.players.find((player) => player?.id === event.ownParticipantId) ?? null)
       : null;
     event.hand = ownPlayer ? [...ownPlayer.hand] : [];
+    if (ownPlayer && ownPlayer.seat === match.currentTurnSeat && match.handId) {
+      const actionOptions = match.getActionOptions(ownPlayer.id);
+      event.callAmount = actionOptions.callAmount;
+      event.legalActions = actionOptions.legalActions;
+      event.maxBet = actionOptions.maxBet;
+      event.minBet = actionOptions.minBet;
+      event.minRaiseTo = actionOptions.minRaiseTo;
+    } else {
+      event.callAmount = 0;
+      event.legalActions = [];
+      event.maxBet = 0;
+      event.minBet = 0;
+      event.minRaiseTo = match.currentBet + match.lastFullRaise;
+    }
     if (event.isOwner) {
       const bans: MinPokerBanEntity[] = await this.participationRepository.findAllBansByGameId(matchId);
       event.bannedParticipants = bans.map((ban: MinPokerBanEntity) => ({
@@ -530,6 +618,41 @@ export class MinPokerTournamentService {
       throw new ForbiddenException('Socket is not bound to a valid participant');
     }
     return principalKey;
+  }
+
+  private hasSameBetAction(left: MinPokerBetActionCommand, right: MinPokerBetActionCommand): boolean {
+    return (
+      left.action === right.action &&
+      left.handId === right.handId &&
+      left.matchId === right.matchId &&
+      left.totalBet === right.totalBet &&
+      left.turnId === right.turnId
+    );
+  }
+
+  private toConfirmedState(match: MinPokerGame): MinPokerConfirmedState {
+    return new MinPokerConfirmedState({
+      activeTimeMs: match.getActiveTimeMs(),
+      blindLevel: match.blindLevel,
+      completedHands: (match.confirmedState?.completedHands ?? 0) + 1,
+      dealerDraw: match.dealerDraw.map((draw) => ({ ...draw })),
+      dealerSeat: match.dealerSeat,
+      players: match.players
+        .filter((player): player is MinPokerPlayer => player !== null)
+        .map((player: MinPokerPlayer) => ({
+          participantId: player.id,
+          seat: player.seat,
+          stack: player.stack,
+          placement:
+            match.confirmedState?.players.find((savedPlayer) => savedPlayer.participantId === player.id)?.placement ??
+            null,
+          exitReason:
+            match.confirmedState?.players.find((savedPlayer) => savedPlayer.participantId === player.id)?.exitReason ??
+            null,
+        })),
+      removedChips: match.confirmedState?.removedChips ?? 0,
+      schemaVersion: match.confirmedState?.schemaVersion ?? 1,
+    });
   }
 
   private toUpdatedEvent(match: MinPokerGame): MinPokerUpdatedEvent {

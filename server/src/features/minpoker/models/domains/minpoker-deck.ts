@@ -35,4 +35,8 @@ export class MinPokerDeck {
   public getCardCount(): number {
     return this.cards.length;
   }
+
+  public clone(): MinPokerDeck {
+    return new MinPokerDeck(this.cards);
+  }
 }

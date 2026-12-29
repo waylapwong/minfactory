@@ -3,6 +3,8 @@ import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
 import { MinPokerConfirmedState } from './minpoker-confirmed-state.js';
 import { MinPokerDeck } from './minpoker-deck.js';
 import { MinPokerPlayer } from './minpoker-player.js';
+import { MinPokerBetAction } from '../enums/minpoker-bet-action.enum.js';
+import { MinPokerBettingStreet } from '../enums/minpoker-betting-street.enum.js';
 
 export class MinPokerGame {
   public activeSinceMs: number | null = null;
@@ -15,6 +17,8 @@ export class MinPokerGame {
   public board: string[] = [];
   public confirmedState: MinPokerConfirmedState | null = null;
   public confirmedStateVersion: number = 0;
+  public currentBet: number = 0;
+  public currentTurnSeat: number | null = null;
   public createdAt: Date = new Date();
   public creatorId: string = '';
   public dealerDraw: Array<{
@@ -27,6 +31,7 @@ export class MinPokerGame {
   public dealerSeat: number | null = null;
   public handId: string | null = null;
   public handNumber: number = 0;
+  public handWinnerId: string | null = null;
   public id: string = crypto.randomUUID();
   public name: string = '';
   public observers: Map<string, MinPokerPlayer> = new Map<string, MinPokerPlayer>();
@@ -35,6 +40,9 @@ export class MinPokerGame {
   public smallBlindSeat: number | null = null;
   public status: MinPokerGameStatus = MinPokerGameStatus.Waiting;
   public tableSize: number = 6;
+  public bettingStreet: MinPokerBettingStreet = MinPokerBettingStreet.Complete;
+  public lastFullRaise: number = 10;
+  public turnId: number = 0;
 
   constructor(init?: Partial<MinPokerGame>) {
     if (init) {
@@ -181,7 +189,11 @@ export class MinPokerGame {
     for (const player of seatedPlayers) {
       player.bet = 0;
       player.allIn = false;
+      player.acted = false;
+      player.folded = false;
+      player.handContribution = 0;
       player.hand = [];
+      player.lastActedBet = 0;
     }
 
     this.postBlind(this.smallBlindSeat, this.smallBlind);
@@ -196,6 +208,12 @@ export class MinPokerGame {
     this.board = [];
     this.handNumber = (this.confirmedState?.completedHands ?? 0) + 1;
     this.handId = crypto.randomUUID();
+    this.handWinnerId = null;
+    this.bettingStreet = MinPokerBettingStreet.Preflop;
+    this.currentBet = Math.max(...seatedPlayers.map((player) => player.bet));
+    this.lastFullRaise = this.bigBlind;
+    this.currentTurnSeat = this.getNextActionableSeat(this.bigBlindSeat);
+    this.turnId += 1;
     this.activeTimeMs = this.confirmedState?.activeTimeMs ?? 0;
     this.activeSinceMs = nowMs;
     this.blindLevel = this.confirmedState?.blindLevel ?? 1;
@@ -206,6 +224,448 @@ export class MinPokerGame {
 
   public getPlayerCount(): number {
     return this.players.filter((player: MinPokerPlayer | null) => player !== null).length;
+  }
+
+  public getPot(): number {
+    return this.players.reduce(
+      (pot: number, player: MinPokerPlayer | null) => pot + (player?.handContribution ?? 0),
+      0,
+    );
+  }
+
+  public getCallAmount(playerId: string): number {
+    const player: MinPokerPlayer = this.getPlayer(playerId);
+    return Math.max(0, this.currentBet - player.bet);
+  }
+
+  public getActionOptions(playerId: string): {
+    callAmount: number;
+    legalActions: MinPokerBetAction[];
+    maxBet: number;
+    minBet: number;
+    minRaiseTo: number;
+  } {
+    const player: MinPokerPlayer = this.getPlayer(playerId);
+    const isCurrentTurn: boolean =
+      this.status === MinPokerGameStatus.Active &&
+      player.seat === this.currentTurnSeat &&
+      this.bettingStreet !== MinPokerBettingStreet.Complete &&
+      this.bettingStreet !== MinPokerBettingStreet.Showdown;
+    const maxBet: number = player.bet + player.stack;
+    const callAmount: number = Math.min(this.getCallAmount(playerId), player.stack);
+    const legalActions: MinPokerBetAction[] = [];
+
+    if (isCurrentTurn && !player.folded && !player.allIn) {
+      legalActions.push(MinPokerBetAction.Fold);
+      if (callAmount === 0) {
+        legalActions.push(MinPokerBetAction.Check);
+      } else {
+        legalActions.push(MinPokerBetAction.Call);
+      }
+
+      if (this.currentBet === 0 && maxBet > 0 && this.hasOpponentAbleToAct(player)) {
+        legalActions.push(MinPokerBetAction.Bet);
+      } else if (
+        this.currentBet > 0 &&
+        maxBet > this.currentBet &&
+        this.canRaise(player) &&
+        this.hasOpponentAbleToAct(player)
+      ) {
+        legalActions.push(MinPokerBetAction.Raise);
+      }
+    }
+
+    return {
+      callAmount,
+      legalActions,
+      maxBet,
+      minBet: Math.min(this.bigBlind, maxBet),
+      minRaiseTo: this.currentBet + this.lastFullRaise,
+    };
+  }
+
+  public act(
+    playerId: string,
+    handId: string,
+    turnId: number,
+    action: MinPokerBetAction,
+    totalBet: number,
+    deck: MinPokerDeck,
+  ): void {
+    if (this.status !== MinPokerGameStatus.Active || this.bettingStreet === MinPokerBettingStreet.Complete) {
+      throw new GameRuleException('There is no active betting round');
+    }
+    if (handId !== this.handId || turnId !== this.turnId) {
+      throw new GameRuleException('The poker action is for a stale hand or turn');
+    }
+
+    const player: MinPokerPlayer = this.getPlayer(playerId);
+    if (player.seat !== this.currentTurnSeat || player.folded || player.allIn) {
+      throw new GameRuleException('The participant is not entitled to act');
+    }
+    if (action !== MinPokerBetAction.Bet && action !== MinPokerBetAction.Raise && totalBet !== 0) {
+      throw new GameRuleException('Only bet and raise actions can include a total bet amount');
+    }
+
+    const previousCurrentBet: number = this.currentBet;
+    const maxBet: number = player.bet + player.stack;
+    if (action === MinPokerBetAction.Fold) {
+      player.folded = true;
+      player.acted = true;
+      player.lastActedBet = previousCurrentBet;
+    } else if (action === MinPokerBetAction.Check) {
+      if (this.getCallAmount(playerId) !== 0) {
+        throw new GameRuleException('A player cannot check while facing a call');
+      }
+      player.acted = true;
+      player.lastActedBet = previousCurrentBet;
+    } else if (action === MinPokerBetAction.Call) {
+      const callAmount: number = this.getCallAmount(playerId);
+      if (callAmount === 0) {
+        throw new GameRuleException('A player cannot call without an open bet');
+      }
+      const paidAmount: number = Math.min(callAmount, player.stack);
+      this.commitChips(player, paidAmount);
+      player.acted = true;
+      player.lastActedBet = previousCurrentBet;
+    } else {
+      this.assertValidBetTarget(player, action, totalBet, maxBet);
+      const raiseSize: number = totalBet - previousCurrentBet;
+      this.commitChips(player, totalBet - player.bet);
+      this.currentBet = totalBet;
+      if (raiseSize >= this.lastFullRaise) {
+        this.lastFullRaise = raiseSize;
+      }
+      player.acted = true;
+      player.lastActedBet = this.currentBet;
+    }
+
+    this.turnId += 1;
+    this.advanceBettingRound(deck);
+  }
+
+  private advanceBettingRound(deck: MinPokerDeck): void {
+    const eligiblePlayers: MinPokerPlayer[] = this.players.filter(
+      (player): player is MinPokerPlayer => player !== null && !player.folded,
+    );
+    if (eligiblePlayers.length === 1) {
+      const winner: MinPokerPlayer = eligiblePlayers[0];
+      winner.stack += this.getPot();
+      this.resetHandContributions();
+      this.handWinnerId = winner.id;
+      this.bettingStreet = MinPokerBettingStreet.Complete;
+      this.currentTurnSeat = null;
+      return;
+    }
+
+    const playersAbleToAct: MinPokerPlayer[] = eligiblePlayers.filter((player) => !player.allIn);
+    const bettingRoundComplete: boolean = playersAbleToAct.every(
+      (player) => player.acted && player.bet === this.currentBet,
+    );
+    if (!bettingRoundComplete) {
+      this.currentTurnSeat = this.getNextActionableSeat(this.currentTurnSeat);
+      return;
+    }
+
+    this.startNextStreet(deck);
+  }
+
+  private startNextStreet(deck: MinPokerDeck): void {
+    if (this.bettingStreet === MinPokerBettingStreet.River) {
+      this.resolveShowdown();
+      return;
+    }
+
+    if (this.bettingStreet === MinPokerBettingStreet.Preflop) {
+      this.board.push(...deck.deal(3));
+      this.bettingStreet = MinPokerBettingStreet.Flop;
+    } else if (this.bettingStreet === MinPokerBettingStreet.Flop) {
+      this.board.push(...deck.deal(1));
+      this.bettingStreet = MinPokerBettingStreet.Turn;
+    } else if (this.bettingStreet === MinPokerBettingStreet.Turn) {
+      this.board.push(...deck.deal(1));
+      this.bettingStreet = MinPokerBettingStreet.River;
+    }
+
+    this.currentBet = 0;
+    this.lastFullRaise = this.bigBlind;
+    for (const player of this.players) {
+      if (player) {
+        player.bet = 0;
+        player.acted = false;
+        player.lastActedBet = 0;
+      }
+    }
+
+    if (this.players.filter((player) => player && !player.folded && !player.allIn).length <= 1) {
+      this.startNextStreet(deck);
+      return;
+    }
+
+    this.currentTurnSeat = this.getNextActionableSeat(this.dealerSeat);
+  }
+
+  private assertValidBetTarget(
+    player: MinPokerPlayer,
+    action: MinPokerBetAction,
+    totalBet: number,
+    maxBet: number,
+  ): void {
+    if (!Number.isInteger(totalBet) || totalBet <= 0 || totalBet > maxBet) {
+      throw new GameRuleException('The bet must be a positive whole-chip amount within the player stack');
+    }
+    if (action === MinPokerBetAction.Bet) {
+      if (this.currentBet !== 0) {
+        throw new GameRuleException('A bet can only open an unraised betting round');
+      }
+      if (totalBet < this.bigBlind && totalBet !== maxBet) {
+        throw new GameRuleException('An opening bet must be at least one big blind unless it is all-in');
+      }
+      return;
+    }
+
+    if (action !== MinPokerBetAction.Raise || totalBet <= this.currentBet) {
+      throw new GameRuleException('A raise must increase the current bet');
+    }
+    if (!this.hasOpponentAbleToAct(player)) {
+      throw new GameRuleException('A player cannot raise when no opponent can respond');
+    }
+    if (!this.canRaise(player)) {
+      throw new GameRuleException('The player does not have the right to raise');
+    }
+    const raiseSize: number = totalBet - this.currentBet;
+    if (raiseSize < this.lastFullRaise && totalBet !== maxBet) {
+      throw new GameRuleException('A raise below the minimum is allowed only as an all-in');
+    }
+  }
+
+  private canRaise(player: MinPokerPlayer): boolean {
+    return !player.acted || this.currentBet - player.lastActedBet >= this.lastFullRaise;
+  }
+
+  private hasOpponentAbleToAct(player: MinPokerPlayer): boolean {
+    return this.players.some(
+      (otherPlayer) =>
+        otherPlayer !== null && otherPlayer.id !== player.id && !otherPlayer.folded && !otherPlayer.allIn,
+    );
+  }
+
+  private commitChips(player: MinPokerPlayer, amount: number): void {
+    player.stack -= amount;
+    player.bet += amount;
+    player.handContribution += amount;
+    player.allIn = player.stack === 0;
+    this.currentBet = Math.max(this.currentBet, player.bet);
+  }
+
+  private resetHandContributions(): void {
+    for (const player of this.players) {
+      if (player) {
+        player.bet = 0;
+        player.handContribution = 0;
+        player.allIn = false;
+        player.acted = false;
+        player.lastActedBet = 0;
+      }
+    }
+  }
+
+  private resolveShowdown(): void {
+    this.bettingStreet = MinPokerBettingStreet.Showdown;
+    this.currentTurnSeat = null;
+    const players: MinPokerPlayer[] = this.players.filter((player): player is MinPokerPlayer => player !== null);
+    const contributionLevels: number[] = [...new Set(players.map((player) => player.handContribution))]
+      .filter((amount) => amount > 0)
+      .sort((left, right) => left - right);
+    const scores: Map<string, number[]> = new Map(
+      players
+        .filter((player) => !player.folded)
+        .map((player) => [player.id, this.getBestHandScore([...player.hand, ...this.board])]),
+    );
+    let previousLevel: number = 0;
+    const winnerIds: Set<string> = new Set<string>();
+
+    for (const level of contributionLevels) {
+      const contributors: MinPokerPlayer[] = players.filter((player) => player.handContribution >= level);
+      const eligible: MinPokerPlayer[] = contributors.filter((player) => !player.folded);
+      const potAmount: number = (level - previousLevel) * contributors.length;
+      previousLevel = level;
+
+      if (eligible.length === 0) {
+        this.distributeChips(contributors, potAmount);
+        continue;
+      }
+
+      let winners: MinPokerPlayer[] = [eligible[0]];
+      for (const player of eligible.slice(1)) {
+        const comparison: number = this.compareScores(scores.get(player.id)!, scores.get(winners[0].id)!);
+        if (comparison > 0) {
+          winners = [player];
+        } else if (comparison === 0) {
+          winners.push(player);
+        }
+      }
+      this.distributeChips(winners, potAmount);
+      for (const winner of winners) {
+        winnerIds.add(winner.id);
+      }
+    }
+
+    this.handWinnerId = winnerIds.size === 1 ? [...winnerIds][0] : null;
+    for (const player of players) {
+      player.bet = 0;
+      player.handContribution = 0;
+      player.allIn = false;
+      player.acted = false;
+      player.lastActedBet = 0;
+    }
+    this.bettingStreet = MinPokerBettingStreet.Complete;
+  }
+
+  private distributeChips(winners: MinPokerPlayer[], amount: number): void {
+    if (winners.length === 0) {
+      throw new GameRuleException('A pot cannot be settled without an eligible participant');
+    }
+
+    const sortedWinners: MinPokerPlayer[] = [...winners].sort(
+      (left, right) =>
+        ((left.seat - (this.dealerSeat ?? 0) + this.tableSize - 1) % this.tableSize) -
+        ((right.seat - (this.dealerSeat ?? 0) + this.tableSize - 1) % this.tableSize),
+    );
+    const share: number = Math.floor(amount / sortedWinners.length);
+    let remainder: number = amount % sortedWinners.length;
+    for (const player of sortedWinners) {
+      player.stack += share;
+      if (remainder > 0) {
+        player.stack += 1;
+        remainder -= 1;
+      }
+    }
+  }
+
+  private getBestHandScore(cards: string[]): number[] {
+    if (cards.length < 5) {
+      throw new GameRuleException('A showdown requires five community and private cards');
+    }
+
+    let bestScore: number[] = [];
+    const selected: string[] = [];
+    const evaluateCombinations = (startIndex: number): void => {
+      if (selected.length === 5) {
+        const score: number[] = this.getFiveCardScore(selected);
+        if (bestScore.length === 0 || this.compareScores(score, bestScore) > 0) {
+          bestScore = score;
+        }
+        return;
+      }
+
+      for (let index: number = startIndex; index <= cards.length - (5 - selected.length); index++) {
+        selected.push(cards[index]);
+        evaluateCombinations(index + 1);
+        selected.pop();
+      }
+    };
+    evaluateCombinations(0);
+    return bestScore;
+  }
+
+  private getFiveCardScore(cards: string[]): number[] {
+    const ranks: number[] = cards.map((card) => this.getCardRank(card) + 2).sort((left, right) => right - left);
+    const rankCounts: Map<number, number> = new Map<number, number>();
+    for (const rank of ranks) {
+      rankCounts.set(rank, (rankCounts.get(rank) ?? 0) + 1);
+    }
+    const groups: Array<[number, number]> = [...rankCounts.entries()].sort(
+      ([leftRank, leftCount], [rightRank, rightCount]) => rightCount - leftCount || rightRank - leftRank,
+    );
+    const flush: boolean = cards.every((card) => card[1] === cards[0][1]);
+    const uniqueRanks: number[] = [...new Set(ranks)];
+    if (uniqueRanks.includes(14)) {
+      uniqueRanks.push(1);
+    }
+    let straightHigh: number = 0;
+    for (let index: number = 0; index <= uniqueRanks.length - 5; index++) {
+      if (uniqueRanks[index] - uniqueRanks[index + 4] === 4) {
+        straightHigh = uniqueRanks[index];
+        break;
+      }
+    }
+
+    if (flush && straightHigh > 0) {
+      return [8, straightHigh];
+    }
+    if (groups[0][1] === 4) {
+      return [7, groups[0][0], groups[1][0]];
+    }
+    if (groups[0][1] === 3 && groups[1][1] >= 2) {
+      return [6, groups[0][0], groups[1][0]];
+    }
+    if (flush) {
+      return [5, ...ranks];
+    }
+    if (straightHigh > 0) {
+      return [4, straightHigh];
+    }
+    if (groups[0][1] === 3) {
+      return [
+        3,
+        groups[0][0],
+        ...groups
+          .slice(1)
+          .map(([rank]) => rank)
+          .sort((left, right) => right - left),
+      ];
+    }
+    if (groups[0][1] === 2 && groups[1][1] === 2) {
+      const pairRanks: number[] = groups
+        .slice(0, 2)
+        .map(([rank]) => rank)
+        .sort((left, right) => right - left);
+      return [2, ...pairRanks, groups[2][0]];
+    }
+    if (groups[0][1] === 2) {
+      return [
+        1,
+        groups[0][0],
+        ...groups
+          .slice(1)
+          .map(([rank]) => rank)
+          .sort((left, right) => right - left),
+      ];
+    }
+    return [0, ...ranks];
+  }
+
+  private compareScores(left: number[], right: number[]): number {
+    for (let index: number = 0; index < Math.max(left.length, right.length); index++) {
+      const difference: number = (left[index] ?? 0) - (right[index] ?? 0);
+      if (difference !== 0) {
+        return difference;
+      }
+    }
+    return 0;
+  }
+
+  private getPlayer(playerId: string): MinPokerPlayer {
+    const player: MinPokerPlayer | null = this.players.find((seatPlayer) => seatPlayer?.id === playerId) ?? null;
+    if (!player) {
+      throw new GameRuleException('The participant is not seated in this game');
+    }
+    return player;
+  }
+
+  private getNextActionableSeat(seat: number | null): number | null {
+    if (seat === null) {
+      return null;
+    }
+    for (let offset: number = 1; offset <= this.tableSize; offset++) {
+      const nextSeat: number = (seat + offset) % this.tableSize;
+      const player: MinPokerPlayer | null = this.players[nextSeat];
+      if (player && !player.folded && !player.allIn) {
+        return nextSeat;
+      }
+    }
+    return null;
   }
 
   public hasParticipants(): boolean {
@@ -351,6 +811,7 @@ export class MinPokerGame {
     const paidAmount: number = Math.min(player.stack, amount);
     player.stack -= paidAmount;
     player.bet = paidAmount;
+    player.handContribution += paidAmount;
     player.allIn = player.stack === 0;
   }
 }

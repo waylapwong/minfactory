@@ -1,4 +1,5 @@
 export enum MinPokerMatchCommand {
+  BetAction = 'minpoker.match.bet-action',
   Join = 'minpoker.match.join',
   Leave = 'minpoker.match.leave',
   ManageParticipant = 'minpoker.match.manage-participant',

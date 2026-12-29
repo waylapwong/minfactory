@@ -11,6 +11,7 @@ import { Color } from '../../../../shared/enums/color.enum';
 import { CanLeaveGame } from '../../../../shared/guards/leave-game.guard';
 import { MinFactoryNameValidator } from '../../../../shared/validators/minfactory-name.validator';
 import { MinPokerGameStatus } from '../../models/enums/minpoker-game-status.enum';
+import { MinPokerBetAction } from '../../models/enums/minpoker-bet-action.enum';
 import { MinPokerParticipantAction } from '../../models/enums/minpoker-participant-action.enum';
 import { MinPokerGameSeatVm, MinPokerGameVm } from '../../models/viewmodels/minpoker-game.vm';
 import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.service';
@@ -25,6 +26,7 @@ import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.
 export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly Color: typeof Color = Color;
   public readonly MinPokerGameStatus: typeof MinPokerGameStatus = MinPokerGameStatus;
+  public readonly MinPokerBetAction: typeof MinPokerBetAction = MinPokerBetAction;
   public readonly MinPokerParticipantAction: typeof MinPokerParticipantAction = MinPokerParticipantAction;
   private readonly logger: LoggerService = new LoggerService(MinPokerGameComponent.name);
 
@@ -63,11 +65,15 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly bannedParticipants = computed(() => this.multiplayerService.game().bannedParticipants);
   public readonly playerId: Signal<string>;
   public readonly game: Signal<MinPokerGameVm>;
+  public readonly actionPending: Signal<boolean>;
+  public readonly needsActionSync: Signal<boolean>;
+  public readonly actionDisabled: Signal<boolean>;
 
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
   public isSeatDialogOpen: WritableSignal<boolean> = signal(false);
   public isJoinDialogOpen: WritableSignal<boolean> = signal(true);
   public joinFormGroup: FormGroup = new FormGroup({});
+  public readonly betAmountInput = new FormControl(0, { nonNullable: true });
   public selectedSeatIndex: WritableSignal<number> = signal(-1);
   private connectionStarted: boolean = false;
   private displayTimerId: ReturnType<typeof setInterval> | null = null;
@@ -84,6 +90,9 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.playerId = this.multiplayerService.playerId;
     this.statusMessage = this.multiplayerService.statusMessage;
     this.game = this.multiplayerService.game;
+    this.actionPending = this.multiplayerService.actionPending;
+    this.needsActionSync = this.multiplayerService.needsActionSync;
+    this.actionDisabled = computed(() => this.actionPending() || this.needsActionSync());
     this.joinFormGroup = this.createJoinFormGroup();
   }
 
@@ -203,6 +212,40 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
 
   public resumeGame(): void {
     this.multiplayerService.resumeGame();
+  }
+
+  public submitBetAction(action: MinPokerBetAction): void {
+    if (this.actionDisabled() || !this.game().legalActions.includes(action)) {
+      return;
+    }
+
+    if (action === MinPokerBetAction.Bet || action === MinPokerBetAction.Raise) {
+      if (!this.isBetAmountAllowed(action)) {
+        return;
+      }
+      this.multiplayerService.betAction(action, this.betAmountInput.value);
+      return;
+    }
+
+    this.multiplayerService.betAction(action);
+  }
+
+  public isBetAmountAllowed(action: MinPokerBetAction.Bet | MinPokerBetAction.Raise): boolean {
+    const game: MinPokerGameVm = this.game();
+    const totalBet: number = this.betAmountInput.value;
+    const minBet: number = action === MinPokerBetAction.Bet ? game.minBet : game.minRaiseTo;
+    return (
+      Number.isInteger(totalBet) &&
+      totalBet > game.currentBet &&
+      totalBet <= game.maxBet &&
+      (totalBet >= minBet || totalBet === game.maxBet)
+    );
+  }
+
+  public syncActionState(): void {
+    if (this.needsActionSync()) {
+      this.multiplayerService.syncGame();
+    }
   }
 
   public manageLobby(): void {

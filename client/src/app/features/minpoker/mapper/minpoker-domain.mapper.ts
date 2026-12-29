@@ -16,18 +16,28 @@ export class MinPokerDomainMapper {
       const viewModel: MinPokerGameVm = new MinPokerGameVm();
 
       viewModel.bigBlind = domain.bigBlind;
+      viewModel.bettingStreet = domain.bettingStreet;
       viewModel.activeTimeMs = domain.activeTimeMs;
       viewModel.bannedParticipants = domain.bannedParticipants.map((participant) => ({ ...participant }));
       viewModel.board = [...domain.board];
+      viewModel.callAmount = domain.callAmount;
       viewModel.bigBlindSeat = domain.bigBlindSeat;
       viewModel.blindLevel = domain.blindLevel;
       viewModel.blindLevelRemainingMs = domain.blindLevelRemainingMs;
       viewModel.dealerDraw = domain.dealerDraw.map((draw) => ({ ...draw }));
       viewModel.dealerSeat = domain.dealerSeat;
+      viewModel.currentBet = domain.currentBet;
+      viewModel.currentTurnSeat = domain.currentTurnSeat;
       viewModel.gameId = domain.id;
       viewModel.gameName = domain.name;
       viewModel.hand = [...domain.hand];
       viewModel.handId = domain.handId;
+      viewModel.handWinnerId = domain.handWinnerId;
+      viewModel.legalActions = [...domain.legalActions];
+      viewModel.lastFullRaise = domain.lastFullRaise;
+      viewModel.maxBet = domain.maxBet;
+      viewModel.minBet = domain.minBet;
+      viewModel.minRaiseTo = domain.minRaiseTo;
       viewModel.isObserver =
         domain.ownParticipantId !== null &&
         (domain.observerIds.includes(domain.ownParticipantId) ||
@@ -47,6 +57,8 @@ export class MinPokerDomainMapper {
         seatViewModel.connected = player.connected;
         seatViewModel.bet = player.bet;
         seatViewModel.allIn = player.allIn;
+        seatViewModel.folded = player.folded;
+        seatViewModel.handContribution = player.handContribution;
 
         return seatViewModel;
       });
@@ -55,6 +67,8 @@ export class MinPokerDomainMapper {
       viewModel.status = domain.status;
       viewModel.tableSize = domain.tableSize;
       viewModel.updatedAtMs = domain.updatedAtMs;
+      viewModel.pot = domain.pot;
+      viewModel.turnId = domain.turnId;
 
       return viewModel;
     } finally {

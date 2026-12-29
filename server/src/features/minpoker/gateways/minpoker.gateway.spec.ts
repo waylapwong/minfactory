@@ -15,10 +15,13 @@ import { MINPOKER_SOCKET_MOCK } from '../mocks/minpoker-socket.mock.js';
 import { MINPOKER_TOURNAMENT_SERVICE_MOCK } from '../mocks/minpoker-tournament.service.mock.js';
 import { MINPOKER_ROOM_SYSTEM_MOCK } from '../mocks/minpoker-room.system.mock.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
+import { MinPokerBetActionCommand } from '../models/commands/minpoker-bet-action.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
 import { MinPokerStartCommand } from '../models/commands/minpoker-start.command.js';
 import { MinPokerEvent } from '../models/enums/minpoker-event.enum.js';
+import { MinPokerBetAction } from '../models/enums/minpoker-bet-action.enum.js';
+import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
 import { MinPokerTournamentService } from '../services/minpoker-tournament.service.js';
 import { MinPokerSocketAuthenticationService } from '../services/minpoker-socket-authentication.service.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
@@ -79,6 +82,29 @@ describe('MinpokerGateway', () => {
       expect(MINPOKER_SOCKET_AUTHENTICATION_SERVICE_MOCK.initializeSocket).toHaveBeenCalledWith(mockSocket);
       expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleConnectionCommand).toHaveBeenCalledWith(mockSocket);
       expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.MatchConnected, {});
+    });
+
+    describe('handleBetActionCommand()', () => {
+      it('broadcasts the updated recipient projection before acknowledging the action', async () => {
+        const command: MinPokerBetActionCommand = {
+          action: MinPokerBetAction.Call,
+          correlationId: TEST_CORRELATION_ID,
+          handId: 'hand-1',
+          matchId: 'match-1',
+          totalBet: 0,
+          turnId: 1,
+        };
+        const event = { matchId: 'match-1' } as MinPokerUpdatedEvent;
+        const personalizedEvent = { matchId: 'match-1', ownParticipantId: 'player-1' } as MinPokerUpdatedEvent;
+        MINPOKER_TOURNAMENT_SERVICE_MOCK.handleBetActionCommand.mockResolvedValue(event);
+        MINPOKER_TOURNAMENT_SERVICE_MOCK.toUpdatedEventForSocket.mockResolvedValueOnce(personalizedEvent);
+
+        const ack = await gateway.handleBetActionCommand(mockSocket, command);
+
+        expect(MINPOKER_TOURNAMENT_SERVICE_MOCK.handleBetActionCommand).toHaveBeenCalledWith(mockSocket, command);
+        expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.Updated, personalizedEvent);
+        expect(ack).toEqual({ success: true });
+      });
     });
 
     it('should disconnect socket when no token is provided', async () => {
