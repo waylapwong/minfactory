@@ -136,6 +136,29 @@ describe('MinPokerGameComponent', () => {
     expect(component.isSeatDialogOpen()).toBe(false);
   });
 
+  it('allows an owner to select a seat when participating as an observer', () => {
+    const game = new MinPokerGameVm();
+    game.isOwner = true;
+    game.isObserver = true;
+    MINPOKER_MULTIPLAYER_PLAYER_ID_SIGNAL.set('owner-participant');
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    component.openSeatDialog(2);
+
+    expect(component.isSeatDialogOpen()).toBe(true);
+
+    component.closeSeatDialog();
+    const managerGame = new MinPokerGameVm();
+    managerGame.isOwner = true;
+    managerGame.isObserver = false;
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(managerGame);
+    fixture.detectChanges();
+    component.openSeatDialog(2);
+
+    expect(component.isSeatDialogOpen()).toBe(false);
+  });
+
   it('submits only the selected seat after the participant joined', () => {
     component.openSeatDialog(2);
 

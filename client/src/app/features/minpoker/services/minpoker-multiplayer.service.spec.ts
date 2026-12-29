@@ -567,6 +567,10 @@ describe('MinPokerMultiplayerService', () => {
       await Promise.resolve();
 
       expect(service.errorMessage()).toBe('Diese Partie ist nicht verfügbar. Sie wurde möglicherweise gelöscht.');
+
+      service.setGameId('deleted-game');
+
+      expect(service.errorMessage()).toBe('');
     });
   });
 

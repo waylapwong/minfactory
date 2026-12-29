@@ -137,6 +137,7 @@ export class MinPokerMultiplayerService {
 
   public setGameId(id: string): void {
     this.logger.debug(`START setGameId(id: ${id})`);
+    this.cachedErrorMessage.set('');
     if (this.cachedMatch().id === id) {
       this.logger.debug(`END setGameId(...)`);
       return;
@@ -145,7 +146,6 @@ export class MinPokerMultiplayerService {
     newMatch.id = id;
     this.cachedMatch.set(newMatch);
     this.cachedPlayerId.set('');
-    this.cachedErrorMessage.set('');
     this.cachedStatusMessage.set('');
     this.logger.debug(`END setGameId(...)`);
   }
