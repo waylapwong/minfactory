@@ -12,7 +12,10 @@ export const MINPOKER_MULTIPLAYER_SERVICE_MOCK = {
   game: MINPOKER_MULTIPLAYER_GAME_SIGNAL.asReadonly(),
   leaveGame: vi.fn().mockName('leaveGame'),
   playerId: MINPOKER_MULTIPLAYER_PLAYER_ID_SIGNAL.asReadonly(),
+  pauseGame: vi.fn().mockName('pauseGame'),
+  resumeGame: vi.fn().mockName('resumeGame'),
   statusMessage: MINPOKER_MULTIPLAYER_STATUS_MESSAGE_SIGNAL.asReadonly(),
   seatGame: vi.fn().mockName('seatGame'),
+  startGame: vi.fn().mockName('startGame'),
   setGameId: vi.fn().mockName('setGameId'),
 };

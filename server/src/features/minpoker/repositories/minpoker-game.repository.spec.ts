@@ -55,6 +55,34 @@ describe('MinPokerGameRepository', () => {
         );
       });
 
+      describe('startTournament()', () => {
+        it('atomically stores the initial state, blind values and active status', async () => {
+          MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update.mockResolvedValue({ affected: 1 });
+          const state = new MinPokerConfirmedState({ blindLevel: 1, completedHands: 0 });
+
+          await expect(repository.startTournament('game-id', state, 0, 'request-id')).resolves.toBe(1);
+
+          expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update).toHaveBeenCalledWith(
+            { id: 'game-id', status: MinPokerGameStatus.Waiting, confirmedStateVersion: 0 },
+            {
+              bigBlind: 10,
+              confirmedState: state,
+              confirmedStateVersion: 1,
+              smallBlind: 5,
+              status: MinPokerGameStatus.Active,
+            },
+          );
+        });
+
+        it('rejects a stale start without partially updating the tournament', async () => {
+          MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update.mockResolvedValue({ affected: 0 });
+
+          await expect(
+            repository.startTournament('game-id', new MinPokerConfirmedState(), 0, 'request-id'),
+          ).rejects.toThrow('Tournament changed before it could be started');
+        });
+      });
+
       it('rejects a stale checkpoint instead of overwriting newer state', async () => {
         MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update.mockResolvedValue({ affected: 0 });
 

@@ -100,6 +100,31 @@ export class MinPokerGameRepository {
     return nextVersion;
   }
 
+  public async startTournament(
+    id: string,
+    state: MinPokerConfirmedState,
+    expectedVersion: number,
+    requestId: string,
+  ): Promise<number> {
+    this.logger.debug(`START startTournament(id: ${id}, version: ${expectedVersion})`, requestId);
+    const nextVersion: number = expectedVersion + 1;
+    const result = await this.repository.update(
+      { id, status: MinPokerGameStatus.Waiting, confirmedStateVersion: expectedVersion },
+      {
+        bigBlind: 10,
+        confirmedState: state,
+        confirmedStateVersion: nextVersion,
+        smallBlind: 5,
+        status: MinPokerGameStatus.Active,
+      },
+    );
+    if (result.affected !== 1) {
+      throw new ConflictException('Tournament changed before it could be started');
+    }
+    this.logger.debug(`END startTournament(version: ${nextVersion})`, requestId);
+    return nextVersion;
+  }
+
   public async updateStatus(
     id: string,
     status: MinPokerGameStatus,

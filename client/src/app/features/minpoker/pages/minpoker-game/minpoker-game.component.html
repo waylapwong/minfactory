@@ -33,19 +33,37 @@
 
     <section aria-label="Turnierstatus" class="flex justify-center">
       @if (gameStatus() === MinPokerGameStatus.Waiting) {
-        <output
-          class="rounded-lg border-2 border-amber-500 bg-amber-900/40 px-3 py-1 text-sm text-amber-300"
-          aria-live="polite"
-        >
-          Wartet auf Turnierstart
-        </output>
+        @if (canStart()) {
+          <min-button [color]="Color.Green" (clicked)="startGame()">Turnier starten</min-button>
+        } @else {
+          <output
+            class="rounded-lg border-2 border-amber-500 bg-amber-900/40 px-3 py-1 text-sm text-amber-300"
+            aria-live="polite"
+          >
+            Wartet auf mindestens zwei verbundene Sitzplätze
+          </output>
+        }
       } @else {
-        <output
-          class="rounded-lg border-2 border-gray-500 bg-gray-900/40 px-3 py-1 text-sm text-gray-300"
-          aria-live="polite"
-        >
-          Turnierstart ist in Version 0.2.0 nicht verfügbar
-        </output>
+        <div class="flex flex-col items-center gap-2">
+          <output
+            class="rounded-lg border-2 border-gray-500 bg-gray-900/40 px-3 py-1 text-sm text-gray-300"
+            aria-live="polite"
+          >
+            @if (gameStatus() === MinPokerGameStatus.Paused) {
+              Turnier pausiert
+            } @else {
+              Turnier aktiv – Blinds {{ game().smallBlind }}/{{ game().bigBlind }}
+            }
+          </output>
+          @if (timerText()) {
+            <output class="text-sm text-gray-300" aria-label="Turnierzeit">{{ timerText() }}</output>
+          }
+          @if (isOwner() && gameStatus() === MinPokerGameStatus.Active) {
+            <min-button [color]="Color.Gray" (clicked)="pauseGame()">Pausieren</min-button>
+          } @else if (isOwner() && gameStatus() === MinPokerGameStatus.Paused) {
+            <min-button [color]="Color.Green" (clicked)="resumeGame()">Fortsetzen</min-button>
+          }
+        </div>
       }
     </section>
     @if (statusMessage()) {
@@ -58,6 +76,21 @@
           <span class="text-xs text-gray-400">Platz {{ $index + 1 }}</span>
           @if (seat) {
             <span class="max-w-full truncate">{{ seat.name }}</span>
+            @if ($index === game().dealerSeat) {
+              <span class="text-xs text-amber-300">Dealer</span>
+            }
+            @if ($index === game().smallBlindSeat) {
+              <span class="text-xs text-blue-300">Small Blind</span>
+            }
+            @if ($index === game().bigBlindSeat) {
+              <span class="text-xs text-blue-300">Big Blind</span>
+            }
+            @if (gameStatus() !== MinPokerGameStatus.Waiting) {
+              <span class="text-xs">Stack {{ seat.stack }} · Einsatz {{ seat.bet }}</span>
+              @if (seat.allIn) {
+                <span class="text-xs text-amber-300">All-in</span>
+              }
+            }
             <span class="text-xs" [class.text-gray-400]="seat.connected" [class.text-amber-300]="!seat.connected">
               {{ seat.connected ? 'Verbunden' : 'Getrennt – Sitz bleibt reserviert' }}
             </span>
@@ -128,6 +161,27 @@
         }
       </ul>
     </section>
+    @if (game().dealerDraw.length > 0) {
+      <section aria-label="Dealer-Auslosung" class="text-left" aria-live="polite">
+        <h3 class="mb-2 text-lg">Dealer-Auslosung</h3>
+        <ul class="flex flex-col gap-1">
+          @for (draw of game().dealerDraw; track $index) {
+            <li>
+              Runde {{ draw.round }}: {{ game().seats[draw.seat]?.name }} zieht {{ draw.card }}
+              @if (draw.isDealer) {
+                <span class="text-amber-300">– erster Dealer</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (!isObserver() && game().hand.length > 0) {
+      <section aria-label="Eigene Handkarten" class="text-left" aria-live="polite">
+        <h3 class="mb-2 text-lg">Deine Handkarten</h3>
+        <p>{{ game().hand.join(' ') }}</p>
+      </section>
+    }
     @if (isOwner() && bannedParticipants().length > 0) {
       <section aria-label="Gesperrte Teilnehmer" class="text-left">
         <h3 class="mb-2 text-lg">Gesperrte Teilnehmer</h3>

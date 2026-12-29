@@ -57,6 +57,15 @@ export class MinPokerDomainMapper {
 
     event.bigBlind = domain.bigBlind;
     event.bannedParticipants = [];
+    event.activeTimeMs = domain.getActiveTimeMs();
+    event.board = [...domain.board];
+    event.blindLevel = domain.blindLevel;
+    event.blindLevelRemainingMs = domain.getBlindLevelRemainingMs();
+    event.bigBlindSeat = domain.bigBlindSeat;
+    event.dealerDraw = domain.dealerDraw.map((draw) => ({ ...draw }));
+    event.dealerSeat = domain.dealerSeat;
+    event.hand = [];
+    event.handId = domain.handId;
     event.isOwner = false;
     event.matchId = domain.id;
     event.name = domain.name;
@@ -74,10 +83,14 @@ export class MinPokerDomainMapper {
         seat: player.seat,
         stack: player.stack,
         connected: connectedPlayerIds.has(player.principalKey),
+        bet: player.bet,
+        allIn: player.allIn,
       }));
     event.smallBlind = domain.smallBlind;
+    event.smallBlindSeat = domain.smallBlindSeat;
     event.status = domain.status;
     event.tableSize = domain.tableSize;
+    event.serverTimeMs = Date.now();
 
     return event;
   }

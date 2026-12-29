@@ -6,19 +6,37 @@ export class MinPokerGameSeatVm {
   public name: string = '';
   public seat: number = -1;
   public stack: number = 0;
+  public allIn: boolean = false;
+  public bet: number = 0;
 }
 
 export class MinPokerGameVm {
   public bigBlind: number = 0;
+  public activeTimeMs: number = 0;
   public bannedParticipants: { id: string; name: string }[] = [];
+  public board: string[] = [];
+  public bigBlindSeat: number | null = null;
+  public blindLevel: number = 1;
+  public blindLevelRemainingMs: number = 600000;
+  public dealerDraw: {
+    participantId: string;
+    seat: number;
+    card: string;
+    round: number;
+    isDealer: boolean;
+  }[] = [];
+  public dealerSeat: number | null = null;
   public gameId: string = '';
   public gameName: string = '';
   public hand: string[] = [];
+  public handId: string | null = null;
   public isObserver: boolean = true;
   public isOwner: boolean = false;
   public observers: { id: string; name: string; connected: boolean }[] = [];
   public seats: (MinPokerGameSeatVm | null)[] = [];
   public smallBlind: number = 0;
+  public smallBlindSeat: number | null = null;
   public status: MinPokerGameStatus = MinPokerGameStatus.Waiting;
   public tableSize: number = 0;
+  public updatedAtMs: number = 0;
 }
