@@ -57,9 +57,7 @@
           <div class="flex flex-row justify-between">
             <min-h2 class="grow break-all text-left">{{ game.name }}</min-h2>
             <div class="flex gap-2">
-              <min-button [color]="Color.Green" (clicked)="copyGameLink(game.id, $event)">
-                Link kopieren
-              </min-button>
+              <min-button [color]="Color.Green" (clicked)="copyGameLink(game.id, $event)"> Link kopieren </min-button>
               @if (game.status === 'waiting') {
                 <min-button [color]="Color.Red" (clicked)="openDeleteDialog(game.id, $event)">
                   <img src="assets/svgs/minfactory/ui/close.svg" alt="Partie löschen" class="h-4 w-4" />

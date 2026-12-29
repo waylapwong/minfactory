@@ -8,14 +8,11 @@ describe('MinFactoryNameValidator', () => {
     expect(MinFactoryNameValidator.validator(control)).toBeNull();
   });
 
-  it.each(['  ', '\u0301', 'a'.repeat(65), 'Name🙂', '東京', 'A\tB'])(
-    'rejects invalid names: %s',
-    (value: string) => {
+  it.each(['  ', '\u0301', 'a'.repeat(65), 'Name🙂', '東京', 'A\tB'])('rejects invalid names: %s', (value: string) => {
     const control = new FormControl(value);
 
     expect(MinFactoryNameValidator.validator(control)).toEqual(
       value.trim().length === 0 ? { required: true } : { invalidName: true },
     );
-    },
-  );
+  });
 });

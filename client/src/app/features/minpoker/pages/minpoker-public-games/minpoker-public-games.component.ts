@@ -14,12 +14,7 @@ import { MinPokerGameService } from '../../services/minpoker-game.service';
   templateUrl: './minpoker-public-games.component.html',
   styleUrls: ['./minpoker-public-games.component.scss'],
   host: { class: 'block h-full w-full' },
-  imports: [
-    CardButtonComponent,
-    H2Component,
-    ButtonComponent,
-    DatePipe,
-  ],
+  imports: [CardButtonComponent, H2Component, ButtonComponent, DatePipe],
 })
 export class MinPokerPublicGamesComponent implements OnInit {
   public readonly Color: typeof Color = Color;
@@ -68,5 +63,4 @@ export class MinPokerPublicGamesComponent implements OnInit {
     this.routingService.navigateToMinPokerGame(id);
     this.logger.debug(`END navigateToGame(...)`);
   }
-
 }

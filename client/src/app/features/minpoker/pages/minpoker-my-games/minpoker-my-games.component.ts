@@ -60,9 +60,7 @@ export class MinPokerMyGamesComponent implements OnInit {
       await navigator.clipboard.writeText(this.routingService.getMinPokerGameUrl(id));
       this.shareMessage.set('Partielink wurde in die Zwischenablage kopiert.');
     } catch (error: unknown) {
-      this.shareMessage.set(
-        error instanceof Error ? error.message : 'Der Partielink konnte nicht kopiert werden.',
-      );
+      this.shareMessage.set(error instanceof Error ? error.message : 'Der Partielink konnte nicht kopiert werden.');
     }
     this.logger.debug('END copyGameLink(...)');
   }

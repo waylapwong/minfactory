@@ -16,7 +16,7 @@ describe('MinFactoryNameValidator', () => {
     it.each(['  ', '\u0301', 'a'.repeat(65), 'Name🙂', '東京', 'A\tB'])(
       'rejects invalid names: %s',
       (value: string) => {
-      expect(() => MinFactoryNameValidator.normalize(value)).toThrow(BadRequestException);
+        expect(() => MinFactoryNameValidator.normalize(value)).toThrow(BadRequestException);
       },
     );
   });

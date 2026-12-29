@@ -62,12 +62,7 @@ describe('MinPokerGameRepository', () => {
         MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update.mockResolvedValue({ affected: 0 });
 
         await expect(
-          repository.updateStatus(
-            'game-id',
-            MinPokerGameStatus.Active,
-            MinPokerGameStatus.Waiting,
-            'test-request-id',
-          ),
+          repository.updateStatus('game-id', MinPokerGameStatus.Active, MinPokerGameStatus.Waiting, 'test-request-id'),
         ).rejects.toThrow('Game status changed before the update could be saved');
       });
     });
