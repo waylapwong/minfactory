@@ -158,6 +158,43 @@ describe('MinPokerMyGamesComponent', () => {
 
       expect(ROUTING_SERVICE_MOCK.navigateToMinPokerGame).toHaveBeenCalledWith('some-game-id');
     });
+
+    describe('copyGameLink()', () => {
+      let clipboard: { writeText: ReturnType<typeof vi.fn> };
+      let clipboardDescriptor: PropertyDescriptor | undefined;
+
+      beforeEach(() => {
+        clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+        clipboard = { writeText: vi.fn().mockResolvedValue(undefined) };
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard });
+        ROUTING_SERVICE_MOCK.getMinPokerGameUrl.mockReturnValue('https://minfactory.com/minpoker/game-1');
+      });
+
+      afterEach(() => {
+        if (clipboardDescriptor) {
+          Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
+        } else {
+          Reflect.deleteProperty(navigator, 'clipboard');
+        }
+        ROUTING_SERVICE_MOCK.getMinPokerGameUrl.mockReset();
+      });
+
+      it('copies the stable game URL and reports success', async () => {
+        await component.copyGameLink('game-1', new MouseEvent('click'));
+
+        expect(ROUTING_SERVICE_MOCK.getMinPokerGameUrl).toHaveBeenCalledWith('game-1');
+        expect(clipboard.writeText).toHaveBeenCalledWith('https://minfactory.com/minpoker/game-1');
+        expect(component.shareMessage()).toBe('Partielink wurde in die Zwischenablage kopiert.');
+      });
+
+      it('reports a clipboard failure', async () => {
+        clipboard.writeText.mockRejectedValue(new Error('Clipboard unavailable'));
+
+        await component.copyGameLink('game-1', new MouseEvent('click'));
+
+        expect(component.shareMessage()).toBe('Clipboard unavailable');
+      });
+    });
   });
 
   describe('delete game dialog', () => {

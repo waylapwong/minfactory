@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
@@ -10,7 +10,6 @@ import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto.j
 import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
 import { MinPokerGamePolicy } from '../policies/minpoker-game.policy.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
@@ -56,7 +55,7 @@ export class MinPokerGameService {
       throw new ConflictException('Only waiting games can be deleted');
     }
 
-    await this.gameRepository.delete(id, requestId);
+    await this.gameRepository.deleteWaiting(id, requestId);
     this.matchRepository.delete(id);
     this.deckRepository.delete(id);
     this.roomSystem.removeRoom(id);
@@ -79,20 +78,6 @@ export class MinPokerGameService {
     const dtos: MinPokerGameDto[] = entities.map((entity: MinPokerGameEntity) => this.toCurrentGame(entity));
     this.logger.debug('END getOwnGames(...)', requestId);
     return dtos;
-  }
-
-  public async getAllGames(
-    user: MinFactoryUser | undefined,
-    visibility: MinPokerGameVisibility,
-    requestId: string,
-  ): Promise<MinPokerGameDto[]> {
-    if (visibility === MinPokerGameVisibility.Public) {
-      return this.getPublicGames(requestId);
-    }
-    if (!user) {
-      throw new UnauthorizedException('Authentication is required to list your games');
-    }
-    return this.getOwnGames(user.id, requestId);
   }
 
   private toCurrentGame(entity: MinPokerGameEntity): MinPokerGameDto {

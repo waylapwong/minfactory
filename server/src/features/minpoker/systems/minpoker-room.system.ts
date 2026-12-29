@@ -34,6 +34,19 @@ export class MinPokerRoomSystem {
     }
   }
 
+  public disconnectPlayerById(playerId: string): void {
+    for (const [roomName, clients] of this.rooms) {
+      for (const client of clients.values()) {
+        if (client.data.playerId !== playerId) {
+          continue;
+        }
+
+        this.removePlayerFromRoom(client, roomName);
+        client.disconnect(true);
+      }
+    }
+  }
+
   public removePlayerFromRoom(clientSocket: Socket, roomName: string): void {
     clientSocket.leave(roomName);
     const room: Map<string, Socket> | undefined = this.rooms.get(roomName);

@@ -5,6 +5,7 @@ import { MinFactoryUser } from '../models/domains/minfactory-user.js';
 import { MinFactoryUserDto } from '../models/dtos/minfactory-user.dto.js';
 import { MinFactoryUserEntity } from '../models/entities/minfactory-user.entity.js';
 import { MinFactoryUserRepository } from '../repositories/minfactory-user.repository.js';
+import { MinFactoryAccountDeletionService } from './minfactory-account-deletion.service.js';
 import { AuthenticationService } from '../../../core/authentication/services/authentication.service.js';
 
 @Injectable()
@@ -12,6 +13,7 @@ export class MinFactoryUserService {
   constructor(
     private readonly userRepository: MinFactoryUserRepository,
     private readonly authenticationService: AuthenticationService,
+    private readonly accountDeletionService: MinFactoryAccountDeletionService,
   ) {}
 
   public async createUser(user: MinFactoryUser, requestId: string): Promise<MinFactoryUserDto> {
@@ -66,6 +68,7 @@ export class MinFactoryUserService {
       }
     }
 
+    await this.accountDeletionService.deleteUserResources(user.id, requestId);
     await this.userRepository.deleteById(user.id, requestId);
   }
 

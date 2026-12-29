@@ -22,8 +22,6 @@ import { Observable }                                        from 'rxjs';
 import { MinPokerCreateGameDto } from '../model/min-poker-create-game-dto';
 // @ts-ignore
 import { MinPokerGameDto } from '../model/min-poker-game-dto';
-// @ts-ignore
-import { MinPokerGameVisibility } from '../model/min-poker-game-visibility';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -237,25 +235,76 @@ export class MinPokerApiService {
     /**
      * 
      * @param xRequestId Unique request ID
-     * @param visibility public &#x3D; alle öffentlichen Spiele. private &#x3D; alle selbst erstellten Spiele.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllMinPokerGames(xRequestId: string, visibility: MinPokerGameVisibility, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<Array<MinPokerGameDto>>;
-    public getAllMinPokerGames(xRequestId: string, visibility: MinPokerGameVisibility, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpResponse<Array<MinPokerGameDto>>>;
-    public getAllMinPokerGames(xRequestId: string, visibility: MinPokerGameVisibility, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpEvent<Array<MinPokerGameDto>>>;
-    public getAllMinPokerGames(xRequestId: string, visibility: MinPokerGameVisibility, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<any> {
+    public getMyMinPokerGames(xRequestId: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<Array<MinPokerGameDto>>;
+    public getMyMinPokerGames(xRequestId: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpResponse<Array<MinPokerGameDto>>>;
+    public getMyMinPokerGames(xRequestId: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpEvent<Array<MinPokerGameDto>>>;
+    public getMyMinPokerGames(xRequestId: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<any> {
         if (xRequestId === null || xRequestId === undefined) {
-            throw new Error('Required parameter xRequestId was null or undefined when calling getAllMinPokerGames.');
-        }
-        if (visibility === null || visibility === undefined) {
-            throw new Error('Required parameter visibility was null or undefined when calling getAllMinPokerGames.');
+            throw new Error('Required parameter xRequestId was null or undefined when calling getMyMinPokerGames.');
         }
 
-        let localVarQueryParameters = new HttpParams({encoder: this.encoder});
-        if (visibility !== undefined && visibility !== null) {
-          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
-            <any>visibility, 'visibility');
+        let localVarHeaders = this.defaultHeaders;
+        if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaders = localVarHeaders.set('X-Request-Id', String(xRequestId));
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/json'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/minpoker/games/mine`;
+        return this.httpClient.request<Array<MinPokerGameDto>>('get', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * @param xRequestId Unique request ID
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public getPublicMinPokerGames(xRequestId: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<Array<MinPokerGameDto>>;
+    public getPublicMinPokerGames(xRequestId: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpResponse<Array<MinPokerGameDto>>>;
+    public getPublicMinPokerGames(xRequestId: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpEvent<Array<MinPokerGameDto>>>;
+    public getPublicMinPokerGames(xRequestId: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<any> {
+        if (xRequestId === null || xRequestId === undefined) {
+            throw new Error('Required parameter xRequestId was null or undefined when calling getPublicMinPokerGames.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -296,7 +345,6 @@ export class MinPokerApiService {
         return this.httpClient.request<Array<MinPokerGameDto>>('get', `${this.configuration.basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                params: localVarQueryParameters,
                 responseType: <any>responseType_,
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,

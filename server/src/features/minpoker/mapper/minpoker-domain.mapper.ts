@@ -2,7 +2,6 @@ import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactor
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
 import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
 import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
 
@@ -20,7 +19,6 @@ export class MinPokerDomainMapper {
     dto.smallBlind = domain.smallBlind;
     dto.status = domain.status;
     dto.tableSize = domain.tableSize;
-    dto.visibility = MinPokerGameVisibility.Public;
 
     return dto;
   }

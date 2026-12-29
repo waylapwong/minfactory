@@ -1,5 +1,6 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, OnModuleInit } from '@nestjs/common';
 import { Socket } from 'socket.io';
+import { MinFactoryAccountDeletionService } from '../../minfactory/services/minfactory-account-deletion.service.js';
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
 import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper.js';
 import { MinPokerEntityMapper } from '../mapper/minpoker-entity.mapper.js';
@@ -13,6 +14,7 @@ import { MinPokerDeck } from '../models/domains/minpoker-deck.js';
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerConnectedEvent } from '../models/events/minpoker-connected.event.js';
 import { MinPokerDisconnectedEvent } from '../models/events/minpoker-disconnected.event.js';
 import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
@@ -41,12 +43,65 @@ export interface MinPokerStartResult {
 @Injectable()
 export class MinPokerTournamentService {
   constructor(
+    private readonly accountDeletionService: MinFactoryAccountDeletionService,
     private readonly deckRepository: MinPokerDeckRepository,
     private readonly gameRepository: MinPokerGameRepository,
     private readonly matchRepository: MinPokerMatchRepository,
     private readonly playerIdRepository: MinPokerPlayerIdRepository,
     private readonly roomSystem: MinPokerRoomSystem,
   ) {}
+
+  public onModuleInit(): void {
+    this.accountDeletionService.registerCleanup('minpoker', (userId: string, requestId: string) =>
+      this.deleteUserResources(userId, requestId),
+    );
+  }
+
+  public async deleteUserResources(userId: string, requestId: string): Promise<void> {
+    const ownedGames: MinPokerGameEntity[] = await this.gameRepository.findAllByCreator(userId, requestId);
+    const ownedGameIds: Set<string> = new Set<string>(ownedGames.map((game: MinPokerGameEntity) => game.id));
+
+    for (const match of this.matchRepository.findAll()) {
+      if (match.creatorId === userId) {
+        ownedGameIds.add(match.id);
+      }
+    }
+
+    for (const gameId of ownedGameIds) {
+      await this.gameRepository.delete(gameId, requestId);
+      this.matchRepository.delete(gameId);
+      this.deckRepository.delete(gameId);
+      this.roomSystem.removeRoom(gameId);
+    }
+
+    for (const match of this.matchRepository.findAll()) {
+      if (match.creatorId === userId) {
+        continue;
+      }
+
+      const changed: boolean =
+        match.status === MinPokerGameStatus.Waiting
+          ? match.isPlayer(userId) || match.isObserver(userId)
+          : match.anonymizeParticipant(userId);
+      if (!changed) {
+        continue;
+      }
+
+      if (match.status === MinPokerGameStatus.Waiting) {
+        match.removePlayer(userId);
+        if (!match.hasParticipants()) {
+          this.matchRepository.delete(match.id);
+          this.deckRepository.delete(match.id);
+          continue;
+        }
+      }
+
+      this.matchRepository.save(match);
+    }
+
+    this.playerIdRepository.deleteByPlayerId(userId);
+    this.roomSystem.disconnectPlayerById(userId);
+  }
 
   public handleConnectionCommand(clientSocket: Socket, user: MinFactoryUser): MinPokerConnectedEvent {
     const userId: string = user.id;

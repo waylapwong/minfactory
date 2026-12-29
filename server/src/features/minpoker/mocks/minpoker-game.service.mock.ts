@@ -1,5 +1,6 @@
 export const MINPOKER_GAME_SERVICE_MOCK = {
   createGame: vi.fn(),
-  getAllGames: vi.fn(),
+  getPublicGames: vi.fn(),
+  getOwnGames: vi.fn(),
   deleteGame: vi.fn(),
 };

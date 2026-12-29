@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum.js';
-import { MinPokerGameVisibility } from '../enums/minpoker-game-visibility.enum.js';
 
 export class MinPokerGameDto {
   @ApiProperty({ example: 2, minimum: 2, maximum: 2 })
@@ -23,10 +22,4 @@ export class MinPokerGameDto {
   public status!: MinPokerGameStatus;
   @ApiProperty({ example: 6, minimum: 6, maximum: 6 })
   public tableSize!: number;
-  @ApiProperty({
-    enum: MinPokerGameVisibility,
-    enumName: 'MinPokerGameVisibility',
-    example: MinPokerGameVisibility.Public,
-  })
-  public visibility!: MinPokerGameVisibility;
 }

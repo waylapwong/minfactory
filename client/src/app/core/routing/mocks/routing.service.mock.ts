@@ -11,6 +11,7 @@ export const ROUTING_SERVICE_MOCK = {
   navigateToMinPokerMyGames: vi.fn().mockName('navigateToMinPokerMyGames'),
   navigateToMinPokerPublicGames: vi.fn().mockName('navigateToMinPokerPublicGames'),
   navigateToMinPokerGame: vi.fn().mockName('navigateToMinPokerGame'),
+  getMinPokerGameUrl: vi.fn().mockName('getMinPokerGameUrl'),
   navigateToMinRps: vi.fn().mockName('navigateToMinRps'),
   navigateToMinRpsMultiplayer: vi.fn().mockName('navigateToMinRpsMultiplayer'),
   navigateToMinRpsOverview: vi.fn().mockName('navigateToMinRpsOverview'),

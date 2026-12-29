@@ -1,4 +1,4 @@
-import { MinPokerGameDto } from '../../../core/generated';
+import { MinPokerGameDto, MinPokerGameStatus } from '../../../core/generated';
 import { MinPokerDtoMapper } from './minpoker-dto.mapper';
 
 describe('MinPokerDtoMapper', () => {
@@ -14,7 +14,7 @@ describe('MinPokerDtoMapper', () => {
         observerCount: 2,
         playerCount: 4,
         smallBlind: 50,
-        visibility: 'public',
+        status: MinPokerGameStatus.Waiting,
       };
 
       const domain = MinPokerDtoMapper.toDomain(dto);

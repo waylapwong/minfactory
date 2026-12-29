@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MinPokerGameDto } from '../../../core/generated';
+import { MinPokerGameDto, MinPokerGameStatus } from '../../../core/generated';
 import { MINPOKER_GAME_REPOSITORY_MOCK } from '../mocks/minpoker-game.repository.mock';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository';
 import { MinPokerGameService } from './minpoker-game.service';
@@ -42,7 +42,7 @@ describe('MinPokerGameService', () => {
           observerCount: 0,
           playerCount: 2,
           smallBlind: 10,
-          visibility: 'public',
+          status: MinPokerGameStatus.Waiting,
         },
         {
           bigBlind: 50,
@@ -54,7 +54,7 @@ describe('MinPokerGameService', () => {
           observerCount: 1,
           playerCount: 4,
           smallBlind: 25,
-          visibility: 'public',
+          status: MinPokerGameStatus.Waiting,
         },
       ];
 
@@ -83,7 +83,7 @@ describe('MinPokerGameService', () => {
         observerCount: 0,
         playerCount: 1,
         smallBlind: 25,
-        visibility: 'public',
+        status: MinPokerGameStatus.Waiting,
       };
 
       MINPOKER_GAME_REPOSITORY_MOCK.create.mockResolvedValue(mockDto);
@@ -107,7 +107,7 @@ describe('MinPokerGameService', () => {
           observerCount: 0,
           playerCount: 2,
           smallBlind: 10,
-          visibility: 'public',
+          status: MinPokerGameStatus.Waiting,
         },
       ]);
       MINPOKER_GAME_REPOSITORY_MOCK.create.mockResolvedValue({
@@ -120,7 +120,7 @@ describe('MinPokerGameService', () => {
         observerCount: 0,
         playerCount: 1,
         smallBlind: 25,
-        visibility: 'public',
+        status: MinPokerGameStatus.Waiting,
       });
 
       await service.loadMyGames();
@@ -143,7 +143,7 @@ describe('MinPokerGameService', () => {
           observerCount: 0,
           playerCount: 2,
           smallBlind: 10,
-          visibility: 'public',
+          status: MinPokerGameStatus.Waiting,
         },
         {
           bigBlind: 50,
@@ -155,7 +155,7 @@ describe('MinPokerGameService', () => {
           observerCount: 1,
           playerCount: 4,
           smallBlind: 25,
-          visibility: 'public',
+          status: MinPokerGameStatus.Waiting,
         },
       ];
 

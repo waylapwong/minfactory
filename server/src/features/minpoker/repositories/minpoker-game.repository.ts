@@ -20,6 +20,15 @@ export class MinPokerGameRepository {
     this.logger.debug(`END delete(...)`, requestId);
   }
 
+  public async deleteWaiting(id: string, requestId: string): Promise<void> {
+    this.logger.debug(`START deleteWaiting(id: ${id})`, requestId);
+    const result = await this.repository.delete({ id, status: MinPokerGameStatus.Waiting });
+    if (result.affected !== 1) {
+      throw new ConflictException('Only waiting games can be deleted');
+    }
+    this.logger.debug('END deleteWaiting(...)', requestId);
+  }
+
   public async findAll(requestId: string): Promise<MinPokerGameEntity[]> {
     this.logger.debug(`START findAll()`, requestId);
     const entities: MinPokerGameEntity[] = await this.repository.find({

@@ -4,7 +4,6 @@ import {
   MinPokerApiService,
   MinPokerCreateGameDto,
   MinPokerGameDto,
-  MinPokerGameVisibility,
 } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
 
@@ -19,7 +18,7 @@ export class MinPokerGameRepository {
   public async create(name: string): Promise<MinPokerGameDto> {
     this.logger.debug(`START create(name: ${name})`);
     try {
-      const dto: MinPokerCreateGameDto = { name, visibility: MinPokerGameVisibility.Public };
+      const dto: MinPokerCreateGameDto = { name };
       return await firstValueFrom(this.apiService.createMinPokerGame('', dto));
     } finally {
       this.logger.debug(`END create(...)`);
@@ -38,7 +37,7 @@ export class MinPokerGameRepository {
   public async getPublic(): Promise<MinPokerGameDto[]> {
     this.logger.debug('START getPublic()');
     try {
-      return await firstValueFrom(this.apiService.getAllMinPokerGames('', MinPokerGameVisibility.Public));
+      return await firstValueFrom(this.apiService.getPublicMinPokerGames(''));
     } finally {
       this.logger.debug('END getPublic(...)');
     }
@@ -47,7 +46,7 @@ export class MinPokerGameRepository {
   public async getMine(): Promise<MinPokerGameDto[]> {
     this.logger.debug('START getMine()');
     try {
-      return await firstValueFrom(this.apiService.getAllMinPokerGames('', MinPokerGameVisibility.Private));
+      return await firstValueFrom(this.apiService.getMyMinPokerGames(''));
     } finally {
       this.logger.debug('END getMine(...)');
     }

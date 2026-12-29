@@ -29,6 +29,27 @@ export class MinPokerGame {
     this.observers.set(observerId, new MinPokerPlayer({ id: observerId }));
   }
 
+  public anonymizeParticipant(playerId: string): boolean {
+    const seatedPlayer: MinPokerPlayer | null =
+      this.players.find((player: MinPokerPlayer | null) => player?.id === playerId) ?? null;
+    if (seatedPlayer) {
+      seatedPlayer.id = crypto.randomUUID();
+      seatedPlayer.name = '';
+      return true;
+    }
+
+    const observer: MinPokerPlayer | undefined = this.observers.get(playerId);
+    if (!observer) {
+      return false;
+    }
+
+    this.observers.delete(playerId);
+    observer.id = crypto.randomUUID();
+    observer.name = '';
+    this.observers.set(observer.id, observer);
+    return true;
+  }
+
   public canStartRound(): boolean {
     return this.getPlayerCount() >= 2;
   }

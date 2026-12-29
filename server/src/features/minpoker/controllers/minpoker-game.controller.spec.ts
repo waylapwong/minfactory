@@ -13,7 +13,6 @@ import { UserRolePolicy } from '../../../core/authorization/policies/user-role.p
 import { MINPOKER_GAME_SERVICE_MOCK } from '../mocks/minpoker-game.service.mock.js';
 import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto.js';
 import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
 import { MinPokerGameService } from '../services/minpoker-game.service.js';
 import { MinPokerGameController } from './minpoker-game.controller.js';
 
@@ -27,7 +26,6 @@ describe('MinPokerGameController', () => {
       creatorId: '2f647dc3-2290-4a9e-839f-9792d0d711d1',
       id: '550e8400-e29b-41d4-a716-446655440000',
       status: 'waiting',
-      visibility: MinPokerGameVisibility.Public,
       tableSize: 6,
       name: 'Evening Table',
       observerCount: 2,
@@ -40,7 +38,6 @@ describe('MinPokerGameController', () => {
       creatorId: '744f9336-461b-4b87-a8f8-e6033b0fbfb0',
       id: '660e8400-e29b-41d4-a716-446655440000',
       status: 'waiting',
-      visibility: MinPokerGameVisibility.Public,
       tableSize: 6,
       name: 'Turbo Sit and Go',
       observerCount: 1,
@@ -50,7 +47,8 @@ describe('MinPokerGameController', () => {
   ];
 
   beforeEach(() => {
-    MINPOKER_GAME_SERVICE_MOCK.getAllGames.mockResolvedValue(mockGames);
+    MINPOKER_GAME_SERVICE_MOCK.getPublicGames.mockResolvedValue(mockGames);
+    MINPOKER_GAME_SERVICE_MOCK.getOwnGames.mockResolvedValue(mockGames);
     MINPOKER_GAME_SERVICE_MOCK.createGame.mockImplementation((dto: MinPokerCreateGameDto) =>
       Promise.resolve({
         ...mockGames[0],
@@ -83,18 +81,16 @@ describe('MinPokerGameController', () => {
     expect(controller).toBeDefined();
   });
 
-  describe('getAll()', () => {
+  describe('getPublic()', () => {
     it('should return public waiting games without requiring a user', async () => {
-      const result = await controller.getAll(MinPokerGameVisibility.Public, undefined, 'test-request-id');
+      const result = await controller.getPublic('test-request-id');
 
       expect(result).toHaveLength(2);
-      expect(MINPOKER_GAME_SERVICE_MOCK.getAllGames).toHaveBeenCalledWith(
-        undefined,
-        MinPokerGameVisibility.Public,
-        'test-request-id',
-      );
+      expect(MINPOKER_GAME_SERVICE_MOCK.getPublicGames).toHaveBeenCalledWith('test-request-id');
     });
+  });
 
+  describe('getMine()', () => {
     it('should return the authenticated user’s games', async () => {
       const fakeUser = Object.assign(new MinFactoryUser(), {
         firebaseUid: 'fb-1',
@@ -102,14 +98,10 @@ describe('MinPokerGameController', () => {
         id: 'user-1',
         role: UserRole.User,
       });
-      const result = await controller.getAll(MinPokerGameVisibility.Private, fakeUser, 'test-request-id');
+      const result = await controller.getMine(fakeUser, 'test-request-id');
 
       expect(result).toHaveLength(2);
-      expect(MINPOKER_GAME_SERVICE_MOCK.getAllGames).toHaveBeenCalledWith(
-        fakeUser,
-        MinPokerGameVisibility.Private,
-        'test-request-id',
-      );
+      expect(MINPOKER_GAME_SERVICE_MOCK.getOwnGames).toHaveBeenCalledWith(fakeUser.id, 'test-request-id');
     });
   });
 

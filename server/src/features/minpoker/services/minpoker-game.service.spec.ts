@@ -13,7 +13,6 @@ import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
-import { MinPokerGameVisibility } from '../models/enums/minpoker-game-visibility.enum.js';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
 import { MinPokerMatchRepository } from '../repositories/minpoker-match.repository.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
@@ -52,7 +51,6 @@ describe('MinPokerGameService', () => {
     it('should create and return a game dto', async () => {
       const createDto = new MinPokerCreateGameDto();
       createDto.name = '  Test Poker Table  ';
-      createDto.visibility = MinPokerGameVisibility.Private;
       const user = Object.assign(new MinFactoryUser(), { id: 'creator-1', role: UserRole.User });
 
       const savedEntity = new MinPokerGameEntity();
@@ -73,7 +71,6 @@ describe('MinPokerGameService', () => {
       expect(result.name).toBe('Test Poker Table');
       expect(result.id).toBe('poker-id');
       expect(result.status).toBe(MinPokerGameStatus.Waiting);
-      expect(result.visibility).toBe(MinPokerGameVisibility.Public);
       expect(AUTHORIZATION_SERVICE_MOCK.authorize).not.toHaveBeenCalled();
       expect(MINPOKER_GAME_REPOSITORY_MOCK.save).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -151,7 +148,7 @@ describe('MinPokerGameService', () => {
       });
 
       MINPOKER_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(gameEntity);
-      MINPOKER_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
+      MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting.mockResolvedValue(undefined);
       MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(null);
 
       await service.deleteGame('game-id', user, 'test-request-id');
@@ -163,7 +160,7 @@ describe('MinPokerGameService', () => {
         user,
         'creator-1',
       );
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id', 'test-request-id');
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting).toHaveBeenCalledWith('game-id', 'test-request-id');
       expect(MINPOKER_MATCH_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id');
       expect(MINPOKER_DECK_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-id');
       expect(MINPOKER_ROOM_SYSTEM_MOCK.removeRoom).toHaveBeenCalledWith('game-id');
@@ -181,7 +178,7 @@ describe('MinPokerGameService', () => {
       MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(new MinPokerGame({ status: MinPokerGameStatus.Active }));
 
       await expect(service.deleteGame('game-id', user, 'test-request-id')).rejects.toThrow(ConflictException);
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting).not.toHaveBeenCalled();
     });
 
     it('should throw ForbiddenException when user is not the creator', async () => {
@@ -205,7 +202,7 @@ describe('MinPokerGameService', () => {
         user,
         'creator-1',
       );
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting).not.toHaveBeenCalled();
     });
 
     it('should deny an Admin from deleting another user’s game', async () => {
@@ -229,7 +226,7 @@ describe('MinPokerGameService', () => {
         admin,
         'creator-1',
       );
-      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.deleteWaiting).not.toHaveBeenCalled();
     });
   });
 });

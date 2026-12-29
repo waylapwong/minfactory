@@ -49,6 +49,10 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly isObserver: Signal<boolean> = computed(() => this.multiplayerService.game().isObserver);
   public readonly isOwner: Signal<boolean> = computed(() => this.multiplayerService.game().isOwner);
   public readonly gameStatus: Signal<MinPokerGameStatus> = computed(() => this.multiplayerService.game().status);
+  public readonly gameName: Signal<string> = computed(
+    () => this.multiplayerService.game().gameName || 'Partie wird geladen …',
+  );
+  public readonly errorMessage: Signal<string>;
   public readonly isRoundActive: Signal<boolean> = computed(() => this.hand().length > 0);
   public readonly opponents: Signal<(MinPokerGameSeatVm | null)[]> = computed(
     () => this.multiplayerService.game().seats,
@@ -103,6 +107,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     private readonly multiplayerService: MinPokerMultiplayerService,
     public readonly routingService: RoutingService,
   ) {
+    this.errorMessage = this.multiplayerService.errorMessage;
     this.seatFormGroup = this.createSeatFormGroup();
   }
 
@@ -134,7 +139,9 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
 
   public ngOnDestroy(): void {
     this.logger.debug(`START ngOnDestroy()`);
-    this.multiplayerService.leaveGame();
+    if (!this.errorMessage()) {
+      this.multiplayerService.leaveGame();
+    }
     this.multiplayerService.disconnect();
     this.leaveConfirmationResolver?.(false);
     this.leaveConfirmationResolver = null;
@@ -143,6 +150,9 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
 
   public canDeactivate(): Promise<boolean> {
     this.logger.debug(`START canDeactivate()`);
+    if (this.errorMessage()) {
+      return Promise.resolve(true);
+    }
     this.leaveConfirmationResolver?.(false);
     this.closeSeatDialog();
     this.isLeaveDialogOpen.set(true);

@@ -1,4 +1,12 @@
-<div class="flex h-full flex-col text-center font-bold">
+@if (errorMessage()) {
+  <section class="flex h-full flex-col items-center justify-center gap-4 text-center" role="alert" aria-live="assertive">
+    <p>{{ errorMessage() }}</p>
+    <min-button [color]="Color.Green" (clicked)="routingService.navigateToMinPokerPublicGames()">
+      Zur öffentlichen Übersicht
+    </min-button>
+  </section>
+} @else {
+  <div class="flex h-full flex-col text-center font-bold">
   <div class="flex flex-row justify-between">
     <!-- SHARE BUTTON -->
     <min-button
@@ -10,7 +18,7 @@
       <img src="assets/svgs/minrps/share.svg" alt="Link kopieren" class="h-4 w-4" />
     </min-button>
     <!-- TITLE -->
-    <min-h2>Way-Lap's Testspiel</min-h2>
+    <min-h2>{{ gameName() }}</min-h2>
     <!-- LEAVE BUTTON -->
     <min-button
       (clicked)="routingService.navigateToMinPoker()"
@@ -249,6 +257,7 @@
     <min-button [color]="Color.Green" [isDisabled]="seatFormGroup.invalid" (clicked)="seatGame()">Beitreten</min-button>
   </div>
 </min-dialog>
+}
 
 <!-- LEAVE GAME DIALOG -->
 <min-dialog title="Spiel verlassen" [isOpen]="isLeaveDialogOpen()" (closed)="cancelLeave()">

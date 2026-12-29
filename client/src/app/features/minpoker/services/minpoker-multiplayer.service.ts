@@ -29,7 +29,9 @@ export class MinPokerMultiplayerService {
 
   private readonly cachedMatch: WritableSignal<MinPokerMatch> = signal(new MinPokerMatch());
   private readonly cachedPlayerId: WritableSignal<string> = signal('');
+  private readonly cachedErrorMessage: WritableSignal<string> = signal('');
 
+  public readonly errorMessage: Signal<string> = computed(() => this.cachedErrorMessage());
   private isSubscribed: boolean = false;
   private readonly logger: LoggerService = new LoggerService('MinPokerMultiplayerService');
 
@@ -122,6 +124,7 @@ export class MinPokerMultiplayerService {
     const newMatch: MinPokerMatch = new MinPokerMatch();
     newMatch.id = id;
     this.cachedMatch.set(newMatch);
+    this.cachedErrorMessage.set('');
     this.logger.debug(`END setGameId(...)`);
   }
 
@@ -158,6 +161,7 @@ export class MinPokerMultiplayerService {
     const updatedMatch: MinPokerMatch = MinPokerEventMapper.toDomain(event);
     if (event.matchId === this.cachedMatch().id) {
       updatedMatch.hand = this.cachedMatch().hand;
+      this.cachedErrorMessage.set('');
     }
     this.cachedMatch.set(updatedMatch);
     this.logger.debug(`END onMatchUpdatedEvent(...)`);
@@ -169,6 +173,13 @@ export class MinPokerMultiplayerService {
         const code: string = 'code' in outcome ? ` (${outcome.code})` : '';
         const reason: string = 'reason' in outcome ? `: ${outcome.reason}` : '';
         this.logger.warn(`Command ${event} ended with ${outcome.status}${code}${reason} [${outcome.correlationId}]`);
+        if (event === MinPokerMatchCommand.Join) {
+          this.cachedErrorMessage.set(
+            outcome.status === 'rejected'
+              ? 'Diese Partie ist nicht verfügbar. Sie wurde möglicherweise gelöscht.'
+              : 'Die Partie konnte nicht geladen werden. Bitte versuche es erneut.',
+          );
+        }
       }
     });
   }

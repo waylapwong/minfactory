@@ -15,6 +15,8 @@ import { MinFactoryUserEntity } from '../../minfactory/models/entities/minfactor
 import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.js';
 import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
+import { MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK } from '../../minfactory/mocks/minfactory-account-deletion.service.mock.js';
+import { MinFactoryAccountDeletionService } from '../../minfactory/services/minfactory-account-deletion.service.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
 import { MinPokerMatchRepository } from '../repositories/minpoker-match.repository.js';
@@ -35,6 +37,10 @@ describe('MinpokerTournamentService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MinPokerTournamentService,
+        {
+          provide: MinFactoryAccountDeletionService,
+          useValue: MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK,
+        },
         { provide: MinPokerDeckRepository, useValue: MINPOKER_DECK_REPOSITORY_MOCK },
         { provide: MinPokerGameRepository, useValue: MINPOKER_GAME_REPOSITORY_MOCK },
         { provide: MinPokerMatchRepository, useValue: MINPOKER_MATCH_REPOSITORY_MOCK },
@@ -45,10 +51,55 @@ describe('MinpokerTournamentService', () => {
 
     service = module.get<MinPokerTournamentService>(MinPokerTournamentService);
     MINPOKER_MATCH_REPOSITORY_MOCK.save.mockImplementation((match: MinPokerGame) => match);
+    MINPOKER_GAME_REPOSITORY_MOCK.findAllByCreator.mockResolvedValue([]);
+    MINPOKER_GAME_REPOSITORY_MOCK.delete.mockResolvedValue(undefined);
+    MINPOKER_MATCH_REPOSITORY_MOCK.findAll.mockReturnValue([]);
   });
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('deleteUserResources()', () => {
+    it('deletes owned games and their runtime resources, removes waiting participants, and anonymizes started ones', async () => {
+      const ownedGame = Object.assign(new MinPokerGameEntity(), { id: 'owned-game' });
+      const ownedMatch = new MinPokerGame({ creatorId: 'user-1', id: 'owned-game' });
+      const waitingMatch = new MinPokerGame({
+        creatorId: 'other-user',
+        id: 'waiting-game',
+        observers: new Map([['user-1', new MinPokerPlayer({ id: 'user-1', name: 'Waiting Player' })]]),
+      });
+      const activePlayer = new MinPokerPlayer({ id: 'user-1', name: 'Active Player', seat: 0 });
+      const activeMatch = new MinPokerGame({
+        creatorId: 'other-user',
+        id: 'active-game',
+        players: [activePlayer, null, null, null, null, null],
+        status: MinPokerGameStatus.Active,
+      });
+      MINPOKER_GAME_REPOSITORY_MOCK.findAllByCreator.mockResolvedValue([ownedGame]);
+      MINPOKER_MATCH_REPOSITORY_MOCK.findAll.mockReturnValue([ownedMatch, waitingMatch, activeMatch]);
+
+      await service.deleteUserResources('user-1', TEST_CORRELATION_ID);
+
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('owned-game', TEST_CORRELATION_ID);
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('owned-game');
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('owned-game');
+      expect(MINPOKER_ROOM_SYSTEM_MOCK.removeRoom).toHaveBeenCalledWith('owned-game');
+      expect(waitingMatch.isObserver('user-1')).toBe(false);
+      expect(activePlayer.id).not.toBe('user-1');
+      expect(activePlayer.name).toBe('');
+      expect(MINPOKER_PLAYER_ID_REPOSITORY_MOCK.deleteByPlayerId).toHaveBeenCalledWith('user-1');
+      expect(MINPOKER_ROOM_SYSTEM_MOCK.disconnectPlayerById).toHaveBeenCalledWith('user-1');
+    });
+
+    it('registers the cleanup with the platform account-deletion process', () => {
+      service.onModuleInit();
+
+      expect(MINFACTORY_ACCOUNT_DELETION_SERVICE_MOCK.registerCleanup).toHaveBeenCalledWith(
+        'minpoker',
+        expect.any(Function),
+      );
+    });
   });
 
   describe('handleConnectionCommand()', () => {

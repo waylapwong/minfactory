@@ -5,6 +5,7 @@ import { ROUTING_SERVICE_MOCK } from '../../../../core/routing/mocks/routing.ser
 import { RoutingService } from '../../../../core/routing/services/routing.service';
 import { Color } from '../../../../shared/enums/color.enum';
 import {
+  MINPOKER_MULTIPLAYER_ERROR_MESSAGE_SIGNAL,
   MINPOKER_MULTIPLAYER_GAME_SIGNAL,
   MINPOKER_MULTIPLAYER_PLAYER_ID_SIGNAL,
   MINPOKER_MULTIPLAYER_SERVICE_MOCK,
@@ -27,6 +28,7 @@ describe('MinPokerGameComponent', () => {
 
     MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(new MinPokerGameVm());
     MINPOKER_MULTIPLAYER_PLAYER_ID_SIGNAL.set('');
+    MINPOKER_MULTIPLAYER_ERROR_MESSAGE_SIGNAL.set('');
 
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect.mockClear();
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.disconnect.mockClear();
@@ -64,6 +66,13 @@ describe('MinPokerGameComponent', () => {
     expect(rootContainer.classList.contains('flex')).toBe(true);
     expect(rootContainer.classList.contains('h-full')).toBe(true);
     expect(rootContainer.classList.contains('flex-col')).toBe(true);
+  });
+
+  it('should display a message when joining the game is rejected', () => {
+    MINPOKER_MULTIPLAYER_ERROR_MESSAGE_SIGNAL.set('Der Beitritt zur Partie wurde abgelehnt.');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Der Beitritt zur Partie wurde abgelehnt.');
   });
 
   it('should render community cards', () => {

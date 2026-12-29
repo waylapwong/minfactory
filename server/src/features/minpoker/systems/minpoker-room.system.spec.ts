@@ -3,11 +3,11 @@ import { MinPokerRoomSystem } from './minpoker-room.system.js';
 
 describe('MinPokerRoomSystem', () => {
   let system: MinPokerRoomSystem;
-  let socket: { id: string; join: Mock; leave: Mock };
+  let socket: { data: { playerId?: string }; disconnect: Mock; id: string; join: Mock; leave: Mock };
 
   beforeEach(() => {
     system = new MinPokerRoomSystem();
-    socket = { id: 'socket-1', join: vi.fn(), leave: vi.fn() };
+    socket = { data: {}, disconnect: vi.fn(), id: 'socket-1', join: vi.fn(), leave: vi.fn() };
   });
 
   afterEach(() => vi.clearAllMocks());
@@ -110,6 +110,28 @@ describe('MinPokerRoomSystem', () => {
       expect(socket2.leave).toHaveBeenCalledWith('room-1');
       expect(system.getPlayerRoomName(socket as any)).toBeNull();
       expect(system.getPlayerRoomName(socket2 as any)).toBeNull();
+    });
+
+    describe('disconnectPlayerById()', () => {
+      it('disconnects only sockets bound to the deleted account', () => {
+        const otherSocket = {
+          data: { playerId: 'other-user' },
+          disconnect: vi.fn(),
+          id: 'socket-2',
+          join: vi.fn(),
+          leave: vi.fn(),
+        };
+        socket.data.playerId = 'deleted-user';
+        system.addPlayerToRoom(socket as any, 'room-1');
+        system.addPlayerToRoom(otherSocket as any, 'room-1');
+
+        system.disconnectPlayerById('deleted-user');
+
+        expect(socket.disconnect).toHaveBeenCalledWith(true);
+        expect(socket.leave).toHaveBeenCalledWith('room-1');
+        expect(otherSocket.disconnect).not.toHaveBeenCalled();
+        expect(system.getPlayerRoomName(otherSocket as any)).toBe('room-1');
+      });
     });
   });
 });

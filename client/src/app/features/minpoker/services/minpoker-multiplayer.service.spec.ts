@@ -356,6 +356,24 @@ describe('MinPokerMultiplayerService', () => {
       expect((emitArgs[1] as MinPokerMatchJoinCommand).playerId).toBe('player-42');
       expect((emitArgs[1] as MinPokerMatchJoinCommand).matchId).toBe('game-99');
     });
+
+    it('shows an unavailable-link message when the server rejects the join', async () => {
+      MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockResolvedValue({
+        status: 'rejected',
+        correlationId: 'test-id',
+        code: 'NOT_FOUND',
+      });
+      service.setGameId('deleted-game');
+
+      await service.connect();
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
+      connectedCb({ playerId: 'player-1' });
+      await Promise.resolve();
+
+      expect(service.errorMessage()).toBe('Diese Partie ist nicht verfügbar. Sie wurde möglicherweise gelöscht.');
+    });
   });
 
   describe('leaveGame()', () => {
