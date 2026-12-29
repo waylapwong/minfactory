@@ -230,12 +230,6 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.logger.debug(`END onResumeGame(...)`);
   }
 
-  public onStartGame(): void {
-    this.logger.debug(`START onStartGame()`);
-    this.multiplayerService.startGame();
-    this.logger.debug(`END onStartGame(...)`);
-  }
-
   public openSeatDialog(seatIndex: number): void {
     this.logger.debug(`START openSeatDialog(seatIndex: ${seatIndex})`);
     if (!this.isObserver()) {

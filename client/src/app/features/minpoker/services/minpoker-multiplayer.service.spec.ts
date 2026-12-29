@@ -11,6 +11,7 @@ import { MinPokerMatchEvent } from '../models/enums/minpoker-match-event.enum';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum';
 import { MinPokerMatchConnectedEvent } from '../models/events/minpoker-match-connected.event';
 import { MinPokerMatchHandDealtEvent } from '../models/events/minpoker-match-hand-dealt.event';
+import { MinPokerMatchUnavailableEvent } from '../models/events/minpoker-match-unavailable.event';
 import { MinPokerMatchUpdatedEvent } from '../models/events/minpoker-match-updated.event';
 import { MinPokerSocketRepository } from '../repositories/minpoker-socket.repository';
 import { MinPokerMultiplayerService } from './minpoker-multiplayer.service';
@@ -68,7 +69,7 @@ describe('MinPokerMultiplayerService', () => {
       await service.connect();
       await service.connect();
 
-      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledTimes(3);
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledTimes(4);
     });
   });
 
@@ -92,6 +93,10 @@ describe('MinPokerMultiplayerService', () => {
         expect.any(Function),
       );
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(
+        MinPokerMatchEvent.Unavailable,
+        expect.any(Function),
+      );
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(
         MinPokerMatchEvent.Updated,
         expect.any(Function),
       );
@@ -108,7 +113,7 @@ describe('MinPokerMultiplayerService', () => {
       service.disconnect();
       service.disconnect();
 
-      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledTimes(3);
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledTimes(4);
     });
   });
 
@@ -355,6 +360,38 @@ describe('MinPokerMultiplayerService', () => {
       expect(emitArgs[1]).toBeInstanceOf(MinPokerMatchJoinCommand);
       expect((emitArgs[1] as MinPokerMatchJoinCommand).playerId).toBe('player-42');
       expect((emitArgs[1] as MinPokerMatchJoinCommand).matchId).toBe('game-99');
+    });
+
+    describe('onMatchUnavailableEvent', () => {
+      it('shows a return-to-lobby message when the current game is deleted', async () => {
+        service.setGameId('deleted-game');
+        await service.connect();
+        const unavailableCb = vi
+          .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+          .mock.calls.find((call) => call[0] === MinPokerMatchEvent.Unavailable)![1] as (
+          event: MinPokerMatchUnavailableEvent,
+        ) => void;
+
+        unavailableCb({ matchId: 'deleted-game' });
+
+        expect(service.errorMessage()).toBe(
+          'Diese Partie ist nicht mehr verfügbar. Du kannst zur öffentlichen Übersicht zurückkehren.',
+        );
+      });
+
+      it('ignores deletion events for other games', async () => {
+        service.setGameId('current-game');
+        await service.connect();
+        const unavailableCb = vi
+          .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+          .mock.calls.find((call) => call[0] === MinPokerMatchEvent.Unavailable)![1] as (
+          event: MinPokerMatchUnavailableEvent,
+        ) => void;
+
+        unavailableCb({ matchId: 'other-game' });
+
+        expect(service.errorMessage()).toBe('');
+      });
     });
 
     it('shows an unavailable-link message when the server rejects the join', async () => {

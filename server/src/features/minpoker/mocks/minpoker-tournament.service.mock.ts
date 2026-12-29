@@ -4,4 +4,5 @@ export const MINPOKER_TOURNAMENT_SERVICE_MOCK = {
   handleJoinCommand: vi.fn(),
   handleLeaveCommand: vi.fn(),
   handleSeatCommand: vi.fn(),
+  handleStartCommand: vi.fn(),
 };

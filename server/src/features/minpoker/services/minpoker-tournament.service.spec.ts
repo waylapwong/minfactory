@@ -60,6 +60,15 @@ describe('MinpokerTournamentService', () => {
     expect(service).toBeDefined();
   });
 
+  describe('handleStartCommand()', () => {
+    it('rejects tournament start in v0.2.0 without mutating runtime state', async () => {
+      await expect(service.handleStartCommand()).rejects.toThrow('Tournament start is not available in v0.2.0');
+
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
+      expect(MINPOKER_DECK_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
+    });
+  });
+
   describe('deleteUserResources()', () => {
     it('deletes owned games and their runtime resources, removes waiting participants, and anonymizes started ones', async () => {
       const ownedGame = Object.assign(new MinPokerGameEntity(), { id: 'owned-game' });

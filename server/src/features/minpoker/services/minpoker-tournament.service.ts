@@ -9,7 +9,6 @@ import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.
 import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
 import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
-import { MinPokerStartCommand } from '../models/commands/minpoker-start.command.js';
 import { MinPokerDeck } from '../models/domains/minpoker-deck.js';
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
@@ -31,11 +30,6 @@ export interface MinPokerDisconnectResult {
 }
 
 export interface MinPokerSeatResult {
-  hands: Map<string, MinPokerHandDealtEvent> | null;
-  updatedEvent: MinPokerUpdatedEvent;
-}
-
-export interface MinPokerStartResult {
   hands: Map<string, MinPokerHandDealtEvent> | null;
   updatedEvent: MinPokerUpdatedEvent;
 }
@@ -280,42 +274,8 @@ export class MinPokerTournamentService {
     return MinPokerDomainMapper.toUpdatedEvent(updatedMatch);
   }
 
-  public async handleStartCommand(clientSocket: Socket, command: MinPokerStartCommand): Promise<MinPokerStartResult> {
-    // GET PLAYER ID
-    const playerId: string = this.resolvePlayerId(clientSocket, command.playerId);
-    // GET MATCH
-    const match: MinPokerGame | null = this.matchRepository.findOne(command.matchId);
-    if (!match) {
-      throw new ForbiddenException('Match not found');
-    }
-    // AUTHORIZE: only creator can start
-    if (match.creatorId !== playerId) {
-      throw new ForbiddenException('Only the game owner can start the game');
-    }
-    const previousStatus = match.status;
-    match.start();
-    try {
-      await this.gameRepository.updateStatus(match.id, match.status, previousStatus, command.correlationId);
-    } catch (error: unknown) {
-      match.status = previousStatus;
-      throw error;
-    }
-    // DEAL HANDS IF NO DECK EXISTS YET (start() already asserts ≥2 players and Waiting status)
-    let hands: Map<string, MinPokerHandDealtEvent> | null = null;
-    if (!this.deckRepository.findOne(match.id)) {
-      const deck: MinPokerDeck = new MinPokerDeck();
-      deck.shuffle();
-      this.deckRepository.save(match.id, deck);
-      match.dealHands(deck);
-      hands = this.buildHandDealtEvents(match);
-    }
-    // SAVE MATCH
-    const updatedMatch: MinPokerGame = this.matchRepository.save(match);
-    // RETURN EVENT
-    return {
-      updatedEvent: MinPokerDomainMapper.toUpdatedEvent(updatedMatch),
-      hands,
-    };
+  public handleStartCommand(): Promise<never> {
+    return Promise.reject(new ForbiddenException('Tournament start is not available in v0.2.0'));
   }
 
   private buildHandDealtEvents(match: MinPokerGame): Map<string, MinPokerHandDealtEvent> {

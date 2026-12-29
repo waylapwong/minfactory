@@ -38,17 +38,6 @@
     <div class="flex min-h-9 flex-row items-center justify-center">
       @if (isOwner()) {
         <div aria-label="Spielsteuerung" class="flex flex-row gap-2">
-          @if (gameStatus() === MinPokerGameStatus.Waiting) {
-            <div class="w-36">
-              <min-button [color]="Color.Green" (clicked)="onStartGame()" ariaLabel="Spiel starten">
-                <span class="flex items-center justify-center gap-1.5">
-                  <img src="assets/svgs/minpoker/play.svg" alt="" class="h-4 w-4" aria-hidden="true" />
-                  Starten
-                </span>
-              </min-button>
-            </div>
-          }
-
           @if (gameStatus() === MinPokerGameStatus.Active) {
             <div class="w-36">
               <min-button

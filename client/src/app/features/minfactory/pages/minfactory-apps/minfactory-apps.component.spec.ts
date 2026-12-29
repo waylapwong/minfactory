@@ -57,9 +57,8 @@ describe('MinFactoryAppsComponent', () => {
     expect(tabLabels).toContain('minTools');
   });
 
-  it('should disable minPoker for visitors and regular users', () => {
-    expect(component.isMinPokerAccessible()).toBe(false);
-    expect(getActiveCardButton(fixture).disabled).toBe(true);
+  it('should keep minPoker accessible to visitors and regular users', () => {
+    expect(getActiveCardButton(fixture).disabled).toBe(false);
 
     MINFACTORY_USER_SERVICE_MOCK.setProfile({
       createdAt: '19.03.2026, 11:00',
@@ -68,37 +67,16 @@ describe('MinFactoryAppsComponent', () => {
     });
     fixture.detectChanges();
 
-    expect(component.isMinPokerAccessible()).toBe(false);
-    expect(getActiveCardButton(fixture).disabled).toBe(true);
-  });
-
-  it('should enable minPoker card when user has Admin role', () => {
-    MINFACTORY_USER_SERVICE_MOCK.setProfile({
-      createdAt: '19.03.2026, 11:00',
-      email: 'admin@example.com',
-      role: MinFactoryRole.Admin,
-    });
-    fixture.detectChanges();
-
-    expect(component.isMinPokerAccessible()).toBe(true);
-  });
-
-  it('should disable protected app cards when the Admin profile is cleared', () => {
-    MINFACTORY_USER_SERVICE_MOCK.setProfile({
-      createdAt: '19.03.2026, 11:00',
-      email: 'admin@example.com',
-      role: MinFactoryRole.Admin,
-    });
-    fixture.detectChanges();
-
     expect(getActiveCardButton(fixture).disabled).toBe(false);
+  });
 
-    MINFACTORY_USER_SERVICE_MOCK.clearUserCache();
-    fixture.detectChanges();
+  it('should navigate when the minPoker card is selected', () => {
+    getActiveCardButton(fixture).click();
 
-    expect(component.isMinPokerAccessible()).toBe(false);
-    expect(getActiveCardButton(fixture).disabled).toBe(true);
+    expect(ROUTING_SERVICE_MOCK.navigateToMinPoker).toHaveBeenCalledOnce();
+  });
 
+  it('should disable minAdvent when the Admin profile is cleared', () => {
     selectTab(fixture, 1);
     MINFACTORY_USER_SERVICE_MOCK.setProfile({
       createdAt: '19.03.2026, 11:00',
@@ -128,7 +106,7 @@ describe('MinFactoryAppsComponent', () => {
     fixture.detectChanges();
 
     expect(component.isMinAdventAccessible()).toBe(false);
-    expect(fixture.nativeElement.querySelector('min-card-button button').disabled).toBe(true);
+    expect(getActiveCardButton(fixture).disabled).toBe(true);
   });
 
   it('should enable minAdvent for Admin users', () => {

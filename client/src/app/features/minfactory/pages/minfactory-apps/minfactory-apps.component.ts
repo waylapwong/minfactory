@@ -19,9 +19,6 @@ import { MinFactoryUserService } from '../../services/minfactory-user.service';
 })
 export class MinFactoryAppsComponent {
   public readonly Color: typeof Color = Color;
-  public readonly isMinPokerAccessible: Signal<boolean> = computed(
-    () => this.userService.profileViewModel()?.role === MinFactoryRole.Admin,
-  );
   public readonly isMinAdventAccessible: Signal<boolean> = computed(
     () => this.userService.profileViewModel()?.role === MinFactoryRole.Admin,
   );

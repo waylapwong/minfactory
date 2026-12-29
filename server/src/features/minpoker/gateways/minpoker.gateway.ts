@@ -35,7 +35,6 @@ import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.r
 import {
   MinPokerDisconnectResult,
   MinPokerSeatResult,
-  MinPokerStartResult,
   MinPokerTournamentService,
 } from '../services/minpoker-tournament.service.js';
 
@@ -138,20 +137,9 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
   }
 
   @SubscribeMessage(MinPokerCommand.Start)
-  public async handleStartCommand(
-    @ConnectedSocket() clientSocket: Socket,
-    @MessageBody() command: MinPokerStartCommand,
-  ): Promise<SocketAck> {
+  public handleStartCommand(@MessageBody() command: MinPokerStartCommand): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Start}`, command.correlationId);
-    const result: MinPokerStartResult = await this.tournamentService.handleStartCommand(clientSocket, command);
-    await this.sendMatchUpdatedEvent(result.updatedEvent, command.correlationId);
-
-    if (result.hands) {
-      for (const [playerId, hand] of result.hands) {
-        await this.sendHandDealtEvent(playerId, hand, command.correlationId);
-      }
-    }
-    return { success: true };
+    return this.tournamentService.handleStartCommand();
   }
 
   public async handleConnection(clientSocket: Socket): Promise<void> {

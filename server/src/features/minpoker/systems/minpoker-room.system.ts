@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
+import { MinPokerEvent } from '../models/enums/minpoker-event.enum.js';
+import { MinPokerUnavailableEvent } from '../models/events/minpoker-unavailable.event.js';
 
 @Injectable()
 export class MinPokerRoomSystem {
@@ -65,7 +67,10 @@ export class MinPokerRoomSystem {
       return;
     }
 
+    const event: MinPokerUnavailableEvent = new MinPokerUnavailableEvent();
+    event.matchId = roomName;
     for (const client of clients.values()) {
+      client.emit(MinPokerEvent.MatchUnavailable, event);
       client.leave(roomName);
     }
     this.rooms.delete(roomName);
