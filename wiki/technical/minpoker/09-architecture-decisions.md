@@ -13,7 +13,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-Die produktspezifischen ADRs sind Entwurfsentscheidungen, soweit sie nicht ausdrücklich abgestimmt sind. Persistenzgrenze, plattformkonforme Konfliktstrategie, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung, Namenswahl ohne Avatare, Gastidentität je Browsersitzung und Release-Kompatibilität sind abgestimmt. Offene Entscheidungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).
+Die produktspezifischen ADRs sind Entwurfsentscheidungen, soweit sie nicht ausdrücklich abgestimmt sind. Persistenzgrenze, plattformkonforme Konfliktstrategie, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung, Namenswahl ohne Avatare, Gastidentität je Browsersitzung und Release-Kompatibilität sind abgestimmt. Die abgestimmten Entscheidungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).
 
 Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfactory/09-architecture-decisions.md); ersatzlos entfallene redundante ADR-Kennungen werden nicht erneut vergeben.
 
@@ -55,7 +55,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Begründung:** Firebase Anonymous Auth wäre möglich, würde aber bestehende Accountauflösung/Anmeldung und getrennte Identitäten betreffen; eigene opake Gastnachweise halten Feature-Grenze klar.
 
-**Konsequenzen:** Nur ein gültiger Nachweis innerhalb der Browsersitzung erlaubt manuelle Wiederverbindung; nach Verlust des Nachweises bleibt der Sitz reserviert und durch den Ersteller entfernbar. Browser-Persistenz ausschließlich sitzungsgebunden, konkrete technische Session-Grenzen, Ablauf/Widerruf und Missbrauchsschutz bleiben gemäß MINPOKER-O-003 und MINPOKER-O-008 zu konkretisieren.
+**Konsequenzen:** Nur ein gültiger Nachweis innerhalb der Browsersitzung erlaubt manuelle Wiederverbindung; nach Verlust des Nachweises bleibt der Sitz reserviert und durch den Ersteller entfernbar. Der Nachweis wird als sitzungsgebundenes Cookie übertragen. Serverseitiger Ablauf und Widerruf werden geprüft. Eine wiederhergestellte Browsersitzung ist kein Beweis für einen neuen Browserstart. Siehe MINPOKER-O-003 und MINPOKER-O-008.
 
 ## 9.5 MINPOKER-ADR-005 – Spielprozess und Recovery
 
@@ -65,7 +65,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Begründung:** Redis/Queue/mehrere Worker erst bei belegtem Skalierungsbedarf.
 
-**Konsequenzen:** Keine Rekonstruktion laufender Hände; neue Timer- und Handidentitäten. Randfälle zu Zeit und dauerhaften Verwaltungsänderungen sind gesondert abzustimmen.
+**Konsequenzen:** Keine Rekonstruktion laufender Hände; neue Timer- und Handidentitäten. Die Zeit der verlorenen Hand entfällt. Dauerhafte Verwaltungsänderungen bleiben nach SRS wirksam. Nur eine aktive Spiel-/Scheduler-Instanz darf Änderungen steuern.
 
 ## 9.6 MINPOKER-ADR-006 – Zufall und Handlogik
 
@@ -97,4 +97,4 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Konsequenzen:** Fehleranalyse über redigierte technische Logs, nicht private Karten.
 
-Noch nicht festgelegte Details und Risiken stehen in [Kapitel 11](11-risks-and-technical-debt.md). Die übrigen Entwurfsentscheidungen bleiben offen; die abgestimmte Persistenzgrenze ist auch in der SRS dokumentiert.
+Abgestimmte Entscheidungen und Risiken stehen in [Kapitel 11](11-risks-and-technical-debt.md). Die Persistenzgrenze ist auch in der SRS dokumentiert.

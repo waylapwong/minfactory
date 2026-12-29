@@ -15,10 +15,13 @@ export class MinPokerEventMapper {
       const domain: MinPokerMatch = new MinPokerMatch();
 
       domain.bigBlind = event.bigBlind;
-      domain.creatorId = event.creatorId;
+      domain.bannedParticipants = event.bannedParticipants.map((participant) => ({ ...participant }));
       domain.id = event.matchId;
+      domain.isOwner = event.isOwner;
       domain.name = event.name;
-      domain.observerIds = [...event.observerIds];
+      domain.observers = event.observers.map((observer) => ({ ...observer }));
+      domain.observerIds = event.observers.map((observer) => observer.id);
+      domain.ownParticipantId = event.ownParticipantId;
       domain.smallBlind = event.smallBlind;
       domain.status = event.status;
       domain.tableSize = event.tableSize;
@@ -26,11 +29,11 @@ export class MinPokerEventMapper {
       domain.players = new Array(event.tableSize).fill(null);
       event.players.forEach((player: MinPokerMatchUpdatedPlayerEvent) => {
         domain.players[player.seat] = new MinPokerMatchPlayer({
-          avatar: player.avatar,
           id: player.id,
           name: player.name,
           seat: player.seat,
           stack: player.stack,
+          connected: player.connected,
         });
       });
 

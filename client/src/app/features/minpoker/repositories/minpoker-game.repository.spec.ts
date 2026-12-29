@@ -34,7 +34,6 @@ describe('MinPokerGameRepository', () => {
         {
           bigBlind: 20,
           createdAt: new Date('2026-01-01T18:00:00.000Z').toISOString(),
-          creatorId: 'creator-id',
           id: 'id-1',
           tableSize: 6,
           name: 'Game 1',
@@ -46,7 +45,6 @@ describe('MinPokerGameRepository', () => {
         {
           bigBlind: 50,
           createdAt: new Date('2026-01-02T18:00:00.000Z').toISOString(),
-          creatorId: 'creator-id',
           id: 'id-2',
           tableSize: 6,
           name: 'Game 2',
@@ -81,7 +79,6 @@ describe('MinPokerGameRepository', () => {
       const mockDto: MinPokerGameDto = {
         bigBlind: 20,
         createdAt: new Date().toISOString(),
-        creatorId: 'creator-id',
         id: 'new-id',
         tableSize: 6,
         name: 'New Game',

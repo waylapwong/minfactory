@@ -1,19 +1,25 @@
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
 
 export interface MinPokerMatchUpdatedPlayerEvent {
-  avatar: string;
   id: string;
   name: string;
   seat: number;
   stack: number;
+  connected: boolean;
 }
 
 export class MinPokerMatchUpdatedEvent {
   public bigBlind!: number;
-  public creatorId!: string;
+  public bannedParticipants!: { id: string; name: string }[];
+  public isOwner!: boolean;
   public matchId!: string;
   public name!: string;
-  public observerIds!: string[];
+  public ownParticipantId!: string | null;
+  public observers!: {
+    id: string;
+    name: string;
+    connected: boolean;
+  }[];
   public players!: MinPokerMatchUpdatedPlayerEvent[];
   public smallBlind!: number;
   public status!: MinPokerGameStatus;

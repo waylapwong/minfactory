@@ -13,6 +13,7 @@ import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js
 import { MinPokerGamePolicy } from '../policies/minpoker-game.policy.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
+import { MinPokerParticipationRepository } from '../repositories/minpoker-participation.repository.js';
 import { MinPokerMatchRepository } from '../repositories/minpoker-match.repository.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
 import { MinFactoryNameValidator } from '../../../shared/validators/minfactory-name.validator.js';
@@ -25,6 +26,7 @@ export class MinPokerGameService {
     private readonly gameRepository: MinPokerGameRepository,
     private readonly authorizationService: AuthorizationService,
     private readonly matchRepository: MinPokerMatchRepository,
+    private readonly participationRepository: MinPokerParticipationRepository,
     private readonly deckRepository: MinPokerDeckRepository,
     private readonly roomSystem: MinPokerRoomSystem,
   ) {}
@@ -65,9 +67,9 @@ export class MinPokerGameService {
   public async getPublicGames(requestId: string): Promise<MinPokerGameDto[]> {
     this.logger.debug('START getPublicGames()', requestId);
     const entities: MinPokerGameEntity[] = await this.gameRepository.findAllPublic(requestId);
-    const dtos: MinPokerGameDto[] = entities
-      .map((entity: MinPokerGameEntity) => this.toCurrentGame(entity))
-      .filter((dto: MinPokerGameDto) => dto.status === MinPokerGameStatus.Waiting);
+    const dtos: MinPokerGameDto[] = (await Promise.all(entities.map((entity) => this.toCurrentGame(entity)))).filter(
+      (dto: MinPokerGameDto) => dto.status === MinPokerGameStatus.Waiting,
+    );
     this.logger.debug('END getPublicGames(...)', requestId);
     return dtos;
   }
@@ -75,13 +77,25 @@ export class MinPokerGameService {
   public async getOwnGames(creatorId: string, requestId: string): Promise<MinPokerGameDto[]> {
     this.logger.debug(`START getOwnGames(creatorId: ${creatorId})`, requestId);
     const entities: MinPokerGameEntity[] = await this.gameRepository.findAllByCreator(creatorId, requestId);
-    const dtos: MinPokerGameDto[] = entities.map((entity: MinPokerGameEntity) => this.toCurrentGame(entity));
+    const dtos: MinPokerGameDto[] = await Promise.all(entities.map((entity) => this.toCurrentGame(entity)));
     this.logger.debug('END getOwnGames(...)', requestId);
     return dtos;
   }
 
-  private toCurrentGame(entity: MinPokerGameEntity): MinPokerGameDto {
+  private async toCurrentGame(entity: MinPokerGameEntity): Promise<MinPokerGameDto> {
     const domain: MinPokerGame = this.matchRepository.findOne(entity.id) ?? MinPokerEntityMapper.toDomain(entity);
+    if (!this.matchRepository.findOne(entity.id)) {
+      const participations = await this.participationRepository.findAllByGameId(entity.id);
+      for (const participation of participations) {
+        domain.addObserver(participation.participantId, participation.name, participation.principalKey);
+        if (participation.seat !== null) {
+          const observer = domain.observers.get(participation.participantId);
+          if (observer) {
+            domain.seatPlayer(observer, participation.seat);
+          }
+        }
+      }
+    }
     return MinPokerDomainMapper.toDto(domain);
   }
 }

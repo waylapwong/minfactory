@@ -1,7 +1,15 @@
 import type { Mock } from 'vitest';
 
 interface MinPokerSocketMock {
-  data: { playerId?: string };
+  connected: boolean;
+  data: {
+    accountId?: string;
+    guestCredentialId?: string;
+    guestPrincipalKey?: string;
+    matchId?: string;
+    participantId?: string;
+    principalKey?: string;
+  };
   disconnect: Mock;
   emit: Mock;
   handshake: {
@@ -16,7 +24,8 @@ interface MinPokerSocketMock {
 }
 
 export function createMinPokerSocketMock(id: string = 'test-socket'): MinPokerSocketMock {
-  return {
+  const socket: MinPokerSocketMock = {
+    connected: true,
     data: {},
     disconnect: vi.fn(),
     emit: vi.fn(),
@@ -25,11 +34,16 @@ export function createMinPokerSocketMock(id: string = 'test-socket'): MinPokerSo
       headers: { authorization: 'Bearer valid-token' },
     },
     id,
-    join: vi.fn(),
-    leave: vi.fn(),
+    join: vi.fn((roomName: string) => {
+      socket.rooms.add(roomName);
+    }),
+    leave: vi.fn((roomName: string) => {
+      socket.rooms.delete(roomName);
+    }),
     nsp: { name: '/minpoker' },
     rooms: new Set<string>(),
   };
+  return socket;
 }
 
 export const MINPOKER_SOCKET_MOCK = createMinPokerSocketMock();

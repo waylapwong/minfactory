@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, UseFilters, UseGuards } from '
 import {
   ConnectedSocket,
   MessageBody,
+  OnGatewayInit,
   OnGatewayConnection,
   OnGatewayDisconnect,
   SubscribeMessage,
@@ -9,73 +10,82 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Namespace as SocketIONamespace, Socket } from 'socket.io';
-import { UserRole } from '../../../core/authorization/enums/user-role.enum.js';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { SkipSocketAuthentication } from '../../../core/socket/decorators/skip-socket-authentication.decorator.js';
 import { SocketAuthenticationCommand } from '../../../core/socket/enums/socket-authentication-command.enum.js';
 import { SocketAckExceptionFilter } from '../../../core/socket/filters/socket-ack-exception.filter.js';
-import { SocketAuthenticationGuard } from '../../../core/socket/guards/socket-authentication.guard.js';
 import { SocketAuthenticationUpdateCommand } from '../../../core/socket/models/socket-authentication-update.command.js';
 import type { SocketAck } from '../../../core/socket/models/socket-ack.js';
-import { MinFactorySocketAuthenticationService } from '../../minfactory/services/minfactory-socket-authentication.service.js';
 import { Namespace } from '../../../shared/enums/namespace.enum.js';
+import { MinFactoryOriginPolicy } from '../../../shared/policies/minfactory-origin.policy.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
 import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
+import { MinPokerManageParticipantCommand } from '../models/commands/minpoker-manage-participant.command.js';
 import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
 import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.command.js';
 import { MinPokerSeatCommand } from '../models/commands/minpoker-seat.command.js';
 import { MinPokerStartCommand } from '../models/commands/minpoker-start.command.js';
+import { MinPokerSyncCommand } from '../models/commands/minpoker-sync.command.js';
 import { MinPokerCommand } from '../models/enums/minpoker-command.enum.js';
 import { MinPokerEvent } from '../models/enums/minpoker-event.enum.js';
 import { MinPokerConnectedEvent } from '../models/events/minpoker-connected.event.js';
 import { MinPokerDisconnectedEvent } from '../models/events/minpoker-disconnected.event.js';
-import { MinPokerHandDealtEvent } from '../models/events/minpoker-hand-dealt.event.js';
 import { MinPokerUpdatedEvent } from '../models/events/minpoker-updated.event.js';
-import { MinPokerPlayerIdRepository } from '../repositories/minpoker-player-id.repository.js';
+import type { MinPokerSocket } from '../models/minpoker-socket-data.js';
 import {
   MinPokerDisconnectResult,
   MinPokerSeatResult,
   MinPokerTournamentService,
 } from '../services/minpoker-tournament.service.js';
+import { MinPokerSocketAuthenticationService } from '../services/minpoker-socket-authentication.service.js';
+import { MinPokerSocketAuthenticationGuard } from './minpoker-socket-authentication.guard.js';
+import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
 
 @WebSocketGateway({
-  cors: { origin: '*' },
+  cors: {
+    credentials: true,
+    origin: (origin, callback) => {
+      try {
+        callback(null, Boolean(origin && MinFactoryOriginPolicy.getAllowedOrigins().includes(origin)));
+      } catch (error: unknown) {
+        callback(error instanceof Error ? error : new Error(String(error)));
+      }
+    },
+  },
   namespace: Namespace.MinPoker,
 })
 @UseFilters(new SocketAckExceptionFilter())
-@UseGuards(SocketAuthenticationGuard)
-export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect {
+@UseGuards(MinPokerSocketAuthenticationGuard)
+export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit<SocketIONamespace> {
   private readonly logger: LoggerService = new LoggerService(MinPokerGateway.name);
 
   @WebSocketServer()
   public server!: SocketIONamespace;
 
   constructor(
-    private readonly socketAuthenticationService: MinFactorySocketAuthenticationService,
-    private readonly playerIdRepository: MinPokerPlayerIdRepository,
+    private readonly socketAuthenticationService: MinPokerSocketAuthenticationService,
     private readonly tournamentService: MinPokerTournamentService,
+    private readonly roomSystem: MinPokerRoomSystem,
   ) {}
+
+  public afterInit(server: SocketIONamespace): void {
+    this.roomSystem.setNamespace(server);
+  }
 
   @SubscribeMessage(SocketAuthenticationCommand.Update)
   @SkipSocketAuthentication()
   public async handleAuthenticationUpdate(
-    @ConnectedSocket() clientSocket: Socket,
+    @ConnectedSocket() clientSocket: MinPokerSocket,
     @MessageBody() command: SocketAuthenticationUpdateCommand,
   ): Promise<SocketAck> {
     this.assertValidAuthenticationUpdate(command);
-    const playerId: string | null = this.playerIdRepository.findOne(clientSocket.id);
-    if (!playerId) {
-      clientSocket.disconnect(true);
-      throw new ForbiddenException('Socket is not bound to a player');
-    }
-
-    await this.socketAuthenticationService.updateContext(clientSocket, command.idToken, UserRole.User, playerId);
+    await this.socketAuthenticationService.updateContext(clientSocket, command.idToken);
     return { success: true };
   }
 
   @SubscribeMessage(MinPokerCommand.Join)
   public async handleJoinCommand(
-    @ConnectedSocket() clientSocket: Socket,
+    @ConnectedSocket() clientSocket: MinPokerSocket,
     @MessageBody() command: MinPokerJoinCommand,
   ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Join}`, command.correlationId);
@@ -86,14 +96,28 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   @SubscribeMessage(MinPokerCommand.Leave)
   public async handleLeaveCommand(
-    @ConnectedSocket() clientSocket: Socket,
+    @ConnectedSocket() clientSocket: MinPokerSocket,
     @MessageBody() command: MinPokerLeaveCommand,
   ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Leave}`, command.correlationId);
-    const event: MinPokerUpdatedEvent | null = this.tournamentService.handleLeaveCommand(clientSocket, command);
+    const event: MinPokerUpdatedEvent | null = await this.tournamentService.handleLeaveCommand(clientSocket, command);
     if (event) {
       await this.sendMatchUpdatedEvent(event, command.correlationId);
     }
+    return { success: true };
+  }
+
+  @SubscribeMessage(MinPokerCommand.ManageParticipant)
+  public async handleManageParticipantCommand(
+    @ConnectedSocket() clientSocket: MinPokerSocket,
+    @MessageBody() command: MinPokerManageParticipantCommand,
+  ): Promise<SocketAck> {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.ManageParticipant}`, command.correlationId);
+    const event: MinPokerUpdatedEvent = await this.tournamentService.handleManageParticipantCommand(
+      clientSocket,
+      command,
+    );
+    await this.sendMatchUpdatedEvent(event, command.correlationId);
     return { success: true };
   }
 
@@ -121,18 +145,23 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   @SubscribeMessage(MinPokerCommand.Seat)
   public async handleSeatCommand(
-    @ConnectedSocket() clientSocket: Socket,
+    @ConnectedSocket() clientSocket: MinPokerSocket,
     @MessageBody() command: MinPokerSeatCommand,
   ): Promise<SocketAck> {
     this.logger.debug(`Incoming Command: ${MinPokerCommand.Seat}`, command.correlationId);
     const result: MinPokerSeatResult = await this.tournamentService.handleSeatCommand(clientSocket, command);
     await this.sendMatchUpdatedEvent(result.updatedEvent, command.correlationId);
+    return { success: true };
+  }
 
-    if (result.hands) {
-      for (const [playerId, hand] of result.hands) {
-        await this.sendHandDealtEvent(playerId, hand, command.correlationId);
-      }
-    }
+  @SubscribeMessage(MinPokerCommand.Sync)
+  public async handleSyncCommand(
+    @ConnectedSocket() clientSocket: MinPokerSocket,
+    @MessageBody() command: MinPokerSyncCommand,
+  ): Promise<SocketAck> {
+    this.logger.debug(`Incoming Command: ${MinPokerCommand.Sync}`, command.correlationId);
+    const event: MinPokerUpdatedEvent = await this.tournamentService.handleSyncCommand(clientSocket, command);
+    await this.sendMatchUpdatedEvent(event, command.correlationId);
     return { success: true };
   }
 
@@ -142,14 +171,11 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     return this.tournamentService.handleStartCommand();
   }
 
-  public async handleConnection(clientSocket: Socket): Promise<void> {
+  public async handleConnection(clientSocket: MinPokerSocket): Promise<void> {
     this.logger.debug('Incoming Command: Connect');
     try {
-      const user = await this.socketAuthenticationService.initializeSocket(clientSocket, UserRole.User);
-      if (!user) {
-        throw new ForbiddenException('A user account is required for MinPoker');
-      }
-      const event: MinPokerConnectedEvent = this.tournamentService.handleConnectionCommand(clientSocket, user);
+      await this.socketAuthenticationService.initializeSocket(clientSocket);
+      const event: MinPokerConnectedEvent = this.tournamentService.handleConnectionCommand(clientSocket);
       this.sendClientEvent(clientSocket, MinPokerEvent.MatchConnected, event);
     } catch (error: unknown) {
       this.logger.error(
@@ -160,7 +186,7 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
   }
 
-  public async handleDisconnect(clientSocket: Socket): Promise<void> {
+  public async handleDisconnect(clientSocket: MinPokerSocket): Promise<void> {
     this.logger.debug('Incoming Command: Disconnect');
     const result: MinPokerDisconnectResult | null = this.tournamentService.handleDisconnectCommand(clientSocket);
     if (!result) {
@@ -188,24 +214,19 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.logger.debug(`Outgoing Event: ${MinPokerEvent.MatchDisconnected} ${JSON.stringify(event)}`);
   }
 
-  private async sendHandDealtEvent(
-    playerId: string,
-    event: MinPokerHandDealtEvent,
-    correlationId: string = '',
-  ): Promise<void> {
-    const socketId: string | null = this.playerIdRepository.findByPlayerId(playerId);
-    if (socketId) {
-      const clientSocket: Socket | undefined = this.server.sockets.get(socketId);
-      if (!clientSocket || (await this.isSocketAuthorized(clientSocket))) {
-        this.server.to(socketId).emit(MinPokerEvent.HandDealt, event);
-      }
-      this.logger.debug(`Outgoing Event: ${MinPokerEvent.HandDealt} to ${playerId}`, correlationId);
-    }
-  }
-
   private async sendMatchUpdatedEvent(event: MinPokerUpdatedEvent, correlationId: string = ''): Promise<void> {
     await this.validateAudience(event.matchId);
-    this.server.to(event.matchId).emit(MinPokerEvent.Updated, event);
+    for (const clientSocket of this.server.sockets.values()) {
+      if (!clientSocket.rooms.has(event.matchId) || !(await this.isSocketAuthorized(clientSocket as MinPokerSocket))) {
+        continue;
+      }
+
+      const personalizedEvent: MinPokerUpdatedEvent = await this.tournamentService.toUpdatedEventForSocket(
+        event.matchId,
+        clientSocket as MinPokerSocket,
+      );
+      clientSocket.emit(MinPokerEvent.Updated, personalizedEvent);
+    }
     this.logger.debug(`Outgoing Event: ${MinPokerEvent.Updated}`, correlationId);
   }
 
@@ -215,13 +236,13 @@ export class MinPokerGateway implements OnGatewayConnection, OnGatewayDisconnect
       if (roomName && !clientSocket.rooms.has(roomName)) {
         continue;
       }
-      await this.isSocketAuthorized(clientSocket);
+      await this.isSocketAuthorized(clientSocket as MinPokerSocket);
     }
   }
 
-  private async isSocketAuthorized(clientSocket: Socket): Promise<boolean> {
+  private async isSocketAuthorized(clientSocket: MinPokerSocket): Promise<boolean> {
     try {
-      await this.socketAuthenticationService.authorizeSocket(clientSocket, UserRole.User);
+      await this.socketAuthenticationService.authorizeSocket(clientSocket);
       return true;
     } catch (error: unknown) {
       this.logger.warn(`Disconnecting socket with unavailable access before protected output: ${clientSocket.id}`);

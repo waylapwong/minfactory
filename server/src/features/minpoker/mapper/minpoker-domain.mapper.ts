@@ -11,7 +11,6 @@ export class MinPokerDomainMapper {
 
     dto.bigBlind = domain.bigBlind;
     dto.createdAt = domain.createdAt;
-    dto.creatorId = domain.creatorId;
     dto.id = domain.id;
     dto.name = domain.name;
     dto.observerCount = domain.observers?.size ?? 0;
@@ -48,22 +47,31 @@ export class MinPokerDomainMapper {
     return event;
   }
 
-  public static toUpdatedEvent(domain: MinPokerGame): MinPokerUpdatedEvent {
+  public static toUpdatedEvent(
+    domain: MinPokerGame,
+    connectedPlayerIds: Set<string> = new Set<string>(),
+  ): MinPokerUpdatedEvent {
     const event: MinPokerUpdatedEvent = new MinPokerUpdatedEvent();
 
     event.bigBlind = domain.bigBlind;
-    event.creatorId = domain.creatorId;
+    event.bannedParticipants = [];
+    event.isOwner = false;
     event.matchId = domain.id;
     event.name = domain.name;
-    event.observerIds = [...domain.observers.keys()];
+    event.ownParticipantId = null;
+    event.observers = [...domain.observers.values()].map((observer) => ({
+      id: observer.id,
+      name: observer.name,
+      connected: connectedPlayerIds.has(observer.principalKey),
+    }));
     event.players = domain.players
       .filter((player): player is NonNullable<typeof player> => player !== null)
       .map((player) => ({
-        avatar: player.avatar,
         id: player.id,
         name: player.name,
         seat: player.seat,
         stack: player.stack,
+        connected: connectedPlayerIds.has(player.principalKey),
       }));
     event.smallBlind = domain.smallBlind;
     event.status = domain.status;

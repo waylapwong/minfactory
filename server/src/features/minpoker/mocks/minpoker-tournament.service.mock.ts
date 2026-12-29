@@ -3,6 +3,11 @@ export const MINPOKER_TOURNAMENT_SERVICE_MOCK = {
   handleDisconnectCommand: vi.fn(),
   handleJoinCommand: vi.fn(),
   handleLeaveCommand: vi.fn(),
+  handleManageParticipantCommand: vi.fn(),
+  handleSyncCommand: vi.fn(),
   handleSeatCommand: vi.fn(),
   handleStartCommand: vi.fn(),
+  toUpdatedEventForSocket: vi
+    .fn()
+    .mockImplementation((_matchId: string, _socket: unknown) => Promise.resolve({ matchId: 'match-1' })),
 };

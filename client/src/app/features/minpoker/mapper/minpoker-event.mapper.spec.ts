@@ -7,10 +7,15 @@ describe('MinPokerEventMapper', () => {
     it('should map event fields to domain', () => {
       const event: MinPokerMatchUpdatedEvent = {
         bigBlind: 20,
-        creatorId: 'creator-1',
+        bannedParticipants: [],
+        isOwner: false,
         matchId: 'match-1',
         name: 'Evening Table',
-        observerIds: ['obs-1', 'obs-2'],
+        observers: [
+          { id: 'obs-1', name: 'Observer 1', connected: true },
+          { id: 'obs-2', name: 'Observer 2', connected: false },
+        ],
+        ownParticipantId: 'obs-1',
         players: [],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
@@ -30,10 +35,12 @@ describe('MinPokerEventMapper', () => {
     it('should create a players array of tableSize length filled with null', () => {
       const event: MinPokerMatchUpdatedEvent = {
         bigBlind: 20,
-        creatorId: 'creator-1',
+        bannedParticipants: [],
+        isOwner: false,
         matchId: 'match-1',
         name: 'Table',
-        observerIds: [],
+        observers: [],
+        ownParticipantId: null,
         players: [],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
@@ -49,13 +56,15 @@ describe('MinPokerEventMapper', () => {
     it('should place players at the correct seat index', () => {
       const event: MinPokerMatchUpdatedEvent = {
         bigBlind: 20,
-        creatorId: 'creator-1',
+        bannedParticipants: [],
+        isOwner: false,
         matchId: 'match-1',
         name: 'Table',
-        observerIds: [],
+        observers: [],
+        ownParticipantId: null,
         players: [
-          { avatar: 'man-1.svg', id: 'p1', name: 'Alice', seat: 0, stack: 200 },
-          { avatar: 'woman-2.svg', id: 'p2', name: 'Bob', seat: 3, stack: 150 },
+          { id: 'p1', name: 'Alice', seat: 0, stack: 200, connected: true },
+          { id: 'p2', name: 'Bob', seat: 3, stack: 150, connected: false },
         ],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
@@ -73,13 +82,15 @@ describe('MinPokerEventMapper', () => {
     });
 
     it('should create a copy of observerIds array', () => {
-      const observerIds = ['obs-1'];
+      const observers = [{ id: 'obs-1', name: 'Observer 1', connected: true }];
       const event: MinPokerMatchUpdatedEvent = {
         bigBlind: 0,
-        creatorId: '',
+        bannedParticipants: [],
+        isOwner: false,
         matchId: '',
         name: '',
-        observerIds,
+        observers,
+        ownParticipantId: null,
         players: [],
         smallBlind: 0,
         status: MinPokerGameStatus.Waiting,
@@ -87,7 +98,7 @@ describe('MinPokerEventMapper', () => {
       };
 
       const domain = MinPokerEventMapper.toDomain(event);
-      observerIds.push('obs-2');
+      observers.push({ id: 'obs-2', name: 'Observer 2', connected: false });
 
       expect(domain.observerIds).toEqual(['obs-1']);
     });

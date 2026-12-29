@@ -7,7 +7,6 @@ export class MinPokerGameDto {
   @ApiProperty({ example: '2026-03-24T18:45:30.000Z' })
   public createdAt!: Date;
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000', format: 'uuid' })
-  public creatorId!: string;
   @ApiProperty({ example: '0d82d524-adfe-4403-8872-0c3899c727be', format: 'uuid' })
   public id!: string;
   @ApiProperty({ example: 'Test Name', maxLength: 64, minLength: 1 })

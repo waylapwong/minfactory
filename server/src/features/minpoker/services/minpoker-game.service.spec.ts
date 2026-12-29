@@ -6,6 +6,7 @@ import { MinFactoryUser } from '../../minfactory/models/domains/minfactory-user.
 import { AUTHORIZATION_SERVICE_MOCK } from '../mocks/authorization.service.mock.js';
 import { MINPOKER_GAME_REPOSITORY_MOCK } from '../mocks/minpoker-game.repository.mock.js';
 import { MINPOKER_MATCH_REPOSITORY_MOCK } from '../mocks/minpoker-match.repository.mock.js';
+import { MINPOKER_PARTICIPATION_REPOSITORY_MOCK } from '../mocks/minpoker-participation.repository.mock.js';
 import { MINPOKER_DECK_REPOSITORY_MOCK } from '../mocks/minpoker-deck.repository.mock.js';
 import { MINPOKER_ROOM_SYSTEM_MOCK } from '../mocks/minpoker-room.system.mock.js';
 import { MinPokerCreateGameDto } from '../models/dtos/minpoker-create-game.dto.js';
@@ -15,6 +16,7 @@ import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
 import { MinPokerMatchRepository } from '../repositories/minpoker-match.repository.js';
+import { MinPokerParticipationRepository } from '../repositories/minpoker-participation.repository.js';
 import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
 import { MinPokerGamePolicy } from '../policies/minpoker-game.policy.js';
@@ -32,6 +34,7 @@ describe('MinPokerGameService', () => {
         { provide: MinPokerGameRepository, useValue: MINPOKER_GAME_REPOSITORY_MOCK },
         { provide: AuthorizationService, useValue: AUTHORIZATION_SERVICE_MOCK },
         { provide: MinPokerMatchRepository, useValue: MINPOKER_MATCH_REPOSITORY_MOCK },
+        { provide: MinPokerParticipationRepository, useValue: MINPOKER_PARTICIPATION_REPOSITORY_MOCK },
         { provide: MinPokerDeckRepository, useValue: MINPOKER_DECK_REPOSITORY_MOCK },
         { provide: MinPokerRoomSystem, useValue: MINPOKER_ROOM_SYSTEM_MOCK },
       ],
