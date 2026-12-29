@@ -164,6 +164,57 @@ describe('MinPokerGameComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Pot 30 · flop');
   });
 
+  it('renders the turn card, current player, phase, and authorized actions', () => {
+    const game = new MinPokerGameVm();
+    game.status = MinPokerGameStatus.Active;
+    game.handId = 'hand-id-1';
+    game.board = ['2c', '3d', '4h', '5s'];
+    game.bettingStreet = MinPokerBettingStreet.Turn;
+    game.currentTurnSeat = 1;
+    game.pot = 30;
+    game.isObserver = false;
+    game.legalActions = [MinPokerBetAction.Fold, MinPokerBetAction.Check];
+    game.seats = [
+      {
+        id: 'player-1',
+        name: 'Alice',
+        seat: 0,
+        stack: 990,
+        allIn: false,
+        folded: false,
+        bet: 0,
+        handContribution: 10,
+        connected: true,
+      },
+      {
+        id: 'player-2',
+        name: 'Bob',
+        seat: 1,
+        stack: 990,
+        allIn: false,
+        folded: false,
+        bet: 0,
+        handContribution: 10,
+        connected: true,
+      },
+      null,
+      null,
+      null,
+      null,
+    ];
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    expect(
+      fixture.debugElement.queryAll(By.directive(PlayingCardComponent)).map((card) => card.componentInstance.card()),
+    ).toEqual(['2c', '3d', '4h', '5s']);
+    expect(fixture.nativeElement.textContent).toContain('Pot 30 · turn');
+    expect(fixture.nativeElement.textContent).toContain('Am Zug');
+    expect(fixture.nativeElement.textContent).toContain('Fold');
+    expect(fixture.nativeElement.textContent).toContain('Check');
+    expect(fixture.nativeElement.textContent).not.toContain('Call');
+  });
+
   it('shows the timed all-in runout and reveals eligible hands after settlement', () => {
     const game = new MinPokerGameVm();
     game.status = MinPokerGameStatus.Active;
@@ -181,6 +232,8 @@ describe('MinPokerGameComponent', () => {
     expect(
       fixture.debugElement.queryAll(By.directive(PlayingCardComponent)).map((card) => card.componentInstance.card()),
     ).toEqual(['Ah', 'Ks']);
+    expect(fixture.nativeElement.textContent).not.toContain('Fold');
+    expect(fixture.nativeElement.textContent).not.toContain('Check');
   });
 
   it('displays the seated participants as text and no avatar or poker controls', () => {

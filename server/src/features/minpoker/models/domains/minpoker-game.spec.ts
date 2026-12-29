@@ -474,6 +474,34 @@ describe('MinPokerGame', () => {
       expect(game.getActionOptions('player-2').legalActions).toContain(MinPokerBetAction.Bet);
     });
 
+    it('advances the flop to the turn with the next card and preserves hand contributions', () => {
+      const { deck, game } = createStartedGame(3);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      const flop: string[] = [...game.board];
+      const nextDeckCard: string | undefined = deck.clone().deal(1)[0];
+      const handId: string = game.handId!;
+
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Turn);
+      expect(game.board).toHaveLength(4);
+      expect(game.board.slice(0, 3)).toEqual(flop);
+      expect(game.board[3]).toBe(nextDeckCard);
+      expect(new Set(game.board).size).toBe(4);
+      expect(deck.getCardCount()).toBe(42);
+      expect(game.handId).toBe(handId);
+      expect(game.getPot()).toBe(30);
+      expect(game.players.slice(0, 3).map((player) => player?.handContribution)).toEqual([10, 10, 10]);
+      expect(game.players.slice(0, 3).map((player) => player?.bet)).toEqual([0, 0, 0]);
+      expect(game.currentBet).toBe(0);
+      expect(game.currentTurnSeat).toBe(1);
+      expect(game.getActionOptions('player-2').legalActions).toContain(MinPokerBetAction.Check);
+    });
+
     it('gives the heads-up big blind its option after the dealer calls preflop', () => {
       const game = createSeatedGame([1, 4]);
       const deck: MinPokerDeck = new MinPokerDeck();
@@ -491,6 +519,22 @@ describe('MinPokerGame', () => {
       expect(game.bettingStreet).toBe(MinPokerBettingStreet.Flop);
       expect(game.board).toHaveLength(3);
       expect(game.currentTurnSeat).toBe(4);
+    });
+
+    it('starts heads-up postflop betting with the non-dealer on the turn', () => {
+      const game = createSeatedGame([1, 4]);
+      const deck: MinPokerDeck = new MinPokerDeck();
+      game.start(new MinPokerDeck(['As', 'Kd']), deck, 1000);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-2', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Turn);
+      expect(game.board).toHaveLength(4);
+      expect(game.currentTurnSeat).toBe(4);
+      expect(game.getActionOptions('player-2').legalActions).toContain(MinPokerBetAction.Check);
+      expect(game.getActionOptions('player-1').legalActions).toEqual([]);
     });
 
     it('reveals eligible hands in timed all-in board stages before settling the hand', () => {
