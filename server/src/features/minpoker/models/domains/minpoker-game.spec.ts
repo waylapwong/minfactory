@@ -502,6 +502,59 @@ describe('MinPokerGame', () => {
       expect(game.getActionOptions('player-2').legalActions).toContain(MinPokerBetAction.Check);
     });
 
+    it('deals the river after the turn round and settles the hand after the river round', () => {
+      const game = createSeatedGame([0, 1]);
+      const deck: MinPokerDeck = new MinPokerDeck();
+      game.start(new MinPokerDeck(['As', 'Kd']), deck, 1000);
+      const handId: string = game.handId!;
+
+      game.act('player-1', handId, game.turnId, MinPokerBetAction.Call, 0, deck);
+      game.act('player-2', handId, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-2', handId, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-1', handId, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      const turnBoard: string[] = [...game.board];
+      const riverCard: string | undefined = deck.clone().deal(1)[0];
+      game.act('player-2', handId, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-1', handId, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.River);
+      expect(game.board).toEqual([...turnBoard, riverCard]);
+      expect(new Set(game.board).size).toBe(5);
+      expect(deck.getCardCount()).toBe(43);
+      expect(game.currentTurnSeat).toBe(1);
+      expect(game.getPot()).toBe(20);
+      expect(game.players.slice(0, 2).map((player) => player?.handContribution)).toEqual([10, 10]);
+      expect(game.players.slice(0, 2).map((player) => player?.bet)).toEqual([0, 0]);
+
+      game.act('player-2', handId, game.turnId, MinPokerBetAction.Check, 0, deck);
+      game.act('player-1', handId, game.turnId, MinPokerBetAction.Check, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Complete);
+      expect(game.board).toHaveLength(5);
+      expect(game.revealedHands).toHaveLength(2);
+      expect(game.currentTurnSeat).toBeNull();
+      expect(game.getPot()).toBe(0);
+      expect(game.players.slice(0, 2).reduce((total, player) => total + (player?.stack ?? 0), 0)).toBe(2000);
+      expect(game.getActionOptions('player-1').legalActions).toEqual([]);
+    });
+
+    it('settles a river fold without revealing additional cards or opponent hands', () => {
+      const { deck, game } = createStartedGame(2);
+      const board: string[] = ['2c', '3d', '4h', '5s', '6c'];
+      game.bettingStreet = MinPokerBettingStreet.River;
+      game.board = [...board];
+      const remainingCards: number = deck.getCardCount();
+
+      game.act('player-1', game.handId!, game.turnId, MinPokerBetAction.Fold, 0, deck);
+
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Complete);
+      expect(game.handWinnerId).toBe('player-2');
+      expect(game.board).toEqual(board);
+      expect(game.revealedHands).toEqual([]);
+      expect(deck.getCardCount()).toBe(remainingCards);
+    });
+
     it('gives the heads-up big blind its option after the dealer calls preflop', () => {
       const game = createSeatedGame([1, 4]);
       const deck: MinPokerDeck = new MinPokerDeck();

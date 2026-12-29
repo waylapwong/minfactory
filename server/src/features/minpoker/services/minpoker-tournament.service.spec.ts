@@ -455,6 +455,91 @@ describe('MinPokerTournamentService', () => {
       expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).toHaveBeenCalledTimes(actions.length);
     });
 
+    it('commits a regular river showdown once and returns the receipt for a repeated final action', async () => {
+      const match = new MinPokerGame({
+        creatorId: 'owner-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', principalKey: 'account:user-1', seat: 0 }),
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', principalKey: 'account:user-2', seat: 1 }),
+          null,
+          null,
+          null,
+          null,
+        ],
+      });
+      const deck: MinPokerDeck = new MinPokerDeck();
+      match.start(new MinPokerDeck(['As', 'Kd']), deck, 1000);
+      let latestMatch: MinPokerGame = match;
+      let storedDeck: MinPokerDeck = deck;
+      const playerSockets = [1, 2].map((playerNumber: number) => {
+        const socket = createMinPokerSocketMock(`socket-${playerNumber}`);
+        socket.data.principalKey = `account:user-${playerNumber}`;
+        return socket;
+      });
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockImplementation(() => latestMatch);
+      MINPOKER_MATCH_REPOSITORY_MOCK.save.mockImplementation((updatedMatch: MinPokerGame) => {
+        latestMatch = updatedMatch;
+        return updatedMatch;
+      });
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockImplementation(() => storedDeck);
+      MINPOKER_DECK_REPOSITORY_MOCK.save.mockImplementation((_matchId: string, updatedDeck: MinPokerDeck) => {
+        storedDeck = updatedDeck;
+        return updatedDeck;
+      });
+      MINPOKER_ROOM_SYSTEM_MOCK.getPlayerRoomName.mockReturnValue('game-1');
+
+      const actions: Array<{ playerIndex: number; action: MinPokerBetAction }> = [
+        { playerIndex: 0, action: MinPokerBetAction.Call },
+        { playerIndex: 1, action: MinPokerBetAction.Check },
+        { playerIndex: 1, action: MinPokerBetAction.Check },
+        { playerIndex: 0, action: MinPokerBetAction.Check },
+        { playerIndex: 1, action: MinPokerBetAction.Check },
+        { playerIndex: 0, action: MinPokerBetAction.Check },
+        { playerIndex: 1, action: MinPokerBetAction.Check },
+        { playerIndex: 0, action: MinPokerBetAction.Check },
+      ];
+      let finalCommand: MinPokerBetActionCommand | null = null;
+      let finalEvent: MinPokerUpdatedEvent | null = null;
+      for (const [index, action] of actions.entries()) {
+        const command: MinPokerBetActionCommand = {
+          action: action.action,
+          correlationId: `00000000-0000-4000-8000-${(index + 1).toString().padStart(12, '0')}`,
+          handId: match.handId!,
+          matchId: 'game-1',
+          totalBet: 0,
+          turnId: latestMatch.turnId,
+        };
+        const event: MinPokerUpdatedEvent = await service.handleBetActionCommand(
+          playerSockets[action.playerIndex],
+          command,
+        );
+        if (index === actions.length - 1) {
+          finalCommand = command;
+          finalEvent = event;
+        }
+      }
+
+      const retryEvent = await service.handleBetActionCommand(playerSockets[0], finalCommand!);
+
+      expect(latestMatch.bettingStreet).toBe(MinPokerBettingStreet.Complete);
+      expect(finalEvent?.board).toHaveLength(5);
+      expect(finalEvent?.pot).toBe(0);
+      expect(latestMatch.confirmedState?.completedHands).toBe(1);
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.saveConfirmedState).toHaveBeenCalledOnce();
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).toHaveBeenCalledTimes(actions.length);
+      expect(retryEvent).toBe(finalEvent);
+
+      await expect(
+        service.handleBetActionCommand(playerSockets[0], {
+          ...finalCommand!,
+          correlationId: '00000000-0000-4000-8000-999999999999',
+        }),
+      ).rejects.toThrow('There is no active betting round');
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.saveConfirmedState).toHaveBeenCalledOnce();
+      expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).toHaveBeenCalledTimes(actions.length);
+    });
+
     it('serializes competing actions so only the current turn can be applied', async () => {
       const match = new MinPokerGame({
         creatorId: 'owner-1',
