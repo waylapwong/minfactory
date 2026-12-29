@@ -13,7 +13,7 @@
 
 Es gelten die [übergreifenden Vorgaben der minFactory-arc42](../minfactory/09-architecture-decisions.md).
 
-Die produktspezifischen ADRs sind Entwurfsentscheidungen, soweit sie nicht ausdrücklich abgestimmt sind. Persistenzgrenze, plattformkonforme Konfliktstrategie, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung und Release-Kompatibilität sind abgestimmt. Offene Entscheidungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).
+Die produktspezifischen ADRs sind Entwurfsentscheidungen, soweit sie nicht ausdrücklich abgestimmt sind. Persistenzgrenze, plattformkonforme Konfliktstrategie, manuelle Fehlerklärung, Qualitätsprioritäten, Accountlöschung, Namenswahl ohne Avatare, Gastidentität je Browsersitzung und Release-Kompatibilität sind abgestimmt. Offene Entscheidungen stehen in [Kapitel 11](11-risks-and-technical-debt.md).
 
 Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfactory/09-architecture-decisions.md); ersatzlos entfallene redundante ADR-Kennungen werden nicht erneut vergeben.
 
@@ -51,11 +51,11 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Registrierte und nicht registrierte Teilnehmer benötigen getrennte, eindeutig zuordenbare Identitäten.
 
-**Entscheidung:** Registrierte Identität über bestehende Firebase-/minFactory-Dienste; Gäste über serverseitig verifizierbares opakes Credential, keine minFactory-Kontoanlage.
+**Entscheidung:** Registrierte Identität über bestehende Firebase-/minFactory-Dienste; Gäste über serverseitig verifizierbares opakes Credential nur für die aktuelle Browsersitzung, keine minFactory-Kontoanlage. Teilnahme als Account erst nach ausdrücklichem Verlassen einer bekannten laufenden Gastteilnahme derselben Sitzung; kein Sitztransfer. Die dauerhafte Teilnehmer-/Sitzzuordnung ist vom Credential-Lebenszyklus getrennt. Namenswahl erfolgt atomar beim Join, ohne Avatar; der Name bleibt während der Teilnahme unveränderlich.
 
 **Begründung:** Firebase Anonymous Auth wäre möglich, würde aber bestehende Accountauflösung/Anmeldung und getrennte Identitäten betreffen; eigene opake Gastnachweise halten Feature-Grenze klar.
 
-**Konsequenzen:** Browser-Persistenz und Missbrauchsschutz müssen geprüft werden.
+**Konsequenzen:** Nur ein gültiger Nachweis innerhalb der Browsersitzung erlaubt manuelle Wiederverbindung; nach Verlust des Nachweises bleibt der Sitz reserviert und durch den Ersteller entfernbar. Browser-Persistenz ausschließlich sitzungsgebunden, konkrete technische Session-Grenzen, Ablauf/Widerruf und Missbrauchsschutz bleiben gemäß MINPOKER-O-003 und MINPOKER-O-008 zu konkretisieren.
 
 ## 9.5 MINPOKER-ADR-005 – Spielprozess und Recovery
 
