@@ -709,6 +709,41 @@ export class MinPokerGame {
     this.observers.delete(observerId);
   }
 
+  public requestVoluntaryExit(playerId: string, deck: MinPokerDeck): boolean {
+    const player: MinPokerPlayer = this.getPlayer(playerId);
+    player.exitReason = 'voluntary_pending';
+
+    if (player.allIn) {
+      return false;
+    }
+
+    player.folded = true;
+    player.acted = true;
+    player.lastActedBet = this.currentBet;
+
+    if (this.status === MinPokerGameStatus.Paused) {
+      if (this.currentTurnSeat === player.seat) {
+        this.turnId += 1;
+        this.currentTurnSeat = this.getNextActionableSeat(player.seat);
+      }
+      return false;
+    }
+
+    const eligiblePlayers: MinPokerPlayer[] = this.players.filter(
+      (candidate): candidate is MinPokerPlayer => candidate !== null && !candidate.folded,
+    );
+    const playersAbleToAct: MinPokerPlayer[] = eligiblePlayers.filter((candidate) => !candidate.allIn);
+    const bettingRoundComplete: boolean = playersAbleToAct.every(
+      (candidate) => candidate.acted && candidate.bet === this.currentBet,
+    );
+    if (eligiblePlayers.length === 1 || this.currentTurnSeat === player.seat || bettingRoundComplete) {
+      this.turnId += 1;
+      this.advanceBettingRound(deck);
+    }
+
+    return this.bettingStreet === MinPokerBettingStreet.Complete;
+  }
+
   public removePlayer(playerId: string): void {
     const seat: number = this.players.findIndex((player: MinPokerPlayer | null) => player?.id === playerId);
     if (seat !== -1) {

@@ -98,7 +98,7 @@ export class MinPokerParticipationRepository {
 
   public async delete(gameId: string, participantId: string): Promise<MinPokerParticipationEntity | null> {
     return await this.dataSource.transaction(async (manager: EntityManager) => {
-      await this.lockWaitingGame(manager, gameId);
+      await this.lockGame(manager, gameId);
       const repository: Repository<MinPokerParticipationEntity> = manager.getRepository(MinPokerParticipationEntity);
       const participation: MinPokerParticipationEntity | null = await repository.findOne({
         where: { gameId, participantId },

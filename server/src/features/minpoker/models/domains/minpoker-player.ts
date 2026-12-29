@@ -11,6 +11,7 @@ export class MinPokerPlayer {
   public principalKey: string = '';
   public seat: number = -1;
   public stack: number = 0;
+  public exitReason: string | null = null;
 
   constructor(init?: Partial<MinPokerPlayer>) {
     if (init) {

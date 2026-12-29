@@ -18,6 +18,7 @@ export class MinPokerParticipationTransactionMock {
       Object.assign(new MinPokerParticipationEntity(), init),
     ),
     findOne: vi.fn().mockResolvedValue(null),
+    remove: vi.fn((participation: MinPokerParticipationEntity) => Promise.resolve(participation)),
     save: vi.fn((participation: MinPokerParticipationEntity) => Promise.resolve(participation)),
   };
   public readonly banRepository = {

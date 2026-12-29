@@ -8,6 +8,7 @@ import { MINPOKER_MATCH_REPOSITORY_MOCK } from '../mocks/minpoker-match.reposito
 import { MINPOKER_PARTICIPATION_REPOSITORY_MOCK } from '../mocks/minpoker-participation.repository.mock.js';
 import { MINPOKER_ROOM_SYSTEM_MOCK } from '../mocks/minpoker-room.system.mock.js';
 import { MinPokerJoinCommand } from '../models/commands/minpoker-join.command.js';
+import { MinPokerLeaveCommand } from '../models/commands/minpoker-leave.command.js';
 import { MinPokerManageParticipantCommand } from '../models/commands/minpoker-manage-participant.command.js';
 import { MinPokerPauseCommand } from '../models/commands/minpoker-pause.command.js';
 import { MinPokerResumeCommand } from '../models/commands/minpoker-resume.command.js';
@@ -467,6 +468,131 @@ describe('MinPokerTournamentService', () => {
       );
       expect(result.handWinnerId).toBe('player-2');
       expect(MINPOKER_MATCH_REPOSITORY_MOCK.save).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('handleLeaveCommand()', () => {
+    it('removes a participant between hands and records their voluntary exit', async () => {
+      const confirmedState = new MinPokerConfirmedState({
+        completedHands: 2,
+        players: [
+          { participantId: 'player-1', seat: 0, stack: 400, placement: null, exitReason: null },
+          { participantId: 'player-2', seat: 1, stack: 1600, placement: null, exitReason: null },
+        ],
+      });
+      const match = new MinPokerGame({
+        bettingStreet: MinPokerBettingStreet.Complete,
+        confirmedState,
+        confirmedStateVersion: 1,
+        creatorId: 'owner-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({ id: 'player-1', name: 'Alice', principalKey: 'account:user-1', seat: 0, stack: 400 }),
+          new MinPokerPlayer({ id: 'player-2', name: 'Bob', principalKey: 'account:user-2', seat: 1, stack: 1600 }),
+          null,
+          null,
+          null,
+          null,
+        ],
+        status: MinPokerGameStatus.Active,
+      });
+      const participation = Object.assign(new MinPokerParticipationEntity(), {
+        gameId: 'game-1',
+        participantId: 'player-1',
+        principalKey: 'account:user-1',
+        seat: 0,
+      });
+      const socket = createMinPokerSocketMock();
+      socket.data.accountId = 'user-1';
+      socket.data.participantId = 'player-1';
+      socket.data.principalKey = 'account:user-1';
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_PARTICIPATION_REPOSITORY_MOCK.findByPrincipalKey.mockResolvedValue(participation);
+
+      const command: MinPokerLeaveCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'game-1',
+      };
+      await service.handleLeaveCommand(socket, command);
+
+      const updatedMatch: MinPokerGame = MINPOKER_MATCH_REPOSITORY_MOCK.save.mock.calls[0][0];
+      expect(updatedMatch.players[0]).toBeNull();
+      expect(updatedMatch.confirmedState?.players).toContainEqual(
+        expect.objectContaining({
+          exitReason: 'voluntary',
+          participantId: 'player-1',
+          placement: 2,
+          stack: 400,
+        }),
+      );
+      expect(updatedMatch.confirmedState?.removedChips).toBe(400);
+      expect(MINPOKER_PARTICIPATION_REPOSITORY_MOCK.delete).toHaveBeenCalledWith('game-1', 'player-1');
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.saveConfirmedState).toHaveBeenCalledOnce();
+    });
+
+    it('keeps an all-in participant until the active hand is settled', async () => {
+      const match = new MinPokerGame({
+        bettingStreet: MinPokerBettingStreet.Preflop,
+        confirmedState: new MinPokerConfirmedState({
+          players: [
+            { participantId: 'player-1', seat: 0, stack: 0, placement: null, exitReason: null },
+            { participantId: 'player-2', seat: 1, stack: 1000, placement: null, exitReason: null },
+          ],
+        }),
+        confirmedStateVersion: 1,
+        creatorId: 'owner-1',
+        currentBet: 100,
+        currentTurnSeat: 1,
+        handId: 'hand-1',
+        id: 'game-1',
+        players: [
+          new MinPokerPlayer({
+            allIn: true,
+            bet: 100,
+            handContribution: 100,
+            id: 'player-1',
+            name: 'Alice',
+            principalKey: 'account:user-1',
+            seat: 0,
+            stack: 0,
+          }),
+          new MinPokerPlayer({
+            bet: 100,
+            handContribution: 100,
+            id: 'player-2',
+            name: 'Bob',
+            principalKey: 'account:user-2',
+            seat: 1,
+            stack: 900,
+          }),
+          null,
+          null,
+          null,
+          null,
+        ],
+        status: MinPokerGameStatus.Active,
+      });
+      const participation = Object.assign(new MinPokerParticipationEntity(), {
+        gameId: 'game-1',
+        participantId: 'player-1',
+        principalKey: 'account:user-1',
+        seat: 0,
+      });
+      const socket = createMinPokerSocketMock();
+      socket.data.accountId = 'user-1';
+      socket.data.participantId = 'player-1';
+      socket.data.principalKey = 'account:user-1';
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_PARTICIPATION_REPOSITORY_MOCK.findByPrincipalKey.mockResolvedValue(participation);
+      MINPOKER_DECK_REPOSITORY_MOCK.findOne.mockReturnValue(new MinPokerDeck());
+
+      await service.handleLeaveCommand(socket, { correlationId: TEST_CORRELATION_ID, matchId: 'game-1' });
+
+      const updatedMatch: MinPokerGame = MINPOKER_MATCH_REPOSITORY_MOCK.save.mock.calls[0][0];
+      expect(updatedMatch.players[0]).toEqual(expect.objectContaining({ allIn: true, folded: false }));
+      expect(updatedMatch.confirmedState?.players[0].exitReason).toBe('voluntary_pending');
+      expect(MINPOKER_PARTICIPATION_REPOSITORY_MOCK.delete).not.toHaveBeenCalled();
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.saveConfirmedState).toHaveBeenCalledOnce();
     });
   });
 

@@ -141,6 +141,42 @@ describe('MinPokerGame', () => {
     });
   });
 
+  describe('requestVoluntaryExit()', () => {
+    it('folds a non-all-in player and keeps their committed chips in the pot', () => {
+      const { deck, game } = createStartedGame(2);
+      const leavingPlayer: MinPokerPlayer = game.players[game.currentTurnSeat!]!;
+      const remainingPlayer: MinPokerPlayer = game.players.find(
+        (player): player is MinPokerPlayer => player !== null && player.id !== leavingPlayer.id,
+      )!;
+      const leavingStack: number = leavingPlayer.stack;
+      const remainingStack: number = remainingPlayer.stack;
+      const committedChips: number = game.getPot();
+
+      const handCompleted: boolean = game.requestVoluntaryExit(leavingPlayer.id, deck);
+
+      expect(handCompleted).toBe(true);
+      expect(leavingPlayer.folded).toBe(true);
+      expect(leavingPlayer.exitReason).toBe('voluntary_pending');
+      expect(game.bettingStreet).toBe(MinPokerBettingStreet.Complete);
+      expect(remainingPlayer.stack).toBe(remainingStack + committedChips);
+      expect(leavingPlayer.stack).toBe(leavingStack);
+    });
+
+    it('preserves an all-in player’s eligibility until the hand completes', () => {
+      const { deck, game } = createStartedGame(2);
+      const player: MinPokerPlayer = game.players[game.currentTurnSeat!]!;
+      player.allIn = true;
+      player.stack = 0;
+
+      const handCompleted: boolean = game.requestVoluntaryExit(player.id, deck);
+
+      expect(handCompleted).toBe(false);
+      expect(player.folded).toBe(false);
+      expect(player.exitReason).toBe('voluntary_pending');
+      expect(game.bettingStreet).not.toBe(MinPokerBettingStreet.Complete);
+    });
+  });
+
   describe('hasParticipants()', () => {
     it('should return false when no players and no observers', () => {
       const domain = new MinPokerGame();
