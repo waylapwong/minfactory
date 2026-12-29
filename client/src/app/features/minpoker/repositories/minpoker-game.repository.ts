@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import {
-  MinPokerApiService,
-  MinPokerCreateGameDto,
-  MinPokerGameDto,
-} from '../../../core/generated';
+import { MinPokerApiService, MinPokerCreateGameDto, MinPokerGameDto } from '../../../core/generated';
 import { LoggerService } from '../../../core/logging/services/logger.service';
 
 @Injectable({
