@@ -18,6 +18,7 @@ import { MinPokerGameService } from './services/minpoker-game.service.js';
 import { MinPokerTournamentService } from './services/minpoker-tournament.service.js';
 import { MinPokerSocketAuthenticationService } from './services/minpoker-socket-authentication.service.js';
 import { MinPokerRoomSystem } from './systems/minpoker-room.system.js';
+import { MinPokerGameOperationLock } from './systems/minpoker-game-operation-lock.js';
 import { MinFactoryModule } from '../minfactory/minfactory.module.js';
 import { MinPokerGamePolicy } from './policies/minpoker-game.policy.js';
 
@@ -42,6 +43,7 @@ import { MinPokerGamePolicy } from './policies/minpoker-game.policy.js';
     MinPokerParticipationRepository,
     MinPokerSocketAuthenticationService,
     MinPokerRoomSystem,
+    MinPokerGameOperationLock,
     MinPokerTournamentService,
     MinPokerGateway,
     MinPokerSocketAuthenticationGuard,

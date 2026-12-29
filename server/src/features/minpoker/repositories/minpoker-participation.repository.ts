@@ -25,7 +25,7 @@ export class MinPokerParticipationRepository {
   ): Promise<MinPokerParticipationEntity> {
     try {
       return await this.dataSource.transaction(async (manager: EntityManager) => {
-        await this.lockWaitingGame(manager, gameId);
+        await this.lockJoinableGame(manager, gameId);
 
         const banned: MinPokerBanEntity | null = await manager.getRepository(MinPokerBanEntity).findOne({
           where: { gameId, principalKey },
@@ -192,15 +192,32 @@ export class MinPokerParticipationRepository {
   }
 
   private async lockWaitingGame(manager: EntityManager, gameId: string): Promise<MinPokerGameEntity> {
+    const game: MinPokerGameEntity = await this.lockGame(manager, gameId);
+    if (game.status !== MinPokerGameStatus.Waiting) {
+      throw new ConflictException('Lobby changes are not available after the tournament starts');
+    }
+    return game;
+  }
+
+  private async lockJoinableGame(manager: EntityManager, gameId: string): Promise<MinPokerGameEntity> {
+    const game: MinPokerGameEntity = await this.lockGame(manager, gameId);
+    if (
+      game.status !== MinPokerGameStatus.Waiting &&
+      game.status !== MinPokerGameStatus.Active &&
+      game.status !== MinPokerGameStatus.Paused
+    ) {
+      throw new ConflictException('Joining is not available for this game');
+    }
+    return game;
+  }
+
+  private async lockGame(manager: EntityManager, gameId: string): Promise<MinPokerGameEntity> {
     const game: MinPokerGameEntity | null = await manager.getRepository(MinPokerGameEntity).findOne({
       where: { id: gameId },
       lock: { mode: 'pessimistic_write' },
     });
     if (!game) {
       throw new NotFoundException('Game not found');
-    }
-    if (game.status !== MinPokerGameStatus.Waiting) {
-      throw new ConflictException('Lobby changes are not available after the tournament starts');
     }
     return game;
   }

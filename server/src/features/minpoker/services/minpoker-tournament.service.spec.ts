@@ -26,6 +26,7 @@ import { MinPokerDeckRepository } from '../repositories/minpoker-deck.repository
 import { MinPokerGameRepository } from '../repositories/minpoker-game.repository.js';
 import { MinPokerMatchRepository } from '../repositories/minpoker-match.repository.js';
 import { MinPokerParticipationRepository } from '../repositories/minpoker-participation.repository.js';
+import { MinPokerGameOperationLock } from '../systems/minpoker-game-operation-lock.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
 import { MinPokerTournamentService } from './minpoker-tournament.service.js';
 
@@ -56,6 +57,7 @@ describe('MinPokerTournamentService', () => {
         { provide: MinPokerMatchRepository, useValue: MINPOKER_MATCH_REPOSITORY_MOCK },
         { provide: MinPokerParticipationRepository, useValue: MINPOKER_PARTICIPATION_REPOSITORY_MOCK },
         MinPokerGamePolicy,
+        MinPokerGameOperationLock,
         { provide: MinPokerRoomSystem, useValue: MINPOKER_ROOM_SYSTEM_MOCK },
       ],
     }).compile();
@@ -206,6 +208,89 @@ describe('MinPokerTournamentService', () => {
       );
       expect(MINPOKER_GAME_REPOSITORY_MOCK.startTournament).not.toHaveBeenCalled();
       expect(MINPOKER_DECK_REPOSITORY_MOCK.save).not.toHaveBeenCalled();
+    });
+
+    it('starts from the updated seat state when a seat command is already in progress', async () => {
+      const joiningPlayer = new MinPokerPlayer({
+        id: 'player-2',
+        name: 'Bob',
+        principalKey: 'account:player-2',
+      });
+      const match = new MinPokerGame({
+        creatorId: 'owner-1',
+        id: 'game-1',
+        observers: new Map([[joiningPlayer.id, joiningPlayer]]),
+        players: [
+          new MinPokerPlayer({
+            id: 'player-1',
+            name: 'Alice',
+            principalKey: 'account:player-1',
+            seat: 0,
+          }),
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      });
+      const game = Object.assign(new MinPokerGameEntity(), {
+        creator: { id: 'owner-1' },
+        id: 'game-1',
+      });
+      const participation = Object.assign(new MinPokerParticipationEntity(), {
+        gameId: 'game-1',
+        name: 'Bob',
+        participantId: joiningPlayer.id,
+        principalKey: 'account:player-2',
+        seat: null,
+      });
+      const seatSocket = { data: { principalKey: 'account:player-2' }, id: 'player-2-socket' } as any;
+      const ownerSocket = { data: { accountId: 'owner-1' }, id: 'owner-socket' } as any;
+      const seatCommand: MinPokerSeatCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'game-1',
+        seat: 1,
+      };
+      const startCommand: MinPokerStartCommand = {
+        correlationId: TEST_CORRELATION_ID,
+        matchId: 'game-1',
+      };
+      let markSeatEntered: () => void = () => undefined;
+      const seatEntered: Promise<void> = new Promise<void>((resolve) => {
+        markSeatEntered = resolve;
+      });
+      let resolveSeat: (result: MinPokerParticipationEntity) => void = () => undefined;
+      const seatResult: Promise<MinPokerParticipationEntity> = new Promise((resolve) => {
+        resolveSeat = resolve;
+      });
+      MINPOKER_GAME_REPOSITORY_MOCK.findOne.mockResolvedValue(game);
+      MINPOKER_MATCH_REPOSITORY_MOCK.findOne.mockReturnValue(match);
+      MINPOKER_PARTICIPATION_REPOSITORY_MOCK.findByPrincipalKey.mockResolvedValue(participation);
+      MINPOKER_PARTICIPATION_REPOSITORY_MOCK.seat.mockImplementationOnce(() => {
+        markSeatEntered();
+        return seatResult;
+      });
+      MINPOKER_ROOM_SYSTEM_MOCK.hasActiveConnection.mockReturnValue(true);
+
+      const seating = service.handleSeatCommand(seatSocket, seatCommand);
+      await seatEntered;
+      const starting = service.handleStartCommand(ownerSocket, startCommand);
+      await Promise.resolve();
+
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.startTournament).not.toHaveBeenCalled();
+
+      resolveSeat(Object.assign(new MinPokerParticipationEntity(), participation, { seat: 1 }));
+      await Promise.all([seating, starting]);
+
+      expect(MINPOKER_GAME_REPOSITORY_MOCK.startTournament).toHaveBeenCalledWith(
+        'game-1',
+        expect.objectContaining({
+          players: expect.arrayContaining([expect.objectContaining({ participantId: 'player-2', seat: 1 })]),
+        }),
+        0,
+        TEST_CORRELATION_ID,
+      );
     });
   });
 

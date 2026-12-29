@@ -29,6 +29,7 @@ import { MinPokerSocket } from '../models/minpoker-socket-data.js';
 import { MinPokerBanEntity } from '../models/entities/minpoker-ban.entity.js';
 import { MinPokerParticipationEntity } from '../models/entities/minpoker-participation.entity.js';
 import { MinPokerGamePolicy } from '../policies/minpoker-game.policy.js';
+import { MinPokerGameOperationLock } from '../systems/minpoker-game-operation-lock.js';
 import { MinPokerRoomSystem } from '../systems/minpoker-room.system.js';
 import { MinFactoryNameValidator } from '../../../shared/validators/minfactory-name.validator.js';
 
@@ -50,6 +51,7 @@ export class MinPokerTournamentService {
     private readonly matchRepository: MinPokerMatchRepository,
     private readonly participationRepository: MinPokerParticipationRepository,
     private readonly gamePolicy: MinPokerGamePolicy,
+    private readonly gameOperationLock: MinPokerGameOperationLock,
     private readonly roomSystem: MinPokerRoomSystem,
   ) {}
 
@@ -149,6 +151,15 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerJoinCommand,
   ): Promise<MinPokerUpdatedEvent> {
+    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+      this.executeJoinCommand(clientSocket, command),
+    );
+  }
+
+  private async executeJoinCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerJoinCommand,
+  ): Promise<MinPokerUpdatedEvent> {
     const principalKey: string = this.resolvePrincipalKey(clientSocket);
     const playerName: string = MinFactoryNameValidator.normalize(command.playerName);
     if (
@@ -185,6 +196,15 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerLeaveCommand,
   ): Promise<MinPokerUpdatedEvent | null> {
+    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+      this.executeLeaveCommand(clientSocket, command),
+    );
+  }
+
+  private async executeLeaveCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerLeaveCommand,
+  ): Promise<MinPokerUpdatedEvent | null> {
     const match: MinPokerGame | null = this.matchRepository.findOne(command.matchId);
     const principalKey: string = this.resolvePrincipalKey(clientSocket);
     const participation: MinPokerParticipationEntity | null =
@@ -204,6 +224,15 @@ export class MinPokerTournamentService {
   }
 
   public async handleManageParticipantCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerManageParticipantCommand,
+  ): Promise<MinPokerUpdatedEvent> {
+    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+      this.executeManageParticipantCommand(clientSocket, command),
+    );
+  }
+
+  private async executeManageParticipantCommand(
     clientSocket: MinPokerSocket,
     command: MinPokerManageParticipantCommand,
   ): Promise<MinPokerUpdatedEvent> {
@@ -286,6 +315,15 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerSeatCommand,
   ): Promise<MinPokerSeatResult> {
+    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+      this.executeSeatCommand(clientSocket, command),
+    );
+  }
+
+  private async executeSeatCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerSeatCommand,
+  ): Promise<MinPokerSeatResult> {
     const principalKey: string = this.resolvePrincipalKey(clientSocket);
     const match: MinPokerGame = await this.findOrCreateMatch(command.matchId, command.correlationId);
     if (match.status !== MinPokerGameStatus.Waiting) {
@@ -316,6 +354,15 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerPauseCommand,
   ): Promise<MinPokerUpdatedEvent> {
+    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+      this.executePauseCommand(clientSocket, command),
+    );
+  }
+
+  private async executePauseCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerPauseCommand,
+  ): Promise<MinPokerUpdatedEvent> {
     const gameEntity: MinPokerGameEntity = await this.gameRepository.findOne(command.matchId, command.correlationId);
     if (!this.gamePolicy.manage(clientSocket.data.accountId, gameEntity.creator.id)) {
       throw new ForbiddenException('Only the game creator can pause the tournament');
@@ -335,6 +382,15 @@ export class MinPokerTournamentService {
   }
 
   public async handleResumeCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerResumeCommand,
+  ): Promise<MinPokerUpdatedEvent> {
+    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+      this.executeResumeCommand(clientSocket, command),
+    );
+  }
+
+  private async executeResumeCommand(
     clientSocket: MinPokerSocket,
     command: MinPokerResumeCommand,
   ): Promise<MinPokerUpdatedEvent> {
@@ -367,6 +423,15 @@ export class MinPokerTournamentService {
   }
 
   public async handleStartCommand(
+    clientSocket: MinPokerSocket,
+    command: MinPokerStartCommand,
+  ): Promise<MinPokerUpdatedEvent> {
+    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+      this.executeStartCommand(clientSocket, command),
+    );
+  }
+
+  private async executeStartCommand(
     clientSocket: MinPokerSocket,
     command: MinPokerStartCommand,
   ): Promise<MinPokerUpdatedEvent> {
