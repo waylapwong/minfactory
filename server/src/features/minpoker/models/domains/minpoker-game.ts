@@ -88,9 +88,16 @@ export class MinPokerGame {
     const seatedPlayer: MinPokerPlayer | null =
       this.players.find((player: MinPokerPlayer | null) => player?.id === playerId) ?? null;
     if (seatedPlayer) {
-      seatedPlayer.id = crypto.randomUUID();
+      const anonymizedId: string = crypto.randomUUID();
+      seatedPlayer.id = anonymizedId;
       seatedPlayer.name = '';
       seatedPlayer.principalKey = '';
+      for (const hand of this.revealedHands) {
+        if (hand.participantId === playerId) {
+          hand.participantId = anonymizedId;
+          hand.name = '';
+        }
+      }
       return true;
     }
 

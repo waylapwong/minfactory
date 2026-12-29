@@ -287,23 +287,91 @@ export class MinPokerTournamentService implements OnModuleInit, OnModuleDestroy 
   }
 
   private async advanceRunoutTimer(matchId: string, handId: string, turnId: number, generation: number): Promise<void> {
+    let event: MinPokerUpdatedEvent | null;
     try {
-      const event: MinPokerUpdatedEvent | null = await this.gameOperationLock.runExclusive(matchId, () =>
+      event = await this.gameOperationLock.runExclusive(matchId, () =>
         this.executeRunoutStep(matchId, handId, turnId, generation),
       );
-      if (!event) {
-        return;
-      }
-      this.updateRunoutTimer(event);
-      if (!this.runoutUpdateHandler) {
-        throw new Error('The minPoker runout update handler is unavailable');
-      }
-      await this.runoutUpdateHandler(event);
     } catch (error: unknown) {
       this.logger.error(
         `Unable to advance minPoker all-in runout for ${matchId}: ${error instanceof Error ? error.message : String(error)}`,
       );
+      let pausedEvent: MinPokerUpdatedEvent | null;
+      try {
+        pausedEvent = await this.gameOperationLock.runExclusive(matchId, () =>
+          this.pauseFailedRunout(matchId, handId, turnId),
+        );
+      } catch (pauseError: unknown) {
+        this.logger.error(
+          `Unable to pause minPoker all-in runout for ${matchId}: ${
+            pauseError instanceof Error ? pauseError.message : String(pauseError)
+          }`,
+        );
+        return;
+      }
+
+      if (pausedEvent) {
+        try {
+          await this.publishRunoutUpdate(pausedEvent);
+        } catch (publishError: unknown) {
+          this.logger.error(
+            `Unable to publish paused minPoker all-in runout for ${matchId}: ${
+              publishError instanceof Error ? publishError.message : String(publishError)
+            }`,
+          );
+        }
+      }
+      return;
     }
+
+    if (event) {
+      this.updateRunoutTimer(event);
+      try {
+        await this.publishRunoutUpdate(event);
+      } catch (error: unknown) {
+        this.logger.error(
+          `Unable to publish minPoker all-in runout update for ${matchId}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    }
+  }
+
+  private async pauseFailedRunout(
+    matchId: string,
+    handId: string,
+    turnId: number,
+  ): Promise<MinPokerUpdatedEvent | null> {
+    const match: MinPokerGame | null = this.matchRepository.findOne(matchId);
+    if (
+      !match ||
+      match.status !== MinPokerGameStatus.Active ||
+      match.handId !== handId ||
+      match.turnId !== turnId ||
+      match.bettingStreet !== MinPokerBettingStreet.Runout
+    ) {
+      return null;
+    }
+
+    const pausedMatch: MinPokerGame = this.copyMatch(match);
+    pausedMatch.pause();
+    await this.gameRepository.updateStatus(
+      pausedMatch.id,
+      MinPokerGameStatus.Paused,
+      MinPokerGameStatus.Active,
+      crypto.randomUUID(),
+    );
+    this.matchRepository.save(pausedMatch);
+    this.clearRunoutTimer(matchId);
+    return this.toUpdatedEvent(pausedMatch);
+  }
+
+  private async publishRunoutUpdate(event: MinPokerUpdatedEvent): Promise<void> {
+    if (!this.runoutUpdateHandler) {
+      throw new Error('The minPoker runout update handler is unavailable');
+    }
+    await this.runoutUpdateHandler(event);
   }
 
   private updateRunoutTimer(event: MinPokerUpdatedEvent): void {
