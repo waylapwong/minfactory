@@ -29,6 +29,6 @@ Die fachlichen [Prüffälle](../../business/minpoker/04-verification.md) sind di
 | MINPOKER-QS-015 | Viele Zuschauer bei sechs Spielern                                                 | Keine fachliche Beeinflussung; Übertragung und Speicher messen, keine willkürliche fachliche Zuschauerobergrenze                                                                                 | Erwartetes Verhalten als Prüfkriterium.                           | MINPOKER-REQ-009–MINPOKER-REQ-016                                                      |
 | MINPOKER-QS-016 | Beitritt, Platzbelegung, Leave/Entfernung und Accountlöschung in wartender Partie  | Join reserviert eindeutigen Namen atomar; Seat ändert Namen nicht; Leave, Entfernung und Accountlöschung geben Namen, Sitz und Teilnahme gemeinsam frei; kein Room-Zugang mit alter Berechtigung | Isolierte Domain-/Service-Unit-Tests und manuelle Szenarioprüfung | MINPOKER-REQ-004–MINPOKER-REQ-008, MINPOKER-REQ-013–MINPOKER-REQ-016, MINPOKER-REQ-063 |
 
-Quantitative Last-/Latenzziele sind noch nicht festgelegt. Messungen müssen vor Festlegung sinnvoller Grenzwerte erfolgen.
+Es gibt zunächst keine festen Kapazitäts- oder Latenzziele. Lasttests und Betriebsbeobachtung erfassen gleichzeitige Partien, Zuschauer, Antwortzeiten und Ressourcenverbrauch als Grundlage für spätere Grenzwerte.
 
 Die Teststrategie steht in [Kapitel 8](08-crosscutting-concepts.md#87-teststrategie).
