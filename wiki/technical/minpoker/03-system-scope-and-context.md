@@ -30,9 +30,9 @@ flowchart LR
 | Schnittstelle       | Daten und Verantwortung                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Browser → REST      | Öffentliche Übersicht, lesbare Summary, Erstellung, eigene Übersicht, bestätigte Löschung; REST-DTOs ohne private Karten                   |
-| Browser ↔ Socket.IO | Identitätsbindung, Join, zustandsgeprüfte Commands ohne Ressourcenversion, Ergebnisse, öffentliche/private Zustandssnapshots und Reconnect |
+| Browser ↔ Socket.IO | Identitätsbindung, Join mit Teilnehmername, Seat ohne erneute Namenswahl, zustandsgeprüfte Commands ohne Ressourcenversion, Ergebnisse, Zustandssnapshots und manuelle Wiederverbindung |
 | minFactory/Firebase | Registrierte Identität und Rollen; keine Pokerzustände                                                                                     |
-| Gastidentität       | Geplanter serverseitig verifizierbarer pseudonymer Nachweis, kein Account-Merge; siehe Kapitel 8/9                                         |
+| Gastidentität       | Serverseitig verifizierbarer pseudonymer Nachweis nur für aktuelle Browsersitzung, kein Account-Merge; siehe Kapitel 8/9                                         |
 | Datenbank           | Dauerhafte Metadaten, Turnierzustand, Identitätszuordnung, Summary; kein öffentlicher Handverlauf                                          |
 | minDesign           | Präsentationsregeln und gemeinsame Komponenten, keine Pokerentscheidungen                                                                  |
 

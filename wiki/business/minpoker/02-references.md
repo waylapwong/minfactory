@@ -16,7 +16,8 @@
 
 ## 2.2 Produktspezifische Grundlagen
 
-- [Issue #310](https://github.com/waylapwong/minfactory/issues/310): abgestimmter Anforderungsumfang und Dokumentationsauftrag.
+- [Issue #310](https://github.com/waylapwong/minfactory/issues/310): ursprünglich abgestimmter Anforderungsumfang und Dokumentationsauftrag.
+- [Issue #403](https://github.com/waylapwong/minfactory/issues/403): aktualisierte Regeln zu Namen, Teilnehmeridentität und Datenlebenszyklus.
 - Reguläres No Limit Texas Hold’em: fachlicher Bezugsrahmen für Pokerregeln, soweit diese Spezifikation keine bewussten Abweichungen festlegt.
 
 ## 2.3 Übergreifende Anforderungen

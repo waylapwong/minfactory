@@ -57,7 +57,7 @@ Gemeinsame Architekturentscheidungen gelten gemäß [Plattform-ADRs](../minfacto
 
 **Kontext:** Spielnamen müssen auch bei konkurrierender Erstellung eindeutig bleiben.
 
-**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen vor der Längenvalidierung im Frontend und erneut im Backend mit `trim()` an den Rändern bereinigen; alle unterstützten Zeichen und innere Leerzeichen zulassen. Persistente Eindeutigkeit atomar durch einen Unique-Constraint auf `VARCHAR(64)` unter den Datenbank- und Tabellenvorgaben durchsetzen; keine spaltenspezifischen Zeichensatz- oder Vergleichs-Overrides verwenden. Die bereits ausgeführte Migration bleibt unverändert; eine neue Migration stellt die Standardvorgaben wieder her, ohne Bestandsnamen zu ändern, siehe Kapitel 8/11.
+**Entscheidung:** Bestehende Namen unverändert erhalten. Neue Namen vor der Längenvalidierung im Frontend und erneut im Backend mit `trim()` an den Rändern bereinigen; Zeichenvorrat gemäß MINFACTORY-REQ-092 prüfen und innere Leerzeichen erhalten. Persistente Eindeutigkeit atomar durch einen Unique-Constraint auf `VARCHAR(64)` unter den Datenbank- und Tabellenvorgaben durchsetzen; keine spaltenspezifischen Zeichensatz- oder Vergleichs-Overrides verwenden. Die bereits ausgeführte Migration bleibt unverändert; eine neue Migration stellt die Standardvorgaben wieder her, ohne Bestandsnamen zu ändern, siehe Kapitel 8/11.
 
 **Begründung:** Die fachliche Namenseindeutigkeit muss auch bei konkurrierender Erstellung gelten.
 
