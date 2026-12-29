@@ -1,4 +1,5 @@
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerConfirmedState } from '../models/domains/minpoker-confirmed-state.js';
 import { MinPokerPlayer } from '../models/domains/minpoker-player.js';
 import { MinPokerGameDto } from '../models/dtos/minpoker-game.dto.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
@@ -59,6 +60,8 @@ describe('MinPokerDomainMapper', () => {
       domain.bigBlind = 50;
       domain.smallBlind = 25;
       domain.creatorId = 'creator-id';
+      domain.confirmedStateVersion = 3;
+      domain.confirmedState = new MinPokerConfirmedState({ completedHands: 5 });
 
       const entity: MinPokerGameEntity = MinPokerDomainMapper.toEntity(domain);
 
@@ -70,6 +73,8 @@ describe('MinPokerDomainMapper', () => {
       expect(entity.tableSize).toBe(6);
       expect(entity.status).toBe(MinPokerGameStatus.Waiting);
       expect(entity.creator.id).toBe('creator-id');
+      expect(entity.confirmedState).toEqual(domain.confirmedState);
+      expect(entity.confirmedStateVersion).toBe(3);
     });
 
     it('should map generated entity fields and leave creator unset when creator id is missing', () => {

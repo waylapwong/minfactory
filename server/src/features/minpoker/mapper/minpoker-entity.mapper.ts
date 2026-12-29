@@ -1,4 +1,5 @@
 import { MinPokerGame } from '../models/domains/minpoker-game.js';
+import { MinPokerConfirmedState } from '../models/domains/minpoker-confirmed-state.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 
 export class MinPokerEntityMapper {
@@ -6,6 +7,8 @@ export class MinPokerEntityMapper {
     const domain: MinPokerGame = new MinPokerGame();
 
     domain.bigBlind = entity.bigBlind;
+    domain.confirmedState = entity.confirmedState ? new MinPokerConfirmedState(entity.confirmedState) : null;
+    domain.confirmedStateVersion = entity.confirmedStateVersion;
     domain.createdAt = entity.createdAt;
     domain.creatorId = entity.creator.id;
     domain.id = entity.id;

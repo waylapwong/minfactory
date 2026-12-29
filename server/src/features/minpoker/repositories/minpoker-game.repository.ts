@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LoggerService } from '../../../core/logging/services/logger.service.js';
+import { MinPokerConfirmedState } from '../models/domains/minpoker-confirmed-state.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 
@@ -78,6 +79,25 @@ export class MinPokerGameRepository {
     const savedEntity: MinPokerGameEntity = await this.repository.save(entity);
     this.logger.debug(`END save(...)`, requestId);
     return savedEntity;
+  }
+
+  public async saveConfirmedState(
+    id: string,
+    state: MinPokerConfirmedState,
+    expectedVersion: number,
+    requestId: string,
+  ): Promise<number> {
+    this.logger.debug(`START saveConfirmedState(id: ${id}, version: ${expectedVersion})`, requestId);
+    const nextVersion: number = expectedVersion + 1;
+    const result = await this.repository.update(
+      { id, confirmedStateVersion: expectedVersion },
+      { confirmedState: state, confirmedStateVersion: nextVersion },
+    );
+    if (result.affected !== 1) {
+      throw new ConflictException('Confirmed tournament state changed before it could be saved');
+    }
+    this.logger.debug(`END saveConfirmedState(version: ${nextVersion})`, requestId);
+    return nextVersion;
   }
 
   public async updateStatus(

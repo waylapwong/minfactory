@@ -2,6 +2,7 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK } from '../mocks/minpoker-game.typeorm-repository.mock.js';
+import { MinPokerConfirmedState } from '../models/domains/minpoker-confirmed-state.js';
 import { MinPokerGameEntity } from '../models/entities/minpoker-game.entity.js';
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum.js';
 import { MinPokerGameRepository } from './minpoker-game.repository.js';
@@ -39,6 +40,28 @@ describe('MinPokerGameRepository', () => {
 
       expect(result).toBe(entity);
       expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.save).toHaveBeenCalledWith(entity);
+    });
+
+    describe('saveConfirmedState()', () => {
+      it('atomically advances the checkpoint version when the expected version matches', async () => {
+        MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update.mockResolvedValue({ affected: 1 });
+        const state = new MinPokerConfirmedState({ completedHands: 5 });
+
+        await expect(repository.saveConfirmedState('game-id', state, 2, 'request-id')).resolves.toBe(3);
+
+        expect(MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update).toHaveBeenCalledWith(
+          { id: 'game-id', confirmedStateVersion: 2 },
+          { confirmedState: state, confirmedStateVersion: 3 },
+        );
+      });
+
+      it('rejects a stale checkpoint instead of overwriting newer state', async () => {
+        MINPOKER_GAME_TYPEORM_REPOSITORY_MOCK.update.mockResolvedValue({ affected: 0 });
+
+        await expect(
+          repository.saveConfirmedState('game-id', new MinPokerConfirmedState(), 2, 'request-id'),
+        ).rejects.toThrow('Confirmed tournament state changed before it could be saved');
+      });
     });
 
     describe('updateStatus()', () => {

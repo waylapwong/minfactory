@@ -26,6 +26,8 @@ export class MinPokerDomainMapper {
     const entity: MinPokerGameEntity = new MinPokerGameEntity();
 
     entity.bigBlind = domain.bigBlind;
+    entity.confirmedState = domain.confirmedState;
+    entity.confirmedStateVersion = domain.confirmedStateVersion;
     entity.createdAt = domain.createdAt;
     if (domain.creatorId) {
       const creator: MinFactoryUserEntity = new MinFactoryUserEntity();
