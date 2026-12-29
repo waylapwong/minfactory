@@ -311,6 +311,7 @@ Vor Abschluss einer Implementierung prüfen:
 ## GitHub Pull Requests
 
 - Bei der Aufforderung, PR-Review-Kommentare abzuarbeiten, alle offenen Review-Threads des Pull Requests prüfen.
+- Bei einem Codex-Review den Pull Request zusätzlich anhand aller Akzeptanzkriterien des verlinkten Issues prüfen und im Review festhalten, welche Kriterien erfüllt, nicht erfüllt oder nicht verifizierbar sind. Ist kein Issue verlinkt oder sind die Kriterien unklar, dies ausdrücklich benennen und keine Annahmen treffen.
 - Relevante Kommentare anhand des aktuellen Codes bewerten und erforderliche Änderungen umsetzen.
 - Betroffene Tests und Prüfungen ausführen.
 - Nach erfolgreicher Umsetzung und Veröffentlichung der Änderungen die zugehörigen Review-Threads eigenständig als `Resolved` markieren.
