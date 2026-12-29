@@ -464,10 +464,14 @@ describe('MinPokerGame', () => {
       game.act('player-3', game.handId!, game.turnId, MinPokerBetAction.Check, 0, deck);
 
       expect(game.bettingStreet).toBe(MinPokerBettingStreet.Flop);
-      expect(game.board).toHaveLength(3);
+      expect(game.board).toEqual(['8s', '9s', 'Ts']);
+      expect(deck.getCardCount()).toBe(43);
       expect(game.currentTurnSeat).toBe(1);
-      expect(game.players[0]?.bet).toBe(0);
-      expect(game.players[0]?.handContribution).toBe(10);
+      expect(game.currentBet).toBe(0);
+      expect(game.getPot()).toBe(30);
+      expect(game.players.slice(0, 3).map((player) => player?.bet)).toEqual([0, 0, 0]);
+      expect(game.players.slice(0, 3).map((player) => player?.handContribution)).toEqual([10, 10, 10]);
+      expect(game.getActionOptions('player-2').legalActions).toContain(MinPokerBetAction.Bet);
     });
 
     it('gives the heads-up big blind its option after the dealer calls preflop', () => {

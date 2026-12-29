@@ -130,6 +130,8 @@ describe('MinPokerGameComponent', () => {
     game.hand = ['Ah', 'Ks'];
     game.handId = 'hand-id-1';
     game.board = ['2c', '3d', '4h'];
+    game.bettingStreet = MinPokerBettingStreet.Flop;
+    game.pot = 25;
     game.isObserver = false;
     MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
     fixture.detectChanges();
@@ -141,6 +143,25 @@ describe('MinPokerGameComponent', () => {
     expect(cards).toEqual(['Qs', 'Ah', 'Ks', '2c', '3d', '4h']);
     expect(fixture.nativeElement.textContent).not.toContain('Ah Ks');
     expect(fixture.nativeElement.textContent).not.toContain('2c 3d 4h');
+    expect(fixture.nativeElement.textContent).toContain('Pot 25 · flop');
+  });
+
+  it('shows only public flop cards to observers', () => {
+    const game = new MinPokerGameVm();
+    game.handId = 'hand-id-1';
+    game.hand = ['Ah', 'Ks'];
+    game.board = ['2c', '3d', '4h'];
+    game.bettingStreet = MinPokerBettingStreet.Flop;
+    game.pot = 30;
+    game.isObserver = true;
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    expect(
+      fixture.debugElement.queryAll(By.directive(PlayingCardComponent)).map((card) => card.componentInstance.card()),
+    ).toEqual(['2c', '3d', '4h']);
+    expect(fixture.nativeElement.textContent).not.toContain('Deine Handkarten');
+    expect(fixture.nativeElement.textContent).toContain('Pot 30 · flop');
   });
 
   it('shows the timed all-in runout and reveals eligible hands after settlement', () => {
