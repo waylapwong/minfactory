@@ -178,8 +178,9 @@
         <h3 class="mb-2 text-lg">Dealer-Auslosung</h3>
         <ul class="flex flex-col gap-1">
           @for (draw of game().dealerDraw; track $index) {
-            <li>
-              Runde {{ draw.round }}: {{ game().seats[draw.seat]?.name }} zieht {{ draw.card }}
+            <li class="flex flex-wrap items-center gap-2">
+              <span>Runde {{ draw.round }}: {{ game().seats[draw.seat]?.name }} zieht</span>
+              <min-playing-card [card]="draw.card" />
               @if (draw.isDealer) {
                 <span class="text-amber-300">– erster Dealer</span>
               }
@@ -191,13 +192,21 @@
     @if (!isObserver() && game().hand.length > 0) {
       <section aria-label="Eigene Handkarten" class="text-left" aria-live="polite">
         <h3 class="mb-2 text-lg">Deine Handkarten</h3>
-        <p>{{ game().hand.join(' ') }}</p>
+        <div class="flex flex-wrap gap-2">
+          @for (card of game().hand; track $index) {
+            <min-playing-card [card]="card" />
+          }
+        </div>
       </section>
     }
     @if (game().handId) {
       <section aria-label="Pokerhand" class="flex flex-col items-center gap-2 text-sm" aria-live="polite">
         <p>Pot {{ game().pot }} · {{ game().bettingStreet }}</p>
-        <p aria-label="Gemeinschaftskarten">{{ game().board.join(' ') }}</p>
+        <div aria-label="Gemeinschaftskarten" class="flex flex-wrap justify-center gap-2">
+          @for (card of game().board; track $index) {
+            <min-playing-card [card]="card" />
+          }
+        </div>
       </section>
     }
     @if (game().legalActions.length > 0) {

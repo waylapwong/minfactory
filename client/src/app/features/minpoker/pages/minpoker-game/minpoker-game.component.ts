@@ -7,6 +7,7 @@ import { ButtonComponent } from '../../../../shared/components/button/button.com
 import { DialogComponent } from '../../../../shared/components/dialog/dialog.component';
 import { H2Component } from '../../../../shared/components/h2/h2.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
+import { PlayingCardComponent } from '../../../../shared/components/playing-card/playing-card.component';
 import { Color } from '../../../../shared/enums/color.enum';
 import { CanLeaveGame } from '../../../../shared/guards/leave-game.guard';
 import { MinFactoryNameValidator } from '../../../../shared/validators/minfactory-name.validator';
@@ -21,7 +22,7 @@ import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.
   templateUrl: './minpoker-game.component.html',
   styleUrls: ['./minpoker-game.component.scss'],
   host: { class: 'block h-full w-full' },
-  imports: [ButtonComponent, DialogComponent, H2Component, InputComponent, ReactiveFormsModule],
+  imports: [ButtonComponent, DialogComponent, H2Component, InputComponent, PlayingCardComponent, ReactiveFormsModule],
 })
 export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly Color: typeof Color = Color;

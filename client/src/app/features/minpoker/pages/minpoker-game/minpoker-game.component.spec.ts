@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ROUTER_MOCK } from '../../../../core/routing/mocks/router.mock';
 import { ROUTING_SERVICE_MOCK } from '../../../../core/routing/mocks/routing.service.mock';
 import { RoutingService } from '../../../../core/routing/services/routing.service';
+import { PlayingCardComponent } from '../../../../shared/components/playing-card/playing-card.component';
 import {
   MINPOKER_MULTIPLAYER_ERROR_MESSAGE_SIGNAL,
   MINPOKER_MULTIPLAYER_GAME_SIGNAL,
@@ -120,6 +121,25 @@ describe('MinPokerGameComponent', () => {
     expect(component.opponents()).toHaveLength(6);
     expect(component.opponents()).toEqual([null, null, null, null, null, null]);
     expect(fixture.nativeElement.querySelectorAll('[aria-label^="Freien Platz"]').length).toBe(6);
+  });
+
+  it('renders hole, community, and dealer-draw cards with the shared playing-card component', () => {
+    const game = new MinPokerGameVm();
+    game.dealerDraw = [{ participantId: 'player-1', seat: 0, card: 'Qs', round: 1, isDealer: true }];
+    game.hand = ['Ah', 'Ks'];
+    game.handId = 'hand-id-1';
+    game.board = ['2c', '3d', '4h'];
+    game.isObserver = false;
+    MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
+    fixture.detectChanges();
+
+    const cards: string[] = fixture.debugElement
+      .queryAll(By.directive(PlayingCardComponent))
+      .map((card) => card.componentInstance.card());
+
+    expect(cards).toEqual(['Qs', 'Ah', 'Ks', '2c', '3d', '4h']);
+    expect(fixture.nativeElement.textContent).not.toContain('Ah Ks');
+    expect(fixture.nativeElement.textContent).not.toContain('2c 3d 4h');
   });
 
   it('displays the seated participants as text and no avatar or poker controls', () => {
