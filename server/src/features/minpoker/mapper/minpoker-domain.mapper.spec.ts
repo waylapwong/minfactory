@@ -108,8 +108,8 @@ describe('MinPokerDomainMapper', () => {
         id: 'match-id',
         name: 'Updated Table',
         observers: new Map<string, MinPokerPlayer>([
-          ['o1', new MinPokerPlayer({ id: 'o1' })],
-          ['o2', new MinPokerPlayer({ id: 'o2' })],
+          ['o1', new MinPokerPlayer({ id: 'o1', name: 'Observer 1' })],
+          ['o2', new MinPokerPlayer({ id: 'o2', name: 'Observer 2' })],
         ]),
         players: [
           new MinPokerPlayer({ id: 'p1', name: 'A', seat: 0, stack: 180 }),
@@ -120,17 +120,20 @@ describe('MinPokerDomainMapper', () => {
         tableSize: 3,
       });
 
-      const event: MinPokerUpdatedEvent = MinPokerDomainMapper.toUpdatedEvent(domain);
+      const event: MinPokerUpdatedEvent = MinPokerDomainMapper.toUpdatedEvent(domain, new Set(['o2', 'p1']));
 
       expect(event).toEqual({
         bigBlind: 20,
         creatorId: '',
         matchId: 'match-id',
         name: 'Updated Table',
-        observerIds: ['o1', 'o2'],
+        observers: [
+          { id: 'o1', name: 'Observer 1', connected: false },
+          { id: 'o2', name: 'Observer 2', connected: true },
+        ],
         players: [
-          { id: 'p1', name: 'A', seat: 0, stack: 180 },
-          { id: 'p2', name: 'B', seat: 2, stack: 220 },
+          { id: 'p1', name: 'A', seat: 0, stack: 180, connected: true },
+          { id: 'p2', name: 'B', seat: 2, stack: 220, connected: false },
         ],
         smallBlind: 10,
         status: 'waiting',

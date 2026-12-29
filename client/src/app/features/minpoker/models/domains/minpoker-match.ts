@@ -1,4 +1,5 @@
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
+import { MinPokerMatchObserver } from './minpoker-match-observer';
 import { MinPokerMatchPlayer } from './minpoker-match-player';
 
 export class MinPokerMatch {
@@ -8,6 +9,7 @@ export class MinPokerMatch {
   public id: string = '';
   public name: string = '';
   public observerIds: string[] = [];
+  public observers: MinPokerMatchObserver[] = [];
   public players: (MinPokerMatchPlayer | null)[] = [];
   public smallBlind: number = 0;
   public status: MinPokerGameStatus = MinPokerGameStatus.Waiting;

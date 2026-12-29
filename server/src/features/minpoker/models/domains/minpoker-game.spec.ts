@@ -30,8 +30,8 @@ describe('MinPokerGame', () => {
     it('should add observer only once', () => {
       const domain = new MinPokerGame();
 
-      domain.addObserver('observer-1');
-      domain.addObserver('observer-1');
+      domain.addObserver('observer-1', 'Observer');
+      domain.addObserver('observer-1', 'Observer');
 
       expect(domain.observers.size).toBe(1);
       expect(domain.isObserver('observer-1')).toBe(true);
@@ -41,9 +41,23 @@ describe('MinPokerGame', () => {
       const domain = new MinPokerGame();
       domain.seatPlayer(new MinPokerPlayer({ id: 'player-1', name: 'Alice' }), 0);
 
-      domain.addObserver('player-1');
+      domain.addObserver('player-1', 'Alice');
 
       expect(domain.observers.size).toBe(0);
+    });
+
+    it('should reject case-insensitive duplicate participant names', () => {
+      const domain = new MinPokerGame();
+      domain.addObserver('observer-1', 'Alice');
+
+      expect(() => domain.addObserver('observer-2', 'aLiCe')).toThrow('Participant name is already in use');
+    });
+
+    it('should reject changing a participant name after joining', () => {
+      const domain = new MinPokerGame();
+      domain.addObserver('observer-1', 'Alice');
+
+      expect(() => domain.addObserver('observer-1', 'Bob')).toThrow('A participant cannot change their name');
     });
   });
 
@@ -52,7 +66,7 @@ describe('MinPokerGame', () => {
       const domain = new MinPokerGame();
       const player = new MinPokerPlayer({ id: 'player-1', name: 'Alice' });
 
-      domain.addObserver('player-1');
+      domain.addObserver('player-1', 'Alice');
       domain.seatPlayer(player, 2);
 
       expect(domain.players[2]).toEqual(expect.objectContaining({ id: 'player-1', seat: 2 }));
@@ -100,7 +114,7 @@ describe('MinPokerGame', () => {
 
     it('should remove observer when player id is not a seated player', () => {
       const domain = new MinPokerGame();
-      domain.addObserver('observer-1');
+      domain.addObserver('observer-1', 'Observer');
 
       domain.removePlayer('observer-1');
 
@@ -117,7 +131,7 @@ describe('MinPokerGame', () => {
 
     it('should return true when only observers are present', () => {
       const domain = new MinPokerGame();
-      domain.addObserver('observer-1');
+      domain.addObserver('observer-1', 'Observer');
 
       expect(domain.hasParticipants()).toBe(true);
     });

@@ -1,6 +1,7 @@
 import { MinPokerGameStatus } from '../enums/minpoker-game-status.enum';
 
 export class MinPokerGameSeatVm {
+  public connected: boolean = false;
   public id: string = '';
   public name: string = '';
   public seat: number = -1;
@@ -14,6 +15,7 @@ export class MinPokerGameVm {
   public hand: string[] = [];
   public isObserver: boolean = true;
   public isOwner: boolean = false;
+  public observers: { id: string; name: string; connected: boolean }[] = [];
   public seats: (MinPokerGameSeatVm | null)[] = [];
   public smallBlind: number = 0;
   public status: MinPokerGameStatus = MinPokerGameStatus.Waiting;

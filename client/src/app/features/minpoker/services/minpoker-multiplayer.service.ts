@@ -28,8 +28,11 @@ export class MinPokerMultiplayerService {
   private readonly cachedMatch: WritableSignal<MinPokerMatch> = signal(new MinPokerMatch());
   private readonly cachedPlayerId: WritableSignal<string> = signal('');
   private readonly cachedErrorMessage: WritableSignal<string> = signal('');
+  private readonly cachedStatusMessage: WritableSignal<string> = signal('');
+  private participantName: string = '';
 
   public readonly errorMessage: Signal<string> = computed(() => this.cachedErrorMessage());
+  public readonly statusMessage: Signal<string> = computed(() => this.cachedStatusMessage());
   private isSubscribed: boolean = false;
   private readonly logger: LoggerService = new LoggerService('MinPokerMultiplayerService');
 
@@ -38,9 +41,10 @@ export class MinPokerMultiplayerService {
     private readonly socketAuthenticationService: SocketAuthenticationService,
   ) {}
 
-  public async connect(): Promise<void> {
+  public async connect(participantName: string = ''): Promise<void> {
     this.logger.debug(`START connect()`);
     try {
+      this.participantName = participantName;
       this.subscribeToEvents();
       await this.socketAuthenticationService.connect(this.socketRepository, true);
     } finally {
@@ -65,8 +69,8 @@ export class MinPokerMultiplayerService {
     this.logger.debug(`END leaveGame(...)`);
   }
 
-  public seatGame(playerName: string, seat: number): void {
-    this.logger.debug(`START seatGame(playerName: ${playerName}, seat: ${seat})`);
+  public seatGame(seat: number): void {
+    this.logger.debug(`START seatGame(seat: ${seat})`);
     if (!this.cachedMatch().id || !this.cachedPlayerId()) {
       this.logger.debug(`END seatGame(...)`);
       return;
@@ -75,7 +79,6 @@ export class MinPokerMultiplayerService {
     const command: MinPokerMatchSeatCommand = new MinPokerMatchSeatCommand();
     command.matchId = this.cachedMatch().id;
     command.playerId = this.cachedPlayerId();
-    command.playerName = playerName;
     command.seat = seat;
     this.sendCommand(MinPokerMatchCommand.Seat, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Seat}`);
@@ -92,6 +95,7 @@ export class MinPokerMultiplayerService {
     newMatch.id = id;
     this.cachedMatch.set(newMatch);
     this.cachedErrorMessage.set('');
+    this.cachedStatusMessage.set('');
     this.logger.debug(`END setGameId(...)`);
   }
 
@@ -100,6 +104,7 @@ export class MinPokerMultiplayerService {
     const command: MinPokerMatchJoinCommand = new MinPokerMatchJoinCommand();
     command.matchId = this.cachedMatch().id;
     command.playerId = this.cachedPlayerId();
+    command.playerName = this.participantName;
     this.sendCommand(MinPokerMatchCommand.Join, command);
     this.logger.debug(`Outgoing Command: ${MinPokerMatchCommand.Join}`);
     this.logger.debug(`END joinGame(...)`);
@@ -156,7 +161,15 @@ export class MinPokerMultiplayerService {
               ? 'Diese Partie ist nicht verfügbar. Sie wurde möglicherweise gelöscht.'
               : 'Die Partie konnte nicht geladen werden. Bitte versuche es erneut.',
           );
+        } else if (event === MinPokerMatchCommand.Seat) {
+          this.cachedStatusMessage.set(
+            outcome.status === 'rejected'
+              ? 'Der Sitz ist nicht mehr verfügbar. Du bist weiterhin Zuschauer.'
+              : 'Der Sitz konnte nicht sicher belegt werden. Prüfe den Verbindungsstatus.',
+          );
         }
+      } else if (event === MinPokerMatchCommand.Seat) {
+        this.cachedStatusMessage.set('Der Sitzplatz wurde verbindlich belegt.');
       }
     });
   }

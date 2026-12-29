@@ -21,12 +21,34 @@ export class MinPokerGame {
     }
   }
 
-  public addObserver(observerId: string): void {
-    if (this.isPlayer(observerId) || this.isObserver(observerId)) {
+  public addObserver(observerId: string, name: string): void {
+    const seatedPlayer: MinPokerPlayer | null =
+      this.players.find((player: MinPokerPlayer | null) => player?.id === observerId) ?? null;
+    if (seatedPlayer) {
+      if (seatedPlayer.name !== name) {
+        throw new GameRuleException('A participant cannot change their name');
+      }
       return;
     }
 
-    this.observers.set(observerId, new MinPokerPlayer({ id: observerId }));
+    const currentObserver: MinPokerPlayer | undefined = this.observers.get(observerId);
+    if (currentObserver) {
+      if (currentObserver.name !== name) {
+        throw new GameRuleException('A participant cannot change their name');
+      }
+      return;
+    }
+
+    const normalizedName: string = name.toLowerCase();
+    const hasDuplicateName: boolean = [
+      ...this.players.filter((player): player is MinPokerPlayer => player !== null),
+      ...this.observers.values(),
+    ].some((participant: MinPokerPlayer) => participant.name.toLowerCase() === normalizedName);
+    if (hasDuplicateName) {
+      throw new GameRuleException('Participant name is already in use');
+    }
+
+    this.observers.set(observerId, new MinPokerPlayer({ id: observerId, name }));
   }
 
   public anonymizeParticipant(playerId: string): boolean {
@@ -108,8 +130,8 @@ export class MinPokerGame {
   public seatPlayer(player: MinPokerPlayer, seat: number): void {
     this.assertSeatExists(seat);
 
-    const seatedPlayer: MinPokerPlayer | null = this.players[seat];
-    if (seatedPlayer && seatedPlayer.id !== player.id) {
+    const occupyingPlayer: MinPokerPlayer | null = this.players[seat];
+    if (occupyingPlayer && occupyingPlayer.id !== player.id) {
       throw new GameRuleException(`Seat ${seat} is already occupied`);
     }
 
@@ -124,8 +146,13 @@ export class MinPokerGame {
       return;
     }
 
-    player.seat = seat;
-    this.players[seat] = player;
+    const observer: MinPokerPlayer | undefined = this.observers.get(player.id);
+    if (observer && observer.name !== player.name) {
+      throw new GameRuleException('A participant cannot change their name');
+    }
+    const seatedPlayer: MinPokerPlayer = observer ?? player;
+    seatedPlayer.seat = seat;
+    this.players[seat] = seatedPlayer;
     this.removeObserver(player.id);
   }
 

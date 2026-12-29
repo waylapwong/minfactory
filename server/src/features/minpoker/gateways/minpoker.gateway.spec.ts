@@ -231,7 +231,6 @@ describe('MinpokerGateway', () => {
         correlationId: TEST_CORRELATION_ID,
         matchId: 'match-1',
         playerId: 'user-1',
-        playerName: 'Alice',
         seat: 2,
       };
       MINPOKER_TOURNAMENT_SERVICE_MOCK.handleSeatCommand.mockResolvedValue({

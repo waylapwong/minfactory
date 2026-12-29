@@ -48,14 +48,21 @@ export class MinPokerDomainMapper {
     return event;
   }
 
-  public static toUpdatedEvent(domain: MinPokerGame): MinPokerUpdatedEvent {
+  public static toUpdatedEvent(
+    domain: MinPokerGame,
+    connectedPlayerIds: Set<string> = new Set<string>(),
+  ): MinPokerUpdatedEvent {
     const event: MinPokerUpdatedEvent = new MinPokerUpdatedEvent();
 
     event.bigBlind = domain.bigBlind;
     event.creatorId = domain.creatorId;
     event.matchId = domain.id;
     event.name = domain.name;
-    event.observerIds = [...domain.observers.keys()];
+    event.observers = [...domain.observers.values()].map((observer) => ({
+      id: observer.id,
+      name: observer.name,
+      connected: connectedPlayerIds.has(observer.id),
+    }));
     event.players = domain.players
       .filter((player): player is NonNullable<typeof player> => player !== null)
       .map((player) => ({
@@ -63,6 +70,7 @@ export class MinPokerDomainMapper {
         name: player.name,
         seat: player.seat,
         stack: player.stack,
+        connected: connectedPlayerIds.has(player.id),
       }));
     event.smallBlind = domain.smallBlind;
     event.status = domain.status;

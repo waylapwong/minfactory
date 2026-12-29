@@ -43,6 +43,15 @@ export class MinPokerPlayerIdRepository {
     return result;
   }
 
+  public hasActiveConnection(playerId: string): boolean {
+    for (const id of this.players.values()) {
+      if (id === playerId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public save(socketId: string, playerId: string): void {
     this.logger.debug(`START save(socketId: ${socketId}, playerId: ${playerId})`);
     this.players.set(socketId, playerId);

@@ -18,7 +18,8 @@ export class MinPokerEventMapper {
       domain.creatorId = event.creatorId;
       domain.id = event.matchId;
       domain.name = event.name;
-      domain.observerIds = [...event.observerIds];
+      domain.observers = event.observers.map((observer) => ({ ...observer }));
+      domain.observerIds = event.observers.map((observer) => observer.id);
       domain.smallBlind = event.smallBlind;
       domain.status = event.status;
       domain.tableSize = event.tableSize;
@@ -30,6 +31,7 @@ export class MinPokerEventMapper {
           name: player.name,
           seat: player.seat,
           stack: player.stack,
+          connected: player.connected,
         });
       });
 

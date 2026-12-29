@@ -10,7 +10,10 @@ describe('MinPokerEventMapper', () => {
         creatorId: 'creator-1',
         matchId: 'match-1',
         name: 'Evening Table',
-        observerIds: ['obs-1', 'obs-2'],
+        observers: [
+          { id: 'obs-1', name: 'Observer 1', connected: true },
+          { id: 'obs-2', name: 'Observer 2', connected: false },
+        ],
         players: [],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
@@ -33,7 +36,7 @@ describe('MinPokerEventMapper', () => {
         creatorId: 'creator-1',
         matchId: 'match-1',
         name: 'Table',
-        observerIds: [],
+        observers: [],
         players: [],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
@@ -52,10 +55,10 @@ describe('MinPokerEventMapper', () => {
         creatorId: 'creator-1',
         matchId: 'match-1',
         name: 'Table',
-        observerIds: [],
+        observers: [],
         players: [
-          { id: 'p1', name: 'Alice', seat: 0, stack: 200 },
-          { id: 'p2', name: 'Bob', seat: 3, stack: 150 },
+          { id: 'p1', name: 'Alice', seat: 0, stack: 200, connected: true },
+          { id: 'p2', name: 'Bob', seat: 3, stack: 150, connected: false },
         ],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
@@ -73,13 +76,13 @@ describe('MinPokerEventMapper', () => {
     });
 
     it('should create a copy of observerIds array', () => {
-      const observerIds = ['obs-1'];
+      const observers = [{ id: 'obs-1', name: 'Observer 1', connected: true }];
       const event: MinPokerMatchUpdatedEvent = {
         bigBlind: 0,
         creatorId: '',
         matchId: '',
         name: '',
-        observerIds,
+        observers,
         players: [],
         smallBlind: 0,
         status: MinPokerGameStatus.Waiting,
@@ -87,7 +90,7 @@ describe('MinPokerEventMapper', () => {
       };
 
       const domain = MinPokerEventMapper.toDomain(event);
-      observerIds.push('obs-2');
+      observers.push({ id: 'obs-2', name: 'Observer 2', connected: false });
 
       expect(domain.observerIds).toEqual(['obs-1']);
     });

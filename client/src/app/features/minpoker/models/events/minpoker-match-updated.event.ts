@@ -5,6 +5,7 @@ export interface MinPokerMatchUpdatedPlayerEvent {
   name: string;
   seat: number;
   stack: number;
+  connected: boolean;
 }
 
 export class MinPokerMatchUpdatedEvent {
@@ -12,7 +13,11 @@ export class MinPokerMatchUpdatedEvent {
   public creatorId!: string;
   public matchId!: string;
   public name!: string;
-  public observerIds!: string[];
+  public observers!: {
+    id: string;
+    name: string;
+    connected: boolean;
+  }[];
   public players!: MinPokerMatchUpdatedPlayerEvent[];
   public smallBlind!: number;
   public status!: MinPokerGameStatus;

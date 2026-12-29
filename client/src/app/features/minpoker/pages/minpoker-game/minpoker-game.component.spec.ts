@@ -49,9 +49,18 @@ describe('MinPokerGameComponent', () => {
     fixture.detectChanges();
   });
 
-  it('initializes the game connection from the route', () => {
+  it('sets the route game id without joining before the participant chooses a name', () => {
     expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.setGameId).toHaveBeenCalledWith('game-id-1');
-    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect).toHaveBeenCalledOnce();
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect).not.toHaveBeenCalled();
+  });
+
+  it('connects after the participant submits a valid name', () => {
+    component.joinName.setValue('Alice');
+
+    component.joinGame();
+
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect).toHaveBeenCalledWith('Alice');
+    expect(component.isJoinDialogOpen()).toBe(false);
   });
 
   it('always exposes exactly six seats, including when the game snapshot is empty', () => {
@@ -62,7 +71,14 @@ describe('MinPokerGameComponent', () => {
 
   it('displays the seated participants as text and no avatar or poker controls', () => {
     const game = new MinPokerGameVm();
-    game.seats = [{ id: 'player-1', name: 'Alice', seat: 0, stack: 200 }, null, null, null, null, null];
+    game.seats = [
+      { id: 'player-1', name: 'Alice', seat: 0, stack: 200, connected: true },
+      null,
+      null,
+      null,
+      null,
+      null,
+    ];
     MINPOKER_MULTIPLAYER_GAME_SIGNAL.set(game);
     fixture.detectChanges();
 
@@ -93,24 +109,22 @@ describe('MinPokerGameComponent', () => {
     expect(component.isSeatDialogOpen()).toBe(false);
   });
 
-  it('submits a valid participant name with the selected seat', () => {
+  it('submits only the selected seat after the participant joined', () => {
     component.openSeatDialog(2);
-    component.seatName.setValue('Alice');
 
     component.seatGame();
 
-    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame).toHaveBeenCalledWith('Alice', 2);
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame).toHaveBeenCalledWith(2);
     expect(component.isSeatDialogOpen()).toBe(false);
   });
 
   it.each(['   ', 'A'.repeat(65), 'Name🙂', '東京'])('rejects invalid names: %s', (name: string) => {
-    component.openSeatDialog(2);
-    component.seatName.setValue(name);
+    component.joinName.setValue(name);
 
-    component.seatGame();
+    component.joinGame();
 
-    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.seatGame).not.toHaveBeenCalled();
-    expect(component.isSeatDialogOpen()).toBe(true);
+    expect(MINPOKER_MULTIPLAYER_SERVICE_MOCK.connect).not.toHaveBeenCalled();
+    expect(component.isJoinDialogOpen()).toBe(true);
   });
 
   it('shows join errors accessibly', () => {
@@ -126,6 +140,8 @@ describe('MinPokerGameComponent', () => {
     const callOrder: string[] = [];
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.leaveGame.mockImplementation(() => callOrder.push('leave'));
     MINPOKER_MULTIPLAYER_SERVICE_MOCK.disconnect.mockImplementation(() => callOrder.push('disconnect'));
+    component.joinName.setValue('Alice');
+    component.joinGame();
 
     component.ngOnDestroy();
 

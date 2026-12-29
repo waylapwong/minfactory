@@ -45,13 +45,28 @@ describe('MinPokerMultiplayerService', () => {
 
   describe('connect()', () => {
     it('should connect through the shared socket authentication service', async () => {
-      await service.connect();
+      await service.connect('Chris');
 
       expect(SOCKET_AUTHENTICATION_SERVICE_MOCK.connect).toHaveBeenCalledWith(MINPOKER_SOCKET_REPOSITORY_MOCK, true);
     });
 
+    it('should include the selected name in the join command', async () => {
+      service.setGameId('match-42');
+      await service.connect('Chris');
+      const connectedCb = vi
+        .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
+        .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
+
+      connectedCb({ playerId: 'player-1' });
+
+      expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledWith(
+        MinPokerMatchCommand.Join,
+        expect.objectContaining({ matchId: 'match-42', playerId: 'player-1', playerName: 'Chris' }),
+      );
+    });
+
     it('should subscribe to Connected, HandDealt and Updated events', async () => {
-      await service.connect();
+      await service.connect('Chris');
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledWith(
         MinPokerMatchEvent.Connected,
@@ -65,9 +80,9 @@ describe('MinPokerMultiplayerService', () => {
     });
 
     it('should only subscribe once even when called multiple times', async () => {
-      await service.connect();
-      await service.connect();
-      await service.connect();
+      await service.connect('Chris');
+      await service.connect('Chris');
+      await service.connect('Chris');
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.on).toHaveBeenCalledTimes(4);
     });
@@ -81,7 +96,7 @@ describe('MinPokerMultiplayerService', () => {
     });
 
     it('should unsubscribe from events when connected', async () => {
-      await service.connect();
+      await service.connect('Chris');
       service.disconnect();
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.off).toHaveBeenCalledWith(
@@ -109,7 +124,7 @@ describe('MinPokerMultiplayerService', () => {
     });
 
     it('should only unsubscribe once for multiple disconnects after connect', async () => {
-      await service.connect();
+      await service.connect('Chris');
       service.disconnect();
       service.disconnect();
 
@@ -121,21 +136,21 @@ describe('MinPokerMultiplayerService', () => {
     it('should not emit Seat command when playerId is missing', () => {
       service.setGameId('match-42');
 
-      service.seatGame('Chris', 2);
+      service.seatGame(2);
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).not.toHaveBeenCalled();
     });
 
     it('should not emit Seat command when matchId is missing', async () => {
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-1' };
-      await service.connect();
+      await service.connect('Chris');
       const connectedCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
       MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
 
-      service.seatGame('Chris', 2);
+      service.seatGame(2);
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).not.toHaveBeenCalled();
     });
@@ -143,14 +158,14 @@ describe('MinPokerMultiplayerService', () => {
     it('should emit Seat command', async () => {
       service.setGameId('match-42');
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-1' };
-      await service.connect();
+      await service.connect('Chris');
       const connectedCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
       MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
 
-      service.seatGame('Chris', 2);
+      service.seatGame(2);
 
       expect(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).toHaveBeenCalledWith(
         MinPokerMatchCommand.Seat,
@@ -162,22 +177,22 @@ describe('MinPokerMultiplayerService', () => {
       service.setGameId('match-42');
 
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-1' };
-      await service.connect();
+      await service.connect('Chris');
       const connectedCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
       connectedCb(connectedEvent);
       MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand.mockClear();
 
-      service.seatGame('Chris', 2);
+      service.seatGame(2);
 
       const emitArgs = vi.mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.sendCommand).mock.lastCall!;
       expect(emitArgs[0]).toBe(MinPokerMatchCommand.Seat);
       expect(emitArgs[1]).toBeInstanceOf(MinPokerMatchSeatCommand);
-      expect((emitArgs[1] as MinPokerMatchSeatCommand).playerName).toBe('Chris');
       expect((emitArgs[1] as MinPokerMatchSeatCommand).seat).toBe(2);
       expect((emitArgs[1] as MinPokerMatchSeatCommand).matchId).toBe('match-42');
       expect((emitArgs[1] as MinPokerMatchSeatCommand).playerId).toBe('player-1');
+      expect(emitArgs[1]).not.toHaveProperty('playerName');
     });
   });
 
@@ -190,7 +205,7 @@ describe('MinPokerMultiplayerService', () => {
 
     it('should clear the hand when switching to a different match', async () => {
       service.setGameId('game-1');
-      await service.connect();
+      await service.connect('Chris');
       const handDealtCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
@@ -204,7 +219,7 @@ describe('MinPokerMultiplayerService', () => {
 
     it('should not reset match when same game id is set again', async () => {
       service.setGameId('game-1');
-      await service.connect();
+      await service.connect('Chris');
       const handDealtCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
@@ -227,14 +242,14 @@ describe('MinPokerMultiplayerService', () => {
         creatorId: 'creator-1',
         matchId: 'game-1',
         name: 'Test Table',
-        observerIds: [],
-        players: [{ id: 'player-1', name: 'Chris', seat: 0, stack: 200 }],
+        observers: [],
+        players: [{ id: 'player-1', name: 'Chris', seat: 0, stack: 200, connected: true }],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
         tableSize: 6,
       };
 
-      await service.connect();
+      await service.connect('Chris');
       const updatedCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Updated)![1] as (p: MinPokerMatchUpdatedEvent) => void;
@@ -252,15 +267,15 @@ describe('MinPokerMultiplayerService', () => {
         creatorId: 'creator-1',
         matchId: 'game-1',
         name: 'Test Table',
-        observerIds: [],
-        players: [{ id: 'player-1', name: 'Chris', seat: 0, stack: 200 }],
+        observers: [],
+        players: [{ id: 'player-1', name: 'Chris', seat: 0, stack: 200, connected: true }],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
         tableSize: 6,
       };
 
       service.setGameId('game-1');
-      await service.connect();
+      await service.connect('Chris');
       const handDealtCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
@@ -281,7 +296,7 @@ describe('MinPokerMultiplayerService', () => {
         creatorId: 'creator-1',
         matchId: 'game-2',
         name: 'Other Table',
-        observerIds: [],
+        observers: [],
         players: [],
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
@@ -289,7 +304,7 @@ describe('MinPokerMultiplayerService', () => {
       };
 
       service.setGameId('game-1');
-      await service.connect();
+      await service.connect('Chris');
       const handDealtCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
@@ -308,7 +323,7 @@ describe('MinPokerMultiplayerService', () => {
     it('should update the hand in the game view model', async () => {
       const handDealtEvent: MinPokerMatchHandDealtEvent = { hand: ['Ah', 'Ks'] };
 
-      await service.connect();
+      await service.connect('Chris');
       const handDealtCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.HandDealt)![1] as (p: MinPokerMatchHandDealtEvent) => void;
@@ -330,7 +345,7 @@ describe('MinPokerMultiplayerService', () => {
     it('should update when connected event fires', async () => {
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-123' };
 
-      await service.connect();
+      await service.connect('Chris');
       const connectedCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
@@ -345,7 +360,7 @@ describe('MinPokerMultiplayerService', () => {
       const connectedEvent: MinPokerMatchConnectedEvent = { playerId: 'player-42' };
       service.setGameId('game-99');
 
-      await service.connect();
+      await service.connect('Chris');
       const connectedCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;
@@ -362,7 +377,7 @@ describe('MinPokerMultiplayerService', () => {
     describe('onMatchUnavailableEvent', () => {
       it('shows a return-to-lobby message when the current game is deleted', async () => {
         service.setGameId('deleted-game');
-        await service.connect();
+        await service.connect('Chris');
         const unavailableCb = vi
           .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
           .mock.calls.find((call) => call[0] === MinPokerMatchEvent.Unavailable)![1] as (
@@ -378,7 +393,7 @@ describe('MinPokerMultiplayerService', () => {
 
       it('ignores deletion events for other games', async () => {
         service.setGameId('current-game');
-        await service.connect();
+        await service.connect('Chris');
         const unavailableCb = vi
           .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
           .mock.calls.find((call) => call[0] === MinPokerMatchEvent.Unavailable)![1] as (
@@ -399,7 +414,7 @@ describe('MinPokerMultiplayerService', () => {
       });
       service.setGameId('deleted-game');
 
-      await service.connect();
+      await service.connect('Chris');
       const connectedCb = vi
         .mocked(MINPOKER_SOCKET_REPOSITORY_MOCK.on)
         .mock.calls.find((c) => c[0] === MinPokerMatchEvent.Connected)![1] as (p: MinPokerMatchConnectedEvent) => void;

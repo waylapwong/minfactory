@@ -1,6 +1,7 @@
 import { LoggerService } from '../../../core/logging/services/logger.service';
 import { MinPokerGame } from '../models/domains/minpoker-game';
 import { MinPokerMatch } from '../models/domains/minpoker-match';
+import { MinPokerMatchObserver } from '../models/domains/minpoker-match-observer';
 import { MinPokerMatchPlayer } from '../models/domains/minpoker-match-player';
 import { MinPokerGameSeatVm, MinPokerGameVm } from '../models/viewmodels/minpoker-game.vm';
 import { MinPokerPublicGameVm } from '../models/viewmodels/minpoker-public-game.vm';
@@ -20,8 +21,10 @@ export class MinPokerDomainMapper {
       viewModel.gameId = domain.id;
       viewModel.gameName = domain.name;
       viewModel.hand = [...domain.hand];
-      viewModel.isObserver = domain.observerIds.includes(heroId) || !domain.players.some((p) => p?.id === heroId);
+      viewModel.isObserver =
+        domain.observerIds.includes(heroId) || !domain.players.some((player) => player?.id === heroId);
       viewModel.isOwner = domain.creatorId === heroId;
+      viewModel.observers = domain.observers.map((observer: MinPokerMatchObserver) => ({ ...observer }));
       viewModel.seats = domain.players.map((player: MinPokerMatchPlayer | null): MinPokerGameSeatVm | null => {
         if (!player) {
           return null;
@@ -32,6 +35,7 @@ export class MinPokerDomainMapper {
         seatViewModel.name = player.name;
         seatViewModel.seat = player.seat;
         seatViewModel.stack = player.stack;
+        seatViewModel.connected = player.connected;
 
         return seatViewModel;
       });

@@ -9,10 +9,6 @@ export class MinPokerSeatCommand {
   @IsNotEmpty()
   public playerId!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  public playerName!: string;
-
   @IsUUID()
   public correlationId!: string;
 

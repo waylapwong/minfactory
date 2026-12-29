@@ -48,6 +48,9 @@
         </output>
       }
     </section>
+    @if (statusMessage()) {
+      <p class="text-sm text-amber-200" role="status" aria-live="polite">{{ statusMessage() }}</p>
+    }
 
     <section aria-label="Sechs feste Sitzplätze" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
       @for (seat of opponents(); track $index) {
@@ -55,8 +58,10 @@
           <span class="text-xs text-gray-400">Platz {{ $index + 1 }}</span>
           @if (seat) {
             <span class="max-w-full truncate">{{ seat.name }}</span>
-            <span class="text-xs text-gray-400">{{ seat.stack | number }}</span>
-          } @else if (isObserver()) {
+            <span class="text-xs" [class.text-gray-400]="seat.connected" [class.text-amber-300]="!seat.connected">
+              {{ seat.connected ? 'Verbunden' : 'Getrennt – Sitz bleibt reserviert' }}
+            </span>
+          } @else if (isObserver() && !isOwner()) {
             <button
               type="button"
               class="rounded-md border-2 border-dashed border-gray-500 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800"
@@ -72,25 +77,49 @@
       }
     </section>
     <section aria-label="Teilnehmer" class="text-left">
-      <h3 class="mb-2 text-lg">Sitzende Teilnehmer</h3>
+      <h3 class="mb-2 text-lg">Teilnehmer</h3>
       <ul class="flex flex-col gap-1">
         @for (seat of opponents(); track $index) {
           @if (seat) {
-            <li>Platz {{ $index + 1 }}: {{ seat.name }}</li>
+            <li>
+              Platz {{ $index + 1 }}: {{ seat.name }}
+              <span class="text-sm font-normal text-gray-400">
+                ({{ seat.connected ? 'verbunden' : 'getrennt; Sitz bleibt reserviert' }})
+              </span>
+            </li>
           }
+        }
+        @for (observer of observers(); track observer.id) {
+          <li>
+            {{ observer.name }} – Zuschauer
+            <span class="text-sm font-normal text-gray-400">
+              ({{ observer.connected ? 'verbunden' : 'getrennt' }})
+            </span>
+          </li>
         }
       </ul>
     </section>
   </div>
 
-  <min-dialog title="Platz belegen" [isOpen]="isSeatDialogOpen()" (closed)="closeSeatDialog()">
+  <min-dialog
+    title="An der Partie teilnehmen"
+    [isOpen]="isJoinDialogOpen()"
+    (closed)="routingService.navigateToMinPoker()"
+  >
+    <form class="flex flex-col gap-4" [formGroup]="joinFormGroup" (ngSubmit)="joinGame()">
+      <min-input id="join-name-input" label="Spielername" placeholder="Namen eingeben" [formControlInput]="joinName" />
+      <div class="flex flex-row justify-end">
+        <min-button [color]="Color.Green" [isDisabled]="joinFormGroup.invalid" type="submit"> Teilnehmen </min-button>
+      </div>
+    </form>
+  </min-dialog>
+
+  <min-dialog title="Sitzplatz wählen" [isOpen]="isSeatDialogOpen()" (closed)="closeSeatDialog()">
     <div class="mb-4">
-      <min-input id="seat-name-input" label="Spielername" placeholder="Namen eingeben" [formControlInput]="seatName" />
+      <p>Der Sitzplatz bleibt auch bei einer vorübergehenden Verbindungsunterbrechung reserviert.</p>
     </div>
     <div class="flex flex-row justify-end">
-      <min-button [color]="Color.Green" [isDisabled]="seatFormGroup.invalid" (clicked)="seatGame()">
-        Platz belegen
-      </min-button>
+      <min-button [color]="Color.Green" (clicked)="seatGame()"> Platz belegen </min-button>
     </div>
   </min-dialog>
 }

@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, Signal, WritableSignal, computed, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -20,7 +19,7 @@ import { MinPokerMultiplayerService } from '../../services/minpoker-multiplayer.
   templateUrl: './minpoker-game.component.html',
   styleUrls: ['./minpoker-game.component.scss'],
   host: { class: 'block h-full w-full' },
-  imports: [ButtonComponent, DecimalPipe, DialogComponent, H2Component, InputComponent, ReactiveFormsModule],
+  imports: [ButtonComponent, DialogComponent, H2Component, InputComponent, ReactiveFormsModule],
 })
 export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   public readonly Color: typeof Color = Color;
@@ -28,20 +27,25 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
   private readonly logger: LoggerService = new LoggerService(MinPokerGameComponent.name);
 
   public readonly isObserver: Signal<boolean> = computed(() => this.multiplayerService.game().isObserver);
+  public readonly isOwner: Signal<boolean> = computed(() => this.multiplayerService.game().isOwner);
   public readonly gameStatus: Signal<MinPokerGameStatus> = computed(() => this.multiplayerService.game().status);
   public readonly gameName: Signal<string> = computed(
     () => this.multiplayerService.game().gameName || 'Partie wird geladen …',
   );
   public readonly errorMessage: Signal<string>;
+  public readonly statusMessage: Signal<string>;
   public readonly opponents: Signal<(MinPokerGameSeatVm | null)[]> = computed(() => {
     const seats: (MinPokerGameSeatVm | null)[] = this.multiplayerService.game().seats;
     return Array.from({ length: 6 }, (_: unknown, seatIndex: number) => seats[seatIndex] ?? null);
   });
+  public readonly observers = computed(() => this.multiplayerService.game().observers);
 
   public isLeaveDialogOpen: WritableSignal<boolean> = signal(false);
   public isSeatDialogOpen: WritableSignal<boolean> = signal(false);
-  public seatFormGroup: FormGroup = new FormGroup({});
+  public isJoinDialogOpen: WritableSignal<boolean> = signal(true);
+  public joinFormGroup: FormGroup = new FormGroup({});
   public selectedSeatIndex: WritableSignal<number> = signal(-1);
+  private connectionStarted: boolean = false;
 
   private leaveConfirmationResolver: ((value: boolean) => void) | null = null;
 
@@ -52,15 +56,16 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     public readonly routingService: RoutingService,
   ) {
     this.errorMessage = this.multiplayerService.errorMessage;
-    this.seatFormGroup = this.createSeatFormGroup();
+    this.statusMessage = this.multiplayerService.statusMessage;
+    this.joinFormGroup = this.createJoinFormGroup();
   }
 
-  public get seatName(): FormControl {
-    this.logger.debug(`START seatName()`);
+  public get joinName(): FormControl {
+    this.logger.debug(`START joinName()`);
     try {
-      return this.seatFormGroup.get('name') as FormControl<string>;
+      return this.joinFormGroup.get('name') as FormControl<string>;
     } finally {
-      this.logger.debug(`END seatName(...)`);
+      this.logger.debug(`END joinName(...)`);
     }
   }
 
@@ -68,13 +73,12 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.logger.debug(`START ngOnInit()`);
     const id: string = this.activatedRoute.snapshot.paramMap.get('id') ?? '';
     this.multiplayerService.setGameId(id);
-    void this.multiplayerService.connect();
     this.logger.debug(`END ngOnInit(...)`);
   }
 
   public ngOnDestroy(): void {
     this.logger.debug(`START ngOnDestroy()`);
-    if (!this.errorMessage()) {
+    if (this.connectionStarted && !this.errorMessage()) {
       this.multiplayerService.leaveGame();
     }
     this.multiplayerService.disconnect();
@@ -85,7 +89,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
 
   public canDeactivate(): Promise<boolean> {
     this.logger.debug(`START canDeactivate()`);
-    if (this.errorMessage()) {
+    if (!this.connectionStarted || this.errorMessage()) {
       return Promise.resolve(true);
     }
     this.leaveConfirmationResolver?.(false);
@@ -125,7 +129,7 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
 
   public openSeatDialog(seatIndex: number): void {
     this.logger.debug(`START openSeatDialog(seatIndex: ${seatIndex})`);
-    if (!this.isObserver()) {
+    if (!this.isObserver() || this.isOwner()) {
       this.logger.debug(`END openSeatDialog(...)`);
       return;
     }
@@ -134,7 +138,6 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
       this.logger.debug(`END openSeatDialog(...)`);
       return;
     }
-    this.seatFormGroup = this.createSeatFormGroup();
     this.selectedSeatIndex.set(seatIndex);
     this.isSeatDialogOpen.set(true);
     this.logger.debug(`END openSeatDialog(...)`);
@@ -142,18 +145,26 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
 
   public seatGame(): void {
     this.logger.debug(`START seatGame()`);
-    if (this.seatFormGroup.invalid || this.selectedSeatIndex() === -1) {
+    if (this.selectedSeatIndex() === -1) {
       this.logger.debug(`END seatGame(...)`);
       return;
     }
-    const playerName: string = this.seatName.value.trim();
-    if (!playerName) {
-      this.logger.debug(`END seatGame(...)`);
-      return;
-    }
-    this.multiplayerService.seatGame(playerName, this.selectedSeatIndex());
+    this.multiplayerService.seatGame(this.selectedSeatIndex());
     this.closeSeatDialog();
     this.logger.debug(`END seatGame(...)`);
+  }
+
+  public joinGame(): void {
+    this.logger.debug(`START joinGame()`);
+    if (this.joinFormGroup.invalid) {
+      this.logger.debug(`END joinGame(...)`);
+      return;
+    }
+
+    this.connectionStarted = true;
+    this.isJoinDialogOpen.set(false);
+    void this.multiplayerService.connect(this.joinName.value.trim());
+    this.logger.debug(`END joinGame(...)`);
   }
 
   public shareGameUrl(): void {
@@ -162,14 +173,14 @@ export class MinPokerGameComponent implements OnInit, OnDestroy, CanLeaveGame {
     this.logger.debug(`END shareGameUrl(...)`);
   }
 
-  private createSeatFormGroup(): FormGroup {
-    this.logger.debug(`START createSeatFormGroup()`);
+  private createJoinFormGroup(): FormGroup {
+    this.logger.debug(`START createJoinFormGroup()`);
     try {
       return this.formBuilder.group({
         name: ['', [MinFactoryNameValidator.validator]],
       });
     } finally {
-      this.logger.debug(`END createSeatFormGroup(...)`);
+      this.logger.debug(`END createJoinFormGroup(...)`);
     }
   }
 }

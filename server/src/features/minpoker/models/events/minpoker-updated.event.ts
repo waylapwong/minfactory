@@ -5,12 +5,17 @@ export class MinPokerUpdatedEvent {
   public creatorId!: string;
   public matchId!: string;
   public name!: string;
-  public observerIds!: string[];
+  public observers!: Array<{
+    id: string;
+    name: string;
+    connected: boolean;
+  }>;
   public players!: Array<{
     id: string;
     name: string;
     seat: number;
     stack: number;
+    connected: boolean;
   }>;
   public smallBlind!: number;
   public status!: MinPokerGameStatus;
