@@ -8,7 +8,9 @@ describe('MinPokerEventMapper', () => {
     it('should map event fields to domain', () => {
       const event: MinPokerMatchUpdatedEvent = {
         bigBlind: 20,
+        bettingStreet: MinPokerBettingStreet.Flop,
         bannedParticipants: [],
+        board: ['2c', '3d', '4h'],
         isOwner: false,
         matchId: 'match-1',
         name: 'Evening Table',
@@ -18,6 +20,7 @@ describe('MinPokerEventMapper', () => {
         ],
         ownParticipantId: 'obs-1',
         players: [],
+        pot: 25,
         smallBlind: 10,
         status: MinPokerGameStatus.Waiting,
         tableSize: 6,
@@ -31,6 +34,9 @@ describe('MinPokerEventMapper', () => {
       expect(domain.observerIds).toEqual(['obs-1', 'obs-2']);
       expect(domain.smallBlind).toBe(10);
       expect(domain.tableSize).toBe(6);
+      expect(domain.bettingStreet).toBe(MinPokerBettingStreet.Flop);
+      expect(domain.board).toEqual(['2c', '3d', '4h']);
+      expect(domain.pot).toBe(25);
     });
 
     it('should create a players array of tableSize length filled with null', () => {
