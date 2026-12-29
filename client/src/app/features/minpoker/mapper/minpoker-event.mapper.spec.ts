@@ -1,4 +1,5 @@
 import { MinPokerGameStatus } from '../models/enums/minpoker-game-status.enum';
+import { MinPokerBettingStreet } from '../models/enums/minpoker-betting-street.enum';
 import { MinPokerMatchUpdatedEvent } from '../models/events/minpoker-match-updated.event';
 import { MinPokerEventMapper } from './minpoker-event.mapper';
 
@@ -101,6 +102,37 @@ describe('MinPokerEventMapper', () => {
       observers.push({ id: 'obs-2', name: 'Observer 2', connected: false });
 
       expect(domain.observerIds).toEqual(['obs-1']);
+    });
+
+    it('maps runout state and revealed hands without sharing card arrays', () => {
+      const cards: string[] = ['Ah', 'Ks'];
+      const event: MinPokerMatchUpdatedEvent = {
+        bigBlind: 20,
+        bettingStreet: MinPokerBettingStreet.Runout,
+        bannedParticipants: [],
+        handId: 'hand-1',
+        isOwner: false,
+        matchId: 'match-1',
+        name: 'Table',
+        observers: [],
+        ownParticipantId: null,
+        players: [],
+        revealedHands: [{ participantId: 'player-1', name: 'Alice', cards }],
+        runoutRemainingMs: 700,
+        smallBlind: 10,
+        status: MinPokerGameStatus.Active,
+        tableSize: 2,
+        turnId: 5,
+      };
+
+      const domain = MinPokerEventMapper.toDomain(event);
+      cards.push('Qc');
+
+      expect(domain.bettingStreet).toBe(MinPokerBettingStreet.Runout);
+      expect(domain.handId).toBe('hand-1');
+      expect(domain.turnId).toBe(5);
+      expect(domain.runoutRemainingMs).toBe(700);
+      expect(domain.revealedHands).toEqual([{ participantId: 'player-1', name: 'Alice', cards: ['Ah', 'Ks'] }]);
     });
   });
 });

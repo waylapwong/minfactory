@@ -33,6 +33,7 @@ export class MinPokerGame {
   public handId: string | null = null;
   public handNumber: number = 0;
   public handWinnerId: string | null = null;
+  public revealedHands: Array<{ participantId: string; name: string; cards: string[] }> = [];
   public id: string = crypto.randomUUID();
   public name: string = '';
   public observers: Map<string, MinPokerPlayer> = new Map<string, MinPokerPlayer>();
@@ -43,6 +44,8 @@ export class MinPokerGame {
   public tableSize: number = 6;
   public bettingStreet: MinPokerBettingStreet = MinPokerBettingStreet.Complete;
   public lastFullRaise: number = 10;
+  public runoutRemainingMs: number = 0;
+  public runoutStartedAtMs: number | null = null;
   public turnId: number = 0;
 
   constructor(init?: Partial<MinPokerGame>) {
@@ -212,6 +215,9 @@ export class MinPokerGame {
     this.handNumber = (this.confirmedState?.completedHands ?? 0) + 1;
     this.handId = crypto.randomUUID();
     this.handWinnerId = null;
+    this.revealedHands = [];
+    this.runoutRemainingMs = 0;
+    this.runoutStartedAtMs = null;
     this.bettingStreet = MinPokerBettingStreet.Preflop;
     this.currentBet = Math.max(...seatedPlayers.map((player) => player.bet));
     this.lastFullRaise = this.bigBlind;
@@ -223,6 +229,9 @@ export class MinPokerGame {
     this.blindLevelRemainingMs = 600000;
     this.blindLevelStartedAtMs = nowMs;
     this.status = MinPokerGameStatus.Active;
+    if (this.getHandPlayers().filter((player) => !player.folded && !player.allIn).length === 0) {
+      this.beginRunout(nowMs);
+    }
   }
 
   public getPlayerCount(): number {
@@ -236,6 +245,42 @@ export class MinPokerGame {
   public getCallAmount(playerId: string): number {
     const player: MinPokerPlayer = this.getPlayer(playerId);
     return Math.max(0, this.currentBet - player.bet);
+  }
+
+  public getRunoutRemainingMs(nowMs: number = Date.now()): number {
+    if (this.runoutStartedAtMs === null) {
+      return this.runoutRemainingMs;
+    }
+    return Math.max(0, this.runoutRemainingMs - Math.max(0, nowMs - this.runoutStartedAtMs));
+  }
+
+  public advanceRunout(deck: MinPokerDeck, nowMs: number = Date.now()): void {
+    if (this.status !== MinPokerGameStatus.Active || this.bettingStreet !== MinPokerBettingStreet.Runout) {
+      throw new GameRuleException('There is no active all-in runout');
+    }
+    if (this.getRunoutRemainingMs(nowMs) > 0) {
+      throw new GameRuleException('The next runout stage is not ready');
+    }
+
+    this.runoutRemainingMs = 0;
+    this.runoutStartedAtMs = null;
+    if (this.board.length === 0) {
+      this.board.push(...deck.deal(3));
+    } else if (this.board.length === 3 || this.board.length === 4) {
+      this.board.push(...deck.deal(1));
+    } else {
+      throw new GameRuleException('The all-in runout board is already complete');
+    }
+    this.turnId += 1;
+
+    const boardLength: number = this.board.length;
+    if (boardLength === 5) {
+      this.resolveShowdown();
+      return;
+    }
+
+    this.runoutRemainingMs = 1000;
+    this.runoutStartedAtMs = nowMs;
   }
 
   public getActionOptions(playerId: string): {
@@ -292,7 +337,11 @@ export class MinPokerGame {
     totalBet: number,
     deck: MinPokerDeck,
   ): void {
-    if (this.status !== MinPokerGameStatus.Active || this.bettingStreet === MinPokerBettingStreet.Complete) {
+    if (
+      this.status !== MinPokerGameStatus.Active ||
+      this.bettingStreet === MinPokerBettingStreet.Complete ||
+      this.bettingStreet === MinPokerBettingStreet.Runout
+    ) {
       throw new GameRuleException('There is no active betting round');
     }
     if (handId !== this.handId || turnId !== this.turnId) {
@@ -369,12 +418,21 @@ export class MinPokerGame {
       return;
     }
 
+    if (this.bettingStreet === MinPokerBettingStreet.Runout) {
+      return;
+    }
+
     this.startNextStreet(deck);
   }
 
   private startNextStreet(deck: MinPokerDeck): void {
     if (this.bettingStreet === MinPokerBettingStreet.River) {
       this.resolveShowdown();
+      return;
+    }
+
+    if (this.getHandPlayers().filter((player) => !player.folded && !player.allIn).length <= 1) {
+      this.beginRunout();
       return;
     }
 
@@ -398,12 +456,24 @@ export class MinPokerGame {
       player.lastActedBet = 0;
     }
 
-    if (this.getHandPlayers().filter((player) => !player.folded && !player.allIn).length <= 1) {
-      this.startNextStreet(deck);
-      return;
-    }
-
     this.currentTurnSeat = this.getNextActionableSeat(this.dealerSeat);
+  }
+
+  private beginRunout(nowMs: number = Date.now()): void {
+    this.bettingStreet = MinPokerBettingStreet.Runout;
+    this.currentTurnSeat = null;
+    this.currentBet = 0;
+    for (const player of this.getHandPlayers()) {
+      player.bet = 0;
+      player.acted = false;
+      player.hasChecked = false;
+      player.lastActedBet = 0;
+    }
+    this.runoutRemainingMs = 1000;
+    this.runoutStartedAtMs = nowMs;
+    this.revealedHands = this.getHandPlayers()
+      .filter((player) => !player.folded)
+      .map((player) => ({ participantId: player.id, name: player.name, cards: [...player.hand] }));
   }
 
   private assertValidBetTarget(
@@ -482,6 +552,9 @@ export class MinPokerGame {
         .filter((player) => !player.folded)
         .map((player) => [player.id, this.getBestHandScore([...player.hand, ...this.board])]),
     );
+    this.revealedHands = players
+      .filter((player) => !player.folded)
+      .map((player) => ({ participantId: player.id, name: player.name, cards: [...player.hand] }));
     let previousLevel: number = 0;
     const winnerIds: Set<string> = new Set<string>();
 
@@ -714,6 +787,10 @@ export class MinPokerGame {
     this.blindLevelRemainingMs = this.getBlindLevelRemainingMs(nowMs);
     this.activeSinceMs = null;
     this.blindLevelStartedAtMs = null;
+    if (this.bettingStreet === MinPokerBettingStreet.Runout) {
+      this.runoutRemainingMs = this.getRunoutRemainingMs(nowMs);
+      this.runoutStartedAtMs = null;
+    }
     this.status = MinPokerGameStatus.Paused;
   }
 
@@ -797,6 +874,9 @@ export class MinPokerGame {
     this.assertIsPaused();
     this.activeSinceMs = nowMs;
     this.blindLevelStartedAtMs = nowMs;
+    if (this.bettingStreet === MinPokerBettingStreet.Runout) {
+      this.runoutStartedAtMs = nowMs;
+    }
     this.status = MinPokerGameStatus.Active;
   }
 

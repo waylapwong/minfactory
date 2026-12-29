@@ -72,6 +72,22 @@ describe('MinpokerGateway', () => {
     expect(gateway).toBeDefined();
   });
 
+  it('publishes timed runout projections through the socket gateway', async () => {
+    const event: MinPokerUpdatedEvent = { matchId: 'match-1' } as MinPokerUpdatedEvent;
+    const personalizedEvent: MinPokerUpdatedEvent = {
+      matchId: 'match-1',
+      ownParticipantId: 'player-1',
+    } as MinPokerUpdatedEvent;
+    MINPOKER_TOURNAMENT_SERVICE_MOCK.toUpdatedEventForSocket.mockResolvedValueOnce(personalizedEvent);
+
+    gateway.afterInit(mockServer);
+    const runoutUpdateHandler = MINPOKER_TOURNAMENT_SERVICE_MOCK.setRunoutUpdateHandler.mock.calls[0][0];
+    await runoutUpdateHandler(event);
+
+    expect(MINPOKER_ROOM_SYSTEM_MOCK.setNamespace).toHaveBeenCalledWith(mockServer);
+    expect(mockSocket.emit).toHaveBeenCalledWith(MinPokerEvent.Updated, personalizedEvent);
+  });
+
   describe('handleConnection()', () => {
     it('should emit connected event for authenticated socket', async () => {
       mockSocket.handshake.auth = { token: 'valid-token' };

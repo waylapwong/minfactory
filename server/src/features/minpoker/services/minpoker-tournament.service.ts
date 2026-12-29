@@ -1,5 +1,13 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { randomInt } from 'node:crypto';
+import { LoggerService } from '../../../core/logging/services/logger.service.js';
 import { MinFactoryAccountDeletionService } from '../../minfactory/services/minfactory-account-deletion.service.js';
 import { MinPokerDomainMapper } from '../mapper/minpoker-domain.mapper.js';
 import { MinPokerEntityMapper } from '../mapper/minpoker-entity.mapper.js';
@@ -46,11 +54,18 @@ export interface MinPokerSeatResult {
 }
 
 @Injectable()
-export class MinPokerTournamentService {
+export class MinPokerTournamentService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger: LoggerService = new LoggerService(MinPokerTournamentService.name);
   private readonly betActionReceipts: Map<
     string,
     { command: MinPokerBetActionCommand; event: MinPokerUpdatedEvent; principalKey: string }
   > = new Map();
+  private readonly runoutTimers: Map<
+    string,
+    { timer: ReturnType<typeof setTimeout>; generation: number; handId: string; turnId: number }
+  > = new Map();
+  private runoutGeneration: number = 0;
+  private runoutUpdateHandler: ((event: MinPokerUpdatedEvent) => Promise<void>) | null = null;
 
   constructor(
     private readonly accountDeletionService: MinFactoryAccountDeletionService,
@@ -85,6 +100,16 @@ export class MinPokerTournamentService {
     }
   }
 
+  public onModuleDestroy(): void {
+    for (const matchId of [...this.runoutTimers.keys()]) {
+      this.clearRunoutTimer(matchId);
+    }
+  }
+
+  public setRunoutUpdateHandler(handler: (event: MinPokerUpdatedEvent) => Promise<void>): void {
+    this.runoutUpdateHandler = handler;
+  }
+
   public async deleteUserResources(userId: string, requestId: string): Promise<void> {
     const ownedGames: MinPokerGameEntity[] = await this.gameRepository.findAllByCreator(userId, requestId);
     const ownedGameIds: Set<string> = new Set<string>(ownedGames.map((game: MinPokerGameEntity) => game.id));
@@ -96,6 +121,7 @@ export class MinPokerTournamentService {
     }
 
     for (const gameId of ownedGameIds) {
+      this.clearRunoutTimer(gameId);
       await this.gameRepository.delete(gameId, requestId);
       this.matchRepository.delete(gameId);
       this.deckRepository.delete(gameId);
@@ -168,9 +194,11 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerBetActionCommand,
   ): Promise<MinPokerUpdatedEvent> {
-    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+    const event: MinPokerUpdatedEvent = await this.gameOperationLock.runExclusive(command.matchId, () =>
       this.executeBetActionCommand(clientSocket, command),
     );
+    this.updateRunoutTimer(event);
+    return event;
   }
 
   private async executeBetActionCommand(
@@ -204,18 +232,7 @@ export class MinPokerTournamentService {
     const deck: MinPokerDeck = storedDeck.clone();
     updatedMatch.act(player.id, command.handId, command.turnId, command.action, command.totalBet, deck);
     if (updatedMatch.bettingStreet === MinPokerBettingStreet.Complete) {
-      const exitedParticipations: MinPokerPlayer[] = this.finalizePendingExits(updatedMatch);
-      const confirmedState: MinPokerConfirmedState = this.toConfirmedState(updatedMatch);
-      updatedMatch.confirmedStateVersion = await this.gameRepository.saveConfirmedState(
-        updatedMatch.id,
-        confirmedState,
-        updatedMatch.confirmedStateVersion,
-        command.correlationId,
-      );
-      updatedMatch.confirmedState = confirmedState;
-      for (const exitedPlayer of exitedParticipations) {
-        await this.participationRepository.delete(updatedMatch.id, exitedPlayer.id);
-      }
+      await this.persistCompletedHand(updatedMatch, command.correlationId);
     }
     this.matchRepository.save(updatedMatch);
     this.deckRepository.save(command.matchId, deck);
@@ -229,6 +246,113 @@ export class MinPokerTournamentService {
       }
     }
     return event;
+  }
+
+  private async executeRunoutStep(
+    matchId: string,
+    handId: string,
+    turnId: number,
+    generation: number,
+  ): Promise<MinPokerUpdatedEvent | null> {
+    const timer = this.runoutTimers.get(matchId);
+    if (!timer || timer.generation !== generation) {
+      return null;
+    }
+
+    this.runoutTimers.delete(matchId);
+    const match: MinPokerGame | null = this.matchRepository.findOne(matchId);
+    if (
+      !match ||
+      match.status !== MinPokerGameStatus.Active ||
+      match.handId !== handId ||
+      match.turnId !== turnId ||
+      match.bettingStreet !== MinPokerBettingStreet.Runout
+    ) {
+      return null;
+    }
+
+    const updatedMatch: MinPokerGame = this.copyMatch(match);
+    const storedDeck: MinPokerDeck | null = this.deckRepository.findOne(matchId);
+    if (!storedDeck) {
+      throw new ConflictException('The active hand deck is unavailable');
+    }
+    const deck: MinPokerDeck = storedDeck.clone();
+    updatedMatch.advanceRunout(deck);
+    if (updatedMatch.bettingStreet === MinPokerBettingStreet.Complete) {
+      await this.persistCompletedHand(updatedMatch, crypto.randomUUID());
+    }
+    this.matchRepository.save(updatedMatch);
+    this.deckRepository.save(matchId, deck);
+    return this.toUpdatedEvent(updatedMatch);
+  }
+
+  private async advanceRunoutTimer(matchId: string, handId: string, turnId: number, generation: number): Promise<void> {
+    try {
+      const event: MinPokerUpdatedEvent | null = await this.gameOperationLock.runExclusive(matchId, () =>
+        this.executeRunoutStep(matchId, handId, turnId, generation),
+      );
+      if (!event) {
+        return;
+      }
+      this.updateRunoutTimer(event);
+      if (!this.runoutUpdateHandler) {
+        throw new Error('The minPoker runout update handler is unavailable');
+      }
+      await this.runoutUpdateHandler(event);
+    } catch (error: unknown) {
+      this.logger.error(
+        `Unable to advance minPoker all-in runout for ${matchId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  private updateRunoutTimer(event: MinPokerUpdatedEvent): void {
+    const match: MinPokerGame | null = this.matchRepository.findOne(event.matchId);
+    if (!match || match.bettingStreet !== MinPokerBettingStreet.Runout || match.status !== MinPokerGameStatus.Active) {
+      this.clearRunoutTimer(event.matchId);
+      return;
+    }
+    if (!match.handId) {
+      throw new Error('An active minPoker runout is missing its hand identifier');
+    }
+
+    const currentTimer = this.runoutTimers.get(event.matchId);
+    if (currentTimer?.handId === match.handId && currentTimer.turnId === match.turnId) {
+      return;
+    }
+    this.clearRunoutTimer(event.matchId);
+    const generation: number = ++this.runoutGeneration;
+    const handId: string = match.handId;
+    const turnId: number = match.turnId;
+    const timer: ReturnType<typeof setTimeout> = setTimeout(
+      () => void this.advanceRunoutTimer(event.matchId, handId, turnId, generation),
+      match.getRunoutRemainingMs(),
+    );
+    this.runoutTimers.set(event.matchId, { timer, generation, handId, turnId });
+  }
+
+  private clearRunoutTimer(matchId: string): void {
+    const timer = this.runoutTimers.get(matchId);
+    if (!timer) {
+      return;
+    }
+    clearTimeout(timer.timer);
+    this.runoutTimers.delete(matchId);
+  }
+
+  private async persistCompletedHand(match: MinPokerGame, correlationId: string): Promise<void> {
+    const exitedParticipations: MinPokerPlayer[] = this.finalizePendingExits(match);
+    const confirmedState: MinPokerConfirmedState = this.toConfirmedState(match);
+    match.confirmedStateVersion = await this.gameRepository.saveConfirmedState(
+      match.id,
+      confirmedState,
+      match.confirmedStateVersion,
+      correlationId,
+    );
+    match.confirmedState = confirmedState;
+    for (const exitedPlayer of exitedParticipations) {
+      await this.participationRepository.delete(match.id, exitedPlayer.id);
+    }
   }
 
   private async executeJoinCommand(
@@ -275,9 +399,13 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerLeaveCommand,
   ): Promise<MinPokerUpdatedEvent | null> {
-    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+    const event: MinPokerUpdatedEvent | null = await this.gameOperationLock.runExclusive(command.matchId, () =>
       this.executeLeaveCommand(clientSocket, command),
     );
+    if (event) {
+      this.updateRunoutTimer(event);
+    }
+    return event;
   }
 
   private async executeLeaveCommand(
@@ -350,9 +478,11 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerManageParticipantCommand,
   ): Promise<MinPokerUpdatedEvent> {
-    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+    const event: MinPokerUpdatedEvent = await this.gameOperationLock.runExclusive(command.matchId, () =>
       this.executeManageParticipantCommand(clientSocket, command),
     );
+    this.updateRunoutTimer(event);
+    return event;
   }
 
   private async executeManageParticipantCommand(
@@ -495,9 +625,11 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerPauseCommand,
   ): Promise<MinPokerUpdatedEvent> {
-    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+    const event: MinPokerUpdatedEvent = await this.gameOperationLock.runExclusive(command.matchId, () =>
       this.executePauseCommand(clientSocket, command),
     );
+    this.updateRunoutTimer(event);
+    return event;
   }
 
   private async executePauseCommand(
@@ -526,9 +658,11 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerResumeCommand,
   ): Promise<MinPokerUpdatedEvent> {
-    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+    const event: MinPokerUpdatedEvent = await this.gameOperationLock.runExclusive(command.matchId, () =>
       this.executeResumeCommand(clientSocket, command),
     );
+    this.updateRunoutTimer(event);
+    return event;
   }
 
   private async executeResumeCommand(
@@ -567,9 +701,11 @@ export class MinPokerTournamentService {
     clientSocket: MinPokerSocket,
     command: MinPokerStartCommand,
   ): Promise<MinPokerUpdatedEvent> {
-    return await this.gameOperationLock.runExclusive(command.matchId, () =>
+    const event: MinPokerUpdatedEvent = await this.gameOperationLock.runExclusive(command.matchId, () =>
       this.executeStartCommand(clientSocket, command),
     );
+    this.updateRunoutTimer(event);
+    return event;
   }
 
   private async executeStartCommand(
@@ -879,6 +1015,7 @@ export class MinPokerTournamentService {
       observers: new Map([...match.observers].map(([id, player]) => [id, new MinPokerPlayer(player)])),
       dealerDraw: match.dealerDraw.map((draw) => ({ ...draw })),
       board: [...match.board],
+      revealedHands: match.revealedHands.map((hand) => ({ ...hand, cards: [...hand.cards] })),
     });
   }
 }

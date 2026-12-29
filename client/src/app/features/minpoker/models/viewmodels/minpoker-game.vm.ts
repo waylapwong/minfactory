@@ -39,6 +39,7 @@ export class MinPokerGameVm {
   public hand: string[] = [];
   public handId: string | null = null;
   public handWinnerId: string | null = null;
+  public revealedHands: { participantId: string; name: string; cards: string[] }[] = [];
   public legalActions: MinPokerBetAction[] = [];
   public lastFullRaise: number = 0;
   public maxBet: number = 0;
@@ -55,4 +56,5 @@ export class MinPokerGameVm {
   public tableSize: number = 0;
   public updatedAtMs: number = 0;
   public turnId: number = 0;
+  public runoutRemainingMs: number = 0;
 }

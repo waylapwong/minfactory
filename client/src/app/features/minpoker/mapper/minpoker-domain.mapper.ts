@@ -33,6 +33,7 @@ export class MinPokerDomainMapper {
       viewModel.hand = [...domain.hand];
       viewModel.handId = domain.handId;
       viewModel.handWinnerId = domain.handWinnerId;
+      viewModel.revealedHands = domain.revealedHands.map((hand) => ({ ...hand, cards: [...hand.cards] }));
       viewModel.legalActions = [...domain.legalActions];
       viewModel.lastFullRaise = domain.lastFullRaise;
       viewModel.maxBet = domain.maxBet;
@@ -69,6 +70,7 @@ export class MinPokerDomainMapper {
       viewModel.updatedAtMs = domain.updatedAtMs;
       viewModel.pot = domain.pot;
       viewModel.turnId = domain.turnId;
+      viewModel.runoutRemainingMs = domain.runoutRemainingMs;
 
       return viewModel;
     } finally {

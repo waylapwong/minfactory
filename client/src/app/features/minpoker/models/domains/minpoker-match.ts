@@ -27,6 +27,7 @@ export class MinPokerMatch {
   public hand: string[] = [];
   public handId: string | null = null;
   public handWinnerId: string | null = null;
+  public revealedHands: { participantId: string; name: string; cards: string[] }[] = [];
   public id: string = '';
   public isOwner: boolean = false;
   public legalActions: MinPokerBetAction[] = [];
@@ -46,6 +47,7 @@ export class MinPokerMatch {
   public updatedAtMs: number = 0;
   public tableSize: number = 0;
   public turnId: number = 0;
+  public runoutRemainingMs: number = 0;
 
   constructor(init?: Partial<MinPokerMatch>) {
     if (init) {

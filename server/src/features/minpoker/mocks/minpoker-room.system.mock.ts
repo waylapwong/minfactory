@@ -6,4 +6,5 @@ export const MINPOKER_ROOM_SYSTEM_MOCK = {
   disconnectPlayerById: vi.fn(),
   removePlayerFromRoom: vi.fn(),
   removeRoom: vi.fn(),
+  setNamespace: vi.fn(),
 };

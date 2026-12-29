@@ -71,6 +71,7 @@ export class MinPokerDomainMapper {
     event.hand = [];
     event.handId = domain.handId;
     event.handWinnerId = domain.handWinnerId;
+    event.revealedHands = domain.revealedHands.map((hand) => ({ ...hand, cards: [...hand.cards] }));
     event.isOwner = false;
     event.legalActions = [];
     event.lastFullRaise = domain.lastFullRaise;
@@ -104,6 +105,7 @@ export class MinPokerDomainMapper {
     event.tableSize = domain.tableSize;
     event.pot = domain.getPot();
     event.turnId = domain.turnId;
+    event.runoutRemainingMs = domain.getRunoutRemainingMs();
     event.serverTimeMs = Date.now();
 
     return event;
