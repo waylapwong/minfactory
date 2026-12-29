@@ -299,7 +299,7 @@ Vor Abschluss einer Implementierung prüfen:
 - Die Umsetzung an den Anforderungen und Akzeptanzkriterien des Issues ausrichten.
 - Bestehende relevante technische Dokumentation berücksichtigen.
 - Nach abgeschlossener Implementierung das GitHub-Issue eigenständig aktualisieren.
-- Im Abschnitt `Umsetzung` alle tatsächlich abgeschlossenen und verifizierten Checkboxen von `[ ]` auf `[x]` setzen.
+- Im Abschnitt `Umsetzung` alle tatsächlich abgeschlossenen und verifizierten Checkboxen von `[ ]` auf `[x]` setzen. Das gilt auch für Punkte, die bereits vor Beginn des aktuellen Auftrags umgesetzt wurden und anhand des aktuellen Codes oder anderer geeigneter Nachweise verifiziert sind; die Prüfung ist nicht auf Änderungen des aktuellen Auftrags beschränkt.
 - Bereits abgehakte Punkte unverändert lassen.
 - Nicht abgeschlossene oder nicht verifizierte Punkte offen lassen.
 - Während der Issue-Implementierung Akzeptanzkriterien für die Prüfung durch den Auftraggeber unverändert lassen; ein späteres PR-Review folgt dem Abschnitt `GitHub Pull Requests`.

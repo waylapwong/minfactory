@@ -15,7 +15,7 @@ Use this workflow when the user provides a GitHub issue link and asks you to imp
 4. Implement the issue in the smallest scope that satisfies its requirements. Follow repository architecture and coding conventions. Add or update focused tests for changed logic.
 5. Run the required focused tests and other relevant checks from `AGENTS.md`. Fix failures caused by the change and rerun the affected checks. Never claim a check passed unless it ran successfully.
 6. Update the GitHub issue after implementation and verification:
-   - In `Umsetzung`, check only existing items that are fully implemented and verified.
+   - In `Umsetzung`, check every existing item that is fully implemented and verified against the current implementation, including work completed before the current task. Do not limit checked items to changes made during this execution.
    - Leave incomplete, partially completed, or unverified items unchecked.
    - Do not check, edit, reorder, reword, or otherwise alter anything in `Akzeptanzkriterien`, even when the implementation appears to satisfy them.
    - Preserve already-checked items and all unrelated issue content, labels, assignees, and metadata.
